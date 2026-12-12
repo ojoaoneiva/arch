@@ -1,0 +1,100 @@
+# 04 - Modelo de dados BIM
+
+Define o que é guardado, como muda e como é salvo. Detalhes de implementação ficam na Fase 5; aqui ficam as decisões estruturais.
+
+## Convenções [PROPOSTO]
+
+- **Unidade interna: milímetros**, ponto flutuante de 64 bits. Ângulos em radianos. Conversão só na exibição.
+- Sistema de coordenadas destro, **Z para cima**; planta no plano XY.
+- Tolerância geométrica global explícita (sugestão: 0,01 mm) usada em todas as comparações.
+- Identificadores únicos estáveis (UUID) por elemento; nunca reutilizados.
+
+## Entidades [PROPOSTO]
+
+```
+Project
+ ├─ settings (unidades, jurisdição, idioma de documentos, fases)
+ ├─ Levels
+ ├─ Types      (WallType, SlabType, DoorType, WindowType, StairType, ...)  <- parâmetros compartilhados
+ ├─ Elements   (Wall, Slab, Ceiling, Roof, Door, Window, Opening, Stair, Ramp, Room,
+ │              Column/Beam*, Railing*, ComponentInstance, Cabinet*, GenericSolid)
+ ├─ Materials, GraphicStyles
+ ├─ Views      (Plan, CeilingPlan, Section, Elevation, 3D, Schedule)
+ ├─ Annotations (Dimension, Text, Tag, Symbol, Legend, Hatch region, DetailLine, 2D CAD entities) - pertencem a uma Vista
+ └─ Sheets     (TitleBlock, Viewports, Revisions*)
+(* = V1 ou depois)
+```
+
+Princípios:
+
+1. **Tipo vs instância** (como no Revit): editar o tipo "Porta 80x210" altera todas as instâncias; instâncias podem sobrescrever parâmetros pontuais.
+2. **A definição do elemento é paramétrica, não malha.** Parede = eixo (reta/arco) + tipo (camadas, espessura) + altura/nível base + fase. Porta = parede hospedeira + posição + tipo. A malha 3D e o contorno 2D são **derivados**.
+3. **Exceção**: `GenericSolid` (modelagem livre) guarda a malha editável (estrutura half-edge) como definição, pois é a própria definição.
+4. **Parâmetros tipados com unidade** (comprimento, ângulo, texto, inteiro, material, sim/não), com valor padrão e restrições.
+5. **Relações explícitas**: hospedeiro (porta -> parede), nível, fase, ambiente (calculado). Relações são validadas pelo `core`.
+6. **Anotações pertencem a vistas** (uma cota existe na planta A, não no modelo inteiro). Elementos 2D sem equivalente 3D (linhas de detalhe, DXF importado) são anotações de vista.
+7. **Fases** (`Existing`, `Demolished`, `New`) são atributo de elemento; vistas de demolição/construção são **filtros** sobre fases. Importante para reformas, nosso público.
+8. **Estilos gráficos** (espessura de linha por categoria, corte vs projeção, cores, hachuras por material, preenchimento de ambiente, fundo) são objetos do projeto aplicados a vistas. Plantas inteligentes = vistas + estilos; ver [07](07-domain.md).
+9. **Cada tipo de elemento é uma definição registrada** (schema, parâmetros, geometria 3D, representação 2D, campos de propriedades e tabelas), conforme [03](03-architecture.md). Adicionar um tipo novo não exige alterar o núcleo.
+
+## Comandos, desfazer e versões [DECIDIDO a abordagem]
+
+```ts
+interface Command {
+  type: string
+  apply(model): ChangeSet        // devolve o que mudou
+  invert(model, changes): Command // para desfazer
+}
+```
+
+- Toda mudança é um comando; **transações** agrupam comandos (um arraste = uma entrada de desfazer).
+- Pilha de desfazer/refazer ilimitada durante a sessão.
+- **Versões nomeadas** ("Entrega 1", "Revisão cliente"): instantâneos completos e comprimidos dentro do mesmo arquivo, restauráveis. Estilo Revit simplificado, sem sincronização entre usuários.
+- O log de comandos habilita no futuro auditoria, sincronização e (se algum dia) colaboração. Não será implementado agora, mas a arquitetura não impede.
+
+## Formato de arquivo [DECIDIDO]
+
+Referência: **Revit (.rvt) e Archicad (.pln) usam um único arquivo de projeto em formato binário próprio**, com cópia de trabalho, backups automáticos e recuperação. Copiamos esse modelo mental (o que o arquiteto já conhece), com tecnologia aberta e simples.
+
+**Decisão: um único arquivo `.arch` que é um banco SQLite.** (Extensão provisória; nome final [ABERTO].)
+
+Por que SQLite (e não ZIP+JSON):
+- **Um arquivo só**, portátil, igual à experiência do Revit/Archicad.
+- **Gravações incrementais e atômicas** (transações): salvar projeto grande não reescreve tudo; falha no meio não corrompe.
+- **Abre rápido** projetos grandes (carrega por vista/nível sob demanda).
+- Domínio público, estável, com leitores em qualquer plataforma: serve ao futuro app de tablet/celular e a diagnóstico.
+- Imagens, texturas e componentes importados ficam como blobs dentro do arquivo.
+
+Estrutura lógica (tabelas, nomes ilustrativos):
+
+```
+meta            schemaVersion, appVersion, criado/alterado, configurações do projeto
+elements        id, tipo, nível, dados (JSON validado por schema), revisão
+types, views, sheets, materials, styles    mesma ideia
+assets          id, nome, mime, blob (texturas, componentes, imagens base)
+versions        id, nome, data, instantâneo comprimido (versões nomeadas)
+```
+
+Dados dos elementos ficam em JSON validado por Zod dentro de colunas; índices por tipo, nível e vista para consultar rápido.
+
+### Salvar, cópia de trabalho e recuperação (modelo Revit simplificado)
+
+1. **Abrir**: cria uma **cópia de trabalho** em pasta do app (apagada ao fechar, SEC-08). Todas as edições gravam nela, em transações.
+2. **Falha ou queda de energia**: na próxima abertura o app oferece **recuperar** a cópia de trabalho. Autosave é "de graça".
+3. **Salvar**: copia a cópia de trabalho para o arquivo do projeto de forma **atômica** (escreve em temporário e renomeia) e mantém **backups rotativos** (ex.: `projeto.arch.bak1..3`).
+4. **Fechar sem salvar**: descarta a cópia de trabalho, como no Revit.
+5. **Salvar cópia limpa**: exporta sem histórico de versões, miniatura e metadados (ver [11](11-security-and-privacy.md), SEC-05).
+
+### Regras
+
+- `schemaVersion` obrigatório. Cadeia de **migrações** `vN -> vN+1`, com fixture de teste para cada versão publicada.
+- Arquivo de versão mais nova que o app: abre em modo leitura ou recusa com mensagem clara, nunca corrompe.
+- O arquivo é **entrada não confiável** (SEC-24): validado por schema, limites de tamanho, nada executável dentro.
+- Só caminhos relativos e nenhum dado do sistema do usuário (SEC-05).
+- Interface `ProjectStore` esconde o armazenamento. Implementações: Electron (SQLite nativo, ex.: better-sqlite3 ou o módulo SQLite do Node, a decidir no M0-B3) e navegador (SQLite WASM, para desenvolvimento/demo).
+- O formato é **documentado e estável**: ele é o ativo do usuário. Ferramenta de diagnóstico para exportar o conteúdo em JSON legível.
+- Criptografia do arquivo por senha: V2, ver [11](11-security-and-privacy.md) seção G.
+
+## Colaboração futura [DECIDIDO que não entra agora]
+
+Fluxo estilo Revit simplificado, assíncrono: compartilhar arquivo e comentários na V2. IDs estáveis + log de comandos mantêm essa porta aberta.

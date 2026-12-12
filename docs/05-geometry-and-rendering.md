@@ -1,0 +1,83 @@
+# 05 - Geometria e renderização
+
+Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos bibliotecas existentes e escrevemos só a lógica arquitetônica por cima (paredes, junções, vistas, inferências).
+
+## Bibliotecas candidatas [PROPOSTO; licenças VERIFICAR no momento de instalar]
+
+| Necessidade | Candidata | Licença (conhecida) | Notas |
+|---|---|---|---|
+| Render 3D | Three.js | MIT | |
+| Booleanas e fatias 3D (furar parede, cortes) | Manifold (WASM) | Apache-2.0 | Possui operações de fatia/projeção para gerar seções 2D; confirmar no spike S2 |
+| Operações 2D em polígonos (união, diferença, offset) | Clipper2 | Boost | Contornos de paredes, ambientes, lajes |
+| Triangulação de polígonos com furos | earcut | ISC | |
+| Seleção rápida em 3D | three-mesh-bvh | MIT | |
+| Leitura/escrita DXF | bibliotecas JS (a avaliar) | em geral MIT | Ver [06](06-integrations.md) |
+| PDF vetorial | pdf-lib ou jsPDF | MIT | Alimentado pela lista de primitivas 2D |
+| Leitura de PDF (base) | pdf.js | Apache-2.0 | V1 |
+| Planilhas | exceljs | MIT | Quantitativos |
+| Expressões de parâmetros | avaliador próprio pequeno ou mathjs | Apache-2.0 | Nunca `eval` |
+| Straight skeleton (coberturas complexas) | a pesquisar | - | V2 |
+| IFC (futuro) | web-ifc | MPL-2.0 | |
+| CAD "pesado" (curvas NURBS) | OpenCascade.js | LGPL-2.1 | **Evitar no início**: tamanho e licença |
+
+**A evitar por licença**: LibreDWG (GPL-3) integrado ao app, pois pode forçar abertura do código do produto.
+
+Regra: **nenhuma dependência entra sem checar a licença** e registrar neste quadro.
+
+## Pipeline: do modelo à tela [PROPOSTO]
+
+```
+Modelo (paramétrico)
+  ├─ geometry: sólido 3D por elemento (Manifold)  ──► render3d (Three.js)
+  └─ views: desenho 2D = lista de primitivas      ──► render2d (tela)
+                                                  ──► PDF (mesmo conteúdo, vetorial)
+                                                  ──► DXF
+```
+
+**A lista de primitivas 2D é independente do renderer** (`DrawingPrimitive`: linha, polilinha, arco, texto, hachura, imagem, com camada, espessura, estilo). Assim, trocar a tecnologia de render 2D não afeta PDF, DXF nem as vistas.
+
+### Paredes [PROPOSTO]
+
+1. Eixos conectados formam um grafo; junções em L, T e X resolvidas por união dos contornos de cada camada (Clipper2).
+2. Aberturas (porta/janela) subtraem do contorno 2D e do sólido 3D (Manifold).
+3. Contorno 3D = extrusão do contorno 2D até a altura, menos aberturas.
+4. Risco principal: junções entre paredes de tipos/camadas diferentes e paredes em arco. Validar no spike S2.
+
+### Vistas derivadas
+
+| Vista | Método | Risco |
+|---|---|---|
+| Planta | Corte horizontal na altura configurada (ex.: 1,20 m): contornos cortados + elementos abaixo em projeção | Baixo |
+| Corte | Fatia por plano vertical dos sólidos: partes cortadas (linha grossa/preenchimento) + elementos além do plano em projeção | Médio |
+| Elevação | Projeção ortográfica dos sólidos; remoção de linhas ocultas | **Alto** |
+
+Linhas ocultas em elevações: abordagem inicial por ordenação de profundidade de faces projetadas + bordas por elemento; refinar se necessário. Alternativa: técnica baseada em buffer de profundidade. Decidir no spike S2.
+
+### Modelagem livre (push/pull) [PROPOSTO]
+
+- Estrutura de malha com topologia (half-edge) em `geometry`, implementação própria enxuta; operações: selecionar face, extrudar/empurrar, mover vértice/aresta, mesclar faces coplanares, dividir face por linha.
+- Booleanas entre sólidos via Manifold.
+- Resultado vira `GenericSolid` (ver [04](04-bim-data-model.md)). Objetos livres entram em quantitativos como volume/área genérico.
+- **Esta é a parte que nenhuma biblioteca entrega pronta**; é o maior esforço individual do MVP. Escopo do MVP: face plana + extrusão/push-pull + mover + grupos; o resto na V1.
+
+### Inferências e snaps [PROPOSTO]
+
+Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perpendicular, paralelo, tangente, bloqueio de eixo (X/Y/Z), rastreamento a partir de ponto. Código próprio, funções puras, muito testado. É decisivo para a sensação de precisão.
+
+## Render 2D: decisão aberta [ABERTO, spike S1]
+
+| Opção | Prós | Contras |
+|---|---|---|
+| Konva (canvas 2D) | Simples, boa DX, já cogitada | Desempenho cai com dezenas de milhares de entidades; espessura de linha em pixels de tela exige trabalho |
+| Three.js em câmera ortográfica | Um só motor para 2D e 3D, WebGL rápido | Texto, hachuras e linhas finas exigem trabalho |
+| PixiJS (WebGL 2D) | Muito rápido, 2D nativo | Mais uma dependência |
+| Canvas próprio | Controle total | Mais código |
+
+Critérios do spike: 50 mil segmentos com zoom/pan a 60 fps; espessura constante na tela; hachuras; texto legível; hit-testing para seleção e snaps; custo de manter.
+
+## Desempenho [HIPÓTESE; metas a validar]
+
+- **Máquina de referência** [PROPOSTO]: notebook intermediário com GPU integrada, 8 GB de RAM e tela 1366x768 a 1920x1080, que é a realidade de muitos escritórios pequenos. Se roda bem nela, roda bem em máquinas melhores.
+- Metas iniciais: projeto residencial médio (ordem de 10 mil elementos) abre em poucos segundos e responde a edições em menos de 100 ms, na máquina de referência.
+- Táticas: workers para geometria, recomputo incremental, instanciamento (`InstancedMesh`) para componentes repetidos, BVH para seleção, nível de detalhe para componentes SKP pesados, malhas de preview durante arrasto.
+- Orçamentos de desempenho viram testes automáticos (ver [09](09-quality-and-standards.md)).

@@ -1,0 +1,99 @@
+# 07 - Domínio: documentação, normas, marcenaria, quantitativos, biblioteca
+
+## Documentação técnica [PROPOSTO]
+
+**Vistas**: planta baixa, planta de forro, cortes, elevações e 3D, todas derivadas do modelo. Planta de demolição e construção = vistas filtradas por **fase** (existente / demolir / novo), com estilo gráfico próprio (ex.: demolição tracejada, novo em traço cheio).
+
+**Anotações**: cotas (linear, alinhada, angular, raio, nível/cota altimétrica), textos, etiquetas (tags) de ambiente (nome + área) e de esquadria, legendas, símbolos, norte, escala gráfica, marcadores de corte/elevação ligados à vista correspondente.
+
+**Pranchas**: carimbo com variáveis (projeto, cliente, data, escala, revisão), viewports com escala por vista, múltiplas folhas, formatos A0 a A4 e personalizados. Exportação em PDF vetorial. Padrões de apresentação de desenho (formatos de folha, escalas, representação) seguem normas ABNT relacionadas [VERIFICAR quais e quais edições antes de embutir valores].
+
+**Tabelas (schedules)**: ambientes e áreas, esquadrias, acabamentos, quantitativos; ver abaixo.
+
+**Escala de anotação**: textos, cotas e símbolos têm tamanho definido em **milímetros de papel** (ex.: texto de 2,5 mm), não em milímetros do modelo; o app multiplica pela escala da vista, de modo que o texto sai com o mesmo tamanho em 1:50 e 1:100. Vale para tela e PDF.
+
+**Fontes**: usar fontes de licença livre (ex.: família OFL) embutidas no app e no PDF, para o texto sair igual em qualquer máquina. As fontes SHX do AutoCAD são proprietárias: na importação de DXF são substituídas por uma fonte equivalente e o relatório de importação avisa.
+
+**Templates de projeto**: arquivos `.arch` marcados como modelo, contendo níveis, tipos de parede/porta, estilos gráficos, carimbos, camadas e fases padrão (Interiores, Reforma, Residencial, Comercial). O usuário cria os próprios. É o que torna o início rápido ("sem setup").
+
+### Estilos gráficos / plantas inteligentes [PROPOSTO]
+
+Um **estilo gráfico** define, por categoria de elemento e por situação (corte vs projeção): espessura e tipo de linha, cor, preenchimento/hachura (por material), preenchimento de ambientes, fundo, estilos de texto e cota.
+
+Predefinições:
+
+| Estilo | Faixa | Descrição |
+|---|---|---|
+| Técnico P&B | MVP | Linhas e hachuras padrão de projeto |
+| Executivo | MVP | Mais detalhe, cotas completas, tags |
+| Humanizado | V1 | Pisos com textura, mobília em vista superior (gerada automaticamente da vista de topo do componente 3D, em cache), sombra suave |
+| Apresentação | V1 | Cores de ambiente, tipografia de apresentação, legenda de cores |
+| Conceitual (traço à mão) | V2 | Linhas com variação |
+
+O usuário pode duplicar e personalizar estilos e salvá-los em templates.
+
+## Normas e referências [PROPOSTO; conteúdo VERIFICAR]
+
+Objetivo: **lembrar e orientar**, nunca "aprovar". Sem IA, sem texto de normas reproduzido.
+
+### Pacote de regras (`RulePack`)
+
+Dados por jurisdição, versionados e entregues como conteúdo atualizável. Cada entrada:
+
+```jsonc
+{
+  "id": "br.accessibility.ramp.max-slope",
+  "subject": ["Ramp"],               // tipo de elemento ou ambiente
+  "title": "Inclinação máxima de rampa",
+  "value": { "type": "percent", "max": 8.33 },   // exemplo ilustrativo, VERIFICAR na fonte
+  "condition": "…",                  // quando se aplica
+  "reference": { "standard": "NBR 9050", "section": "…", "edition": "…" },
+  "note": "Resumo em palavras próprias",
+  "researchHint": "Conferir exigências do município e do corpo de bombeiros",
+  "lastReviewed": "AAAA-MM-DD"
+}
+```
+
+### Comportamento na interface
+
+- Selecionar um ambiente (ex.: banheiro), rampa, escada ou porta mostra a **ficha contextual**: requisitos típicos, referência (norma e seção) e o que conferir.
+- Verificações simples e **avisos suaves** (ex.: espelho e piso de escada fora de faixa usual), nunca bloqueio.
+- Aviso permanente: o software apoia e não substitui o responsável técnico nem a aprovação do órgão competente.
+
+### "O que falta pesquisar" por projeto
+
+Lista gerada pelo tipo de projeto: plano diretor/zoneamento e código de obras do município, corpo de bombeiros, vigilância sanitária (comerciais), concessionárias, regras de condomínio, registro de responsabilidade técnica (RRT/ART). Cada item aponta onde buscar. [VERIFICAR itens por tipologia]
+
+### Ficha do terreno (manual)
+
+O usuário informa área do lote, zona, taxa de ocupação (TO), coeficiente de aproveitamento (CA), taxa de permeabilidade (TP), recuos e gabarito. O app calcula os valores do projeto e compara. **Quais áreas contam para CA/TO varia por município**: o usuário marca o que é computável (padrão sugerido simples). Resolve o problema dos 5.570 municípios sem base de dados municipal.
+
+### Fontes e direitos autorais
+
+- Normas ABNT são vendidas e protegidas: guardamos **valores, referência (norma/seção/edição) e resumos próprios**, não o texto.
+- Legislação federal e muitas leis/decretos são públicos: link para a fonte oficial.
+- Montagem do conteúdo: pesquisa manual e curada, com data de revisão, feita como parte do trabalho de conteúdo (não é código). Lista inicial de normas a pesquisar [VERIFICAR]: acessibilidade (NBR 9050), desempenho de edificações (NBR 15575), saídas de emergência (NBR 9077), representação de projetos (NBR 6492), elaboração de projetos de edificações (NBR 13532).
+
+## Marcenaria paramétrica (V1) [PROPOSTO]
+
+Versão simples, conforme definido: o usuário informa dimensões gerais, quantidade de módulos/vãos, portas (abrir/correr), prateleiras, gavetas, rodapé, espessura de chapa; o app gera:
+
+- 3D (cada chapa como sólido), planta e elevação 2D, vistas de detalhe e isométrico padrão.
+- Lista de peças (cortes), que alimenta quantitativos.
+- O usuário pode **editar sobrescrevendo parâmetros** de módulos e peças.
+
+Base técnica: o **motor de componentes paramétricos** do MVP (também usado por portas, janelas e escadas): definição JSON de parâmetros + expressões seguras + gerador de geometria em TypeScript. Marcenaria V1 é um conjunto de definições sobre esse motor. Marcenaria avançada (ferragens, plano de corte, exportação para fábrica) fica na V2.
+
+## Quantitativos [DECIDIDO]
+
+- Tabelas filtradas por categoria, tipo, nível e fase; agrupamento; colunas vindas de parâmetros e campos calculados (área, volume, comprimento, contagem); totais.
+- Áreas líquidas (ex.: parede menos aberturas), áreas de ambientes, acabamentos por ambiente.
+- Coluna de **preço unitário preenchida pelo usuário**, total calculado; exportar CSV/XLSX.
+- Bases de preço (ex.: SINAPI) só na V2, após verificar termos de uso e formato.
+
+## Biblioteca de componentes [PROPOSTO]
+
+- **MVP**: biblioteca base pequena e curada: esquadrias paramétricas, louças e metais, mobília básica, texturas de acabamentos. A maior parte é **paramétrica própria** (sem direitos de terceiros).
+- Ativos prontos só com licença clara (domínio público/CC0 ou autoria própria). Cada ativo registra sua licença no manifesto do pacote. Fontes candidatas de conteúdo aberto: Poly Haven, ambientCG (texturas) [VERIFICAR termos].
+- **V1**: pacotes de conteúdo entregues pelo servidor; catálogos de fornecedores nacionais somente com acordo formal.
+- Usuário pode criar e salvar seus próprios componentes e importar glTF/OBJ/SKP.
