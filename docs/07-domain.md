@@ -8,6 +8,10 @@
 
 **Pranchas**: carimbo com variáveis (projeto, cliente, data, escala, revisão), viewports com escala por vista, múltiplas folhas, formatos A0 a A4 e personalizados. Exportação em PDF vetorial. Padrões de apresentação de desenho (formatos de folha, escalas, representação) seguem normas ABNT relacionadas [VERIFICAR quais e quais edições antes de embutir valores].
 
+**Carimbo** (ADR-030): toda prancha nasce com um carimbo pré-configurado; o usuário o edita clicando nele (campos, divisões desenhadas, logo). Detalhes de interação em [08](08-ux-ui.md) seção 2.2.
+
+**Cotas de nível** (ADR-030): ficam no mesmo botão das demais cotas. [VERIFICAR] representação em planta e em corte/elevação segundo a norma de representação, sem reproduzir texto de norma.
+
 **Tabelas (schedules)**: ambientes e áreas, esquadrias, acabamentos, quantitativos; ver abaixo.
 
 **Escala de anotação**: textos, cotas e símbolos têm tamanho definido em **milímetros de papel** (ex.: texto de 2,5 mm), não em milímetros do modelo; o app multiplica pela escala da vista, de modo que o texto sai com o mesmo tamanho em 1:50 e 1:100. Vale para tela e PDF.
@@ -31,6 +35,21 @@ Predefinições:
 | Conceitual (traço à mão) | V2 | Linhas com variação |
 
 O usuário pode duplicar e personalizar estilos e salvá-los em templates.
+
+### Referências de estilo do autor (Fase 4.0) [PROPOSTO]
+
+Seis referências de documentação viram **modelos de estilo** a perseguir. O que cada uma exige do produto:
+
+| Referência | Traços do estilo | O que exige |
+|---|---|---|
+| Planta técnica com tinta cobre | Paredes pretas, fundo quente com textura de piso (espinha de peixe), anotações e linhas de chamada em cobre, caixas de medidas | Hachuras/texturas por material, cor de anotação por estilo, chamadas (leaders) com ponto, rótulos em caixa |
+| Planta térrea com legenda numerada | Paredes pretas grossas, mobília em traço fino, ambientes numerados, legenda bilíngue, escala gráfica, norte, marcadores de corte, piscina em azul | **Legenda numerada de ambientes gerada do modelo**, escala gráfica, destaque de cor por ambiente |
+| Prancha executiva de marcenaria | Vistas internas cotadas em cadeias, chamadas em vermelho escuro, detalhes em círculo (lupas), isométrica, carimbo completo | Cotas em cadeia, chamadas com texto longo, bolhas de detalhe com escala própria, vista isométrica na prancha (V1 com marcenaria) |
+| Diagrama de volumes | Lajes brancas em fundo preto, terreno em verde, contorno fino | Estilo de massa conceitual com fundo e cor por categoria |
+| Planta de apresentação em negativo | Fundo cinza-azulado, traços brancos finos, hachuras em tons | Estilo com fundo escuro e linhas claras |
+| Axonométrica explodida por pavimentos | Pavimentos separados verticalmente, legenda por nível | **Vista axonométrica explodida** (candidata V1) |
+
+Consequências: o motor de estilos precisa cobrir **fundo, cor por categoria, texturas de piso, cor e fonte de anotação, estilo de chamada, e legendas automáticas** desde o início, e não só espessura de linha.
 
 ## Normas e referências [PROPOSTO; conteúdo VERIFICAR]
 

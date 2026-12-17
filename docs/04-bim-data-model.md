@@ -37,6 +37,14 @@ Princípios:
 8. **Estilos gráficos** (espessura de linha por categoria, corte vs projeção, cores, hachuras por material, preenchimento de ambiente, fundo) são objetos do projeto aplicados a vistas. Plantas inteligentes = vistas + estilos; ver [07](07-domain.md).
 9. **Cada tipo de elemento é uma definição registrada** (schema, parâmetros, geometria 3D, representação 2D, campos de propriedades e tabelas), conforme [03](03-architecture.md). Adicionar um tipo novo não exige alterar o núcleo.
 
+## Vistas, camadas e pranchas: o que o modelo guarda (ADR-030) [PROPOSTO]
+
+- **Vista**: estilo gráfico, visibilidade por categoria, elementos ocultos nela, fase, modelo de vista aplicado, escala e nível de detalhe. Na vista 3D, também câmera (posição e projeção) e data/hora do sol.
+- **Foto da vista 3D**: um comando que cria uma nova vista copiando esses valores; a partir daí as duas são independentes (desfazer remove a cópia).
+- **Projeto**: norte (e, quando definidos, latitude e longitude).
+- **Carimbo**: objeto editável (células e divisões, campos com variáveis, logo embutido no arquivo do projeto), com um padrão pré-configurado aplicado a cada prancha nova.
+- **Revisões**: pertencem ao projeto, não só às pranchas. [ABERTO] relação com as versões nomeadas abaixo.
+
 ## Comandos, desfazer e versões [DECIDIDO a abordagem]
 
 ```ts

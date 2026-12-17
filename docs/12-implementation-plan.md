@@ -58,7 +58,9 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M1.2 Motor de snaps/inferências + entrada numérica direta + barra de comandos
 - [ ] M1.3 Modificar: mover, copiar, girar, espelhar, escalar, deslocar (offset), aparar, estender, matriz
 - [ ] M1.4 Camadas, grupos, blocos, seleção avançada
+  - Camadas ficam numa aba do Navegador, não na faixa ([08](08-ux-ui.md) 2.2)
 - [ ] M1.5 Cotas, textos e hachuras básicos
+  - Um botão por família (Linha, Formas, Hachura, Cota, Chamada), com opções ao expandir
 - [ ] M1.6 Importar e exportar DXF (**começa por mini-spike**: escolher biblioteca, ler 10 arquivos reais do AutoCAD, gravar arquivo que abre sem aviso; resultado em ADR)
 - [ ] M1.7 Imagem como base com calibração de escala
 - [ ] M1.8 Exportar PDF da vista (ainda sem pranchas)
@@ -73,6 +75,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M2.5 Ambientes (detecção, área, nome)
 - [ ] M2.6 Escadas, rampas e cobertura simples
 - [ ] M2.7 Vista 3D (orbitar, estilos visuais, materiais, cenas)
+  - Barra mínima, cubo de vistas, projeção e estilo, sol editável na cena, foto que duplica a vista ([08](08-ux-ui.md) 2.2). [ABERTO] faixa do estudo solar: não está no roadmap; confirmar antes do M2.7
 - [ ] M2.8 Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
 - [ ] M2.9 Fases (existente/demolir/novo)
 - [ ] M2.10 Biblioteca base v0 (esquadrias, louças, mobília mínima)
@@ -81,31 +84,40 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 ### M3 - Documentação
 - [ ] M3.1 Vistas derivadas: planta, forro, corte, elevação
 - [ ] M3.2 Estilos gráficos (técnico, executivo) e visibilidade por categoria
+  - Estilo, visibilidade, fase, modelo de vista, escala e nível de detalhe são editados nas propriedades da vista
 - [ ] M3.3 Plantas de demolição e construção (filtros de fase)
 - [ ] M3.4 Anotações associativas: cotas, etiquetas, símbolos, marcadores de corte/elevação
 - [ ] M3.5 Pranchas, carimbo com variáveis, viewports com escala
+  - Carimbo pré-configurado; editar clicando na prancha ou no carimbo. Sem grade de prancha. [ABERTO] desenhar divisões e logo aqui ou no M5.6
 - [ ] M3.6 PDF vetorial de pranchas
 - [ ] M3.7 Tabelas e quantitativos + exportação CSV/XLSX
 - **Aceite**: gerar um conjunto de pranchas PDF de um projeto real.
 
-### M4 - MVP completo
-- [ ] M4.1 Fichas contextuais de normas + "o que pesquisar" + ficha do terreno
-- [ ] M4.2 Biblioteca base v1
-- [ ] M4.3 Polimento de UX, atalhos, onboarding, templates iniciais
-- [ ] M4.4 Desempenho (metas do [05](05-geometry-and-rendering.md)) e estabilidade
-- [ ] M4.5 "Salvar cópia limpa", metadados de exportação (SEC-05/06)
-- [ ] M4.6 Auditoria de i18n (nenhum texto fixo) e de acessibilidade
-- [ ] M4.7 Instalador de teste (não assinado) e **beta fechado** com arquitetos reais
-- **Aceite**: um testador externo conclui um projeto sem ajuda.
+### M4 - MVP completo (reescopo ADR-029: marcenaria e templates são o núcleo)
+- [ ] M4.1 **Marcenaria paramétrica, base**: definição de módulo (caixa, divisórias, prateleiras, portas, gavetas) com parâmetros; o usuário edita valores e o 3D e a vista 2D regeneram (usa o motor de componentes do M2.3). **Começa por mini-spike**: 1 módulo com 5 parâmetros gerando 3D + planta + elevação coerentes; resultado em ADR
+- [ ] M4.2 **Marcenaria modular**: composição de módulos (armário = módulos lado a lado/empilhados), regras de encaixe e ajuste de largura, materiais e espessuras
+- [ ] M4.3 **Detalhamento automático de marcenaria**: vistas internas cotadas em cadeia, chamadas, bolhas de detalhe, isométrica, a partir do módulo
+- [ ] M4.4 **Templates de vista e de prancha**: filtros de visibilidade, estilo, escala, carimbo com variáveis; template de prancha de marcenaria (ver [07](07-domain.md))
+- [ ] M4.5 Biblioteca base v1 (mobiliário e materiais; módulos de marcenaria prontos)
+- [ ] M4.6 Polimento de UX, atalhos, onboarding, templates iniciais de projeto
+- [ ] M4.7 Desempenho (metas do [05](05-geometry-and-rendering.md)) e estabilidade
+- [ ] M4.8 "Salvar cópia limpa", metadados de exportação (SEC-05/06)
+- [ ] M4.9 Auditoria de i18n (nenhum texto fixo) e de acessibilidade
+- [ ] M4.10 Instalador de teste (não assinado) e **beta fechado** com arquitetos e marceneiros reais
+- **Aceite**: um testador externo conclui um projeto sem ajuda, incluindo um móvel parametrizado que gera 3D e prancha de marcenaria.
 
-### M5 - V1
-- [ ] M5.1 Marcenaria paramétrica simples
-- [ ] M5.2 Importar/exportar SketchUp (SDK em processo auxiliar)
-- [ ] M5.3 Estilos humanizado e apresentação
-- [ ] M5.4 PDF como base; editor de carimbo; revisões de prancha
-- [ ] M5.5 Verificação de inconsistências; relatórios de projeto
-- [ ] M5.6 Idiomas adicionais (EN, ES)
-- [ ] M5.7 Pacotes de conteúdo atualizáveis (com manifesto assinado)
+Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do terreno (V2/V1).
+
+### M5 - V1 (completar os ícones que faltam)
+- [ ] M5.1 Terreno: limite do lote, ficha do terreno e superfície topográfica por curvas de nível (ADR-028; escolher biblioteca de triangulação e checar licença)
+- [ ] M5.2 Ferramentas que ficaram fora do MVP: Vão, Eixo, Rampa, Escadas L/U, Componente personalizado, Fase/demolição, Região, Cota de nível
+- [ ] M5.3 Tabelas e quantitativos + exportação CSV/XLSX
+- [ ] M5.4 Importar/exportar SketchUp (SDK em processo auxiliar)
+- [ ] M5.5 Estilos humanizado e apresentação
+- [ ] M5.6 PDF como base; editor de carimbo avançado; revisões de prancha
+- [ ] M5.7 Verificação de inconsistências; relatórios de projeto
+- [ ] M5.8 Idiomas adicionais (EN, ES)
+- [ ] M5.9 Pacotes de conteúdo atualizáveis (com manifesto assinado)
 - **Aceite**: versão candidata a lançamento.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
@@ -117,6 +129,11 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M6.6 Revisão de segurança, teste de invasão, plano de incidentes ([11](11-security-and-privacy.md) seções E e F)
 - [ ] M6.7 Suporte, documentação de usuário, canal de feedback
 - **Aceite**: pessoa fora do círculo assina, instala, usa e cobra funciona ponta a ponta.
+
+### V2 - IA com normas (depois do lançamento; detalhar só então)
+- Fichas contextuais de normas (base curada) + "o que pesquisar", como base da IA.
+- IA de consulta e análise de normas, opcional. **Antes de qualquer código**: ADR de privacidade (o que sai da máquina, consentimento explícito, BYOK ou serviço próprio, redação), e atualização de CLAUDE.md regra 10 e [11](11-security-and-privacy.md).
+- Demais itens V2 do [02](02-features-roadmap.md).
 
 ## Medição de velocidade [DECIDIDO]
 
