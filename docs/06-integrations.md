@@ -25,12 +25,31 @@ Biblioteca JS de DXF: avaliar 2 ou 3 candidatas (leitura e escrita) no spike S4 
 
 Formato fechado. Leitura exige ODA (licença comercial paga) ou LibreDWG (GPL, não usar integrado). Caminho do usuário: "Salvar como DXF" no AutoCAD (gratuito e confiável). Reavaliar se muitos usuários pedirem; opções: licença ODA ou conversor externo, após ler os termos de redistribuição. [VERIFICAR]
 
-## SketchUp (V1) [PROPOSTO]
+## Menus únicos de Importar e Exportar [DECIDIDO, ADR-036]
+
+- Um botão **Importar** e um **Exportar**, cada um com a lista de formatos e, abaixo, as opções do formato escolhido.
+- A lista mostra **só os formatos que funcionam** na versão instalada; nada de "em breve".
+- Cada formato é um importador/exportador **registrado** (como ferramentas e elementos), sem `switch` central.
+- Arrastar um arquivo para a janela abre a importação do formato dele.
+- MVP:
+  - **Exportar:** PDF, DXF, PNG, JPEG, glTF/OBJ.
+  - **Importar:** DXF, imagem (PNG, JPEG), glTF/OBJ e SKP se o teste passar.
+- DWG e IFC não aparecem até existirem.
+
+## SketchUp: importação no MVP se o teste passar [DECIDIDO, ADR-036; exportação na V1]
+
+- **Teste (spike S6 reduzido, até meio dia):**
+  - O SDK lê um .skp real do 3D Warehouse dentro de um processo auxiliar e devolve malha, materiais, texturas e unidade.
+  - O processo é chamado pelo Node via FFI (koffi, MIT), sem compilar C++. Se FFI não servir, a alternativa é um executável pequeno em C.
+  - O autor baixa o SDK e aceita os termos com a própria conta Trimble. Claude não baixa.
+  - Os termos de redistribuição são lidos antes. Se não permitirem embutir a DLL no instalador, o teste para e o MVP fica com glTF/OBJ. [VERIFICAR]
+- Não há biblioteca aberta que leia SKP de forma confiável: o formato é fechado. O SDK é o caminho.
+- Prioridade baixa: o teste não bloqueia as frentes do caminho crítico e roda numa rodada livre.
 
 - **SDK oficial da Trimble**: biblioteca nativa em C, gratuita, Windows e macOS. Termos de uso e redistribuição a verificar antes de começar. [VERIFICAR]
 - Rodará em um **processo auxiliar** (executável pequeno) chamado pelo app: isola falhas e licença.
 - **Importar SKP -> componente**: grupos/componentes, malhas, materiais e texturas, unidade de origem. Vira `ComponentInstance` ou `GenericSolid`, **não** vira paredes inteligentes. Aproveitável como mobília e objetos.
-- **Exportar para SKP**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável.
+- **Exportar para SKP (V1)**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável.
 - Compatibilidade de versões do SKP: o SDK lê formatos recentes e permite escolher a versão de saída. [VERIFICAR]
 - Rota alternativa no MVP: importar glTF/OBJ e exportar glTF/OBJ para uso no SketchUp. Confirmar quais formatos cada versão do SketchUp lê/escreve. [VERIFICAR]
 - Aviso de conteúdo: modelos do 3D Warehouse têm termos próprios; não distribuímos nem incluímos esse conteúdo na biblioteca.
@@ -44,6 +63,20 @@ Formato fechado. Leitura exige ODA (licença comercial paga) ou LibreDWG (GPL, n
 ## glTF / OBJ (MVP)
 
 Importar para a biblioteca de componentes (com escala/unidade e materiais). Exportar a cena 3D.
+
+## Objetos 3D importados em planta, corte e elevação [DECIDIDO, ADR-036]
+
+Vale para SKP, glTF e OBJ.
+- **Na importação:**
+  - limites de tamanho e de número de triângulos;
+  - simplificação automática da malha (decimação) para o 3D ficar leve;
+  - conferência de escala e unidade.
+- **Representação 2D (propriedade "Representação em planta"):**
+  - **Contorno automático (padrão):** silhueta externa da projeção de cima, simplificada. É calculada uma vez num worker e guardada. Corte e elevação usam a projeção naquela direção.
+  - **Retângulo envolvente:** usado automaticamente se o contorno falhar ou o objeto passar do limite.
+  - **Símbolo 2D próprio** (bloco DXF ou desenho livre): V1.
+- **Parâmetros:** o objeto importado é geometria fixa. Edita-se posição, rotação, escala (uniforme ou por eixo), material por grupo e "mostrar em". Parametrização de verdade fica nos elementos nativos (marcenaria, esquadrias).
+
 
 ## IFC [DECIDIDO: não planejado]
 

@@ -27,7 +27,7 @@ Project
 
 Princípios:
 
-1. **Tipo vs instância** (como no Revit): editar o tipo "Porta 80x210" altera todas as instâncias; instâncias podem sobrescrever parâmetros pontuais.
+1. **Tipo vs instância** (como no Revit): editar o tipo "Porta 80x210" altera todas as instâncias; instâncias podem sobrescrever parâmetros pontuais. **Composição própria [PROPOSTO, ADR-035]**: a instância pode guardar uma cópia editada da composição do tipo (camadas da parede; folhas, aberturas e perfis da esquadria). Ela guarda a referência ao tipo de origem. "Salvar como tipo" promove a cópia a tipo novo; "Voltar ao tipo" apaga a cópia. Tudo isso por `Command` invertível. Quantitativos leem a composição efetiva (própria ou do tipo).
 2. **A definição do elemento é paramétrica, não malha.** Parede = eixo (reta/arco) + tipo (camadas, espessura) + altura/nível base + fase. Porta = parede hospedeira + posição + tipo. A malha 3D e o contorno 2D são **derivados**.
 3. **Exceção**: `GenericSolid` (modelagem livre) guarda a malha editável (estrutura half-edge) como definição, pois é a própria definição.
 4. **Parâmetros tipados com unidade** (comprimento, ângulo, texto, inteiro, material, sim/não), com valor padrão e restrições.
@@ -64,7 +64,7 @@ interface Command {
 
 Referência: **Revit (.rvt) e Archicad (.pln) usam um único arquivo de projeto em formato binário próprio**, com cópia de trabalho, backups automáticos e recuperação. Copiamos esse modelo mental (o que o arquiteto já conhece), com tecnologia aberta e simples.
 
-**Decisão: um único arquivo `.arch` que é um banco SQLite.** (Extensão provisória; nome final [ABERTO].)
+**Decisão: um único arquivo `.grafita` que é um banco SQLite.** (Extensão `.grafita`, ligada ao nome do produto, ADR-032.)
 
 Por que SQLite (e não ZIP+JSON):
 - **Um arquivo só**, portátil, igual à experiência do Revit/Archicad.
@@ -89,7 +89,7 @@ Dados dos elementos ficam em JSON validado por Zod dentro de colunas; índices p
 
 1. **Abrir**: cria uma **cópia de trabalho** em pasta do app (apagada ao fechar, SEC-08). Todas as edições gravam nela, em transações.
 2. **Falha ou queda de energia**: na próxima abertura o app oferece **recuperar** a cópia de trabalho. Autosave é "de graça".
-3. **Salvar**: copia a cópia de trabalho para o arquivo do projeto de forma **atômica** (escreve em temporário e renomeia) e mantém **backups rotativos** (ex.: `projeto.arch.bak1..3`).
+3. **Salvar**: copia a cópia de trabalho para o arquivo do projeto de forma **atômica** (escreve em temporário e renomeia) e mantém **backups rotativos** (ex.: `projeto.grafita.bak1..3`).
 4. **Fechar sem salvar**: descarta a cópia de trabalho, como no Revit.
 5. **Salvar cópia limpa**: exporta sem histórico de versões, miniatura e metadados (ver [11](11-security-and-privacy.md), SEC-05).
 

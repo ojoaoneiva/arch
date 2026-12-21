@@ -32,7 +32,7 @@ Testes descartáveis (código jogado fora ou isolado em `spikes/`, fora do produ
 | **S3** Push/pull | Estrutura half-edge simples permite empurrar/puxar faces planas com mesclagem de coplanares? | Operações básicas estáveis em 20 casos de teste | 1 a 2 semanas |
 | **S4** DXF | Qual biblioteca lê e escreve DXF com arquivos reais? Ida e volta com AutoCAD abre sem erro? | 10 arquivos reais abrem; exportação abre sem alertas no AutoCAD | 1 semana |
 | **S5** Casca desktop comercial (adiado para o M6) | Electron empacotado, assinado, atualizando, com ativação de licença e janela offline. A casca básica e segura entra no M0-B6 | Instalador assina e atualiza; licença bloqueia/libera corretamente | 1 semana |
-| **S6** SKP | O SDK roda como processo auxiliar e lê/grava componentes e materiais? Termos permitem? | Importa e exporta um modelo de teste; termos de uso confirmados | 1 semana (V1) |
+| **S6** SKP | O SDK roda como processo auxiliar e lê/grava componentes e materiais? Termos permitem? | Importa um modelo real do 3D Warehouse (malha, materiais, unidade); termos de redistribuição confirmados. Exportação fica para a V1 | Até meio dia, prioridade baixa (ADR-036) |
 
 **Decisão do autor:** antes do produto rodam só **S2 e S1** (`M0-A1`, `M0-A2`). **S3 (push/pull)** vira mini-spike no início do `M2.8` e **S4 (DXF)** no início do `M1.6`. S6 na V1; S5 no M6.
 

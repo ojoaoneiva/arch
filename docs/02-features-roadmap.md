@@ -6,7 +6,7 @@ Complexidade: B baixa, M média, A alta. Risco: onde pode dar errado. "Dep." é 
 
 - **MVP** (reescopo, [ADR-029](decisions.md)): **software funcionando** com **desenho 2D e 3D paramétrico**, **marcenaria paramétrica e modular** (o usuário define valores e o app gera detalhamentos 2D e 3D) e **templates de vista e prancha** (filtros, estilos, carimbo). Esse é o núcleo do produto. Foco nas ferramentas essenciais de cada aba:
   - Arquitetura: Selecionar, Parede, Porta, Janela, Piso, Forro, Telhado, Estrutura, Ambiente, Nível, Materiais, Mobiliário, Marcenaria, Modificar.
-  - Desenho: Texto, Cota, Símbolos, Corte, Elevação, Ambientação, Chamada, Camadas, Hachura, Modificar.
+  - Desenho: Texto, Cota, Símbolos, Corte, Elevação, Figuras (antes "Ambientação"), Chamada, Camadas, Hachura, Modificar.
   - Vistas: Estilo, Visibilidade, Prancha, Carimbo, Escala, Detalhe, PDF, Impressão, Medir.
 - **V1**: completar com os ícones que faltam (ver "Fora do MVP" abaixo) e **comercialização** (conta, licença, pagamento: M6). Lançamento comercial = V1.
 - **V2**: **IA com normas** (consulta e análise assistidas), mais o que já estava na V2. Exige ADR própria de privacidade (envio de dados à rede só com consentimento explícito).
@@ -87,7 +87,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 
 | Funcionalidade | Faixa | Compl. | Dep. | Risco |
 |---|---|---|---|---|
-| Planta baixa, planta de forro | MVP | M | Vistas | - |
+| Planta baixa, planta de forro (tipo de planta escolhido nas propriedades da vista) | MVP | M | Vistas | - |
 | Cortes e elevações derivados do modelo | MVP | A | Manifold slice/project | **Alto**: linhas ocultas |
 | Fases: existente / demolir / novo e vistas de demolição/construção | MVP | M | Modelo | - |
 | Pranchas: carimbo, viewports com escala, múltiplas folhas | MVP | M | PDF | - |
@@ -102,7 +102,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | Revisões e histórico de prancha | V1 | B | | - |
 | Quadros de áreas, esquadrias, acabamentos | MVP | M | Schedules | - |
 
-> Revisão do design (ADR-030): revisões valem para o projeto inteiro (ícone ao lado de Salvar), não só para pranchas; a grade de prancha foi removida. **[ABERTO, o autor confirma]** faixa de: estudo solar na vista 3D, foto que duplica a vista 3D, desenho de divisões e logo no carimbo.
+> Revisão do design (ADR-030): revisões valem para o projeto inteiro (ícone ao lado de Salvar), não só para pranchas; a grade de prancha foi removida. Faixas (ADR-032): estudo solar na vista 3D e foto que duplica a vista no MVP; carimbo padrão com logo no MVP; desenhar divisões do carimbo na V1.
 
 ### Biblioteca e marcenaria
 
@@ -122,7 +122,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | PDF export | MVP | M | | |
 | Imagens import (base) e export (PNG de vistas) | MVP | B | | |
 | glTF/OBJ import para biblioteca | MVP | B | Three.js loaders | - |
-| SketchUp (SKP) import/export | V1 | A | SDK Trimble | Licença, SDK nativo |
+| SketchUp (SKP) import/export | Importação no MVP se o teste passar (ADR-036); exportação V1 | A | SDK Trimble | Licença, SDK nativo |
 | DWG direto | Futuro | A | ODA (comercial) | Licença |
 | IFC | Futuro | A | web-ifc | Baixa demanda do público |
 

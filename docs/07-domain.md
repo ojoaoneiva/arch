@@ -18,7 +18,7 @@
 
 **Fontes**: usar fontes de licença livre (ex.: família OFL) embutidas no app e no PDF, para o texto sair igual em qualquer máquina. As fontes SHX do AutoCAD são proprietárias: na importação de DXF são substituídas por uma fonte equivalente e o relatório de importação avisa.
 
-**Templates de projeto**: arquivos `.arch` marcados como modelo, contendo níveis, tipos de parede/porta, estilos gráficos, carimbos, camadas e fases padrão (Interiores, Reforma, Residencial, Comercial). O usuário cria os próprios. É o que torna o início rápido ("sem setup").
+**Templates de projeto**: arquivos `.grafita` marcados como modelo, contendo níveis, tipos de parede/porta, estilos gráficos, carimbos, camadas e fases padrão (Interiores, Reforma, Residencial, Comercial). O usuário cria os próprios. É o que torna o início rápido ("sem setup").
 
 ### Estilos gráficos / plantas inteligentes [PROPOSTO]
 

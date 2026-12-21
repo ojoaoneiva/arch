@@ -11,7 +11,7 @@ Este documento é o **briefing para a Fase 4** (design no Claude Design). Tudo a
 5. **Inferências visíveis e confiáveis** (indicadores de snap claros).
 6. **Tudo sincronizado**: editar na planta atualiza 3D, cortes e pranchas, sem botão de atualizar.
 7. **Divulgação progressiva**: propriedades mostram o essencial; avançado recolhido.
-8. **Atalhos e barra de comandos** com aliases familiares ao AutoCAD (`L`, `M`, `CO`...) e do SketchUp. [VERIFICAR conjunto]
+8. **Atalhos e barra de comandos** no padrão do Revit e do AutoCAD; tabela na seção 2.2, "Atalhos de teclado".
 9. **Feedback < 100 ms** nas edições; operações longas com progresso e cancelamento.
 10. **Erro nunca destrói trabalho**: desfazer ilimitado, autosave, recuperação.
 11. **Menos telas, mais contexto**: o que importa aparece perto do cursor ou do objeto selecionado.
@@ -89,35 +89,152 @@ Esta seção registra **onde cada coisa é editada e o que acontece ao clicar**,
 - Toda prancha já nasce com **carimbo pré-configurado**. [DECIDIDO]
 - **Clicar na prancha**: editar nas Propriedades o que for dela (formato, escala etc.). [DECIDIDO]
 - **Clicar no carimbo**: editar o carimbo nas Propriedades: campos, **desenhar as divisões**, adicionar **logo** e demais ajustes. Não há botão de carimbo na faixa. [DECIDIDO]
-- Na faixa ficam só **Nova prancha** e **Inserir vista**; escala do viewport vai para as propriedades. [PROPOSTO]
+- Na faixa fica só **Prancha**; **Inserir vista na prancha** está dentro do botão **Vista**; escala do viewport vai para as propriedades. [DECIDIDO 2026-12-17]
+- **Versão web (exploração, prancha A6 web)**: PDF sai da faixa e vira o botão "Exportar PDF" nas propriedades da vista; Medir vai para a coluna de Modificar. No desktop continuam na faixa. [PROPOSTO]
+- **Versão web, faixa flutuante**: quatro opções no canvas: A (abas atuais), B (Arquitetura e Vistas empilhadas, sem abas), C (abas discretas), D (as duas numa linha só, compacta: ícones de 18 px e texto de 8,5 px, cerca de 1.050 px de largura). [ABERTO: escolher]
 - **Grade/alinhamento de prancha**: removida. [DECIDIDO] A grade de desenho da área de trabalho (barra de status) não mudou.
-- A implementar depois (o protótipo mostra só os botões): desenhar, apagar, dividir e unir células do carimbo; importar logo (arquivo externo, seguir [11](11-security-and-privacy.md)); salvar carimbo como padrão. [PROPOSTO] Faixa do editor avançado: [ABERTO], hoje V1 no [02](02-features-roadmap.md).
+- **MVP (M3.5):** carimbo padrão abaixo, com campos editáveis e logo importável. **V1 (M5.6):** desenhar, apagar, dividir e unir células do carimbo; salvar carimbo como padrão do escritório. [DECIDIDO]
+
+#### Carimbo padrão [DECIDIDO, baseado na prancha de referência do design; medidas PROPOSTO]
+
+| Item | Definição |
+|---|---|
+| Posição | Canto inferior direito, encostado na margem, cerca de 30% da largura da folha e 14% da altura |
+| Linha de aviso | Acima do carimbo, texto livre de uma linha em vermelho escuro (ex.: observação geral da obra); vazia por padrão |
+| Coluna de campos (esquerda) | Etapa · Projeto · Desenho · Responsável técnico e registro profissional (CAU/CREA) · Projetista · Cliente · Data · Revisão · Endereço. Rótulo pequeno à esquerda, valor maior ao lado |
+| Coluna direita | Logo (alto) · Prancha (número grande) · Escala |
+| Preenchimento automático | Desenho = nome da prancha; Prancha = número; Escala = escala das vistas ou "Como indicado" quando há várias; Data = data de emissão; Revisão = última revisão emitida; Projeto, Cliente, Endereço, Responsável e Etapa = configurações do projeto |
+| Logo | Configuração do projeto (ou do escritório). MVP aceita **PNG e JPEG** apenas, decodificados de forma isolada e com limite de tamanho ([11](11-security-and-privacy.md)); SVG fica fora por ser vetor de ataque. Sem logo, a célula fica vazia |
+| Moldura | Margem com linha de borda e marcas de centro/dobra na borda externa |
+| Título de vista | Círculo com o número, nome em vermelho escuro sublinhado e escala abaixo, como na referência |
+
+Dados pessoais (nomes, registro profissional) nunca vêm preenchidos; são do usuário.
 
 ### Revisões [DECIDIDO]
 
-Ícone **ao lado de Salvar**, na barra de título, fora das abas: vale para o projeto inteiro (arquitetura e pranchas). O carimbo mantém o campo "Revisão". [ABERTO] o que o ícone abre e a relação com as versões nomeadas ([04](04-bim-data-model.md)).
+Ícone **ao lado de Salvar**, na barra de título, fora das abas: vale para o projeto inteiro (arquitetura e pranchas).
+
+- **MVP (o mais simples):** só **versões nomeadas** (M1.9), que são "fotos" do projeto que podem ser restauradas. No carimbo, o campo "Revisão" é texto livre. O ícone abre o histórico de versões.
+- **V1:** revisões formais (R00, R01... com data e descrição), ligadas às versões. Emitir uma revisão cria uma versão nomeada automaticamente.
+
+### Barra de título própria [DECIDIDO]
+
+A janela não usa a barra padrão do Windows. A barra do app reúne logo, abas, Salvar, Voltar, Avançar e Revisões numa linha só; os botões de minimizar, maximizar e fechar continuam nativos do Windows (sobrepostos à barra). Afeta o M0-B6.
 
 ### Aba única "Vistas" [DECIDIDO]
 
-As abas **Desenho** e **Vistas** são uma só, chamada **Vistas**. Ordem dos ícones: **desenho** (e anotação), depois **vista** (vistas, pranchas, saída, tabelas, medir), depois **Modificar**.
+As abas **Desenho** e **Vistas** são uma só, chamada **Vistas**. Ordem dos ícones: **desenho** (e anotação), depois **vista** (vistas, pranchas, saída, tabelas, medir), depois **Modificar**. Seções [DECIDIDO 2026-12-17]: **Linha, Formas** | **Cota, Texto, Símbolos, Figuras** | **Corte, Elevação, Prancha, Vista, Tabelas** (depois PDF e Medir no desktop).
 
 ### Vistas: agrupamentos dos ícones de desenho [DECIDIDO]
 
 | Botão | Opções ao expandir |
 |---|---|
-| **Linha** (ícone de linha) | Linha, polilinha, arco; spline e linha de detalhe [PROPOSTO] |
-| **Formas** (nome sugerido pelo autor) | Retângulo, círculo; polígono e elipse [PROPOSTO] |
-| **Hachura** | Hachura, região |
+| **Linha** (ícone de linha) | Linha, polilinha, arco, **desenho livre** [DECIDIDO]; spline e linha de detalhe [PROPOSTO] |
+| **Formas** (nome sugerido pelo autor) | Retângulo, círculo, hachura, região; polígono e elipse [PROPOSTO]. [DECIDIDO 2026-12-17: Hachura entra em Formas] |
+| ~~Bloco~~ | Sai da faixa [DECIDIDO 2026-12-17]. Criar bloco pelo menu de contexto da seleção; inserir bloco por Componente (biblioteca) [PROPOSTO] |
 | **Cota** (um só ícone) | Todas as cotas e cotas de nível: linear, alinhada, angular, raio/diâmetro, nível |
-| **Chamada** | Chamada, etiquetas (ambiente, esquadria/elemento) |
+| **Texto** | Texto, chamada, etiquetas (ambiente, esquadria/elemento) [DECIDIDO 2026-12-17: Chamada entra em Texto] |
 
-- **Cota de nível**: aparece dentro de Cota. A divisão em "em planta" e "em corte/elevação" é [PROPOSTO]. Editar uma cota: selecioná-la e usar as Propriedades [PROPOSTO]; que parâmetros são editáveis: [ABERTO].
+- **Cota de nível**: aparece dentro de Cota. A divisão em "em planta" e "em corte/elevação" é [PROPOSTO]. Editar uma cota: selecioná-la e usar as Propriedades [DECIDIDO]. Parâmetros abaixo.
+
+#### Cotas [DECIDIDO, salvo onde indicado]
+
+Referência: imagem enviada pelo autor em 2026-12-17 (ferramenta de cota com cadeias e propriedades).
+
+- **Modos** (opções do botão Cota): linear (horizontal/vertical), alinhada, **em cadeia**, total, angular, raio/diâmetro, nível e **automática**.
+- **Gesto:** cada clique adiciona o próximo ponto e a cota continua em cadeia; a mensagem de ajuda diz "clique para adicionar a próxima cota". **Esc termina** e mantém o que foi criado (mesma regra da parede).
+- **Identificação automática de extremos:** ao passar sobre paredes e esquadrias, a ferramenta reconhece faces, eixos, cantos e extremos de vãos e destaca o ponto antes do clique.
+- **Cota automática:** clicar numa parede gera as linhas de cota em camadas, como na referência: trechos e vãos, depois faces, depois total. Linhas paralelas mantêm espaçamento constante e se encaixam na linha vizinha. [PROPOSTO a ordem das camadas]
+- **Linhas de referência** (linhas de extensão): do ponto medido até a linha de cota, com afastamento do objeto e prolongamento além da linha de cota; tracejadas por padrão.
+- **Propriedades** (da cota selecionada ou do estilo de cota):
+
+| Grupo | Parâmetros |
+|---|---|
+| Traço | cor, opacidade, espessura, contínuo ou tracejado |
+| Terminações | esquerda e direita (seta, traço oblíquo, ponto, nenhuma), tamanho de cada, cadeado para igualar, botão para inverter |
+| Linhas de referência | cor, opacidade, espessura, contínuo ou tracejado, afastamento do objeto, prolongamento |
+| Texto | fonte, estilo, tamanho, cor, posição (acima, centralizado, abaixo), rotação (alinhado à linha ou sempre legível) |
+| Valor | unidade e casas decimais (padrão: metros, 2 casas, vírgula), prefixo e sufixo, substituir texto (mostra aviso quando o valor real difere) |
+
+- **Cota de nível**: valor automático pela altura do ponto clicado; referência relativa ao nível 0,00 do projeto ou absoluta; sinal automático (+/−); símbolo de planta ou de corte/elevação (triângulo); acabado ou bruto; prefixo e texto adicional (ex.: "piso acabado"); mesmas opções de texto e casas decimais.
+- Estilo padrão: traço fino, terminação traço oblíquo, texto acima, metros com 2 casas. [PROPOSTO]
 - **Camadas** saem da faixa e viram **aba dentro do Navegador**. [DECIDIDO]
 - **Ficha do terreno** fica dentro de **Tabelas**. [DECIDIDO]
 
+### Nova vista e Estrutura [DECIDIDO]
+
+- **Vista** (antes "Nova vista"): Planta, Corte, Elevação (fachada), Vista 3D, Vista de detalhe e **Inserir vista na prancha**. O botão de prancha se chama só **Prancha**. [DECIDIDO 2026-12-17] **Não há "Planta de forro"** no menu: o tipo de planta (baixa, forro e outros que virão) é escolhido nas **Propriedades da vista**.
+- [ABERTO, lembrar o autor] **Símbolos e tipos de planta para instalações** (elétrica, hidráulica e outras): definir quais símbolos, em que aba ficam e em que versão entram.
+- **Estrutura** (Arquitetura): Pilar, Viga; **Fundação** e **Coluna** na V1; **Treliça** e **Contraventamento** na V2. Os tipos de fundação (sapata, bloco, radier, estaca) ficam nas Propriedades. [PROPOSTO as versões]
+
+### Propriedades dos principais elementos do MVP [PROPOSTO]
+
+Protótipo: prancha "Propriedades · principais elementos do MVP" (linha 9 do design). O cartão no topo é o **tipo** (abre o seletor de tipo); o resto é da **instância**. Campos marcados "(do tipo)" mudam todos os elementos daquele tipo.
+
+| Elemento | Seções e campos |
+|---|---|
+| **Parede** | Tipo · Geometria (comprimento, altura, alinhamento pela face interna, núcleo ou face externa) · Restrições (base, topo, deslocamentos) · Composição (camadas editáveis na instância, ver abaixo) · Junção automática ou desligada |
+| **Porta** | Tipo · Dimensões (largura, altura, peitoril) · Abertura (dobradiça, sentido, ângulo em planta) · Material e batente (largura do batente, guarnição) · Identificação (etiqueta, entra na tabela) |
+| **Janela** | Tipo · Posição (peitoril, recuo na parede) · Dimensões (largura, altura) · Configuração (card que abre o configurador, ver abaixo) · Aparência (caixilho) · Identificação |
+| **Mobiliário (layout)** | Tipo da biblioteca · Dimensões · Posição (X, Y, rotação, elevação, espelhar) · Aparência (material; mostrar em planta e 3D, só planta, só 3D) |
+| **Desenho livre** | Traço (cor, opacidade, espessura, escala do papel ou do modelo, tipo de linha) · Forma (suavização, fechar, preenchimento) · Camada |
+| **Cota** | Estilo · Valor (medida, substituir texto, prefixo, sufixo) · Aparência do estilo (terminações, texto, casas, posição, linhas de referência) · Afastamento e camada |
+| **Texto** | Conteúdo · Formato (fonte, tamanho, estilo, alinhamento, cor, rotação, fundo, tamanho no papel ou no modelo) |
+| **Forro** | Tipo · Posição (nível, altura, espessura) · Acabamento (material, arremate: nenhum, tabica, sanca) · Informações (área, perímetro) |
+| **Guarda-corpo** | Tipo · Geometria (altura, comprimento, apoio: piso, escada, laje) · Componentes (corrimão, espaçamento dos montantes, painel) |
+| **Figuras** (antes "Ambientação") | Item da biblioteca · Categoria (vegetação, pessoas, veículos) · Dimensões e rotação · Representação em planta (simples, detalhada) e sombra no 3D |
+| **Vista · planta** | Modelo de vista · Tipo de planta (baixa, forro, outros) · Nível, escala, altura do corte · Estilo gráfico, nível de detalhe, visibilidade · Fase |
+| **Vista · corte** | Modelo · Escala, profundidade, mostrar além do corte · Estilo e detalhe · Marcador (nome, prancha, sentido) |
+| **Vista · elevação** | Modelo · Direção (N, S, L, O), escala, profundidade · Estilo, sombras, materiais em cor |
+| **Prancha** | Folha (formato A0 a A4, orientação, margem) · Identificação (número, nome, etapa, data, revisão em texto livre no MVP) · Carimbo (clicar para editar) · Vistas e escala |
+| **Telhado (V1)** | Tipo · Forma (1, 2 ou 4 águas, inclinação, beiral) · Restrições · Área |
+
+Regras: unidades em mm para medidas pequenas e m para comprimentos e alturas de ambiente; valores calculados (área, perímetro, medida da cota) aparecem como texto, não como campo. Seleção múltipla mostra só os campos em comum.
+
+### Parede com camadas e esquadrias configuráveis na instância [PROPOSTO]
+
+Referência enviada pelo autor em 2026-12-17. Protótipo: prancha "Parede com camadas e configurador de esquadrias" (linha 9 do design). Objetivo: **menos famílias**. O usuário ajusta o elemento selecionado e só salva como tipo se quiser reaproveitar.
+
+**Parede: composição**
+- Editar camadas na seleção cria uma **composição própria** (cópia do tipo). O cartão do tipo mostra "Personalizada"; **Salvar como tipo** cria um tipo novo e **Voltar ao tipo** desfaz.
+- Várias paredes selecionadas: a mudança vale para todas; campos diferentes aparecem como "vários".
+- Toda parede tem um **núcleo**, que não pode ser apagado. As outras camadas são livres: adicionar, apagar, arrastar para reordenar. Tipos padrão vêm com núcleo e um acabamento de cada lado. Não há número fixo de camadas.
+- Cada camada tem:
+  - nome;
+  - função (núcleo, acabamento, isolamento);
+  - espessura;
+  - **material** (3D e quantitativos);
+  - **preenchimento em corte**: sólido, textura ou hachura, com padrão, fundo, cor, opacidade, espessura, escala e rotação;
+  - traço.
+- O preenchimento abre num popover com as abas Sólido, Textura e Hachura. A hachura é vetorial e sai no PDF e no DXF.
+- Espessura total = soma das camadas. Editar o total muda o núcleo.
+- Quantitativos somam por material de camada, com tipo salvo ou não.
+
+**Porta e janela: configurador**
+- O card **Configuração** no painel abre um diálogo, o mesmo para portas e janelas.
+- O diálogo mostra elevação no centro, corte à esquerda e planta embaixo, ao vivo.
+- **+** nas laterais adiciona folha ou fixo; **+** acima adiciona bandeira.
+- Clicar numa folha mostra à direita: abertura, largura, altura, perfil do caixilho e preenchimento (vidro, veneziana, madeira).
+- Aberturas de janela: fixa, giro (esquerda ou direita), maxim-ar, basculante, correr, pivotante, camarão, guilhotina, veneziana.
+- Aberturas de porta: giro, correr, correr embutida, pivotante, camarão, vai e vem, de enrolar.
+- A última folha absorve a diferença até a largura total do vão.
+- **Aplicar** grava na instância; **Salvar como tipo** guarda na biblioteca do projeto.
+- MVP: uma linha de folhas mais a bandeira opcional. Grades livres (várias linhas e colunas) ficam para a V1.
+
+### Comentários (V1) [DECIDIDO, detalhes PROPOSTO]
+
+Referência: imagem enviada pelo autor em 2026-12-17.
+
+- Ícone **Comentários** na barra de título (vale para o projeto todo), com ▾: novo comentário, mostrar ou ocultar comentários, lista.
+- **Novo comentário**: clicar num ponto ou num elemento da vista. Aparece um **marcador redondo com as iniciais** do autor e um balão com o texto, respostas e botão de fechar.
+- **Lista** numa aba "Comentários" no painel lateral: autor, texto, vista, resolvido ou não. Clicar leva à vista e ao ponto.
+- **Ocultar comentários**: os marcadores somem de todas as vistas, sem apagar.
+- Comentários **não saem** em PDF, impressão nem exportação, e são removidos na "Salvar cópia limpa" ([11](11-security-and-privacy.md)).
+- Sem contas nem rede até o M6: o autor é o nome definido em Preferências e tudo fica no arquivo do projeto. Comentários de outras pessoas em tempo real não estão previstos (CLAUDE.md, regra 10).
+
 ### Grupo Modificar (todas as abas) [DECIDIDO]
 
-Mover, rotacionar, copiar, escalar, espelhar, apagar, deslocar (offset), matriz linear, matriz polar, conectar, estender, concordância (fillet, arredondar cantos), chanfro, aparar, união, diferença e interseção. **Alinhar** foi mantido do inventário anterior. Ferramentas da mesma família ficam num só botão, com as opções ao expandir:
+Mover, rotacionar, copiar, escalar, espelhar, deslocar (offset), matriz linear, matriz polar, conectar, estender, concordância (fillet, arredondar cantos), chanfro, aparar, união, diferença e interseção. **Apagar e Alinhar saem da faixa** (decisão do autor em 2026-12-17): apagar fica na tecla Delete e no atalho DE/E, alinhar no atalho AL e no menu de contexto. Ferramentas da mesma família ficam num só botão, com as opções ao expandir:
 
 | Botão | Opções ao expandir |
 |---|---|
@@ -128,7 +245,7 @@ Mover, rotacionar, copiar, escalar, espelhar, apagar, deslocar (offset), matriz 
 
 Os demais têm ícone próprio. Os agrupamentos e seus nomes são [PROPOSTO] (pedido do autor: unir o que faz sentido). Substitui a lista do item 2 da seção 2.1 e da seção 4.1.
 
-[ABERTO] Faixa do roadmap ([02](02-features-roadmap.md)) das que ainda não estavam previstas, e sobre quais objetos atuam união, diferença e interseção (desenho 2D ou também sólidos). Booleanas e chanfro/concordância são operações geométricas: usar biblioteca, sem kernel próprio, com licença verificada.
+**Booleanas atuam em áreas 2D** (regiões, hachuras, polilinhas fechadas) no MVP; booleanas de sólidos 3D ficam para depois [DECIDIDO]. [ABERTO] Faixa do roadmap das demais ferramentas novas do grupo. Booleanas e chanfro/concordância são operações geométricas: usar biblioteca, sem kernel próprio, com licença verificada.
 
 ### Vista 3D
 
@@ -137,7 +254,10 @@ Os demais têm ícone próprio. Os agrupamentos e seus nomes são [PROPOSTO] (pe
 - **Sol**: ao clicar, editar pela própria cena (arrastar o sol na trajetória; girar o anel para definir o norte). [DECIDIDO mostrar como se edita] Sombras acompanham.
 - **Câmera (foto)**: cria uma **vista duplicada** com a posição da câmera e o sol definidos; nela, sol e câmera continuam editáveis, sem alterar a original. [DECIDIDO]
 - **Cubo de vistas**: indica onde está o norte e de que ângulo se vê, sem números. Faces nomeadas (Frente, Direita, Topo...); clicar numa face alinha a câmera. [PROPOSTO o clique]
-- [PROPOSTO] O **norte** é do projeto (do terreno), não de cada vista. A trajetória real do sol depende de latitude, longitude e data: [ABERTO] onde informar. No Brasil o sol passa pelo norte na maior parte do país.
+- O **norte** é do projeto (do terreno), não de cada vista. **O usuário só define o norte** e o estudo solar funciona. [DECIDIDO]
+- **Norte e escala nas plantas** [DECIDIDO]: ficam no canto inferior esquerdo da vista, em forma discreta e minimalista (seta fina pequena com "N" e a escala numérica, como "1:50", em texto pequeno cinza; sem escala gráfica na tela, que fica para a prancha), no mesmo peso visual dos ícones de snap e orto. Não são botões e não ficam na barra flutuante de cima. A escala muda nas propriedades da vista.
+- **Estudo solar no MVP** (M2.7): sol na trajetória real, data e hora editáveis, sombras. [DECIDIDO]
+- A altura do sol depende da latitude. Ela vem **sozinha** da cidade do projeto (Configurações do projeto); sem cidade, usa um padrão do país (ex.: Brasília). O usuário pode corrigir, mas não precisa. [PROPOSTO]
 
 ### Janelas e vistas (abas, divisão e janela solta)
 
@@ -169,11 +289,47 @@ Vale para todas as ferramentas que criam ou alteram objetos. O protótipo está 
 | **Esquadrias e mobiliário** | Ao mover, mostram a posição prévia e as **distâncias até as paredes ou os cantos**. **Tab** inverte o lado (dobradiça da porta) ou gira o objeto 90°. **1º clique** fixa a posição. **2º clique** define a direção (sentido de abertura, direção do móvel) e confirma. A ferramenta continua ativa para inserir outro; **Esc** sai. |
 | **Mover, copiar, girar** | Primeiro clique define o **ponto base** (ou o **centro**, no girar). Depois, o objeto acompanha o cursor com a posição original esmaecida, linha guia entre base e destino e campos de distância e ângulo (só ângulo no girar). Clique confirma; Esc cancela. Aplicável aos demais comandos do grupo Modificar [PROPOSTO]. |
 
+**Estilo das guias (refinado):** linhas finas; a guia de alinhamento atravessa toda a área de desenho, tracejada e fraca, e fica sólida quando trava (90° ou alinhado). O ângulo aparece como um setor preenchido bem leve no vértice, sem rótulo; o valor fica no campo. Pontos de apoio são pontos pequenos. Cotas temporárias têm traços curtos nas pontas e o texto acompanha a linha. Os campos junto ao cursor mostram **ícone** (comprimento, ângulo) em vez de texto, com o nome no tooltip.
+
+**Tamanho do próprio objeto:** esquadrias e mobiliário (e o objeto que está sendo movido ou girado) mostram a própria dimensão em **cinza, mais discreta**, separada das distâncias em vermelho. Na porta, largura e folgas ficam na mesma linha de cota. [PROPOSTO: estender a outros objetos com dimensão fixa, como louças e blocos]
+
 **Parede já existente, selecionada:** o painel mostra posição (início e fim em X e Y), comprimento, espessura, altura, alinhamento, tipo, base e topo, visibilidade. Na tela aparecem **cotas em vermelho escuro**: comprimento, distância até as paredes vizinhas dos dois lados e folgas nas pontas, além das linhas de alinhamento tracejadas. Clicar em outra parede troca a seleção.
 
 **Propriedades durante a ferramenta:** o painel já mostra as propriedades do que será criado (ex.: espessura, altura, alinhamento e tipo da parede), editáveis antes e depois de criar.
 
-[ABERTO] Enter ou Esc para terminar a sequência de paredes (o exemplo de referência usa Enter; aqui a definição do autor é Esc). Se Enter fecha o trecho digitado, está no protótipo como "confirmar e seguir". [ABERTO] Ordem de prioridade das guias quando várias coincidem (ortogonal, alinhamento com pontos existentes, grade).
+**Esc termina a sequência** (parede, cota em cadeia, polilinha) e mantém o que foi criado; um segundo Esc sai da ferramenta. **Enter** confirma o valor digitado e segue para o próximo ponto. [DECIDIDO] [ABERTO] Ordem de prioridade das guias quando várias coincidem (ortogonal, alinhamento com pontos existentes, grade).
+
+### Atalhos de teclado [DECIDIDO o padrão; PROPOSTO a tabela]
+
+Padrão do Revit e do AutoCAD, para quem vem de um ou de outro não reaprender. Todos são personalizáveis em Preferências > Atalhos.
+
+**Como funcionam as letras:** o que se digita vai para a barra de comandos, com sugestões. **Espaço ou Enter** executa (como no AutoCAD). Se a sequência já for única (nenhum outro atalho começa com ela), executa na hora, sem Enter (como no Revit). Espaço ou Enter com a barra vazia **repete o último comando**.
+
+| Ação | Atalhos (Revit · AutoCAD) |
+|---|---|
+| Novo, Abrir, Salvar, Salvar como | Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+Shift+S |
+| Imprimir / exportar PDF | Ctrl+P |
+| Desfazer, Refazer | Ctrl+Z; Ctrl+Y ou Ctrl+Shift+Z |
+| Copiar, recortar, colar, selecionar tudo | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A |
+| Apagar | Delete · DE · E |
+| Cancelar / terminar sequência | Esc |
+| Parede, Porta, Janela, Componente | WA, DR, WN, CM |
+| Piso, Ambiente | SB, RM |
+| Linha, Polilinha, Arco, Círculo, Retângulo | LI · L, PL, A, C, REC |
+| Hachura, Texto, Cota, Etiqueta | H, TX · T, DI · DLI, TG |
+| Mover, Copiar, Rotacionar, Espelhar | MV · M, CO · CP, RO, MM · MI |
+| Escalar, Deslocar (offset), Matriz | RE · SC, OF · O, AR |
+| Aparar, Estender, Concordância, Chanfro | TR, EX, F, CHA |
+| Alinhar, Dividir | AL, SL |
+| Snap, Orto, Grade | F3, F8, F7 |
+| Zoom extensão / tudo | ZE · ZA; duplo clique no botão do meio |
+| Navegar | rolagem = zoom (vistas 2D não têm botões − e +); botão do meio = arrastar; Shift + botão do meio = orbitar (3D) |
+| Trocar de vista (aba) | Ctrl+Tab |
+| Ocultar, isolar, restaurar temporário | HH, HI, HR |
+| Visibilidade da vista | VV (abre a visibilidade nas Propriedades da vista) |
+| Ajuda | F1 |
+
+**Tab:** dentro de uma ferramenta, alterna campos ou inverte/gira o objeto (seção acima); fora dela, alterna entre objetos sobrepostos sob o cursor, como no Revit. [PROPOSTO]
 
 ## 3. Painel direito (substituído pelo item 1 da seção 2.1; conteúdo mantido)
 
@@ -189,7 +345,7 @@ Vale para todas as ferramentas que criam ou alteram objetos. O protótipo está 
 Marcação: **(V1)** entra na V1; sem marca é MVP. Cada botão tem ícone, rótulo (pt-BR), atalho e tooltip.
 
 ### Arquivo (menu)
-Novo (a partir de template: Interiores, Reforma, Residencial, Comercial) · Abrir · Recentes · Salvar · Salvar como · **Salvar versão...** · **Histórico de versões** · **Salvar cópia limpa** · Importar (DXF, Imagem/PDF base, glTF/OBJ, SKP (V1)) · Exportar (PDF, DXF, PNG, glTF/OBJ, SKP (V1), Tabelas CSV/XLSX) · Imprimir · **Configurações do projeto** (unidades, jurisdição, idioma dos documentos, fases, níveis) · Preferências (idioma, tema, atalhos, autosave, privacidade/telemetria) · Atalhos de teclado · Sobre · Ajuda
+Novo (a partir de template: Interiores, Reforma, Residencial, Comercial) · Abrir · Recentes · Salvar · Salvar como · **Salvar versão...** · **Histórico de versões** · **Salvar cópia limpa** · Importar (menu único de formatos, ADR-036: DXF, Imagem, glTF/OBJ, SKP se o teste passar) · Exportar (menu único: PDF, DXF, PNG, JPEG, glTF/OBJ; SKP e tabelas na V1) · Imprimir · **Configurações do projeto** (unidades, jurisdição, idioma dos documentos, fases, níveis) · Preferências (idioma, tema, atalhos, autosave, privacidade/telemetria) · Atalhos de teclado · Sobre · Ajuda
 
 ### Barra de título
 Desfazer · Refazer · Salvar · Busca de comando (Ctrl+K) · Preferências · Ajuda
@@ -245,12 +401,12 @@ Selecionar · Mover · Copiar ▾ (Copiar, Matriz) · Girar · Espelhar · Escal
 (11 botões; antes eram 16 itens.)
 
 ### Aba **Arquitetura**
-Parede · Piso · Forro · Telhado · Escada ▾ (Escada, Rampa) · Guarda-corpo · Estrutura ▾ (Pilar, Viga) (V1) | Porta · Janela · Vão | Ambiente | Nível · Eixo | Componente ▾ (Mobiliário, Louças e metais, Outros da biblioteca)
+Parede · Piso · Forro · Telhado · Escada ▾ (Escada, Rampa) · Guarda-corpo · Estrutura ▾ (Pilar, Viga) (V1) | Porta · Janela · Vão | Ambiente · Nível (mesmo grupo; Eixo fica no menu Linha da aba Vistas) | Importar (antes "Componente"; inserir objeto da biblioteca ou de arquivo) · Mobiliário · Marcenaria ▾ (mesmo grupo) [DECIDIDO 2026-12-17: Componente passa a se chamar Importar] [DECIDIDO 2026-12-17: sem separador entre Ambiente e Nível nem entre Mobiliário e Marcenaria]
 
 15 botões. Mudanças: Rampa entra em Escada (mesma família, circulação vertical); Pilar e Viga entram em Estrutura; Mobiliário entra em Componente; "Pé-direito/alturas" sai da faixa (é propriedade do nível, fica nas Propriedades); tipo/espessura da parede vai para a barra de opções.
 
 ### Aba **Desenho 2D**
-Linha · Polilinha · Retângulo ▾ (Retângulo, Polígono) · Círculo ▾ (Círculo, Elipse (V1)) · Arco · Spline (V1) | Hachura | Criar bloco · Inserir bloco | Camadas · Importar base ▾ (DXF, Imagem/PDF)
+Linha · Polilinha · Retângulo ▾ (Retângulo, Polígono) · Círculo ▾ (Círculo, Elipse (V1)) · Arco · Spline (V1) | Hachura | Criar bloco · Inserir bloco | Camadas (importar base fica em Arquivo › Importar)
 
 11 botões.
 
@@ -270,7 +426,7 @@ Nova vista ▾ (Planta, Planta de forro, Corte, Elevação, 3D/câmera) · Dupli
 8 botões. Aqui os ▾ são **seletores de estado**: o rótulo embaixo mostra o valor atual (ex.: "1:50", "Executivo").
 
 ### Aba **Pranchas**
-Nova prancha · Inserir vista · Escala do viewport ▾ | Carimbo ▾ (Escolher template, Campos, Editor (V1)) | Grade · Revisões (V1) | Exportar PDF ▾ (Prancha, Conjunto) · Configurar impressão
+Nova prancha · Inserir vista · Escala do viewport ▾ | Carimbo ▾ (Escolher template, Campos, Editor (V1)) | Grade · Revisões (V1) | Exportar PDF ▾ (Prancha, Conjunto) (imprimir fica em Arquivo)
 
 8 botões.
 

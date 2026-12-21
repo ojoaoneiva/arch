@@ -1,8 +1,83 @@
 # 12 - Plano de implementação
 
-Como usar: seguir **em ordem**. Cada subentrega tem ID (ex.: `M0-B3`), entregáveis, **critério de aceite verificável** e testes mínimos. Só passa para a próxima quando o aceite e a [definição de pronto](09-quality-and-standards.md) estiverem cumpridos. Marcar `[x]` ao concluir.
+Como usar: seguir a ordem de dependências, com frentes paralelas conforme o [modo de execução acelerada](#modo-de-execução-acelerada-decidido) (ADR-031). Cada subentrega tem ID (ex.: `M0-B3`), entregáveis, **critério de aceite verificável** e testes mínimos. Uma subentrega só é concluída quando o aceite e a [definição de pronto](09-quality-and-standards.md) estiverem cumpridos. Marcar `[x]` ao concluir.
 
-Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas). Estimativas são palpites até os spikes terminarem [HIPÓTESE]; não há datas prometidas.
+Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas), medidos no ritmo humano antigo; no modo acelerado servem só para comparar o peso relativo das subentregas. **Prazo-alvo do autor: MVP em 2026-12-31 e V1 em 2027-01-08** (ADR-031), com pontos de controle que decidem cortes de escopo.
+
+## Modo de execução acelerada [DECIDIDO]
+
+Decisão do autor (ADR-031): implementar o mais rápido possível, com Claude fazendo a maior parte do trabalho em rodadas contínuas (dia e noite) e o autor definindo antes e revisando depois.
+
+### Como funciona uma rodada
+
+1. Cada rodada é **uma subentrega**, numa branch própria (`feat/m0-b2-core`), com worktree isolado quando houver frentes paralelas.
+2. Escrever os testes primeiro, implementar, rodar todos os portões do CI localmente e abrir um **PR** com:
+   - o que foi feito e como verificar;
+   - capturas de tela ou SVG gerados (quando houver interface ou desenho);
+   - **Decisões provisórias** tomadas (ver abaixo);
+   - dúvidas para o autor.
+3. O PR só é aberto com o CI verde e a definição de pronto cumprida. Claude **não faz merge**; o autor faz na revisão.
+4. Terminada a rodada, começa a próxima subentrega cuja dependência já está pronta. A próxima rodada pode partir da branch anterior ainda sem merge, quando depende dela; isso fica escrito no PR.
+
+### Revisão em lote
+
+- **Manhã:** o autor revisa os PRs da noite, faz merge, testa a build e anota problemas numa lista única (uma linha por problema, com captura de tela quando for visual).
+- **Dia:** Claude corrige a lista enquanto outra frente avança.
+- Revisão cuidadosa em `core`, `geometry`, `views`, `interop` e segurança; em interface, revisar pelo resultado visual.
+
+### Verificação autônoma
+
+Cada rodada se verifica sozinha, sem depender do autor, pelos testes do [09](09-quality-and-standards.md) seção 5.1: golden files de desenho, E2E com captura de tela do Electron e corpus de arquivos reais. Sem esse tipo de teste, a subentrega não está pronta.
+
+### Primeiro funcionar, depois refinar
+
+- A primeira passada entrega o comportamento completo e testado, com visual fiel ao canvas, mas sem perseguir todos os detalhes finos.
+- Ao fim de cada marco há **uma rodada de polimento** com a lista do autor.
+- Isso não vale para `core`, geometria, formato de arquivo e segurança: ali a qualidade não cai para ganhar velocidade.
+
+### Pontos em aberto durante a rodada
+
+Para não parar a noite inteira:
+- Se o item é [PROPOSTO], seguir a proposta.
+- Se é [ABERTO] e reversível, escolher a opção mais simples de desfazer.
+- Nos dois casos, registrar em "Decisões provisórias" no PR e seguir.
+- **Parar a frente** (e passar para outra) só quando a decisão for difícil de reverter: esquema do arquivo `.grafita` e migrações, segurança, licença de dependência, qualquer dado saindo da máquina.
+
+### Frentes paralelas [PROPOSTO]
+
+| Frente | Sequência |
+|---|---|
+| Núcleo | M0-B2 -> M0-B3 -> M2.1 -> M2.2 -> M2.3 -> M2.4/M2.5 -> M4.1 -> M4.2 |
+| Casca e interface | M0-B1 -> M0-B4 -> M0-B6 -> M0-B5 -> M0-B7 -> M0-B9 |
+| Desenho 2D | M0-B8 -> M1.1 -> M1.2 -> M1.3 -> M1.4 -> M1.5 |
+| Arquivos | M1.6 (DXF) -> M1.7 -> M1.8 -> M1.9 |
+| Vistas e documentação | M2.7 -> M3.1 -> M3.2 -> M3.4 -> M3.5 -> M3.6 -> M4.3 -> M4.4 |
+
+M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depois do esqueleto andante (M0-B8). A tabela é revista em cada ponto de controle.
+
+### Fora do caminho crítico
+
+- **SKP (M5.4)** e o import completo de DWG vão para depois da V1, ou entram só como importação básica, se o mini-spike mostrar que são lentos.
+- **DXF (M1.6)** começa com linhas, polilinhas, arcos, textos, camadas e blocos simples; o resto entra no polimento.
+
+### Calendário e pontos de controle
+
+| Data | Marco |
+|---|---|
+| 2026-12-17 | Autor conclui o design (Fase 4) e fecha as definições do MVP e da V1 |
+| 2026-12-18 | Início da implementação em ritmo total (M0-B1, spike M0-A1, depois as demais frentes) |
+| 2026-12-24 | Ponto de controle 1: ritmo real do M0, cortes se necessário |
+| 2026-12-28 | Ponto de controle 2: M1 e M2; cortes finais do MVP |
+| 2026-12-31 | MVP (M4) |
+| 2027-01-08 | V1 (M5) |
+
+**Escopo e cortes [DECIDIDO]:**
+- **Nunca saem do MVP:** desenho, BIM básico, 3D, marcenaria e pranchas.
+- **Escadas e cobertura (M2.6)** vão para a V1.
+- **Push/pull básico (M2.8)** é cortado do MVP se não der tempo.
+- O autor ainda vai detalhar o MVP e a V1. Até lá, valem estas regras.
+
+O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A comercialização (M6: pagamento, licença, site, termos/LGPD, instalador assinado) depende de coisas externas (empresa ou CNPJ, contrato com o meio de pagamento, revisão jurídica, certificado de assinatura de código) e fica **desacoplada do prazo da V1** [DECIDIDO]. Em 2027-01-08 o produto fica completo; a venda começa quando o externo estiver pronto, e o autor já pode iniciá-lo.
 
 ## Pré-requisitos e portões
 
@@ -24,6 +99,7 @@ Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas). Estimativas 
 |---|---|---|---|
 | [ ] **M0-A1** | M | **Núcleo geométrico** (S2): paredes com junções L/T/X + portas/janelas -> planta, corte e elevação derivados (Clipper2, Manifold) | Uma casa simples paramétrica gera os 3 desenhos coerentes; relatório com limitações e decisão sobre linhas ocultas |
 | [ ] **M0-A2** | P | **Render 2D** (S1): Konva vs Three ortográfico vs PixiJS | Medições de 50 mil segmentos, hachuras, texto, seleção; ADR-017 fechada |
+| [ ] **M0-A4** | P | **SKP** (S6 reduzido, prioridade baixa, ADR-036): SDK oficial lê um .skp real do 3D Warehouse num processo auxiliar; termos de redistribuição lidos. O autor baixa o SDK com a conta dele | Até meio dia. Passou: importação SKP entra no MVP. Falhou: fica glTF/OBJ |
 | [ ] **M0-A3** | P | **Fechamento**: ADRs, ajustes nos docs 03/04/05/06 conforme aprendido, lista final de bibliotecas com licença verificada | Docs coerentes; nenhum ABERTO técnico restante para o M1 |
 
 Ordem: A1 -> A2 -> A3.
@@ -39,7 +115,7 @@ Ordem: A1 -> A2 -> A3.
 | [ ] **M0-B3** | M | **`ProjectStore` SQLite**: esquema, migrações, cópia de trabalho, salvar atômico, cópias de segurança rotativas, recuperação após falha, versões nomeadas ([04](04-bim-data-model.md)) | Ida e volta idêntica do modelo; matar o processo durante salvar não corrompe; migração testada; recuperação oferecida |
 | [ ] **M0-B4** | P | **`i18n`**: i18next, catálogo pt-BR, formatação de números/unidades, regra de lint "sem texto literal" | Lint falha com texto fixo; catálogo `en` de teste carrega sem mudar código |
 | [ ] **M0-B5** | M | **`ui` base**: Tailwind, tokens, componentes shadcn iniciais, Storybook, tema claro/escuro (conforme Fase 4) | Storybook roda; testes de acessibilidade básicos passam |
-| [ ] **M0-B6** | M | **Casca desktop**: Electron (main/preload/renderer), `PlatformServices` (Electron + navegador), IPC tipado e validado, **todas as regras SEC-11 a SEC-20 aplicadas**, abrir/salvar `.arch` por diálogo | Teste automatizado de configuração de segurança passa; app abre e salva projeto vazio |
+| [ ] **M0-B6** | M | **Casca desktop**: Electron (main/preload/renderer), `PlatformServices` (Electron + navegador), IPC tipado e validado, **todas as regras SEC-11 a SEC-20 aplicadas**, abrir/salvar `.grafita` por diálogo | Teste automatizado de configuração de segurança passa; app abre e salva projeto vazio |
 | [ ] **M0-B7** | M | **Layout do design** (Fase 4): barra superior com abas, painéis, abas de vistas, barra de status, registro de comandos/atalhos (vazios) | Navegação funciona; sem lógica de domínio; fiel ao protótipo aprovado |
 | [ ] **M0-B8** | M | **Esqueleto andante**: ferramenta Linha (render 2D escolhido) cria `DetailLine` por comando; selecionar, mover; desfazer/refazer; salvar e reabrir; tudo em pt-BR | **E2E Playwright**: desenhar -> salvar -> fechar -> abrir -> linha presente -> desfazer |
 | [ ] **M0-B9** | P | **Logging, erros e diagnóstico**: logger com redação, error boundaries por painel, relatório local de erro (sem envio) | Testes de redação (caminho de usuário, e-mail); erro em um painel não derruba o app |
@@ -55,11 +131,11 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 
 ### M1 - Núcleo 2D e arquivos
 - [ ] M1.1 Ferramentas: polilinha, retângulo, círculo, arco, polígono
-- [ ] M1.2 Motor de snaps/inferências + entrada numérica direta + barra de comandos
+- [ ] M1.2 Motor de snaps/inferências + entrada numérica direta + barra de comandos e atalhos (tabela do [08](08-ux-ui.md) 2.2)
 - [ ] M1.3 Modificar: mover, copiar, girar, espelhar, escalar, deslocar (offset), aparar, estender, matriz
 - [ ] M1.4 Camadas, grupos, blocos, seleção avançada
   - Camadas ficam numa aba do Navegador, não na faixa ([08](08-ux-ui.md) 2.2)
-- [ ] M1.5 Cotas, textos e hachuras básicos
+- [ ] M1.5 Cotas (em cadeia, automática, identificação de extremos, propriedades do [08](08-ux-ui.md) 2.2), textos e hachuras básicos
   - Um botão por família (Linha, Formas, Hachura, Cota, Chamada), com opções ao expandir
 - [ ] M1.6 Importar e exportar DXF (**começa por mini-spike**: escolher biblioteca, ler 10 arquivos reais do AutoCAD, gravar arquivo que abre sem aviso; resultado em ADR)
 - [ ] M1.7 Imagem como base com calibração de escala
@@ -73,10 +149,10 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M2.3 Motor de componentes paramétricos; portas e janelas hospedadas
 - [ ] M2.4 Lajes, pisos, forros
 - [ ] M2.5 Ambientes (detecção, área, nome)
-- [ ] M2.6 Escadas, rampas e cobertura simples
+- [ ] M2.6 Escadas, rampas e cobertura simples (**vai para a V1**, ADR-033)
 - [ ] M2.7 Vista 3D (orbitar, estilos visuais, materiais, cenas)
-  - Barra mínima, cubo de vistas, projeção e estilo, sol editável na cena, foto que duplica a vista ([08](08-ux-ui.md) 2.2). [ABERTO] faixa do estudo solar: não está no roadmap; confirmar antes do M2.7
-- [ ] M2.8 Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
+  - Barra mínima, cubo de vistas, projeção e estilo, sol editável na cena, foto que duplica a vista ([08](08-ux-ui.md) 2.2). Estudo solar no MVP: o usuário define o norte; latitude vem da cidade do projeto (ADR-032)
+- [ ] M2.8 (cortável se não der tempo, ADR-033) Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
 - [ ] M2.9 Fases (existente/demolir/novo)
 - [ ] M2.10 Biblioteca base v0 (esquadrias, louças, mobília mínima)
 - **Aceite**: modelar uma casa simples e ver planta e 3D sincronizados.
@@ -88,7 +164,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M3.3 Plantas de demolição e construção (filtros de fase)
 - [ ] M3.4 Anotações associativas: cotas, etiquetas, símbolos, marcadores de corte/elevação
 - [ ] M3.5 Pranchas, carimbo com variáveis, viewports com escala
-  - Carimbo pré-configurado; editar clicando na prancha ou no carimbo. Sem grade de prancha. [ABERTO] desenhar divisões e logo aqui ou no M5.6
+  - Carimbo pré-configurado; editar clicando na prancha ou no carimbo. Sem grade de prancha. Carimbo padrão e logo (PNG/JPEG) aqui; desenhar divisões no M5.6 (ADR-032)
 - [ ] M3.6 PDF vetorial de pranchas
 - [ ] M3.7 Tabelas e quantitativos + exportação CSV/XLSX
 - **Aceite**: gerar um conjunto de pranchas PDF de um projeto real.
@@ -112,12 +188,14 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 - [ ] M5.1 Terreno: limite do lote, ficha do terreno e superfície topográfica por curvas de nível (ADR-028; escolher biblioteca de triangulação e checar licença)
 - [ ] M5.2 Ferramentas que ficaram fora do MVP: Vão, Eixo, Rampa, Escadas L/U, Componente personalizado, Fase/demolição, Região, Cota de nível
 - [ ] M5.3 Tabelas e quantitativos + exportação CSV/XLSX
-- [ ] M5.4 Importar/exportar SketchUp (SDK em processo auxiliar)
+- [ ] M5.4 Exportar SketchUp; importar, se não entrou no MVP pelo M0-A4 (SDK em processo auxiliar)
 - [ ] M5.5 Estilos humanizado e apresentação
 - [ ] M5.6 PDF como base; editor de carimbo avançado; revisões de prancha
 - [ ] M5.7 Verificação de inconsistências; relatórios de projeto
 - [ ] M5.8 Idiomas adicionais (EN, ES)
 - [ ] M5.9 Pacotes de conteúdo atualizáveis (com manifesto assinado)
+- [ ] M5.10 Comentários no projeto: marcador na vista, lista, ocultar; não saem em PDF nem na cópia limpa ([08](08-ux-ui.md) 2.2)
+- [ ] M5.11 Estrutura: fundação e coluna (treliça e contraventamento na V2)
 - **Aceite**: versão candidata a lançamento.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
@@ -140,7 +218,7 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 O autor acredita que o prazo pode ser bem menor que a estimativa inicial (9 a 17 meses, ver [02](02-features-roadmap.md)). Para decidir com dados, e não com palpite:
 
 1. **Registrar** ao fim de cada semana de trabalho: horas dedicadas, subentregas concluídas (com o tamanho P/M/G do plano), subentregas iniciadas e não concluídas, e o que atrasou e por quê.
-2. **Reestimar** em dois pontos: ao fim da **primeira semana de implementação** e ao fim do **M0**. A estimativa dos marcos seguintes é recalculada com a velocidade real.
+2. **Reestimar** nos pontos de controle do [modo acelerado](#calendário-e-pontos-de-controle) (2026-12-24 e 2026-12-28), além do fim do **M0**. Se o ritmo não fechar o prazo-alvo, aplicar a ordem de corte em vez de baixar a qualidade. No modo acelerado, o registro é por dia, não por semana.
 3. **Não mudar a qualidade para ganhar velocidade** no `core`, na geometria e na segurança; cortes de escopo seguem a lista de candidatos a corte do [02](02-features-roadmap.md).
 
 | Semana | Horas | Concluído (IDs e tamanhos) | Pendente/atrasou | Estimativa total revista |
