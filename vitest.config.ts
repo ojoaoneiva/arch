@@ -7,9 +7,12 @@ export default defineConfig({
     testTimeout: 60_000,
     coverage: {
       provider: "v8",
-      include: ["packages/core/src/**/*.ts"],
+      include: ["packages/core/src/**/*.ts", "packages/store/src/**/*.ts"],
       exclude: ["**/*.test.ts", "**/index.ts", "**/testing/**"],
-      thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
+      thresholds: {
+        "packages/core/src/**": { lines: 90, functions: 90, branches: 90, statements: 90 },
+        "packages/store/src/**": { lines: 90, functions: 90, branches: 75, statements: 90 },
+      },
     },
   },
 });

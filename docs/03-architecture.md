@@ -20,6 +20,7 @@ apps/
   landing/     Landing page e checkout
 packages/
   core/        Modelo BIM, comandos, histórico, serialização, migrações. TypeScript puro.
+  store/       Arquivo .grafita (SQLite): cópia de trabalho, salvar atômico, backups, recuperação, versões. Node/Electron; depende só de core.
   geometry/    Operações geométricas (2D/3D) sobre bibliotecas. Funções puras, roda em worker.
   views/       Gera desenhos 2D (planta, corte, elevação) a partir do modelo -> lista de primitivas de desenho
   render2d/    Desenha primitivas 2D na tela (Three.js ortográfico, ADR-039)
@@ -36,7 +37,7 @@ docs/
 ```
 core  <-  geometry  <-  views  <-  render2d
                     <-  render3d
-core  <-  interop, rules
+core  <-  interop, rules, store
 ui, apps  podem depender de tudo; ninguém depende de apps
 core NÃO importa: react, three, konva, electron, DOM
 ```

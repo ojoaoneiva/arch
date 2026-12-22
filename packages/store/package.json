@@ -1,0 +1,13 @@
+{
+  "name": "@grafita/store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@grafita/core": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
