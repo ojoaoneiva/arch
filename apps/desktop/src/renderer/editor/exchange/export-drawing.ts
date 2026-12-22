@@ -1,13 +1,14 @@
 /**
  * The drawn plan as DXF shapes (M1.6): what the plan shows, so dimensions and hatches leave as
- * lines and texts. Interface-only primitives (previews, guides) are left out. Each shape keeps
+ * lines and texts. Interface-only primitives (previews, guides, image outlines) are left out. Each shape keeps
  * the layer of the element it was drawn from (a block's parts take the insert's layer).
  */
 import type { Model } from "@grafita/core";
 import type { DxfItem, DxfShape } from "@grafita/interop";
-import type { DrawingPrimitive } from "@grafita/views";
+import type { DrawingPrimitive, LineStyle } from "@grafita/views";
 
 const FULL_TURN = 2 * Math.PI - 1e-9;
+const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set(["preview", "guide", "frame"]);
 
 const shapeOf = (p: DrawingPrimitive): DxfShape => {
   switch (p.kind) {
@@ -37,7 +38,7 @@ const shapeOf = (p: DrawingPrimitive): DxfShape => {
 
 export const dxfItems = (model: Model, primitives: readonly DrawingPrimitive[]): DxfItem[] =>
   primitives
-    .filter((p) => p.style !== "preview" && p.style !== "guide")
+    .filter((p) => !INTERFACE_ONLY.has(p.style))
     .map((p) => {
       const layerId = model.elements.get(p.source)?.layerId;
       const layer = layerId === undefined ? undefined : model.layers.get(layerId)?.name;

@@ -25,7 +25,7 @@ describe("model snapshot", () => {
     });
     expect(!bad.ok && bad.error.code).toBe("invalid-snapshot");
     expect(!fromSnapshot(null).ok).toBe(true);
-    const future = fromSnapshot({ ...toSnapshot(emptyModel()), version: 3 });
+    const future = fromSnapshot({ ...toSnapshot(emptyModel()), version: 4 });
     expect(!future.ok && future.error.code).toBe("invalid-snapshot");
     const dangling = fromSnapshot({ ...toSnapshot(emptyModel()), elements: [box(uid(2), uid(9))] });
     expect(!dangling.ok && dangling.error.code).toBe("dangling-level");
@@ -40,5 +40,15 @@ describe("model snapshot", () => {
     const migrated = fromSnapshot(v1);
     expect(migrated.ok && migrated.value.layers.size).toBe(0);
     expect(migrated.ok && migrated.value.blocks.size).toBe(0);
+    expect(migrated.ok && migrated.value.assets.size).toBe(0);
+  });
+
+  it("keeps base-image assets and refuses data that is not base64", () => {
+    const asset = { id: uid(5), mime: "image/png" as const, data: "iVBORw0KGgo=" };
+    const snapshot = { ...toSnapshot(emptyModel()), assets: [asset] };
+    const back = fromSnapshot(JSON.parse(JSON.stringify(snapshot)));
+    expect(back.ok && [...back.value.assets.values()]).toEqual([asset]);
+    const bad = fromSnapshot({ ...snapshot, assets: [{ ...asset, data: "<script>" }] });
+    expect(!bad.ok && bad.error.code).toBe("invalid-snapshot");
   });
 });

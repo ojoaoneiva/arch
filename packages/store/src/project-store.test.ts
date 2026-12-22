@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { AssetId } from "@grafita/core";
 import { describe, expect, it } from "vitest";
 import { migrate, readSchemaVersion, CURRENT_SCHEMA_VERSION, MIGRATIONS } from "./migrations.ts";
 import { readModel } from "./model-io.ts";
@@ -28,6 +29,20 @@ describe("project store", () => {
     project.close();
     const reopened = must(openProject(file, join(dir, "work")));
     expect(plain(must(reopened.load()))).toEqual(plain(model));
+    reopened.close();
+  });
+
+  it("keeps base images as bytes and gives them back as base64", () => {
+    const dir = tempDir();
+    const id = "00000000-0000-4000-8000-0000000000aa" as AssetId;
+    const asset = { id, mime: "image/png" as const, data: "iVBORw0KGgo=" };
+    const model = { ...sampleModel(1), assets: new Map([[id, asset]]) };
+    const project = must(createProject(join(dir, "work"), model));
+    const file = join(dir, "imagem.grafita");
+    must(project.save(file));
+    project.close();
+    const reopened = must(openProject(file, join(dir, "work")));
+    expect([...must(reopened.load()).assets.values()]).toEqual([asset]);
     reopened.close();
   });
 

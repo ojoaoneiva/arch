@@ -125,7 +125,8 @@
     "ortho": "Ortho",
     "comments": "Comments",
     "extend": "Extend",
-    "delete": "Delete"
+    "delete": "Delete",
+    "calibrate": "Calibrate image"
   },
   "views": {
     "label": "Open views",
@@ -221,7 +222,11 @@
     "dimensionNext": "Click the next point. Enter ends and places the dimension.",
     "dimensionOffset": "Click where the dimension line goes.",
     "dimensionAuto": "Click a line or polyline to dimension every segment.",
-    "hatch": "Click inside a closed outline (type the spacing first, if you like)."
+    "hatch": "Click inside a closed outline (type the spacing first, if you like).",
+    "calibrateFirst": "Click the first point of a known length, on the image.",
+    "calibrateNoImage": "Click on a base image.",
+    "calibrateSecond": "Click the second point of the length.",
+    "calibrateDistance": "Type the real distance in mm and press Enter."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -229,6 +234,6 @@
     "exported": "File exported.",
     "failed": "The file could not be read.",
     "tooLarge": "The file is too large.",
-    "imageImported": "Image placed. Use Calibrate to set its scale."
+    "imageImported": "Image placed. Type CAL to calibrate its scale."
   }
 }

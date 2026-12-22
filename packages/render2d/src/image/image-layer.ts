@@ -1,0 +1,69 @@
+/**
+ * Draws base images (M1.7) with the Canvas 2D API on a canvas under the WebGL plan, so the
+ * drawing stays on top. Images are drawn faded (BASE_IMAGE_ALPHA) to keep the lines readable.
+ *
+ * Geometry note: an image placement maps the unit square (u, v), v up, onto the plan; a bitmap
+ * pixel (px, py) has py down, so u = px / pw and v = 1 − py / ph. Chaining that with the plan →
+ * screen conversion of the viewport gives one affine matrix from bitmap pixels to the screen,
+ * which the canvas applies with `transform` before `drawImage`.
+ */
+import type { AssetId } from "@grafita/core";
+import type { ImagePlacement } from "@grafita/views";
+import type { Viewport } from "../viewport/viewport.ts";
+
+export const BASE_IMAGE_ALPHA = 0.6;
+
+/** A decoded picture: anything the canvas can draw that knows its pixel size. */
+export interface Bitmap {
+  readonly width: number;
+  readonly height: number;
+}
+
+export type ImageContext<B extends Bitmap> = Pick<
+  CanvasRenderingContext2D,
+  "save" | "restore" | "transform" | "clearRect" | "globalAlpha"
+> & { readonly drawImage: (image: B, dx: number, dy: number) => void };
+
+type Matrix = readonly [number, number, number, number, number, number];
+
+/** Bitmap pixels → screen pixels for one placement (see the note above). */
+export const pixelToScreen = (
+  placement: ImagePlacement,
+  bitmap: Bitmap,
+  view: Viewport,
+): Matrix => {
+  const { a, b, c, d, e, f } = placement.matrix;
+  const k = view.mmPerPixel;
+  const pw = bitmap.width;
+  const ph = bitmap.height;
+  return [
+    a / pw / k,
+    -b / pw / k,
+    -c / ph / k,
+    d / ph / k,
+    view.width / 2 + (c + e - view.center.x) / k,
+    view.height / 2 - (d + f - view.center.y) / k,
+  ];
+};
+
+/** Draws every placement whose bitmap is ready; returns how many were drawn. */
+export const drawImages = <B extends Bitmap>(
+  context: ImageContext<B>,
+  placements: readonly ImagePlacement[],
+  bitmaps: ReadonlyMap<AssetId, B>,
+  view: Viewport,
+): number => {
+  context.clearRect(0, 0, view.width, view.height);
+  let drawn = 0;
+  for (const placement of placements) {
+    const bitmap = bitmaps.get(placement.assetId);
+    if (bitmap === undefined) continue;
+    context.save();
+    Object.assign(context, { globalAlpha: BASE_IMAGE_ALPHA });
+    context.transform(...pixelToScreen(placement, bitmap, view));
+    context.drawImage(bitmap, 0, 0);
+    context.restore();
+    drawn += 1;
+  }
+  return drawn;
+};

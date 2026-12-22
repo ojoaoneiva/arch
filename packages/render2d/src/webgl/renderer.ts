@@ -26,13 +26,15 @@ const frustumOf = (
   halfHeight: (view.height / 2) * view.mmPerPixel,
 });
 
+/** `background` null leaves the canvas transparent, so base images under it show through. */
 export const createRenderer2d = (
   canvas: HTMLCanvasElement,
   theme: DrawingTheme = DEFAULT_DRAWING_THEME,
-  background = 0xfdfdfd,
+  background: number | null = 0xfdfdfd,
 ): Renderer2d => {
-  const renderer = new WebGLRenderer({ canvas, antialias: true });
-  renderer.setClearColor(background);
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: background === null });
+  if (background === null) renderer.setClearColor(0x000000, 0);
+  else renderer.setClearColor(background);
   const scene = new Scene();
   const camera = new OrthographicCamera();
   const layers = createLineLayers(scene, theme);

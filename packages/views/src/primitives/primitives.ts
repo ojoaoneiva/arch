@@ -4,8 +4,11 @@
  */
 import type { ElementId, Vec2 } from "@grafita/core";
 
-/** `preview` and `guide` are interface-only (tool previews, temporary dimensions). */
-export type LineStyle = "detail" | "dimension" | "hatch" | "preview" | "guide";
+/**
+ * `preview` and `guide` are interface-only (tool previews, temporary dimensions); `frame` is
+ * the outline of a base image, drawn to pick and snap it but left out of DXF and PDF.
+ */
+export type LineStyle = "detail" | "dimension" | "hatch" | "frame" | "preview" | "guide";
 
 export interface LinePrimitive {
   readonly kind: "line";

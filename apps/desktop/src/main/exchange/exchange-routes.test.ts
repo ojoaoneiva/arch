@@ -8,9 +8,7 @@ const service: ExchangeService = {
   importDxf: vi.fn(() =>
     Promise.resolve(ok({ layers: [], bodies: [], skipped: {}, unitScale: 1, truncated: false })),
   ),
-  importImage: vi.fn(() =>
-    Promise.resolve(ok({ mime: "image/png" as const, bytes: new Uint8Array() })),
-  ),
+  importImage: vi.fn(() => Promise.resolve(ok({ mime: "image/png" as const, data: "" }))),
   exportFile: vi.fn(() => Promise.resolve(ok(null))),
 };
 

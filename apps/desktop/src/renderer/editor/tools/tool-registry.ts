@@ -16,6 +16,7 @@ import {
   createTextTool,
 } from "./annotation-tools.ts";
 import { createAutoDimensionTool } from "./auto-dimension.ts";
+import { createCalibrateTool } from "./calibrate-tool.ts";
 import { findHatchBoundary } from "./hatch-boundary.ts";
 import { createExtendTool, createOffsetTool, createTrimTool } from "./edit-tools.ts";
 import {
@@ -49,6 +50,7 @@ export const TOOLS: ReadonlyMap<string, ToolFactory> = new Map([
   ["offset", createOffsetTool],
   ["trim", createTrimTool],
   ["extend", createExtendTool],
+  ["calibrate", createCalibrateTool],
   ["text", createTextTool],
   ["dimensionLinear", createDimensionTool],
   ["dimensionAligned", createDimensionTool],

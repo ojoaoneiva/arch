@@ -26,6 +26,8 @@ export const MIGRATIONS: readonly string[] = [
   // v2 (M1.4): drawing layers and block definitions.
   `CREATE TABLE layers (id TEXT PRIMARY KEY, data TEXT NOT NULL);
    CREATE TABLE blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL);`,
+  // v3 (M1.7): files kept inside the project (base images), as bytes.
+  `CREATE TABLE assets (id TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL);`,
 ];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;

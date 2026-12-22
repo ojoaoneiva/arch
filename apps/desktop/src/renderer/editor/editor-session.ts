@@ -7,7 +7,14 @@
  * typed values become points too (typed-input), so tools never deal with the keyboard.
  */
 import type { ElementId, LayerId, LevelId, Model, ProjectDocument, Vec2 } from "@grafita/core";
-import { derivePlan, type DrawingPrimitive, type SnapKind, type SnapOptions } from "@grafita/views";
+import {
+  derivePlan,
+  imagePlacements,
+  type DrawingPrimitive,
+  type ImagePlacement,
+  type SnapKind,
+  type SnapOptions,
+} from "@grafita/views";
 import {
   keyboardActions,
   historyActions,
@@ -35,6 +42,7 @@ export interface EditorScene {
   readonly primitives: readonly DrawingPrimitive[];
   readonly selected: ReadonlySet<ElementId>;
   readonly preview: readonly DrawingPrimitive[];
+  readonly images: readonly ImagePlacement[];
 }
 
 export interface EditorState {
@@ -77,6 +85,7 @@ export interface EditorSession extends SessionActions, PanelActions {
 const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   scene: {
     primitives: working.primitives,
+    images: working.images,
     selected: working.selection,
     preview:
       working.guides.length === 0
@@ -93,18 +102,22 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   textEntry: working.step.textEntry === true,
 });
 
-/** The drawn plan, and what of it may be picked (locked layers are drawn, not picked). */
-const derived = (setup: EditorSetup): Pick<Working, "primitives" | "pickable"> => {
+/** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
+const derived = (setup: EditorSetup): Pick<Working, "primitives" | "pickable" | "images"> => {
   const model = setup.document.model();
   const primitives = derivePlan(model, setup.levelId, setup.plans);
   const pickable = primitives.filter((p) => !isLocked(model, p.source));
-  return { primitives, pickable: pickable.length === primitives.length ? primitives : pickable };
+  return {
+    primitives,
+    pickable: pickable.length === primitives.length ? primitives : pickable,
+    images: imagePlacements(model, setup.levelId),
+  };
 };
 
 export const createEditorSession = (setup: EditorSetup): EditorSession => {
   const { document } = setup;
   const notifier = createNotifier();
-  const derive = (): Pick<Working, "primitives" | "pickable"> => derived(setup);
+  const derive = (): Pick<Working, "primitives" | "pickable" | "images"> => derived(setup);
   const store = createWorkingStore({ ...initialWorking([]), ...derive() });
   let state = stateOf(document, store.get());
   const driver = createDriver(setup, store, () => {

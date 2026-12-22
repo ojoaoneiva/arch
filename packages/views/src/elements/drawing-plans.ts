@@ -11,6 +11,7 @@ import {
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { dimensionPlan, hatchPlan, textPlan } from "./annotation-plans.ts";
 import { blockInsertPlan } from "./block-plan.ts";
+import { imagePlan } from "./image-plan.ts";
 import { detailLinePlan } from "./detail-line-plan.ts";
 import { arcCurve, circleCurve, curveElement, polylineCurve } from "./element-curves.ts";
 
@@ -67,6 +68,7 @@ export const PLAN_REPRESENTATIONS: readonly PlanRepresentation[] = [
   circlePlan,
   arcPlan,
   blockInsertPlan,
+  imagePlan,
   textPlan,
   dimensionPlan,
   hatchPlan,

@@ -12,3 +12,4 @@ export * from "./elements/element-curves.ts";
 export * from "./picking/pick.ts";
 export * from "./snap/snap-points.ts";
 export * from "./snap/snap.ts";
+export * from "./elements/image-plan.ts";

@@ -6,7 +6,12 @@ import { createExchangeService, IMAGE_MAX_BYTES, type ExchangeIo } from "./excha
 const dxfBytes = new TextEncoder().encode(
   writeDxf([{ shape: { kind: "line", a: { x: 0, y: 0 }, b: { x: 100, y: 0 } } }]),
 );
-const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+/** PNG signature and an IHDR chunk header for a 2 × 1 picture. */
+const png = Uint8Array.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 2,
+  0, 0, 0, 1,
+]);
+const bomb = Uint8Array.from([...png.slice(0, 16), 0, 1, 0, 0, 0, 1, 0, 0]);
 
 const setup = (file: Uint8Array, picked: string | null = "C:/in/file") => {
   const write = vi.fn(() => Promise.resolve());
@@ -42,6 +47,10 @@ describe("exchange service", () => {
   it("accepts only PNG or JPEG images under the size limit", async () => {
     const image = await setup(png).service.importImage();
     expect(image.ok && image.value.mime).toBe("image/png");
+    expect(await setup(bomb).service.importImage()).toEqual({
+      ok: false,
+      error: { code: "file-too-large" },
+    });
     const other = await setup(Uint8Array.from([1, 2, 3])).service.importImage();
     expect(other).toEqual({ ok: false, error: { code: "corrupt-file" } });
     const big = setup(png);

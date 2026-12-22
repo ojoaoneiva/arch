@@ -2,8 +2,8 @@
  * Imports and exports for the exchange port (M1.6–M1.8). Paths come only from system dialogs
  * (SEC-18) and never reach the renderer. Imported files are hostile input (SEC-21): their size
  * is checked before reading, DXF text is parsed in a worker thread and its reply is validated
- * with the interop schema; images are only checked for size and signature here (the sandboxed
- * renderer decodes them).
+ * with the interop schema; images are only checked for signature, file size and declared
+ * picture size here (the sandboxed renderer decodes them).
  */
 import {
   err,
@@ -14,7 +14,12 @@ import {
   type PlatformError,
   type Result,
 } from "@grafita/core";
-import { DXF_LIMITS, importedDrawingSchema, type ImportedDrawing } from "@grafita/interop";
+import {
+  DXF_LIMITS,
+  imageSize,
+  importedDrawingSchema,
+  type ImportedDrawing,
+} from "@grafita/interop";
 
 type Reply<T> = Promise<Result<T, PlatformError>>;
 
@@ -80,7 +85,10 @@ export const createExchangeService = (
       const bytes = await pick("image", IMAGE_MAX_BYTES);
       if (!bytes.ok) return bytes;
       const mime = imageMimeOf(bytes.value);
-      return mime === undefined ? err({ code: "corrupt-file" }) : ok({ mime, bytes: bytes.value });
+      if (mime === undefined) return err({ code: "corrupt-file" });
+      // A header declaring a picture over the limits is refused before anything decodes it.
+      if (imageSize(bytes.value) === undefined) return err({ code: "file-too-large" });
+      return ok({ mime, data: Buffer.from(bytes.value).toString("base64") });
     },
     exportFile: async (format, data) => {
       const path = await dialogs.chooseExport(format);

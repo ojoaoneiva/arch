@@ -125,7 +125,8 @@
     "ortho": "Orto",
     "comments": "Comentários",
     "extend": "Estender",
-    "delete": "Apagar"
+    "delete": "Apagar",
+    "calibrate": "Calibrar imagem"
   },
   "views": {
     "label": "Vistas abertas",
@@ -221,7 +222,11 @@
     "dimensionNext": "Clique no próximo ponto. Enter termina e posiciona a cota.",
     "dimensionOffset": "Clique onde fica a linha de cota.",
     "dimensionAuto": "Clique numa linha ou polilinha para cotar todos os trechos.",
-    "hatch": "Clique dentro de um contorno fechado (digite o espaçamento antes, se quiser)."
+    "hatch": "Clique dentro de um contorno fechado (digite o espaçamento antes, se quiser).",
+    "calibrateFirst": "Clique no primeiro ponto de uma medida conhecida, sobre a imagem.",
+    "calibrateNoImage": "Clique sobre uma imagem de base.",
+    "calibrateSecond": "Clique no segundo ponto da medida.",
+    "calibrateDistance": "Digite a distância real em mm e tecle Enter."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -229,6 +234,6 @@
     "exported": "Arquivo exportado.",
     "failed": "Não foi possível ler o arquivo.",
     "tooLarge": "O arquivo é grande demais.",
-    "imageImported": "Imagem colocada. Use Calibrar para acertar a escala."
+    "imageImported": "Imagem colocada. Digite CAL para calibrar a escala."
   }
 }

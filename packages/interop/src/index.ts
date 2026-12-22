@@ -4,3 +4,4 @@
  */
 export * from "./dxf/dxf-types.ts";
 export * from "./dxf/dxf-write.ts";
+export * from "./image/image-size.ts";

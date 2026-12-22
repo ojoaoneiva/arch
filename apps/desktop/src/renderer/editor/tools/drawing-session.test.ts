@@ -13,11 +13,12 @@ import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 
 const empty: ModelSnapshot = {
-  version: 2,
+  version: 3,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
   blocks: [],
+  assets: [],
   elements: [],
 };
 

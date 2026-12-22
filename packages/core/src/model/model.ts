@@ -1,5 +1,5 @@
 /** The BIM model: the single source of truth (CLAUDE.md rule 1). Immutable values only. */
-import type { BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
+import type { AssetId, BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
 import type { Millimeters } from "../units.ts";
 
 export interface Project {
@@ -49,12 +49,25 @@ export interface BlockDefinition {
   readonly parts: readonly BlockPart[];
 }
 
+export type ImageMime = "image/png" | "image/jpeg";
+
+/**
+ * A file kept inside the project (doc 04): for now base images (M1.7). The bytes are base64 so
+ * snapshots, named versions and IPC carry them as plain text; the store keeps them as a BLOB.
+ */
+export interface ImageAsset {
+  readonly id: AssetId;
+  readonly mime: ImageMime;
+  readonly data: string;
+}
+
 export interface Model {
   readonly project: Project;
   readonly levels: ReadonlyMap<LevelId, Level>;
   readonly elements: ReadonlyMap<ElementId, Element>;
   readonly layers: ReadonlyMap<LayerId, Layer>;
   readonly blocks: ReadonlyMap<BlockId, BlockDefinition>;
+  readonly assets: ReadonlyMap<AssetId, ImageAsset>;
 }
 
 export const createModel = (project: Project): Model => ({
@@ -63,6 +76,7 @@ export const createModel = (project: Project): Model => ({
   elements: new Map(),
   layers: new Map(),
   blocks: new Map(),
+  assets: new Map(),
 });
 
 /** Returns a new map with `key` set; the original is untouched. */

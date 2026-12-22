@@ -5,6 +5,7 @@ import { newElementId, type ElementId, type LevelId } from "../ids.ts";
 import type { ElementDefinition } from "../registry/registry.ts";
 import { dimensionDefinition, hatchDefinition, textDefinition } from "./annotation-elements.ts";
 import { blockInsertDefinition } from "./block-insert.ts";
+import { imageDefinition } from "./image-element.ts";
 import { arcDefinition, circleDefinition } from "./circle-arc.ts";
 import { detailLineDefinition } from "./detail-line.ts";
 import { polylineDefinition } from "./polyline.ts";
@@ -15,6 +16,7 @@ export const PLAN_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   circleDefinition,
   arcDefinition,
   blockInsertDefinition,
+  imageDefinition,
   textDefinition,
   dimensionDefinition,
   hatchDefinition,

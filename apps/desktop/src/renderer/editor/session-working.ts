@@ -14,6 +14,7 @@ import {
   type Vec2,
 } from "@grafita/core";
 import {
+  type ImagePlacement,
   snapPoint,
   type DrawingPrimitive,
   type PlanRegistry,
@@ -43,6 +44,8 @@ export interface Working {
   readonly primitives: readonly DrawingPrimitive[];
   /** What a click may pick: the drawing minus locked layers. */
   readonly pickable: readonly DrawingPrimitive[];
+  /** Base images under the drawing (M1.7). */
+  readonly images: readonly ImagePlacement[];
   readonly selection: ReadonlySet<ElementId>;
   readonly tool: Tool;
   readonly step: ToolStep;
@@ -74,6 +77,7 @@ export const createWorkingStore = (initial: Working): WorkingStore => {
 export const initialWorking = (primitives: readonly DrawingPrimitive[]): Working => ({
   primitives,
   pickable: primitives,
+  images: [],
   selection: new Set(),
   tool: noTool,
   step: hintOnly(UNAVAILABLE_HINT),

@@ -31,12 +31,14 @@ const TOGGLES: readonly Entry[] = [
 
 /**
  * Reached from the keyboard only (doc 08): Delete/DE/E and AL left the bar; Estender lives in
- * the "Aparar e estender" family, whose menu the column does not draw yet.
+ * the "Aparar e estender" family, whose menu the column does not draw yet. Calibrar (base image
+ * scale, M1.7) waits for the image tools' place in the layout.
  */
 export const KEYBOARD_COMMANDS: readonly AppCommand[] = (
   [
     ["extend", "modify/extend", "EX"],
     ["delete", "modify/trim", "DE E"],
+    ["calibrate", "modify/measure", "CAL"],
   ] as const satisfies readonly Entry[]
 ).map(command);
 

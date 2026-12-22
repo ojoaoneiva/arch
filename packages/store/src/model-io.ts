@@ -13,7 +13,10 @@ import { inTransaction, type Database } from "./sqlite.ts";
 export const writeModel = (db: Database, model: Model): void => {
   const snapshot = toSnapshot(model);
   inTransaction(db, () => {
-    db.exec("DELETE FROM elements; DELETE FROM levels; DELETE FROM layers; DELETE FROM blocks;");
+    db.exec(
+      "DELETE FROM elements; DELETE FROM levels; DELETE FROM layers; DELETE FROM blocks; " +
+        "DELETE FROM assets;",
+    );
     db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('project', ?)").run(
       JSON.stringify(snapshot.project),
     );
@@ -23,6 +26,10 @@ export const writeModel = (db: Database, model: Model): void => {
     for (const layer of snapshot.layers) insertLayer.run(layer.id, JSON.stringify(layer));
     const insertBlock = db.prepare("INSERT INTO blocks (id, data) VALUES (?, ?)");
     for (const block of snapshot.blocks) insertBlock.run(block.id, JSON.stringify(block));
+    const insertAsset = db.prepare("INSERT INTO assets (id, mime, data) VALUES (?, ?, ?)");
+    for (const asset of snapshot.assets) {
+      insertAsset.run(asset.id, asset.mime, Buffer.from(asset.data, "base64"));
+    }
     const insertElement = db.prepare(
       "INSERT INTO elements (id, kind, level_id, data) VALUES (?, ?, ?, ?)",
     );
@@ -48,6 +55,17 @@ const parseRows = (rows: readonly unknown[]): unknown[] | undefined => {
   return out;
 };
 
+/** Asset rows back to the snapshot's base64 form; undefined when a row is malformed. */
+const readAssets = (rows: readonly unknown[]): unknown[] | undefined => {
+  const out: unknown[] = [];
+  for (const row of rows) {
+    const { id, mime, data } = row as { id?: unknown; mime?: unknown; data?: unknown };
+    if (!(data instanceof Uint8Array)) return undefined;
+    out.push({ id, mime, data: Buffer.from(data).toString("base64") });
+  }
+  return out;
+};
+
 export const readModel = (db: Database): Result<Model, ReadError> => {
   const projectRow = db.prepare("SELECT value FROM meta WHERE key = 'project'").get() as
     { value?: unknown } | undefined;
@@ -55,7 +73,8 @@ export const readModel = (db: Database): Result<Model, ReadError> => {
   const elements = parseRows(db.prepare("SELECT data FROM elements").all());
   const layers = parseRows(db.prepare("SELECT data FROM layers").all());
   const blocks = parseRows(db.prepare("SELECT data FROM blocks").all());
-  const tables = [levels, elements, layers, blocks];
+  const assets = readAssets(db.prepare("SELECT id, mime, data FROM assets").all());
+  const tables = [levels, elements, layers, blocks, assets];
   if (typeof projectRow?.value !== "string" || tables.some((rows) => rows === undefined)) {
     return err({ code: "corrupt-json" });
   }
@@ -65,5 +84,5 @@ export const readModel = (db: Database): Result<Model, ReadError> => {
   } catch {
     return err({ code: "corrupt-json" });
   }
-  return fromSnapshot({ version: 2, project, levels, elements, layers, blocks });
+  return fromSnapshot({ version: 3, project, levels, elements, layers, blocks, assets });
 };

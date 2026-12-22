@@ -6,6 +6,8 @@
  */
 import {
   addElements,
+  BLOCK_INSERT,
+  IMAGE,
   createDefinitionRegistry,
   newElementId,
   newLayerId,
@@ -19,6 +21,9 @@ import {
   type Model,
 } from "@grafita/core";
 import { importedDrawingSchema, type ImportedDrawing } from "@grafita/interop";
+
+/** Kinds that point at other project data (assets, blocks) cannot come from a drawing. */
+const REFUSED_KINDS: ReadonlySet<string> = new Set([IMAGE, BLOCK_INSERT]);
 
 /** DXF's default layer: its bodies stay without a layer here. */
 const DEFAULT_DXF_LAYER = "0";
@@ -57,6 +62,7 @@ const elementsOf = (drawing: ImportedDrawing, levelId: LevelId, layers: Layers):
   if (!registry.ok) return [];
   const elements: Element[] = [];
   for (const body of drawing.bodies) {
+    if (REFUSED_KINDS.has(body.kind)) continue;
     const props = registry.value.validate(body.kind, body.props);
     if (!props.ok) continue;
     const layerId = layers.idOf(body.layer);

@@ -9,10 +9,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { dxfItems } from "../editor/exchange/export-drawing.ts";
 import { planImport } from "../editor/exchange/import-drawing.ts";
+import { placeImage } from "../editor/exchange/place-image.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
-export type ExchangeAction = "importDxf" | "exportDxf";
-export const EXCHANGE_ACTIONS: readonly ExchangeAction[] = ["importDxf", "exportDxf"];
+export type ExchangeAction = "importDxf" | "importImage" | "exportDxf";
 
 const NOTICE_MS = 6000;
 
@@ -25,11 +25,10 @@ export interface Exchange {
 const failureKey = (error: PlatformError): string =>
   error.code === "file-too-large" ? "exchange.tooLarge" : "exchange.failed";
 
-export const useExchange = (
-  platform: PlatformServices,
-  session: EditorSession | undefined,
-  t: Translate,
-): Exchange => {
+type Settle = <T>(reply: Promise<Result<T, PlatformError>>, onValue: (value: T) => void) => void;
+
+/** A message that clears itself after NOTICE_MS. */
+const useNotice = (): readonly [string | undefined, (notice: string) => void] => {
   const [notice, setNotice] = useState<string | undefined>();
   useEffect(() => {
     if (notice === undefined) return undefined;
@@ -40,8 +39,16 @@ export const useExchange = (
       clearTimeout(timer);
     };
   }, [notice]);
+  return [notice, setNotice];
+};
 
-  const settle = useCallback(
+/** Runs `onValue` on success; a failure (not a cancel) is logged and shown. */
+const useSettle = (
+  platform: PlatformServices,
+  t: Translate,
+  setNotice: (notice: string) => void,
+): Settle =>
+  useCallback(
     <T>(reply: Promise<Result<T, PlatformError>>, onValue: (value: T) => void) => {
       void reply.then((result) => {
         if (result.ok) onValue(result.value);
@@ -51,8 +58,16 @@ export const useExchange = (
         }
       });
     },
-    [platform, t],
+    [platform, t, setNotice],
   );
+
+export const useExchange = (
+  platform: PlatformServices,
+  session: EditorSession | undefined,
+  t: Translate,
+): Exchange => {
+  const [notice, setNotice] = useNotice();
+  const settle = useSettle(platform, t, setNotice);
 
   const importDxf = useCallback(() => {
     if (session === undefined) return;
@@ -76,6 +91,18 @@ export const useExchange = (
     });
   }, [platform, session, settle, t]);
 
-  const actions = useMemo(() => ({ importDxf, exportDxf }), [importDxf, exportDxf]);
+  const importImage = useCallback(() => {
+    if (session === undefined) return;
+    settle(platform.exchange.importImage(), (file) => {
+      const command = placeImage(session.levelId, file);
+      const placed = command !== undefined && session.execute(command);
+      setNotice(t(placed ? "exchange.imageImported" : "exchange.failed"));
+    });
+  }, [platform, session, settle, t]);
+
+  const actions = useMemo(
+    () => ({ importDxf, importImage, exportDxf }),
+    [importDxf, importImage, exportDxf],
+  );
   return { actions, notice };
 };

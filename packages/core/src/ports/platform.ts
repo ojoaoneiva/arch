@@ -3,6 +3,7 @@
  * (Electron, browser, tests). File paths never cross this boundary: the platform picks files
  * through system dialogs and only reports a display title (SEC-18).
  */
+import type { ImageMime } from "../model/model.ts";
 import type { ModelSnapshot } from "../model/snapshot.ts";
 import type { Result } from "../result.ts";
 
@@ -40,12 +41,10 @@ export interface ProjectFiles {
 /** Formats the interface can export (M1.6, M1.8); the bytes are built in the renderer. */
 export type ExportFormat = "dxf" | "pdf";
 
-export type ImageMime = "image/png" | "image/jpeg";
-
-/** An image picked as a base (M1.7): bytes checked for type and size, not yet decoded. */
+/** An image picked as a base (M1.7): checked for type and size, not yet decoded; base64. */
 export interface ImageFile {
   readonly mime: ImageMime;
-  readonly bytes: Uint8Array;
+  readonly data: string;
 }
 
 /**

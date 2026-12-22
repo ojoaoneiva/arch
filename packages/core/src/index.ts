@@ -28,3 +28,5 @@ export * from "./elements/block-insert.ts";
 export * from "./commands/layer-commands.ts";
 export * from "./commands/block-commands.ts";
 export * from "./elements/annotation-elements.ts";
+export * from "./elements/image-element.ts";
+export * from "./commands/asset-commands.ts";

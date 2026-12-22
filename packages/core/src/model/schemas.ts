@@ -1,6 +1,6 @@
 /** Zod schemas: single source for validating model data that crosses a boundary (file, IPC). */
 import { z } from "zod";
-import type { BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
+import type { AssetId, BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
 import type { Millimeters } from "../units.ts";
 
 const uuid = z.uuid();
@@ -45,4 +45,17 @@ export const blockSchema = z.object({
   parts: z
     .array(z.object({ kind: z.string().min(1).max(100), props: z.record(z.string(), z.unknown()) }))
     .max(BLOCK_MAX_PARTS),
+});
+
+/** Largest base image (32 MiB of bytes, as base64). */
+export const ASSET_MAX_BASE64 = Math.ceil((32 * 1024 * 1024 * 4) / 3) + 4;
+
+export const assetSchema = z.object({
+  id: z.uuid().transform((v) => v as AssetId),
+  mime: z.enum(["image/png", "image/jpeg"]),
+  data: z
+    .string()
+    .min(4)
+    .max(ASSET_MAX_BASE64)
+    .regex(/^[A-Za-z0-9+/]*={0,2}$/),
 });
