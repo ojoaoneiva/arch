@@ -1,0 +1,39 @@
+/**
+ * PlatformServices for the browser (development and future web demo, ADR-002): keeps the
+ * project in memory; nothing is written anywhere.
+ */
+import {
+  alwaysAllowedLicense,
+  createModel,
+  err,
+  newProjectId,
+  ok,
+  toSnapshot,
+  type ModelSnapshot,
+  type PlatformServices,
+  type ProjectView,
+} from "@grafita/core";
+
+export const browserPlatform = (): PlatformServices => {
+  let current: ProjectView | undefined;
+  const keep = (snapshot: ModelSnapshot): ProjectView => {
+    current = { title: current?.title ?? null, snapshot };
+    return current;
+  };
+  return {
+    license: alwaysAllowedLicense,
+    project: {
+      create: (name) => {
+        current = { title: null, snapshot: toSnapshot(createModel({ id: newProjectId(), name })) };
+        return Promise.resolve(ok(current));
+      },
+      open: () => Promise.resolve(current ? ok(current) : err({ code: "cancelled" })),
+      save: (snapshot) => Promise.resolve(ok(keep(snapshot))),
+      saveAs: (snapshot) => Promise.resolve(ok(keep(snapshot))),
+      close: () => {
+        current = undefined;
+        return Promise.resolve(ok(null));
+      },
+    },
+  };
+};

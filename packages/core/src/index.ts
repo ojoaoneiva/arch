@@ -13,3 +13,4 @@ export * from "./commands/level-commands.ts";
 export * from "./commands/element-commands.ts";
 export * from "./commands/transaction.ts";
 export * from "./document.ts";
+export * from "./ports/platform.ts";

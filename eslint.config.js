@@ -8,6 +8,8 @@ export default tseslint.config(
       "**/node_modules",
       "**/dist",
       "**/coverage",
+      "**/out",
+      "**/test-results",
       "spikes",
       "tooling/fixtures",
       "**/*.cjs",
@@ -81,7 +83,7 @@ export default tseslint.config(
     languageOptions: { globals: { process: "readonly", console: "readonly" } },
   },
   {
-    files: ["vitest.config.ts"],
+    files: ["vitest.config.ts", "**/*.config.ts"],
     rules: { "no-restricted-syntax": "off" },
   },
 );
