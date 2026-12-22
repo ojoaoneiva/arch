@@ -71,7 +71,7 @@ Ferramenta (UI) -> Command -> core aplica ao modelo -> evento "elementos alterad
 Para o código escalar sem virar uma pilha de `switch`:
 
 - **`ElementDefinition`**: cada tipo de elemento (parede, porta, ambiente, armário...) é um módulo registrado que declara: schema Zod, parâmetros, gerador de geometria 3D, representação 2D, campos de propriedades, campos de tabela, regras de relação. O núcleo só conhece a interface.
-- **`Tool`**: cada ferramenta (linha, parede, mover...) implementa uma interface (eventos de ponteiro/teclado, pré-visualização) e **produz comandos**. A interface lê o registro para montar ribbon, atalhos e a barra de comandos.
+- **`Tool`**: cada ferramenta (linha, parede, mover...) implementa uma interface (eventos de ponteiro/teclado, pré-visualização) e **produz comandos**. A interface lê o registro para montar ribbon, atalhos e a barra de comandos. Desde o M0-B8 as ferramentas são máquinas de estado puras em `apps/desktop/src/renderer/editor/tools/`, registradas por id de comando; viram pacote próprio quando houver um segundo consumidor.
 - **`GraphicStyle` e `RulePack`** são dados, não código.
 - Regras de qualidade: [09](09-quality-and-standards.md). Regras de segurança: [11](11-security-and-privacy.md).
 
