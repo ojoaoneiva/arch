@@ -116,3 +116,20 @@ Base técnica: o **motor de componentes paramétricos** do MVP (também usado po
 - Ativos prontos só com licença clara (domínio público/CC0 ou autoria própria). Cada ativo registra sua licença no manifesto do pacote. Fontes candidatas de conteúdo aberto: Poly Haven, ambientCG (texturas) [VERIFICAR termos].
 - **V1**: pacotes de conteúdo entregues pelo servidor; catálogos de fornecedores nacionais somente com acordo formal.
 - Usuário pode criar e salvar seus próprios componentes e importar glTF/OBJ/SKP.
+
+### Mobiliário em planta: padrão gráfico [DECIDIDO 2026-12-22, referência do autor]
+
+Referência: prancha "Biblioteca de blocos · mobiliário 2D (planta baixa)" enviada pelo autor. A imagem fica fora do repositório, porque a origem e os direitos são desconhecidos; ela serve de padrão visual, não de conteúdo. Os rótulos da imagem têm erros e não valem como nomes; os nomes seguem o [glossário](00-glossary.md).
+
+- **Traço:** vista de cima fiel, em proporção real. O contorno vem em cinza-escuro fino; os detalhes internos (almofadas, travesseiros, lençol dobrado, assento de cadeira) vêm em traço ainda mais leve. Nada de preenchimento escuro: o fundo é branco, e há um cinza muito claro no estofado.
+- **Textura:** os tampos de mesa e as camas levam veio de madeira suave, como hachura leve; os tampos de pedra e as bancadas ficam lisos.
+- **Conjuntos:** a mesa vem com as cadeiras no mesmo bloco (4, 6 ou 8 lugares; retangular, redonda, quadrada ou oval). A cama vem com os criados-mudos. A estação de trabalho vem com a cadeira.
+- **Escala [PROPOSTO]:** o mesmo bloco serve a 1:50 e 1:100. A 1:100, os detalhes internos mais finos somem pelo estilo gráfico da vista (M3.2), sem um segundo bloco.
+- **Paramétrico onde faz sentido [PROPOSTO]:** sofá (2, 3 ou 4 lugares, de canto), mesa (lugares e formato), cama (solteiro, casal, queen, king) e armário (largura) são um elemento com parâmetros, não um bloco por tamanho.
+- **Catálogo da biblioteca v0 (M2.10) e v1 (M4.5), por ambiente:**
+  - *Estar:* sofá 2/3 lugares, sofá de canto, sofá curvo, poltronas, poltrona com pufe, mesas de centro (retangular, redonda, oval), mesas laterais, rack e aparador, espreguiçadeira de estar (lounge).
+  - *Jantar:* mesas de 4, 6 e 8 lugares (retangular, redonda, quadrada, oval) e banquetas.
+  - *Dormitórios:* camas king, queen, casal e solteiro, bicama, beliche, closet e guarda-roupa, cômoda, penteadeira com banqueta, recamier.
+  - *Escritório:* mesa de trabalho (reta, em L, de canto), cadeiras, estante, credenza, equipamentos (notebook, monitor).
+  - *Cozinha e serviço:* cooktop de 4 e 5 bocas, cuba e bancada com cuba, geladeira, ilha com banquetas, forno e micro-ondas, máquina de lavar e secadora, tanque.
+  - *Varanda e externa:* mesa externa com cadeiras, espreguiçadeira, mesa bistrô, poltronas de varanda, vasos de plantas.
