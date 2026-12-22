@@ -5,6 +5,7 @@ import { readDxf } from "@grafita/interop/dxf-read";
 import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 import { dxfItems } from "./export-drawing.ts";
+import { pdfImages, pdfItems } from "./export-pdf.ts";
 import { planImport } from "./import-drawing.ts";
 
 const empty: ModelSnapshot = {
@@ -80,5 +81,23 @@ describe("DXF exchange in the editor", () => {
   it("refuses a reply that is not a drawing", () => {
     const target = open();
     expect(planImport(target.document.model(), target.levelId, { bodies: "x" })).toBeUndefined();
+  });
+
+  it("gives the PDF each line's pen and leaves interface-only lines out", () => {
+    const source = open();
+    source.activateTool("dimensionLinear");
+    source.pointerDown(vec2(0, 0), 0.001);
+    source.pointerDown(vec2(1000, 0), 0.001);
+    source.pointerDown(vec2(500, 300), 0.001);
+    const { primitives, images } = source.state().scene;
+    const pens = new Set(pdfItems(primitives).map((item) => item.pen));
+    expect(pens).toEqual(new Set(["dimension"]));
+    expect(pdfImages(source.document.model(), images)).toEqual([]);
+    const ghost = {
+      source: primitives[0]?.source ?? "",
+      assetId: "x",
+      matrix: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 },
+    };
+    expect(pdfImages(source.document.model(), [ghost as never])).toEqual([]);
   });
 });

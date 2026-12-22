@@ -1,0 +1,24 @@
+/**
+ * The drawn plan as PDF input (M1.8): the same shapes as the DXF export, each with the pen of
+ * its line style, plus the base images with their bytes from the project's assets.
+ */
+import type { Model } from "@grafita/core";
+import type { Pen, PdfImage, PdfItem } from "@grafita/interop";
+import type { DrawingPrimitive, ImagePlacement, LineStyle } from "@grafita/views";
+import { INTERFACE_ONLY, shapeOf } from "./export-drawing.ts";
+
+const penOf = (style: LineStyle): Pen =>
+  style === "dimension" || style === "hatch" ? style : "detail";
+
+export const pdfItems = (primitives: readonly DrawingPrimitive[]): PdfItem[] =>
+  primitives
+    .filter((p) => !INTERFACE_ONLY.has(p.style))
+    .map((p) => ({ shape: shapeOf(p), pen: penOf(p.style) }));
+
+export const pdfImages = (model: Model, images: readonly ImagePlacement[]): PdfImage[] =>
+  images.flatMap((image) => {
+    const asset = model.assets.get(image.assetId);
+    return asset === undefined
+      ? []
+      : [{ mime: asset.mime, data: asset.data, matrix: image.matrix }];
+  });

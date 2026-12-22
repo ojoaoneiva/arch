@@ -234,6 +234,8 @@
     "exported": "File exported.",
     "failed": "The file could not be read.",
     "tooLarge": "The file is too large.",
-    "imageImported": "Image placed. Type CAL to calibrate its scale."
+    "imageImported": "Image placed. Type CAL to calibrate its scale.",
+    "scale": "Scale 1:{{scale}}",
+    "failedExport": "The file could not be created."
   }
 }

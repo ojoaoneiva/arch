@@ -194,6 +194,17 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-046 - PDF da vista com pdf-lib e imagem de base como anexo do projeto (Proposta)
+**Contexto:** M1.7 e M1.8 (doc 12). A imagem de base precisa ir no arquivo do projeto, nas versões nomeadas e no PDF; o PDF precisa ser vetorial e não vazar dados (SEC-06).
+**Decisão (Proposta):**
+- **Imagem de base:** PNG ou JPEG até 32 MiB, guardado como anexo (`assets`). No modelo, no snapshot (v3) e no IPC vai em base64; no arquivo, como BLOB (esquema v3). O tamanho declarado no cabeçalho (até 20 000 px de lado e 100 megapixels) é conferido antes de qualquer decodificação: no main ao importar e no renderer ao abrir um projeto. A decodificação é feita pelo renderer, que roda em sandbox. Até calibrar, 1 pixel = 10 mm. **Calibrar** (CAL): dois cliques e a medida real digitada aplicam uma escala, como um só passo de desfazer.
+- **PDF:** `pdf-lib` 1.17.1 (MIT, sem versão nova desde 2021, estável). Gera uma folha A3 (retrato se o desenho for mais alto que largo) com o desenho inteiro do pavimento, na menor escala padrão que caiba (1:20, 1:25, 1:50, 1:75, 1:100…), indicada no canto. Traços com espessura de pena em mm de papel (0,25 desenho; 0,18 cota; 0,13 hachura, cinza). Textos em Helvetica: caracteres fora do WinAnsi viram "?". Imagens por baixo. Sem Producer, Creator, autor, título ou datas.
+- Montado no renderer a partir da mesma lista de primitivas da tela e do DXF; o main só grava os bytes (payload limitado a 256 MiB).
+
+**Consequências:**
+- Pranchas, carimbo, fontes embutidas (acentos e outros alfabetos) e escolha de escala ficam para o M3 (pranchas).
+- Anexo apagado junto com a imagem fica no arquivo (o desfazer pode precisar dele); limpeza de anexos órfãos no polimento.
+
 ### ADR-045 - DXF: dxf-parser para ler, @tarikjabiri/dxf para gravar, num worker (Proposta)
 **Contexto:** mini-spike do M1.6 (doc 12). Era preciso ler DXF do AutoCAD e de outros programas e gravar um arquivo que abra sem aviso, sem GPL e tratando o arquivo como entrada hostil (SEC-21, SEC-23).
 **Decisão (Proposta):**

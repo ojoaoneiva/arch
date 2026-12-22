@@ -1,0 +1,169 @@
+/**
+ * Writes the plan as a vector PDF (M1.8) with pdf-lib (MIT): lines and arcs as strokes with pen
+ * widths in paper mm, texts in Helvetica, base images under the drawing. SEC-06: the document
+ * carries no producer, creator, author, title or dates (pdf-lib's metadata update is off).
+ */
+import {
+  concatTransformationMatrix,
+  drawObject,
+  lineTo,
+  moveTo,
+  PDFDocument,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  setLineWidth,
+  setStrokingRgbColor,
+  StandardFonts,
+  stroke,
+  degrees,
+  type PDFFont,
+  type PDFOperator,
+  type PDFPage,
+} from "pdf-lib";
+import { applyAffine, compose, type Affine2, type ImageMime, type Vec2 } from "@grafita/core";
+import type { DxfShape } from "../dxf/dxf-write.ts";
+import { extentOf, layoutFor, PT_PER_MM, shapesPoints, type PdfLayout } from "./pdf-layout.ts";
+
+/** Pen width per kind of line, in paper millimetres. */
+export const PEN_MM = { detail: 0.25, dimension: 0.18, hatch: 0.13 } as const;
+export type Pen = keyof typeof PEN_MM;
+
+export interface PdfItem {
+  readonly shape: DxfShape;
+  readonly pen: Pen;
+}
+
+export interface PdfImage {
+  readonly mime: ImageMime;
+  /** Base64 bytes. */
+  readonly data: string;
+  /** Unit square (y up) → plan mm. */
+  readonly matrix: Affine2;
+}
+
+export interface PdfInput {
+  readonly items: readonly PdfItem[];
+  readonly images: readonly PdfImage[];
+  /** The note printed in the corner, from the scale denominator (translated by the caller). */
+  readonly caption: (scale: number) => string;
+}
+
+/** Cap height of Helvetica as a share of its font size. */
+const CAP_HEIGHT = 0.718;
+const GRAY = 0.45;
+const ARC_STEP = Math.PI / 32;
+
+const arcPoints = (c: Vec2, r: number, start: number, sweep: number): Vec2[] => {
+  const steps = Math.max(2, Math.ceil(Math.abs(sweep) / ARC_STEP));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const angle = start + (sweep * i) / steps;
+    return { x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) };
+  });
+};
+
+const pathOf = (shape: DxfShape): readonly Vec2[] => {
+  switch (shape.kind) {
+    case "line":
+      return [shape.a, shape.b];
+    case "polyline":
+      return shape.closed && shape.points[0] ? [...shape.points, shape.points[0]] : shape.points;
+    case "circle":
+      return arcPoints(shape.center, shape.radius, 0, 2 * Math.PI);
+    case "arc":
+      return arcPoints(shape.center, shape.radius, shape.startAngle, shape.sweep);
+    case "text":
+      return [];
+  }
+};
+
+const strokeOps = (path: readonly Vec2[], m: Affine2): PDFOperator[] => {
+  const [first, ...rest] = path.map((p) => applyAffine(m, p));
+  if (first === undefined || rest.length === 0) return [];
+  return [moveTo(first.x, first.y), ...rest.map((p) => lineTo(p.x, p.y)), stroke()];
+};
+
+const drawLines = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
+  for (const pen of Object.keys(PEN_MM) as Pen[]) {
+    const shade = pen === "hatch" ? GRAY : 0;
+    const ops = items
+      .filter((item) => item.pen === pen)
+      .flatMap((item) => strokeOps(pathOf(item.shape), m));
+    if (ops.length === 0) continue;
+    page.pushOperators(
+      pushGraphicsState(),
+      setLineWidth(PEN_MM[pen] * PT_PER_MM),
+      setStrokingRgbColor(shade, shade, shade),
+      ...ops,
+      popGraphicsState(),
+    );
+  }
+};
+
+/** Characters the standard font cannot encode become "?". */
+const encodable = (font: PDFFont, text: string): string => {
+  const known = new Set(font.getCharacterSet());
+  return Array.from(text, (c) => (known.has(c.codePointAt(0) ?? 0) ? c : "?")).join("");
+};
+
+const ALIGN_SHIFT = { left: 0, center: 0.5, right: 1 } as const;
+
+const drawText = (page: PDFPage, font: PDFFont, shape: DxfShape, layout: PdfLayout): void => {
+  if (shape.kind !== "text") return;
+  const size = (shape.height * layout.matrix.a) / CAP_HEIGHT;
+  const text = encodable(font, shape.text);
+  const at = applyAffine(layout.matrix, shape.position);
+  const shift = font.widthOfTextAtSize(text, size) * ALIGN_SHIFT[shape.align ?? "left"];
+  page.drawText(text, {
+    x: at.x - shift * Math.cos(shape.rotation),
+    y: at.y - shift * Math.sin(shape.rotation),
+    size,
+    font,
+    rotate: degrees((shape.rotation * 180) / Math.PI),
+    color: rgb(0, 0, 0),
+  });
+};
+
+const drawImages = async (doc: PDFDocument, page: PDFPage, input: PdfInput, m: Affine2) => {
+  for (const image of input.images) {
+    const embedded =
+      image.mime === "image/png" ? await doc.embedPng(image.data) : await doc.embedJpg(image.data);
+    const name = page.node.newXObject("Image", embedded.ref);
+    const t = compose(image.matrix, m);
+    page.pushOperators(
+      pushGraphicsState(),
+      concatTransformationMatrix(t.a, t.b, t.c, t.d, t.e, t.f),
+      drawObject(name),
+      popGraphicsState(),
+    );
+  }
+};
+
+export const writePdf = async (input: PdfInput): Promise<Uint8Array> => {
+  const corners = input.images.flatMap((image) =>
+    [
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+    ].map((p) => applyAffine(image.matrix, p)),
+  );
+  const layout = layoutFor(
+    extentOf([...shapesPoints(input.items.map((i) => i.shape)), ...corners]),
+  );
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  const page = doc.addPage([layout.width * PT_PER_MM, layout.height * PT_PER_MM]);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  await drawImages(doc, page, input, layout.matrix);
+  drawLines(page, input.items, layout.matrix);
+  for (const item of input.items) drawText(page, font, item.shape, layout);
+  const caption = encodable(font, input.caption(layout.scale));
+  const size = 9;
+  page.drawText(caption, {
+    x: (layout.width - 10) * PT_PER_MM - font.widthOfTextAtSize(caption, size),
+    y: 6 * PT_PER_MM,
+    size,
+    font,
+  });
+  return doc.save();
+};

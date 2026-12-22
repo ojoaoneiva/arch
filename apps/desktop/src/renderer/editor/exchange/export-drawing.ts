@@ -8,9 +8,9 @@ import type { DxfItem, DxfShape } from "@grafita/interop";
 import type { DrawingPrimitive, LineStyle } from "@grafita/views";
 
 const FULL_TURN = 2 * Math.PI - 1e-9;
-const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set(["preview", "guide", "frame"]);
+export const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set(["preview", "guide", "frame"]);
 
-const shapeOf = (p: DrawingPrimitive): DxfShape => {
+export const shapeOf = (p: DrawingPrimitive): DxfShape => {
   switch (p.kind) {
     case "line":
       return { kind: "line", a: p.a, b: p.b };

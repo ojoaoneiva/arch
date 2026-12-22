@@ -234,6 +234,8 @@
     "exported": "Arquivo exportado.",
     "failed": "Não foi possível ler o arquivo.",
     "tooLarge": "O arquivo é grande demais.",
-    "imageImported": "Imagem colocada. Digite CAL para calibrar a escala."
+    "imageImported": "Imagem colocada. Digite CAL para calibrar a escala.",
+    "scale": "Escala 1:{{scale}}",
+    "failedExport": "Não foi possível gerar o arquivo."
   }
 }
