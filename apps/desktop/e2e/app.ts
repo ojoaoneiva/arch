@@ -41,3 +41,14 @@ export const stubDialogs = async (app: ElectronApplication, file: string): Promi
     });
   }, file);
 };
+
+/**
+ * Screenshots are for local review. Under the Linux CI virtual display (xvfb) Electron cannot
+ * capture the page (Page.captureScreenshot fails), so they are skipped there.
+ */
+export const canScreenshot = !(process.platform === "linux" && process.env["CI"] !== undefined);
+
+export const saveScreenshot = async (page: Page, name: string): Promise<void> => {
+  if (canScreenshot)
+    await page.screenshot({ path: join(import.meta.dirname, "../test-results", name) });
+};
