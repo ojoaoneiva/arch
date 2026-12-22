@@ -27,6 +27,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
+    "eslint-plugin-i18next": "6.1.5",
     "fast-check": "^5.0.1",
     "husky": "^9.1.7",
     "license-checker-rseidelsohn": "^5.0.1",

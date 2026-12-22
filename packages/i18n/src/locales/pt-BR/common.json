@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "Grafita"
+  },
+  "command": {
+    "undo": "Desfazer",
+    "redo": "Refazer"
+  },
+  "units": {
+    "mm": "mm"
+  }
+}
