@@ -74,6 +74,9 @@ importers:
       '@grafita/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@grafita/interop':
+        specifier: workspace:*
+        version: link:../../packages/interop
       '@grafita/render2d':
         specifier: workspace:*
         version: link:../../packages/render2d
@@ -148,7 +151,20 @@ importers:
         specifier: 27.2.16
         version: 27.2.16(typescript@6.0.3)
 
-  packages/interop: {}
+  packages/interop:
+    dependencies:
+      '@grafita/core':
+        specifier: workspace:*
+        version: link:../core
+      '@tarikjabiri/dxf':
+        specifier: 2.10.1
+        version: 2.10.1
+      dxf-parser:
+        specifier: 1.1.2
+        version: 1.1.2
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/render2d:
     dependencies:
@@ -1781,6 +1797,10 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
+  '@tarikjabiri/dxf@2.10.1':
+    resolution: {integrity: sha512-/o3zhCwCA1wZ+LJiMSE8wgQ/20GXDQEIZ0o8co9WXCCBgIyhDx6htX6AgakGoxAO5+Edx4gSVThLsJmOeSzkDg==}
+    engines: {node: '>=18'}
+
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -2213,6 +2233,9 @@ packages:
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
+
+  dxf-parser@1.1.2:
+    resolution: {integrity: sha512-GPTumUvRkounlIazLIyJMmTWt+nlg+ksS0Hdm8jWvejmZKBTz6gvHTam76wRm4PQMma5sgKLThblQyeIJcH79Q==}
 
   editions@6.22.0:
     resolution: {integrity: sha512-UgGlf8IW75je7HZjNDpJdCv4cGJWIi6yumFdZ0R7A8/CIhQiWUjyGLCxdHpd8bmyD1gnkfUNK0oeOXqUS2cpfQ==}
@@ -2746,6 +2769,10 @@ packages:
 
   lodash.clonedeep@4.5.0:
     resolution: {integrity: sha512-H5ZhCF25riFd9uB5UCkVKo61m3S/xZk1x4wA6yp/L3RFP6Z/eHH1ymQcGLo7J3GMPfm0V/7m1tryHuGVxpqEBQ==}
+
+  loglevel@1.9.2:
+    resolution: {integrity: sha512-HgMmCqIJSAKqo68l0rS2AanEWfkxaZ5wNiEFb5ggm08lDs9Xl2KxBlX3PTcaD2chBM1gXAYf491/M2Rv8Jwayg==}
+    engines: {node: '>= 0.6.0'}
 
   lru-cache@11.6.4:
     resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
@@ -4869,6 +4896,8 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
+  '@tarikjabiri/dxf@2.10.1': {}
+
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.20
@@ -5334,6 +5363,10 @@ snapshots:
   detect-libc@2.1.2: {}
 
   dom-accessibility-api@0.5.16: {}
+
+  dxf-parser@1.1.2:
+    dependencies:
+      loglevel: 1.9.2
 
   editions@6.22.0:
     dependencies:
@@ -5837,6 +5870,8 @@ snapshots:
   lodash-es@4.18.1: {}
 
   lodash.clonedeep@4.5.0: {}
+
+  loglevel@1.9.2: {}
 
   lru-cache@11.6.4: {}
 

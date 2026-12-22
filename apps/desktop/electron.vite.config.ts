@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "electron-vite";
 
 // Workspace packages (@grafita/*) are TypeScript sources: bundle them; externalize the rest.
-const externalizeDeps = { exclude: ["@grafita/core", "@grafita/store"] };
+const externalizeDeps = { exclude: ["@grafita/core", "@grafita/store", "@grafita/interop"] };
 const entry = (path: string): string => resolve(import.meta.dirname, path);
 
 export const config = defineConfig({

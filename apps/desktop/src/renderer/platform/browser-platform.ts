@@ -1,6 +1,6 @@
 /**
  * PlatformServices for the browser (development and future web demo, ADR-002): keeps the
- * project in memory; nothing is written anywhere.
+ * project in memory; nothing is written anywhere and no file is imported or exported.
  */
 import {
   alwaysAllowedLicense,
@@ -22,6 +22,11 @@ export const browserPlatform = (): PlatformServices => {
   };
   return {
     license: alwaysAllowedLicense,
+    exchange: {
+      importDxf: () => Promise.resolve(err({ code: "cancelled" })),
+      importImage: () => Promise.resolve(err({ code: "cancelled" })),
+      exportFile: () => Promise.resolve(err({ code: "cancelled" })),
+    },
     diagnostics: {
       reportError: (where, message) => {
         console.error(`[${where}] ${message}`);

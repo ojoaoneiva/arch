@@ -194,6 +194,21 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-045 - DXF: dxf-parser para ler, @tarikjabiri/dxf para gravar, num worker (Proposta)
+**Contexto:** mini-spike do M1.6 (doc 12). Era preciso ler DXF do AutoCAD e de outros programas e gravar um arquivo que abra sem aviso, sem GPL e tratando o arquivo como entrada hostil (SEC-21, SEC-23).
+**Decisão (Proposta):**
+- **Leitura:** `dxf-parser` 1.1.2 (MIT; única dependência `loglevel`, MIT). É pequeno e estável, embora sem versão nova desde 2022. Ele roda num `worker_threads` do processo principal, com limite de memória (1,5 GB) e de tempo (60 s), e os avisos que ele imprime (com conteúdo do arquivo) são silenciados.
+- **Validação:** a saída do parser também é hostil. Cada entidade passa por schema Zod (números finitos), com limites de 64 MiB por arquivo, 200 mil corpos, 8 níveis de bloco, 2 000 camadas e 1 000 caracteres por texto. A resposta é validada de novo no main e no renderer, e cada corpo passa pelo registro de elementos.
+- **Entidades:** LINE, LWPOLYLINE/POLYLINE (bulge vira 8 cordas), CIRCLE, ARC, TEXT e MTEXT (formatação removida). INSERT é explodido, só com escala uniforme (com ou sem espelho). As demais (SPLINE, ELLIPSE, HATCH, DIMENSION…) são contadas como ignoradas e informadas ao usuário. XREF nunca é seguido. `$INSUNITS` converte para mm.
+- **Gravação:** `@tarikjabiri/dxf` 2.10.1 (MIT, sem dependências, ativo). Grava AC1021 (AutoCAD 2007) em mm. O `$LASTSAVEDBY` (nome do pacote) sai em branco, sem autor, caminho ou data (SEC-06). Grava o que a planta mostra: cotas e hachuras saem como linhas e textos, e cada traço fica na camada do seu elemento.
+- **Descartadas:** `@dxfom/dxf` (GPL-3.0), `dxf-writer` (parado) e `dxf` (mais dependências).
+
+**Consequências:**
+- `@grafita/interop` expõe a leitura só em `@grafita/interop/dxf-read` (usada pelo worker) e a gravação e os tipos na entrada principal (usada pelo renderer).
+- Importar é um só passo de desfazer: as camadas usadas são criadas (ou reaproveitadas pelo nome) e a camada "0" vira "sem camada".
+- **Pendente (o autor confirma):** rodar `pnpm verify:corpus` com os 4 DXF reais em `corpus/dxf/` (ainda vazio em 2026-12-22) e abrir no AutoCAD um DXF exportado para conferir que abre sem aviso. Se algum dos dois falhar, esta ADR é revista.
+- Hachuras, cotas e blocos como blocos (sem explodir) entram no polimento, com ADR própria se mudar a biblioteca.
+
 ### ADR-044 - Um PR por bloco, com commits organizados (Aceita)
 **Contexto (2026-12-22):** a fila de PRs do M0 (um por subentrega, cada branch partindo da anterior) gerou conflitos em cascata a cada merge (eslint.config.js, pnpm-lock.yaml, tsconfig.json, vitest.config.ts) e tempo perdido para resolvê-los.
 **Decisão do autor:**

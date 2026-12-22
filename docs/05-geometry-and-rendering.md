@@ -11,7 +11,8 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Operações 2D em polígonos (união, diferença, offset) | Clipper2 | Boost | Contornos de paredes, ambientes, lajes |
 | Triangulação de polígonos com furos | earcut | ISC | |
 | Seleção rápida em 3D | three-mesh-bvh | MIT | |
-| Leitura/escrita DXF | bibliotecas JS (a avaliar) | em geral MIT | Ver [06](06-integrations.md) |
+| Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
+| Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |
 | PDF vetorial | pdf-lib ou jsPDF | MIT | Alimentado pela lista de primitivas 2D |
 | Leitura de PDF (base) | pdf.js | Apache-2.0 | V1 |
 | Planilhas | exceljs | MIT | Quantitativos |

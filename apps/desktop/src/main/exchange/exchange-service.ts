@@ -1,0 +1,92 @@
+/**
+ * Imports and exports for the exchange port (M1.6–M1.8). Paths come only from system dialogs
+ * (SEC-18) and never reach the renderer. Imported files are hostile input (SEC-21): their size
+ * is checked before reading, DXF text is parsed in a worker thread and its reply is validated
+ * with the interop schema; images are only checked for size and signature here (the sandboxed
+ * renderer decodes them).
+ */
+import {
+  err,
+  ok,
+  type ExportFormat,
+  type ImageFile,
+  type ImageMime,
+  type PlatformError,
+  type Result,
+} from "@grafita/core";
+import { DXF_LIMITS, importedDrawingSchema, type ImportedDrawing } from "@grafita/interop";
+
+type Reply<T> = Promise<Result<T, PlatformError>>;
+
+/** Largest base image accepted (M1.7). */
+export const IMAGE_MAX_BYTES = 32 * 1024 * 1024;
+
+export interface ExchangeDialogs {
+  readonly chooseImport: (kind: "dxf" | "image") => Promise<string | undefined>;
+  readonly chooseExport: (format: ExportFormat) => Promise<string | undefined>;
+}
+
+/** File access the service needs; injected so tests run without disk or worker. */
+export interface ExchangeIo {
+  readonly sizeOf: (path: string) => Promise<number>;
+  readonly read: (path: string) => Promise<Uint8Array>;
+  readonly write: (path: string, data: string | Uint8Array) => Promise<void>;
+  /** Parses DXF bytes away from the main thread; undefined when it failed or timed out. */
+  readonly parseDxf: (bytes: Uint8Array) => Promise<unknown>;
+}
+
+export interface ExchangeService {
+  readonly importDxf: () => Reply<ImportedDrawing>;
+  readonly importImage: () => Reply<ImageFile>;
+  readonly exportFile: (format: ExportFormat, data: string | Uint8Array) => Reply<null>;
+}
+
+const EXTENSIONS: Readonly<Record<ExportFormat, string>> = { dxf: ".dxf", pdf: ".pdf" };
+
+const withExtension = (path: string, format: ExportFormat): string =>
+  path.toLowerCase().endsWith(EXTENSIONS[format]) ? path : `${path}${EXTENSIONS[format]}`;
+
+const startsWith = (bytes: Uint8Array, signature: readonly number[]): boolean =>
+  signature.every((byte, index) => bytes[index] === byte);
+
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const JPEG = [0xff, 0xd8, 0xff];
+
+export const imageMimeOf = (bytes: Uint8Array): ImageMime | undefined => {
+  if (startsWith(bytes, PNG)) return "image/png";
+  return startsWith(bytes, JPEG) ? "image/jpeg" : undefined;
+};
+
+export const createExchangeService = (
+  dialogs: ExchangeDialogs,
+  io: ExchangeIo,
+): ExchangeService => {
+  /** Picks a file and reads it whole, refusing it beforehand when it is over `limit`. */
+  const pick = async (kind: "dxf" | "image", limit: number): Reply<Uint8Array> => {
+    const path = await dialogs.chooseImport(kind);
+    if (path === undefined) return err({ code: "cancelled" });
+    if ((await io.sizeOf(path)) > limit) return err({ code: "file-too-large" });
+    return ok(await io.read(path));
+  };
+
+  return {
+    importDxf: async () => {
+      const bytes = await pick("dxf", DXF_LIMITS.bytes);
+      if (!bytes.ok) return bytes;
+      const drawing = importedDrawingSchema.safeParse(await io.parseDxf(bytes.value));
+      return drawing.success ? ok(drawing.data) : err({ code: "corrupt-file" });
+    },
+    importImage: async () => {
+      const bytes = await pick("image", IMAGE_MAX_BYTES);
+      if (!bytes.ok) return bytes;
+      const mime = imageMimeOf(bytes.value);
+      return mime === undefined ? err({ code: "corrupt-file" }) : ok({ mime, bytes: bytes.value });
+    },
+    exportFile: async (format, data) => {
+      const path = await dialogs.chooseExport(format);
+      if (path === undefined) return err({ code: "cancelled" });
+      await io.write(withExtension(path, format), data);
+      return ok(null);
+    },
+  };
+};

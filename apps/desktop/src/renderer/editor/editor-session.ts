@@ -6,7 +6,7 @@
  * Every pointer position goes through the snap engine first, so tools receive snapped points;
  * typed values become points too (typed-input), so tools never deal with the keyboard.
  */
-import type { ElementId, LayerId, Model, ProjectDocument, Vec2 } from "@grafita/core";
+import type { ElementId, LayerId, LevelId, Model, ProjectDocument, Vec2 } from "@grafita/core";
 import { derivePlan, type DrawingPrimitive, type SnapKind, type SnapOptions } from "@grafita/views";
 import {
   keyboardActions,
@@ -58,6 +58,8 @@ export interface EditorSetup extends SessionSetup {
 
 export interface EditorSession extends SessionActions, PanelActions {
   readonly document: ProjectDocument;
+  /** The level the plan shows; imports land on it. */
+  readonly levelId: LevelId;
   readonly state: () => EditorState;
   readonly subscribe: (listener: () => void) => () => void;
   /** Activates a tool by command id; undefined returns to the default tool. */
@@ -122,6 +124,7 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
   activate(undefined);
   return {
     document,
+    levelId: setup.levelId,
     state: () => state,
     subscribe: notifier.subscribe,
     activateTool: activate,

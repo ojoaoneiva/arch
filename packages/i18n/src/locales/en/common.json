@@ -13,7 +13,11 @@
     "revisions": "Revisions",
     "new": "New",
     "open": "Open…",
-    "saveAs": "Save as…"
+    "saveAs": "Save as…",
+    "importDxf": "Import DXF…",
+    "exportDxf": "Export DXF…",
+    "importImage": "Import base image…",
+    "exportPdf": "Export PDF…"
   },
   "units": {
     "mm": "mm"
@@ -218,5 +222,13 @@
     "dimensionOffset": "Click where the dimension line goes.",
     "dimensionAuto": "Click a line or polyline to dimension every segment.",
     "hatch": "Click inside a closed outline (type the spacing first, if you like)."
+  },
+  "exchange": {
+    "imported": "{{added}} elements imported; {{skipped}} skipped.",
+    "importedTruncated": "{{added}} elements imported (limit reached); {{skipped}} skipped.",
+    "exported": "File exported.",
+    "failed": "The file could not be read.",
+    "tooLarge": "The file is too large.",
+    "imageImported": "Image placed. Use Calibrate to set its scale."
   }
 }

@@ -37,6 +37,31 @@ export interface ProjectFiles {
   readonly close: () => Promise<Result<null, PlatformError>>;
 }
 
+/** Formats the interface can export (M1.6, M1.8); the bytes are built in the renderer. */
+export type ExportFormat = "dxf" | "pdf";
+
+export type ImageMime = "image/png" | "image/jpeg";
+
+/** An image picked as a base (M1.7): bytes checked for type and size, not yet decoded. */
+export interface ImageFile {
+  readonly mime: ImageMime;
+  readonly bytes: Uint8Array;
+}
+
+/**
+ * Files exchanged with other programs. Imports are hostile input: the platform reads them with
+ * size limits and parses them away from the interface (SEC-21); replies are validated again.
+ */
+export interface ExchangeFiles {
+  /** A DXF drawing parsed into plain bodies (interop's ImportedDrawing, validated there). */
+  readonly importDxf: () => Promise<Result<unknown, PlatformError>>;
+  readonly importImage: () => Promise<Result<ImageFile, PlatformError>>;
+  readonly exportFile: (
+    format: ExportFormat,
+    data: string | Uint8Array,
+  ) => Promise<Result<null, PlatformError>>;
+}
+
 /** Until M6 every feature is available (doc 12): the only implementation always allows. */
 export interface LicenseService {
   readonly isFeatureAvailable: (feature: string) => boolean;
@@ -49,6 +74,7 @@ export interface Diagnostics {
 
 export interface PlatformServices {
   readonly project: ProjectFiles;
+  readonly exchange: ExchangeFiles;
   readonly diagnostics: Diagnostics;
   readonly license: LicenseService;
 }

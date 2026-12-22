@@ -6,5 +6,10 @@ export const electronPlatform = (): PlatformServices | undefined => {
   const api = (globalThis as Record<string, unknown>)[API_KEY] as GrafitaApi | undefined;
   return api === undefined
     ? undefined
-    : { project: api.project, diagnostics: api.diagnostics, license: alwaysAllowedLicense };
+    : {
+        project: api.project,
+        exchange: api.exchange,
+        diagnostics: api.diagnostics,
+        license: alwaysAllowedLicense,
+      };
 };

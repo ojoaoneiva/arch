@@ -1,8 +1,8 @@
 /**
- * The whole surface between renderer and main process (SEC-13): six channels, no paths.
+ * The whole surface between renderer and main process (SEC-13): nine channels, no paths.
  * Shared by preload (sender) and main (handler); main validates every payload again.
  */
-import type { Diagnostics, ProjectFiles } from "@grafita/core";
+import type { Diagnostics, ExchangeFiles, ProjectFiles } from "@grafita/core";
 
 export const IPC_CHANNELS = {
   create: "project:create",
@@ -12,12 +12,19 @@ export const IPC_CHANNELS = {
   close: "project:close",
 } as const satisfies Record<keyof ProjectFiles, string>;
 
+export const EXCHANGE_CHANNELS = {
+  importDxf: "exchange:import-dxf",
+  importImage: "exchange:import-image",
+  exportFile: "exchange:export-file",
+} as const satisfies Record<keyof ExchangeFiles, string>;
+
 export const DIAGNOSTICS_CHANNELS = {
   reportError: "diagnostics:report-error",
 } as const satisfies Record<keyof Diagnostics, string>;
 
 export type IpcChannel =
   | (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
+  | (typeof EXCHANGE_CHANNELS)[keyof typeof EXCHANGE_CHANNELS]
   | (typeof DIAGNOSTICS_CHANNELS)[keyof typeof DIAGNOSTICS_CHANNELS];
 
 /** Name of the object the preload exposes on `window`. */
@@ -25,5 +32,6 @@ export const API_KEY = "grafita";
 
 export interface GrafitaApi {
   readonly project: ProjectFiles;
+  readonly exchange: ExchangeFiles;
   readonly diagnostics: Diagnostics;
 }

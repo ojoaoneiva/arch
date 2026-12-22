@@ -1,12 +1,13 @@
 /**
- * Preload (sandboxed): exposes exactly the project calls and error reporting (SEC-13).
+ * Preload (sandboxed): exposes exactly the project, exchange and error reporting calls (SEC-13).
  * No ipcRenderer, fs or shell ever reaches the page.
  */
 import { contextBridge, ipcRenderer } from "electron";
-import type { ProjectFiles } from "@grafita/core";
+import type { ExchangeFiles, ProjectFiles } from "@grafita/core";
 import {
   API_KEY,
   DIAGNOSTICS_CHANNELS,
+  EXCHANGE_CHANNELS,
   IPC_CHANNELS,
   type GrafitaApi,
 } from "../contract/ipc-contract.ts";
@@ -22,6 +23,12 @@ const project: ProjectFiles = {
   close: () => invoke(IPC_CHANNELS.close),
 };
 
+const exchange: ExchangeFiles = {
+  importDxf: () => invoke(EXCHANGE_CHANNELS.importDxf),
+  importImage: () => invoke(EXCHANGE_CHANNELS.importImage),
+  exportFile: (format, data) => invoke(EXCHANGE_CHANNELS.exportFile, { format, data }),
+};
+
 const diagnostics: GrafitaApi["diagnostics"] = {
   reportError: (where, message) => {
     void ipcRenderer.invoke(DIAGNOSTICS_CHANNELS.reportError, { where, message });
@@ -30,6 +37,7 @@ const diagnostics: GrafitaApi["diagnostics"] = {
 
 const api: GrafitaApi = Object.freeze({
   project: Object.freeze(project),
+  exchange: Object.freeze(exchange),
   diagnostics: Object.freeze(diagnostics),
 });
 contextBridge.exposeInMainWorld(API_KEY, api);

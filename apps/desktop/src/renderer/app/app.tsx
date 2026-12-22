@@ -3,7 +3,7 @@
  * Holds interface state only; the model lives in the editor session's document (rule 1).
  */
 import type { PlatformServices } from "@grafita/core";
-import { useEffect, useMemo, type JSX } from "react";
+import { useMemo, type JSX } from "react";
 import { createCommandRegistry } from "../commands/command-registry.ts";
 import { DEFAULT_COMMANDS, TOOLBAR_LAYOUT } from "../commands/default-commands.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -18,36 +18,42 @@ import { useActiveTool } from "./use-active-tool.ts";
 import { useEditShortcuts } from "./use-edit-shortcuts.ts";
 import { useEditorKeyboard } from "./use-editor-keyboard.ts";
 import { useEditorProject } from "./use-editor-project.ts";
+import { useExchange } from "./use-exchange.ts";
+import { useSessionSync } from "./use-session-sync.ts";
 import { useToggles } from "./use-toggles.ts";
 
 const GROUND_PLAN = "ground-plan";
 const noop = (): void => undefined;
+
+const rendererErrors =
+  (platform: PlatformServices) =>
+  (message: string): void => {
+    platform.diagnostics.reportError("plan-canvas", message);
+  };
 
 export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.Element => {
   const t = useTranslate();
   const registry = useMemo(() => createCommandRegistry(DEFAULT_COMMANDS), []);
   const project = useEditorProject(platform, t);
   const { session } = project;
+  const exchange = useExchange(platform, session, t);
   const tool = useActiveTool(registry);
   const toggles = useToggles(["snap"]);
   useEditShortcuts(project.actions);
   const commandText = useEditorKeyboard(registry, { session, tool, toggles });
-  useEffect(() => {
-    session?.activateTool(tool.id);
-  }, [session, tool.id]);
-  useEffect(() => {
-    session?.setSnapOptions({ objects: toggles.on.has("snap"), ortho: toggles.on.has("ortho") });
-  }, [session, toggles.on]);
+  useSessionSync(session, tool.id, toggles.on);
   const views = useMemo(() => [{ id: GROUND_PLAN, title: t("views.groundPlan") }], [t]);
   const levels = [...(session?.document.model().levels.values() ?? [])];
   const errors = panelErrorProps(t, platform);
-  const onRendererError = (message: string): void => {
-    platform.diagnostics.reportError("plan-canvas", message);
-  };
+  const onRendererError = rendererErrors(platform);
 
   return (
     <div className="app-shell">
-      <EditorTitleBar project={project} viewTitle={t("views.groundPlan")} />
+      <EditorTitleBar
+        exchange={exchange.actions}
+        project={project}
+        viewTitle={t("views.groundPlan")}
+      />
       <Toolbar
         activeTool={tool.id}
         layout={TOOLBAR_LAYOUT}
@@ -58,6 +64,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
       <PanelBoundary {...errors} name="workspace">
         <EditorWorkspace
           commandText={commandText}
+          notice={exchange.notice}
           onRendererError={onRendererError}
           session={session}
         />

@@ -13,7 +13,11 @@
     "revisions": "Revisões",
     "new": "Novo",
     "open": "Abrir…",
-    "saveAs": "Salvar como…"
+    "saveAs": "Salvar como…",
+    "importDxf": "Importar DXF…",
+    "exportDxf": "Exportar DXF…",
+    "importImage": "Importar imagem de base…",
+    "exportPdf": "Exportar PDF…"
   },
   "units": {
     "mm": "mm"
@@ -218,5 +222,13 @@
     "dimensionOffset": "Clique onde fica a linha de cota.",
     "dimensionAuto": "Clique numa linha ou polilinha para cotar todos os trechos.",
     "hatch": "Clique dentro de um contorno fechado (digite o espaçamento antes, se quiser)."
+  },
+  "exchange": {
+    "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
+    "importedTruncated": "{{added}} elementos importados (limite atingido); {{skipped}} ignorados.",
+    "exported": "Arquivo exportado.",
+    "failed": "Não foi possível ler o arquivo.",
+    "tooLarge": "O arquivo é grande demais.",
+    "imageImported": "Imagem colocada. Use Calibrar para acertar a escala."
   }
 }
