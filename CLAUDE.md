@@ -5,14 +5,14 @@ Software CAD/BIM para arquitetura (nome provisório: Arch). Desktop (Electron, W
 ## Fase atual
 
 Documentação aprovada (Fases 2 e 3 concluídas). **Fase 4 (design) concluída em 2026-12-21**: tela base A6 · opção F2 e sistema de design na prancha "Fundação do design v1.0" do canvas de design. **Próxima: Fase 5 (implementação), a partir de 2026-12-22.** Nome do produto ainda em definição (marca/INPI/domínio). **Não implementar código, instalar dependências ou criar `apps/`/`packages/` até o usuário aprovar a documentação e o design.** Exceção: spikes descartáveis em `spikes/`, só com autorização explícita, após a Fase 3. Fase 4 (design) usa Claude Design. Fase 5 segue [docs/12-implementation-plan.md](docs/12-implementation-plan.md) no **modo de execução acelerada** (ADR-031). Funciona assim:
-- uma subentrega por rodada, numa branch própria com PR e CI verde;
+- **um PR por bloco** (ADR-044), numa branch só, com CI verde; cada subentrega vira commits separados e organizados, explicados na descrição do PR;
 - frentes paralelas quando as dependências permitem;
 - verificação autônoma pelos testes;
 - pontos em aberto reversíveis registrados no PR, sem parar;
 - nunca fazer merge;
 - marcar o que concluiu.
 
-Prazo-limite: MVP em 2026-12-31, V1 em 2027-01-05 (ADR-041); metas mais curtas que Claude recalcula sozinho ao fim de cada marco (ADR-043). Cada mensagem do autor é um **bloco grande** (um marco ou o resto dele), executado em fila de PRs contra a `main`, que o autor revisa e mergeia na ordem; Claude e GitHub Copilot em paralelo; pipeline, divisão de tarefas, plano de tokens e corpus em [docs/13-schedule.md](docs/13-schedule.md). Ao concluir uma subentrega, preencher a data real lá e escrever o relatório do bloco. Copilot nunca recebe arquivos reais, segredos, nem tarefas de segurança, formato de arquivo ou interop.
+Prazo-limite: MVP em 2026-12-31, V1 em 2027-01-05 (ADR-041); metas mais curtas que Claude recalcula sozinho ao fim de cada marco (ADR-043). Cada mensagem do autor é um **bloco grande** (um marco ou o resto dele), executado num único PR contra a `main`, que o autor revisa e mergeia; Claude e GitHub Copilot em paralelo; pipeline, divisão de tarefas, plano de tokens e corpus em [docs/13-schedule.md](docs/13-schedule.md). Ao concluir uma subentrega, preencher a data real lá e escrever o relatório do bloco. Copilot nunca recebe arquivos reais, segredos, nem tarefas de segurança, formato de arquivo ou interop.
 
 ## Onde está cada coisa
 

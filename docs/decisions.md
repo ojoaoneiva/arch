@@ -194,7 +194,19 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
-### ADR-043 - Blocos grandes, fila de PRs e metas recalculadas por Claude (Aceita)
+### ADR-044 - Um PR por bloco, com commits organizados (Aceita)
+**Contexto (2026-12-22):** a fila de PRs do M0 (um por subentrega, cada branch partindo da anterior) gerou conflitos em cascata a cada merge (eslint.config.js, pnpm-lock.yaml, tsconfig.json, vitest.config.ts) e tempo perdido para resolvê-los.
+**Decisão do autor:**
+- Cada bloco vira **um único PR** contra a `main`, numa branch só.
+- Dentro do PR, os **commits ficam separados e organizados** por subentrega ou assunto (Conventional Commits), e a **descrição do PR explica cada commit** e diz o que revisar em cada um.
+- Continua igual: CI verde, `pnpm verify:pr`, pontos em aberto no PR, e o merge só pelo autor.
+
+**Consequências:**
+- Substitui na ADR-043 a "fila de PRs ordenada" (agora: um PR por bloco) e, na ADR-041, "cada uma com branch, PR e CI verde" (agora: cada subentrega é um ou mais commits do PR do bloco).
+- O PR do Copilot continua separado (ele trabalha na nuvem, em branch própria), revisado por Claude antes do autor.
+- Atualiza [13](13-schedule.md) e o CLAUDE.md.
+
+### ADR-043 - Blocos grandes, fila de PRs e metas recalculadas por Claude (Aceita; fila de PRs substituída pela ADR-044)
 **Contexto (2026-12-22):** os primeiros blocos levaram cerca de 30 minutos e ≈ 1% da cota semanal cada; o plano por bloco estava superdimensionado para o tempo real de execução.
 **Decisão do autor:**
 - Cada mensagem pede um bloco grande (um marco ou o resto dele). Claude executa as subentregas em sequência, sem esperar merge, numa fila de PRs ordenada, todos contra a `main`.
