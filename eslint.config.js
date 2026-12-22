@@ -10,6 +10,7 @@ export default tseslint.config(
       "**/coverage",
       "**/out",
       "**/test-results",
+      "**/storybook-static",
       "spikes",
       "tooling/fixtures",
       "**/*.cjs",
@@ -17,10 +18,15 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
-    files: ["**/*.ts"],
+    files: ["**/*.ts", "**/*.tsx"],
     extends: [...tseslint.configs.strictTypeChecked],
     languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: ["packages/ui/src/component.tsx", "apps/desktop/src/component.tsx"],
+        },
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     rules: {
       "@typescript-eslint/no-floating-promises": "error",
@@ -70,6 +76,19 @@ export default tseslint.config(
       "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
       "max-lines-per-function": "off",
       "max-nested-callbacks": "off",
+    },
+  },
+  {
+    // Rule 1: domain packages never touch the browser, even though DOM types are available
+    // to the whole monorepo (packages/ui needs them).
+    files: ["packages/{core,geometry,views,store,interop,rules,i18n}/src/**/*.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...["window", "document", "navigator", "localStorage", "sessionStorage", "location"].map(
+          (name) => ({ name, message: "Domain packages must not use browser globals (rule 1)." }),
+        ),
+      ],
     },
   },
   {
