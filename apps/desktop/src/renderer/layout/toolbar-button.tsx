@@ -57,17 +57,26 @@ export const ToolButton = ({ command, active, onActivate }: ToolButtonProps): JS
   );
 };
 
+/** Where the menu opens: under its button, in window coordinates (the toolbar scrolls). */
+export interface MenuAnchor {
+  readonly left: number;
+  readonly top: number;
+}
+
+const MENU_OFFSET_PX = 47;
+
 interface MenuListProps {
+  readonly anchor: MenuAnchor;
   readonly label: string;
   readonly commands: readonly AppCommand[];
   readonly activeTool: string | undefined;
   readonly onPick: (command: AppCommand) => void;
 }
 
-const MenuList = ({ label, commands, activeTool, onPick }: MenuListProps): JSX.Element => {
+const MenuList = ({ anchor, label, commands, activeTool, onPick }: MenuListProps): JSX.Element => {
   const t = useTranslate();
   return (
-    <div aria-label={label} className="app-tool-menu" role="menu">
+    <div aria-label={label} className="app-tool-menu" role="menu" style={anchor}>
       {commands.map((command) => (
         <button
           className="app-tool-menu-item"
@@ -101,10 +110,11 @@ export interface MenuButtonProps {
 
 export const MenuButton = (props: MenuButtonProps): JSX.Element => {
   const t = useTranslate();
-  const [open, setOpen] = useState(false);
+  const [anchor, setAnchor] = useState<MenuAnchor | undefined>();
+  const open = anchor !== undefined;
   const root = useRef<HTMLDivElement>(null);
   const close = useCallback(() => {
-    setOpen(false);
+    setAnchor(undefined);
   }, []);
   useDismiss(root, open, close);
   const commands = props.menu.commands.flatMap((id) => props.registry.get(id) ?? []);
@@ -117,8 +127,9 @@ export const MenuButton = (props: MenuButtonProps): JSX.Element => {
         aria-pressed={active}
         className="app-tool"
         data-active={active || open}
-        onClick={() => {
-          setOpen(!open);
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          setAnchor(open ? undefined : { left: box.left, top: box.top + MENU_OFFSET_PX });
         }}
         type="button"
       >
@@ -126,6 +137,7 @@ export const MenuButton = (props: MenuButtonProps): JSX.Element => {
       </button>
       {open ? (
         <MenuList
+          anchor={anchor}
           activeTool={props.activeTool}
           commands={commands}
           label={t(props.menu.labelKey)}

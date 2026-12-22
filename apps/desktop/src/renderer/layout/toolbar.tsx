@@ -19,7 +19,14 @@ export const Toolbar = ({
 }: ToolbarProps): JSX.Element => {
   const t = useTranslate();
   return (
-    <nav aria-label={t("toolbar.label")} className="app-toolbar">
+    <nav
+      aria-label={t("toolbar.label")}
+      className="app-toolbar"
+      onWheel={(event) => {
+        // Narrow windows: the wheel scrolls the strip sideways.
+        event.currentTarget.scrollBy({ left: event.deltaY });
+      }}
+    >
       {layout.map((group, index) => (
         <div className="app-toolbar-group" key={index}>
           {group.map((entry) => {

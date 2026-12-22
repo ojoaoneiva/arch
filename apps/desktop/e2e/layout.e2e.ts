@@ -74,6 +74,21 @@ test("loads every toolbar icon from the bundle", async () => {
   expect(broken).toBe(0);
 });
 
+test("reaches the end of the toolbar in a narrow window", async () => {
+  const page = running.page;
+  await running.app.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]?.setContentSize(1024, 700);
+  });
+  await page.getByRole("button", { name: "Tabelas" }).click();
+  const menu = page.getByRole("menu", { name: "Tabelas" });
+  await expect(menu.getByRole("menuitem", { name: "Quantitativos" })).toBeInViewport();
+  await menu.getByRole("menuitem", { name: "Quantitativos" }).click();
+  await expect(page.getByRole("button", { name: "Tabelas" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
 test("raised no errors in the page", () => {
   expect(errors).toEqual([]);
 });
