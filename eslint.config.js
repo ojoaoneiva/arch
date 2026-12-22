@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import i18next from "eslint-plugin-i18next";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -34,6 +35,12 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ["packages/ui/**/*.tsx", "apps/**/*.tsx"],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { i18next },
+    rules: { "i18next/no-literal-string": ["error", { mode: "jsx-only" }] },
   },
   {
     files: ["tooling/**/*.mjs"],

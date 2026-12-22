@@ -25,6 +25,7 @@ describe("CI gates", () => {
   it("commitlint rejects a non-conventional message and accepts a conventional one", () => {
     expect(run("commitlint", [], "updated stuff").status).not.toBe(0);
     expect(run("commitlint", [], "feat(core): add command history").status).toBe(0);
+    expect(run("commitlint", [], "Initial plan").status).toBe(0);
   });
 
   it("secretlint detects a test secret", () => {
