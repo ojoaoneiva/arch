@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import type { AppCommand, CommandRegistry } from "./command-registry.ts";
 import { EMPTY_SEQUENCE, feedKey } from "./shortcut-sequence.ts";
 
-const isTyping = (target: EventTarget | null): boolean =>
+export const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 

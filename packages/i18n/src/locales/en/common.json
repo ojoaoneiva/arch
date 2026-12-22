@@ -9,7 +9,10 @@
     "redo": "Redo",
     "file": "File",
     "save": "Save",
-    "revisions": "Revisions"
+    "revisions": "Revisions",
+    "new": "New",
+    "open": "Open…",
+    "saveAs": "Save as…"
   },
   "units": {
     "mm": "mm"
@@ -56,7 +59,8 @@
   "views": {
     "label": "Open views",
     "groundPlan": "Plan · Ground floor",
-    "close": "Close {{view}}"
+    "close": "Close {{view}}",
+    "groundLevel": "Ground floor"
   },
   "workspace": {
     "label": "Workspace",
@@ -64,7 +68,8 @@
     "north": "North",
     "scale": "Scale {{scale}}",
     "fit": "Fit",
-    "view3d": "3D"
+    "view3d": "3D",
+    "plan": "Level plan"
   },
   "panel": {
     "label": "Side panel",
@@ -81,5 +86,13 @@
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
     "retry": "Try again"
+  },
+  "hint": {
+    "lineStart": "Click the start point of the line.",
+    "lineNext": "Click the next point. Esc finishes.",
+    "select": "Click an object to select it.",
+    "moveBase": "Click the base point (or an object to move it).",
+    "moveTarget": "Click the destination. Esc cancels.",
+    "unavailable": "This tool arrives in a later version."
   }
 }

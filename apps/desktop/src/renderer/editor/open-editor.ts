@@ -1,0 +1,72 @@
+/**
+ * Builds an editor session from a project snapshot sent by the platform. The snapshot is
+ * validated again (SEC-24). A project without levels gets a ground level first, through a
+ * command so the rule "every change is a Command" holds, but outside the undo history.
+ */
+import {
+  addLevel,
+  createDefinitionRegistry,
+  createDocument,
+  detailLineDefinition,
+  err,
+  fromSnapshot,
+  mm,
+  newLevelId,
+  ok,
+  type CommandContext,
+  type CommandError,
+  type LevelId,
+  type Model,
+  type ModelSnapshot,
+  type Result,
+} from "@grafita/core";
+import { createPlanRegistry, detailLinePlan } from "@grafita/views";
+import { createEditorSession, type EditorSession } from "./editor-session.ts";
+import { DEFAULT_TOOL, TOOLS } from "./tools/tool-registry.ts";
+
+export interface EditorOptions {
+  /** Name for the ground level when the project has none, already translated. */
+  readonly groundLevelName: string;
+  readonly onCommandError: (error: CommandError) => void;
+}
+
+export type OpenEditorError = { readonly code: "invalid-project" };
+
+const definitions = createDefinitionRegistry([detailLineDefinition]);
+const plans = createPlanRegistry([detailLinePlan]);
+
+const withGroundLevel = (
+  model: Model,
+  name: string,
+  context: CommandContext,
+): Result<{ readonly model: Model; readonly levelId: LevelId }, OpenEditorError> => {
+  const lowest = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation)[0];
+  if (lowest !== undefined) return ok({ model, levelId: lowest.id });
+  const level = { id: newLevelId(), name, elevation: mm(0) };
+  const added = addLevel(level).apply(model, context);
+  return added.ok
+    ? ok({ model: added.value.model, levelId: level.id })
+    : err({ code: "invalid-project" });
+};
+
+export const openEditor = (
+  snapshot: ModelSnapshot,
+  options: EditorOptions,
+): Result<EditorSession, OpenEditorError> => {
+  if (!definitions.ok) return err({ code: "invalid-project" });
+  const context: CommandContext = { registry: definitions.value };
+  const model = fromSnapshot(snapshot);
+  if (!model.ok) return err({ code: "invalid-project" });
+  const prepared = withGroundLevel(model.value, options.groundLevelName, context);
+  if (!prepared.ok) return prepared;
+  return ok(
+    createEditorSession({
+      document: createDocument(prepared.value.model, context),
+      levelId: prepared.value.levelId,
+      plans,
+      tools: TOOLS,
+      defaultTool: DEFAULT_TOOL,
+      onCommandError: options.onCommandError,
+    }),
+  );
+};

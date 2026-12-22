@@ -210,8 +210,11 @@ body {
   font-size: var(--ui-muted);
   left: var(--ui-space-3);
   margin: 0;
+  /* Above the canvas, but clicks pass through to the plan. */
+  pointer-events: none;
   position: absolute;
   top: var(--ui-space-2);
+  z-index: 1;
 }
 .app-workspace-canvas {
   inset: 0;
@@ -344,4 +347,47 @@ body {
   * {
     transition: none !important;
   }
+}
+
+/* Plan canvas (M0-B8): fills the workspace; crosshair while drawing. */
+.app-plan-canvas {
+  cursor: crosshair;
+  display: block;
+  height: 100%;
+  touch-action: none;
+  width: 100%;
+}
+
+/* File menu: a small popover under the "Arquivo" button. */
+.app-file-menu {
+  position: relative;
+  -webkit-app-region: no-drag;
+}
+.app-file-menu-list {
+  background: var(--ui-elevation-2);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  left: 0;
+  list-style: none;
+  margin: 4px 0 0;
+  min-width: 160px;
+  padding: 4px;
+  position: absolute;
+  top: 100%;
+  z-index: 10;
+}
+.app-file-menu-item {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  padding: 6px 10px;
+  text-align: left;
+  width: 100%;
+}
+.app-file-menu-item:hover,
+.app-file-menu-item:focus-visible {
+  background: var(--ui-accent-soft);
 }

@@ -68,12 +68,18 @@ importers:
       '@grafita/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@grafita/render2d':
+        specifier: workspace:*
+        version: link:../../packages/render2d
       '@grafita/store':
         specifier: workspace:*
         version: link:../../packages/store
       '@grafita/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@grafita/views':
+        specifier: workspace:*
+        version: link:../../packages/views
       react:
         specifier: 19.3.1
         version: 19.3.1

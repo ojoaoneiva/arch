@@ -20,6 +20,7 @@ export default defineConfig({
         "apps/desktop/src/main/**/*.ts",
         "apps/desktop/src/packaging/**/*.ts",
         "apps/desktop/src/renderer/commands/**/*.ts",
+        "apps/desktop/src/renderer/editor/**/*.ts",
         "apps/desktop/src/renderer/layout/panel-boundary.tsx",
         "packages/geometry/src/**/*.ts",
         "packages/views/src/**/*.ts",
