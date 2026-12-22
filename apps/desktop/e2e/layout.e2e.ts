@@ -1,7 +1,6 @@
 // M0-B7 acceptance: the approved layout renders in pt-BR and its navigation works.
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { launchApp, type RunningApp } from "./app.ts";
+import { launchApp, saveScreenshot, type RunningApp } from "./app.ts";
 
 let running: RunningApp;
 const errors: string[] = [];
@@ -24,7 +23,7 @@ test("shows every region of the editor in Portuguese", async () => {
   await expect(page.getByRole("complementary", { name: "Modificar" })).toBeVisible();
   await expect(page.getByText("Nada selecionado", { exact: false })).toBeVisible();
   await expect(page.getByText("Projeto sem título", { exact: false })).toBeVisible();
-  await page.screenshot({ path: join(import.meta.dirname, "../test-results/layout.png") });
+  await saveScreenshot(page, "layout.png");
 });
 
 test("switches the side panel and activates tools by click and shortcut", async () => {
