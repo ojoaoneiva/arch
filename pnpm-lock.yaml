@@ -68,6 +68,9 @@ importers:
       '@grafita/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@grafita/geometry':
+        specifier: workspace:*
+        version: link:../../packages/geometry
       '@grafita/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

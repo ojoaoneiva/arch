@@ -1,8 +1,16 @@
-import { DETAIL_LINE, newElementId, vec2, type ElementId, type LevelId } from "@grafita/core";
-import type { DrawingPrimitive } from "@grafita/views";
+import {
+  DETAIL_LINE,
+  createModel,
+  newProjectId,
+  newElementId,
+  vec2,
+  type ElementId,
+  type LevelId,
+} from "@grafita/core";
+import { createPlanRegistry, type DrawingPrimitive } from "@grafita/views";
 import { describe, expect, it } from "vitest";
-import { createLineTool, LINE_HINTS } from "./line-tool.ts";
-import { createMoveTool, MOVE_HINTS } from "./move-tool.ts";
+import { createLineTool, LINE_HINTS } from "./draw-tools.ts";
+import { createMoveTool, MODIFY_HINTS as MOVE_HINTS } from "./modify-tools.ts";
 import { createSelectTool, SELECT_HINT } from "./select-tool.ts";
 import { PREVIEW_SOURCE, type ToolContext } from "./tool.ts";
 
@@ -17,6 +25,8 @@ const line: DrawingPrimitive = {
 };
 const context = (selection: ReadonlySet<ElementId> = new Set()): ToolContext => ({
   levelId,
+  model: createModel({ id: newProjectId(), name: "Test" }),
+  plans: createPlanRegistry([]),
   primitives: [line],
   selection,
   toleranceMm: 10,
@@ -59,22 +69,23 @@ describe("move tool", () => {
     const tool = createMoveTool();
     expect(tool.start(context()).hintKey).toBe(MOVE_HINTS.base);
     expect(tool.pointerMove(context(), vec2(0, 0)).preview).toEqual([]);
-    const base = tool.pointerDown(context(), vec2(500, 0));
-    expect(base.selection).toEqual(new Set([id]));
-    const preview = tool.pointerMove(context(), vec2(500, 200)).preview;
-    expect(preview[0]).toMatchObject({
+    const picked = tool.pointerDown(context(), vec2(500, 0));
+    expect(picked.selection).toEqual(new Set([id]));
+    expect(tool.pointerDown(context(new Set([id])), vec2(500, 0)).hintKey).toBe(MOVE_HINTS.target);
+    const preview = tool.pointerMove(context(new Set([id])), vec2(500, 200)).preview;
+    expect(preview[1]).toMatchObject({
       source: PREVIEW_SOURCE,
       a: vec2(0, 200),
       b: vec2(1000, 200),
     });
-    const done = tool.pointerDown(context(), vec2(500, 200));
-    expect(done.command?.type).toBe("transaction:move");
+    const done = tool.pointerDown(context(new Set([id])), vec2(500, 200));
+    expect(done.command?.type).toBe("element.transform-many");
     expect(done.hintKey).toBe(MOVE_HINTS.base);
   });
 
   it("uses the current selection and skips a zero move or an empty pick", () => {
     const tool = createMoveTool();
-    expect(tool.pointerDown(context(), vec2(9000, 9000)).hintKey).toBe(MOVE_HINTS.base);
+    expect(tool.pointerDown(context(), vec2(9000, 9000)).hintKey).toBe(MOVE_HINTS.pick);
     expect(tool.pointerDown(context(new Set([id])), vec2(9000, 9000)).hintKey).toBe(
       MOVE_HINTS.target,
     );

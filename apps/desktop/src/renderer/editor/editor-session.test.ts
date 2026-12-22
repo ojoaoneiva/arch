@@ -8,7 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { UNAVAILABLE_HINT } from "./editor-session.ts";
 import { openEditor } from "./open-editor.ts";
-import { LINE_HINTS } from "./tools/line-tool.ts";
+import { LINE_HINTS } from "./tools/draw-tools.ts";
 import { SELECT_HINT } from "./tools/select-tool.ts";
 
 const empty: ModelSnapshot = {
@@ -29,6 +29,11 @@ const drawLine = (session: ReturnType<typeof open>) => {
   session.pointerDown(vec2(0, 0), 5);
   session.pointerDown(vec2(1000, 0), 5);
   session.activateTool(undefined);
+};
+
+const firstStart = (session: ReturnType<typeof open>) => {
+  const first = session.state().scene.primitives[0];
+  return first?.kind === "line" ? first.a : undefined;
 };
 
 describe("editor session", () => {
@@ -54,11 +59,11 @@ describe("editor session", () => {
     session.activateTool("move");
     session.pointerDown(vec2(500, 0), 5);
     session.pointerMove(vec2(500, 300), 5);
-    expect(session.state().scene.preview).toHaveLength(1);
+    expect(session.state().scene.preview.length).toBeGreaterThan(0);
     session.pointerDown(vec2(500, 300), 5);
-    expect(session.state().scene.primitives[0]?.a).toEqual(vec2(0, 300));
+    expect(firstStart(session)).toEqual(vec2(0, 300));
     session.undo();
-    expect(session.state().scene.primitives[0]?.a).toEqual(vec2(0, 0));
+    expect(firstStart(session)).toEqual(vec2(0, 0));
     session.undo();
     expect(session.state()).toMatchObject({ elementCount: 0, canRedo: true });
     expect(session.state().scene.selected.size).toBe(0);

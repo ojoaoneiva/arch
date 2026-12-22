@@ -119,7 +119,9 @@
     "measure": "Medir",
     "snap": "Snap",
     "ortho": "Orto",
-    "comments": "Comentários"
+    "comments": "Comentários",
+    "extend": "Estender",
+    "delete": "Apagar"
   },
   "views": {
     "label": "Vistas abertas",
@@ -134,7 +136,8 @@
     "scale": "Escala {{scale}}",
     "fit": "Enquadrar",
     "view3d": "3D",
-    "plan": "Planta do pavimento"
+    "plan": "Planta do pavimento",
+    "commandBar": "Barra de comandos"
   },
   "panel": {
     "label": "Painel lateral",
@@ -156,8 +159,34 @@
     "lineStart": "Clique no ponto inicial da linha.",
     "lineNext": "Clique no próximo ponto. Esc termina.",
     "select": "Clique em um objeto para selecioná-lo.",
-    "moveBase": "Clique no ponto base (ou num objeto para movê-lo).",
+    "moveBase": "Clique no ponto base.",
     "moveTarget": "Clique no destino. Esc cancela.",
-    "unavailable": "Esta ferramenta chega numa próxima versão."
+    "unavailable": "Esta ferramenta chega numa próxima versão.",
+    "rectangleFirst": "Clique no primeiro canto do retângulo.",
+    "rectangleOpposite": "Clique no canto oposto (ou digite x;y).",
+    "circleCenter": "Clique no centro do círculo.",
+    "circleRadius": "Clique num ponto da borda ou digite o raio.",
+    "arcStart": "Clique no início do arco.",
+    "arcMid": "Clique num ponto do meio do arco.",
+    "arcEnd": "Clique no fim do arco.",
+    "polygonCenter": "Clique no centro do polígono (digite o número de lados antes, se quiser).",
+    "polygonRadius": "Clique num vértice ou digite o raio.",
+    "polylineStart": "Clique no primeiro ponto da polilinha.",
+    "polylineNext": "Clique no próximo ponto. Enter ou Esc termina; clique no início para fechar.",
+    "modifyPick": "Selecione os objetos primeiro, ou clique num objeto.",
+    "rotateCenter": "Clique no centro da rotação.",
+    "rotateReference": "Clique na direção de referência.",
+    "rotateTarget": "Clique na nova direção.",
+    "scaleReference": "Clique no ponto de referência.",
+    "scaleTarget": "Clique onde o ponto de referência deve ficar.",
+    "mirrorFirst": "Clique no primeiro ponto do eixo de espelho.",
+    "mirrorSecond": "Clique no segundo ponto do eixo.",
+    "arrayBase": "Clique no ponto base (digite antes o número de cópias, se quiser).",
+    "arraySpacing": "Clique na posição da próxima cópia.",
+    "trim": "Clique na parte a apagar, entre dois cruzamentos.",
+    "extend": "Clique perto da ponta a estender.",
+    "editNothing": "Nada a fazer aqui: clique numa linha, polilinha, arco ou círculo.",
+    "offsetPick": "Clique no objeto a deslocar (digite a distância antes, se quiser).",
+    "offsetSide": "Clique no lado do deslocamento."
   }
 }

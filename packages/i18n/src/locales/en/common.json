@@ -119,7 +119,9 @@
     "measure": "Measure",
     "snap": "Snap",
     "ortho": "Ortho",
-    "comments": "Comments"
+    "comments": "Comments",
+    "extend": "Extend",
+    "delete": "Delete"
   },
   "views": {
     "label": "Open views",
@@ -134,7 +136,8 @@
     "scale": "Scale {{scale}}",
     "fit": "Fit",
     "view3d": "3D",
-    "plan": "Level plan"
+    "plan": "Level plan",
+    "commandBar": "Command bar"
   },
   "panel": {
     "label": "Side panel",
@@ -156,8 +159,34 @@
     "lineStart": "Click the start point of the line.",
     "lineNext": "Click the next point. Esc finishes.",
     "select": "Click an object to select it.",
-    "moveBase": "Click the base point (or an object to move it).",
+    "moveBase": "Click the base point.",
     "moveTarget": "Click the destination. Esc cancels.",
-    "unavailable": "This tool arrives in a later version."
+    "unavailable": "This tool arrives in a later version.",
+    "rectangleFirst": "Click the first corner of the rectangle.",
+    "rectangleOpposite": "Click the opposite corner (or type x;y).",
+    "circleCenter": "Click the center of the circle.",
+    "circleRadius": "Click a point on the edge or type the radius.",
+    "arcStart": "Click the start of the arc.",
+    "arcMid": "Click a point in the middle of the arc.",
+    "arcEnd": "Click the end of the arc.",
+    "polygonCenter": "Click the center of the polygon (type the number of sides first, if you like).",
+    "polygonRadius": "Click a vertex or type the radius.",
+    "polylineStart": "Click the first point of the polyline.",
+    "polylineNext": "Click the next point. Enter or Esc ends; click the start to close.",
+    "modifyPick": "Select the objects first, or click an object.",
+    "rotateCenter": "Click the center of rotation.",
+    "rotateReference": "Click the reference direction.",
+    "rotateTarget": "Click the new direction.",
+    "scaleReference": "Click the reference point.",
+    "scaleTarget": "Click where the reference point should go.",
+    "mirrorFirst": "Click the first point of the mirror axis.",
+    "mirrorSecond": "Click the second point of the axis.",
+    "arrayBase": "Click the base point (type the number of copies first, if you like).",
+    "arraySpacing": "Click where the next copy goes.",
+    "trim": "Click the part to remove, between two crossings.",
+    "extend": "Click near the end to extend.",
+    "editNothing": "Nothing to do here: click a line, polyline, arc or circle.",
+    "offsetPick": "Click the object to offset (type the distance first, if you like).",
+    "offsetSide": "Click the side of the offset."
   }
 }

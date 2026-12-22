@@ -1,12 +1,16 @@
 /**
  * The Tool contract (doc 03): a tool turns pointer input into commands and a preview.
- * Tools never touch the model (rule 2); they hold only their in-progress interaction.
+ * Tools never touch the model (rule 2): they read it and hold only their in-progress interaction.
  */
-import type { Command, ElementId, LevelId, Vec2 } from "@grafita/core";
-import type { DrawingPrimitive, LinePrimitive } from "@grafita/views";
+import type { Command, ElementId, LevelId, Model, Vec2 } from "@grafita/core";
+import type { DrawingPrimitive, LinePrimitive, PlanRegistry } from "@grafita/views";
 
 export interface ToolContext {
   readonly levelId: LevelId;
+  /** Read-only: tools that need element data (offset, trim) look here, never write. */
+  readonly model: Model;
+  /** Element kinds as curves (trim, extend, offset). */
+  readonly plans: PlanRegistry;
   readonly primitives: readonly DrawingPrimitive[];
   readonly selection: ReadonlySet<ElementId>;
   /** How far from a line a click still picks it, in mm at the current zoom. */
@@ -19,12 +23,21 @@ export interface ToolStep {
   readonly preview: readonly DrawingPrimitive[];
   readonly command?: Command;
   readonly selection?: ReadonlySet<ElementId>;
+  /**
+   * The last fixed point, if the next point is measured from it: ortho, axis guides and typed
+   * lengths ("1200", "1200<90", "300,400") work relative to it.
+   */
+  readonly anchor?: Vec2 | undefined;
 }
 
 export interface Tool {
   readonly start: (context: ToolContext) => ToolStep;
   readonly pointerDown: (context: ToolContext, point: Vec2) => ToolStep;
   readonly pointerMove: (context: ToolContext, point: Vec2) => ToolStep;
+  /** Enter, or leaving the tool: commits what is in progress (an open polyline). */
+  readonly finish?: (context: ToolContext) => ToolStep;
+  /** A typed value the tool reads itself (sides, count, distance); undefined = not its kind. */
+  readonly typed?: (context: ToolContext, value: number) => ToolStep | undefined;
 }
 
 export type ToolFactory = () => Tool;
@@ -39,6 +52,17 @@ export const previewLine = (a: Vec2, b: Vec2): LinePrimitive => ({
   b,
   style: "detail",
 });
+
+/** Lines through consecutive points (closing back to the first when `closed`). */
+export const previewPath = (points: readonly Vec2[], closed = false): LinePrimitive[] => {
+  const lines = points.slice(1).map((p, i) => previewLine(points[i] as Vec2, p));
+  const first = points[0];
+  const last = points.at(-1);
+  if (closed && first !== undefined && last !== undefined && points.length > 2) {
+    lines.push(previewLine(last, first));
+  }
+  return lines;
+};
 
 /** Shared empty preview: keeping its identity lets the renderer skip re-uploading. */
 export const NO_PREVIEW: readonly DrawingPrimitive[] = Object.freeze([]);
