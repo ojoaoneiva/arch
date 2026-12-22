@@ -23,6 +23,10 @@ export const length3 = (a: Vec3): number => Math.sqrt(dot3(a, a));
 export const add2 = (a: Vec2, b: Vec2): Vec2 => vec2(a.x + b.x, a.y + b.y);
 export const sub2 = (a: Vec2, b: Vec2): Vec2 => vec2(a.x - b.x, a.y - b.y);
 export const length2 = (a: Vec2): number => Math.hypot(a.x, a.y);
+export const distance2 = (a: Vec2, b: Vec2): number => Math.hypot(a.x - b.x, a.y - b.y);
+export const scale2 = (a: Vec2, k: number): Vec2 => vec2(a.x * k, a.y * k);
+export const dot2 = (a: Vec2, b: Vec2): number => a.x * b.x + a.y * b.y;
+export const cross2 = (a: Vec2, b: Vec2): number => a.x * b.y - a.y * b.x;
 
 /** Points closer than the tolerance are the same point. */
 export const equals3 = (a: Vec3, b: Vec3, tolerance: number = TOLERANCE_MM): boolean =>
