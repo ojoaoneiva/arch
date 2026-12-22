@@ -7,6 +7,7 @@ export * from "./plan/derive-plan.ts";
 export * from "./elements/detail-line-plan.ts";
 export * from "./elements/drawing-plans.ts";
 export * from "./elements/block-plan.ts";
+export * from "./elements/annotation-plans.ts";
 export * from "./elements/element-curves.ts";
 export * from "./picking/pick.ts";
 export * from "./snap/snap-points.ts";
