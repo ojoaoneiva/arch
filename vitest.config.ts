@@ -21,10 +21,14 @@ export default defineConfig({
         "apps/desktop/src/packaging/**/*.ts",
         "apps/desktop/src/renderer/commands/**/*.ts",
         "apps/desktop/src/renderer/layout/panel-boundary.tsx",
+        "packages/geometry/src/**/*.ts",
+        "packages/views/src/**/*.ts",
+        "packages/render2d/src/**/*.ts",
       ],
-      // Electron-bound glue is covered by the Playwright E2E suite (apps/desktop/e2e).
+      // Electron-bound glue and WebGL (needs a GPU) are covered by the Playwright E2E suite.
       exclude: [
         "**/*.test.{ts,tsx}",
+        "packages/render2d/src/webgl/**",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",
@@ -39,6 +43,12 @@ export default defineConfig({
         "packages/store/src/**": { lines: 90, functions: 90, branches: 75, statements: 90 },
         "apps/desktop/src/**": { lines: 90, functions: 90, branches: 85, statements: 90 },
         "packages/ui/src/**": { lines: 90, functions: 90, branches: 90, statements: 90 },
+        "packages/{geometry,views,render2d}/src/**": {
+          lines: 90,
+          functions: 90,
+          branches: 90,
+          statements: 90,
+        },
       },
     },
   },

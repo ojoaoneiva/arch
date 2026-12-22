@@ -35,6 +35,7 @@ jobs:
       - run: pnpm lint:deps
       - run: pnpm format:check
       - run: pnpm test:coverage
+      - run: pnpm bench
       # Electron end-to-end (M0-B6). Linux runners need a virtual display, and Ubuntu 24.04
       # restricts the unprivileged user namespaces Chromium's sandbox relies on.
       - name: e2e (Linux)
