@@ -17,3 +17,5 @@ Thumbs.db
 corpus/
 *.skp
 *.skb
+test-results/
+playwright-report/
