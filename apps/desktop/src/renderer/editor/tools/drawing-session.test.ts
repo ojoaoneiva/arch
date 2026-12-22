@@ -13,9 +13,11 @@ import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 
 const empty: ModelSnapshot = {
-  version: 1,
+  version: 2,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
+  layers: [],
+  blocks: [],
   elements: [],
 };
 
@@ -217,5 +219,69 @@ describe("curve edits", () => {
     );
     const radii = ofKind(session, CIRCLE).map((e) => e.props["radius"]);
     expect(radii).toEqual([100, 120]);
+  });
+});
+
+describe("selection", () => {
+  it("selects by window (inside only) and crossing (touching), Shift toggles", () => {
+    const { session } = open();
+    line(session, [0, 0], [100, 0]);
+    line(session, [50, -50], [50, 500]);
+    session.activateTool("select");
+    clicks(session, [
+      [-10, -10],
+      [200, 100],
+    ]);
+    expect(session.state().scene.selected.size).toBe(1);
+    clicks(session, [
+      [200, 100],
+      [-10, -10],
+    ]);
+    expect(session.state().scene.selected.size).toBe(2);
+    session.pointerDown(vec2(50, 400), 1, true);
+    expect(session.state().scene.selected.size).toBe(1);
+  });
+});
+
+describe("layers, groups and blocks", () => {
+  it("hides and locks layers and draws on the current layer", async () => {
+    const { putLayer } = await import("@grafita/core");
+    const { session } = open();
+    const layer = {
+      id: "00000000-0000-4000-8000-0000000000aa",
+      name: "Mob",
+      visible: true,
+      locked: false,
+    };
+    expect(session.execute(putLayer(layer as never))).toBe(true);
+    session.setCurrentLayer(layer.id as never);
+    line(session, [0, 0], [100, 0]);
+    expect(elements(session)[0]?.layerId).toBe(layer.id);
+    session.execute(putLayer({ ...layer, locked: true } as never));
+    session.selectAll();
+    expect(session.state().scene.selected.size).toBe(0);
+    session.execute(putLayer({ ...layer, visible: false } as never));
+    expect(session.state().scene.primitives).toHaveLength(0);
+  });
+
+  it("selects a group whole and places a block made from the selection", async () => {
+    const { createBlock, groupElements } = await import("@grafita/core");
+    const { session } = open();
+    line(session, [0, 0], [100, 0]);
+    line(session, [0, 50], [100, 50]);
+    const ids = elements(session).map((e) => e.id);
+    session.execute(groupElements(ids));
+    session.activateTool("select");
+    session.pointerDown(vec2(50, 0), 1);
+    expect(session.state().scene.selected.size).toBe(2);
+    const levelId = elements(session)[0]?.levelId as never;
+    session.execute(createBlock({ name: "Sofá", ids, base: vec2(0, 0), levelId }));
+    const blockId = [...session.document.model().blocks.keys()][0] as never;
+    session.placeBlock(blockId);
+    session.pointerMove(vec2(1000, 0), T);
+    expect(session.state().scene.preview.length).toBeGreaterThan(1);
+    session.pointerDown(vec2(1000, 0), T);
+    expect(elements(session)).toHaveLength(2);
+    expect(session.state().scene.primitives).toHaveLength(4);
   });
 });

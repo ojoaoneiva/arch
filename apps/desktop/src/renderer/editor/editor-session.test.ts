@@ -12,9 +12,11 @@ import { LINE_HINTS } from "./tools/draw-tools.ts";
 import { SELECT_HINT } from "./tools/select-tool.ts";
 
 const empty: ModelSnapshot = {
-  version: 1,
+  version: 2,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
+  layers: [],
+  blocks: [],
   elements: [],
 };
 
@@ -97,7 +99,7 @@ describe("editor session", () => {
   });
 
   it("rejects a hostile snapshot", () => {
-    const result = openEditor({ ...empty, version: 2 } as unknown as ModelSnapshot, {
+    const result = openEditor({ ...empty, version: 3 } as unknown as ModelSnapshot, {
       groundLevelName: "x",
       onCommandError: vi.fn(),
     });

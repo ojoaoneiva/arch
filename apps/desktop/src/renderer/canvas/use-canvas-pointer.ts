@@ -41,7 +41,7 @@ export const useCanvasPointer = (
         panFrom.current = screen;
         event.currentTarget.setPointerCapture(event.pointerId);
       } else if (event.button === PRIMARY) {
-        session.pointerDown(screenToWorld(view, screen), tolerance);
+        session.pointerDown(screenToWorld(view, screen), tolerance, event.shiftKey);
       }
     },
     onPointerMove: (event) => {

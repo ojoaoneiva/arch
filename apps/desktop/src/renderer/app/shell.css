@@ -272,3 +272,30 @@ body {
   margin-left: var(--ui-space-2);
   padding: 1px 6px;
 }
+.app-layer-name {
+  flex: 1;
+  text-align: left;
+}
+.app-tree-row[data-current="true"] .app-layer-name {
+  font-weight: var(--ui-weight-medium);
+}
+.app-layer-toggles {
+  display: flex;
+  gap: var(--ui-space-2);
+  margin-left: auto;
+}
+.app-selection-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+.app-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.app-selection-actions {
+  display: grid;
+  gap: var(--ui-space-2);
+  grid-template-columns: 1fr 1fr;
+}

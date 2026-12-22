@@ -67,6 +67,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
         levels={levels.map((level) => ({ id: level.id, title: level.name }))}
         plans={views}
         registry={registry}
+        session={session}
         toggles={toggles}
         tool={tool}
       />

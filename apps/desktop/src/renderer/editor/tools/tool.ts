@@ -15,6 +15,8 @@ export interface ToolContext {
   readonly selection: ReadonlySet<ElementId>;
   /** How far from a line a click still picks it, in mm at the current zoom. */
   readonly toleranceMm: number;
+  /** Shift held: the click adds to or removes from the selection. */
+  readonly additive: boolean;
 }
 
 /** What one input produced: the next hint, a preview and, optionally, a command or selection. */

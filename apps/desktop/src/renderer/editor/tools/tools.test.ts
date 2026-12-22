@@ -30,6 +30,7 @@ const context = (selection: ReadonlySet<ElementId> = new Set()): ToolContext => 
   primitives: [line],
   selection,
   toleranceMm: 10,
+  additive: false,
 });
 
 describe("line tool", () => {

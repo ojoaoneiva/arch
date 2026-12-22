@@ -149,7 +149,26 @@
     "views2d": "Vistas 2D",
     "plans": "Plantas",
     "sheets": "Pranchas",
-    "search": "Buscar"
+    "search": "Buscar",
+    "layers": "Camadas",
+    "defaultLayer": "0 (padrão)",
+    "newLayer": "Nova camada",
+    "layerName": "Camada {{n}}",
+    "setCurrentLayer": "Tornar camada atual: o que desenhar vai para ela",
+    "layerShown": "Visível",
+    "layerHidden": "Oculta",
+    "layerLocked": "Travada",
+    "layerUnlocked": "Livre",
+    "blocks": "Blocos",
+    "insertBlock": "Inserir",
+    "blockName": "Bloco {{n}}",
+    "layer": "Camada",
+    "mixed": "(várias)",
+    "group": "Agrupar",
+    "ungroup": "Desagrupar",
+    "createBlock": "Criar bloco",
+    "explode": "Explodir",
+    "selected": "Selecionados: {{count}}"
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
@@ -187,6 +206,8 @@
     "extend": "Clique perto da ponta a estender.",
     "editNothing": "Nada a fazer aqui: clique numa linha, polilinha, arco ou círculo.",
     "offsetPick": "Clique no objeto a deslocar (digite a distância antes, se quiser).",
-    "offsetSide": "Clique no lado do deslocamento."
+    "offsetSide": "Clique no lado do deslocamento.",
+    "selectWindow": "Clique no canto oposto: para a direita, só o que fica dentro; para a esquerda, tudo o que a janela toca.",
+    "insertBlock": "Clique onde inserir o bloco. Esc termina."
   }
 }

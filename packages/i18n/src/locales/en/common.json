@@ -149,7 +149,26 @@
     "views2d": "2D views",
     "plans": "Plans",
     "sheets": "Sheets",
-    "search": "Search"
+    "search": "Search",
+    "layers": "Layers",
+    "defaultLayer": "0 (default)",
+    "newLayer": "New layer",
+    "layerName": "Layer {{n}}",
+    "setCurrentLayer": "Make current: what you draw goes here",
+    "layerShown": "Visible",
+    "layerHidden": "Hidden",
+    "layerLocked": "Locked",
+    "layerUnlocked": "Unlocked",
+    "blocks": "Blocks",
+    "insertBlock": "Insert",
+    "blockName": "Block {{n}}",
+    "layer": "Layer",
+    "mixed": "(mixed)",
+    "group": "Group",
+    "ungroup": "Ungroup",
+    "createBlock": "Create block",
+    "explode": "Explode",
+    "selected": "Selected: {{count}}"
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -187,6 +206,8 @@
     "extend": "Click near the end to extend.",
     "editNothing": "Nothing to do here: click a line, polyline, arc or circle.",
     "offsetPick": "Click the object to offset (type the distance first, if you like).",
-    "offsetSide": "Click the side of the offset."
+    "offsetSide": "Click the side of the offset.",
+    "selectWindow": "Click the opposite corner: to the right, only what lies inside; to the left, everything the window touches.",
+    "insertBlock": "Click where to insert the block. Esc ends."
   }
 }
