@@ -4,6 +4,7 @@
  */
 import type { ChangeSet } from "./commands/changes.ts";
 import type { Command, CommandContext, CommandError } from "./commands/command.ts";
+import { createHistory } from "./history.ts";
 import type { Model } from "./model/model.ts";
 import { err, ok, type Result } from "./result.ts";
 
@@ -26,8 +27,7 @@ export interface ProjectDocument {
 
 export const createDocument = (initial: Model, context: CommandContext): ProjectDocument => {
   let model = initial;
-  let undoStack: Command[] = [];
-  let redoStack: Command[] = [];
+  const history = createHistory();
   const listeners = new Set<ChangeListener>();
 
   const run = (
@@ -48,30 +48,27 @@ export const createDocument = (initial: Model, context: CommandContext): Project
     execute: (command) => {
       const result = run(command, "execute");
       if (!result.ok) return result;
-      undoStack = [...undoStack, result.value.inverse];
-      redoStack = [];
+      history.record(result.value.inverse);
       return ok(result.value.changes);
     },
     undo: () => {
-      const inverse = undoStack.at(-1);
+      const inverse = history.nextUndo();
       if (inverse === undefined) return err({ code: "nothing-to-undo" });
       const result = run(inverse, "undo");
       if (!result.ok) return result;
-      undoStack = undoStack.slice(0, -1);
-      redoStack = [...redoStack, result.value.inverse];
+      history.commitUndo(result.value.inverse);
       return ok(result.value.changes);
     },
     redo: () => {
-      const command = redoStack.at(-1);
+      const command = history.nextRedo();
       if (command === undefined) return err({ code: "nothing-to-redo" });
       const result = run(command, "redo");
       if (!result.ok) return result;
-      redoStack = redoStack.slice(0, -1);
-      undoStack = [...undoStack, result.value.inverse];
+      history.commitRedo(result.value.inverse);
       return ok(result.value.changes);
     },
-    canUndo: () => undoStack.length > 0,
-    canRedo: () => redoStack.length > 0,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

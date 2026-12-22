@@ -61,7 +61,7 @@ Status usados nos docs: DECIDIDO, PROPOSTO, HIPÓTESE, ABERTO, VERIFICAR. Não t
 ## Qualidade (detalhes em docs/09-quality-and-standards.md)
 
 - TypeScript estrito, sem `any` injustificado, IDs com marca, uniões discriminadas, Zod nas bordas, `Result` para erros esperados, imutabilidade.
-- Portas e adaptadores; organização por funcionalidade; sem pasta `utils` genérica; arquivos e funções curtos; exportações nomeadas.
+- Portas e adaptadores; organização por funcionalidade; sem pasta `utils` genérica; exportações nomeadas. **Limites verificados pelo lint** (doc 09 seção 3.1): arquivo ≤ 300 linhas, função ≤ 50, complexidade ≤ 10, aninhamento ≤ 3, parâmetros ≤ 4; outro pacote só pela API pública. Rodar `pnpm verify:pr` antes de dar qualquer PR como pronto.
 - Sem regra de negócio em componentes React; apresentação (`packages/ui`) separada de contêineres; Storybook.
 - **Testes junto com o código** (TDD em `core`, `geometry`, `views`, `interop`): property-based, golden files, corpus de arquivos reais, E2E. Portões do CI obrigatórios.
 - Uma subentrega só é "pronta" pela **definição de pronto** do doc 09.

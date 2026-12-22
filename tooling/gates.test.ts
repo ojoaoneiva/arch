@@ -11,7 +11,7 @@ const run = (cmd: string, args: string[], input?: string) =>
   spawnSync(bin(cmd), args, { encoding: "utf8", input, shell: process.platform === "win32" });
 
 describe("CI gates", () => {
-  it("dependency rules reject core importing react or another layer", () => {
+  it("dependency rules reject core importing react, another layer or package internals", () => {
     const r = run("depcruise", [
       "tooling/fixtures/depcruise",
       "--config",
@@ -20,6 +20,7 @@ describe("CI gates", () => {
     expect(r.status).not.toBe(0);
     expect(r.stdout).toContain("core-no-unresolved-runtime");
     expect(r.stdout).toContain("core-not-to-");
+    expect(r.stdout).toContain("no-reaching-into-other-packages");
   });
 
   it("commitlint rejects a non-conventional message and accepts a conventional one", () => {

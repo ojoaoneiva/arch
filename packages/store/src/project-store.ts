@@ -55,28 +55,42 @@ interface Marker {
 
 const markerPath = (workPath: string): string => `${workPath}.json`;
 
-const openWorking = (
-  workPath: string,
-  projectPath: string | undefined,
-): Result<OpenProject, StoreError> => {
+/** Opens a working copy, checks its integrity and migrates it; closes it again on failure. */
+const openVerified = (workPath: string): Result<Database, StoreError> => {
+  const corrupt = err({ code: "corrupt-file", path: basename(workPath) } as const);
   let db: Database;
   try {
     db = openDatabase(workPath);
   } catch {
-    return err({ code: "corrupt-file", path: basename(workPath) });
+    return corrupt;
   }
-  let migrated: Result<number, MigrationError>;
   try {
     if (!isIntact(db)) throw new Error("integrity");
-    migrated = migrate(db);
-  } catch {
-    db.close();
-    return err({ code: "corrupt-file", path: basename(workPath) });
-  }
-  if (!migrated.ok) {
+    const migrated = migrate(db);
+    if (migrated.ok) return ok(db);
     db.close();
     return migrated;
+  } catch {
+    db.close();
+    return corrupt;
   }
+};
+
+/** Copies the working copy onto `destination` atomically (temp file + rename), keeping backups. */
+const saveAtomically = (db: Database, destination: string): void => {
+  const temp = join(dirname(destination), `.${basename(destination)}.${randomUUID()}.tmp`);
+  db.prepare("VACUUM INTO ?").run(temp);
+  rotateBackups(destination);
+  renameSync(temp, destination);
+};
+
+const openWorking = (
+  workPath: string,
+  projectPath: string | undefined,
+): Result<OpenProject, StoreError> => {
+  const opened = openVerified(workPath);
+  if (!opened.ok) return opened;
+  const db = opened.value;
   let current = projectPath;
   const writeMarker = (): void => {
     const marker: Marker = { projectPath: current ?? null, workPath };
@@ -94,10 +108,7 @@ const openWorking = (
     save: (target) => {
       const destination = target ?? current;
       if (destination === undefined) return err({ code: "not-found", path: "" });
-      const temp = join(dirname(destination), `.${basename(destination)}.${randomUUID()}.tmp`);
-      db.prepare("VACUUM INTO ?").run(temp);
-      rotateBackups(destination);
-      renameSync(temp, destination);
+      saveAtomically(db, destination);
       current = destination;
       writeMarker();
       return ok(destination);

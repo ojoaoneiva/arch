@@ -37,6 +37,27 @@ Padrões de tipo:
 - **Organização por funcionalidade** dentro dos pacotes (`wall/`, `door/`, `room/`), não por tipo técnico (`services/`, `utils/`). Nada de pasta `utils` genérica.
 - Arquivos curtos (referência: ~300 linhas), funções curtas, uma responsabilidade por módulo.
 
+### 3.1 Limites verificados pelo CI [DECIDIDO]
+
+Valem para todo o código, de Claude e do Copilot. O lint falha se algum for violado, então não dependem de disciplina.
+
+| Regra | Limite | Por quê |
+|---|---|---|
+| Linhas por arquivo (`max-lines`) | 300 (testes: 500), sem contar linhas em branco e comentários | Arquivo que passa disso tem mais de uma responsabilidade: dividir por assunto. |
+| Linhas por função (`max-lines-per-function`) | 50 (testes: livre) | Função que cabe numa tela se lê de uma vez. |
+| Complexidade ciclomática (`complexity`) | 10 | Muitos caminhos viram funções menores ou uma tabela de casos. |
+| Aninhamento (`max-depth`) | 3 | Prefira retorno antecipado (*early return*). |
+| Parâmetros (`max-params`) | 4 | Mais que isso vira um objeto nomeado. |
+| Callbacks aninhados (`max-nested-callbacks`) | 4 | |
+| Ternário aninhado, `else` depois de `return`, `==`, reatribuir parâmetro | proibidos | Leitura linear e sem mutação escondida. |
+| Tipos de retorno nas exportações (`explicit-module-boundary-types`) | obrigatórios | A API pública de cada módulo fica legível sem abrir a implementação. |
+| `import type` para tipos (`consistent-type-imports`) | obrigatório | Separa o que é tipo do que é código. |
+| Nomes (`naming-convention`) | tipos em PascalCase; variáveis e funções em camelCase (constantes em UPPER_CASE) | |
+| Importar outro pacote | só pela API pública (`@grafita/<nome>`); nunca `../../outro/src/...` (dependency-cruiser) | Cada pacote pode reorganizar o interior sem quebrar os outros. |
+| Pastas genéricas | `utils`, `helpers`, `misc`, `common`, `shared` proibidas (`tooling/structure.test.ts`) | Código mora na funcionalidade a que pertence. |
+
+Exceção só com `// eslint-disable-next-line <regra> -- <motivo>` e o motivo registrado no PR. Comentários explicam o **porquê**, não o quê; nomes completos (sem abreviações obscuras); cada pacote tem um README curto com o propósito e a API pública.
+
 ## 4. Interface (React) [PROPOSTO]
 
 - **Sem regra de negócio em componente.** Componentes exibem estado e disparam intenções; lógica fica em `core`/hooks finos.
