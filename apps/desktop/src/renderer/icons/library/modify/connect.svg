@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Conectar</title>
+  <path d="M3 19l6-7 M15 12h6" fill="none" stroke="#44585a" stroke-width="1.6"/>
+  <path d="M9 12h6" fill="none" stroke="#c0763f" stroke-width="1.6"/>
+  <path d="M7.5 10.5h3v3h-3z M13.5 10.5h3v3h-3z" fill="#e3e6e7" stroke="#c0763f" stroke-width="1.1"/>
+</svg>

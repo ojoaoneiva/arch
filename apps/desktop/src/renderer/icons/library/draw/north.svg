@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Símbolos</title>
+  <path d="M12 3l5 16-5-4-5 4z" fill="#e3e6e7" stroke="#3d4647" stroke-width="1.4"/>
+  <path d="M12 3v12" fill="none" stroke="#3d4647" stroke-width="1"/>
+</svg>

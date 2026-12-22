@@ -1,7 +1,6 @@
 /** One tab per open view (doc 08). Splitting and floating windows come with M1. */
 import type { JSX } from "react";
-import { Icon } from "../icons/icon.tsx";
-import { ICONS } from "../icons/icon-set.ts";
+import { LineIcon } from "../icons/line-icon.tsx";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 
 export interface ViewTab {
@@ -41,7 +40,7 @@ export const ViewTabs = ({ tabs, activeId, onSelect, onClose }: ViewTabsProps): 
             }}
             type="button"
           >
-            <Icon size={12} strokes={ICONS.close} />
+            <LineIcon name="close" size={9} strokeWidth={2.6} />
           </button>
         </div>
       ))}

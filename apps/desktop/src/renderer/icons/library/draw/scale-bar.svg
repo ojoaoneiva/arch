@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Escala gráfica</title>
+  <path d="M3 12h18" fill="none" stroke="#44585a" stroke-width="1.4"/>
+  <path d="M3 9v6 M12 10v4 M21 9v6" fill="none" stroke="#44585a" stroke-width="1.4"/>
+  <path d="M3 11h9v2H3z" fill="#44585a" stroke="#44585a" stroke-width="0.5"/>
+</svg>

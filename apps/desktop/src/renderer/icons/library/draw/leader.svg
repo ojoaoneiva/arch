@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Chamada</title>
+  <path d="M4 20L14 10h6" fill="none" stroke="#c0763f" stroke-width="1.6"/>
+  <path d="M3 20l2.5-.2L4.2 17.5z" fill="#c0763f" stroke="#c0763f" stroke-width="0.8"/>
+</svg>

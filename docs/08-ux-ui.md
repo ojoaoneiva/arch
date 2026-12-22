@@ -466,6 +466,8 @@ Armário · Bancada · Painel · Módulo | Lista de peças · Detalhamento
 
 A referência visual é a prancha **"Fundação do design v1.0"** do canvas de design, derivada da tela A6 desktop, opção F2. Ela fixa a anatomia da tela, cores (acento #2f3638, guia #9F2A2E, texto secundário #6c7473), tipografia Inter, espaçamento, raios, elevação, estados e as três famílias de ícones (Clay 3D até Marcenaria, 2D colorido no restante, linha monocromática). Em conflito entre este documento e a prancha, vale a prancha.
 
+**Biblioteca de ícones no app [DECIDIDO 2026-12-22]:** os ícones vêm só da prancha **"Barra, menus e ícones · biblioteca"** do canvas de design: 140 ícones, um SVG por ícone, numa pasta por seção da prancha (`apps/desktop/src/renderer/icons/library/`: building, draw, modify, file, view3d, symbols, guides, status). Os 114 ícones 2D são vetoriais. Os 26 ícones clay 3D existem no design só como imagem (sprite PNG, células de 288 px); o SVG deles leva a célula em resolução cheia. Um clay vetorial exigiria redesenhar os ícones no canvas. Ícone novo entra primeiro na prancha e depois é exportado. A fonte **Inter** (OFL-1.1, pacote `@fontsource/inter`) vai embutida no app, sem rede.
+
 
 - Base: **Tailwind CSS + shadcn/ui (Radix) + Lucide**, documentado em **Storybook**.
 - Tokens: cores (claro/escuro), grade de 4 px, escala tipográfica, raios, sombras, espaçamento, duração de animação. Densidade compacta.

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Carimbo</title>
+  <path d="M3 13h18v8H3z" fill="#ffffff" stroke="#2f3638" stroke-width="1.1"/>
+  <path d="M15 13v8 M3 17h12" fill="none" stroke="#2f3638" stroke-width="0.9"/>
+</svg>

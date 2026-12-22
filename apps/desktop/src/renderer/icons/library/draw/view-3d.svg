@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Vista 3D</title>
+  <path d="M11 14.2l9-3.7v7l-9 4z" fill="#d2d6d8" stroke="#44585a" stroke-width="1.1"/>
+  <path d="M3 11l8 3.2v7.3l-8-3.2z" fill="#ffffff" stroke="#44585a" stroke-width="1.1"/>
+  <path d="M2.2 11l8.8-6.5 10 5.8-10 4.2z" fill="#868b8d" stroke="#44585a" stroke-width="1.1"/>
+  <path d="M5.2 15.6l3 1.2v3.7l-3-1.2z" fill="#f2c94c" stroke="#c4a467" stroke-width="0.8"/>
+</svg>

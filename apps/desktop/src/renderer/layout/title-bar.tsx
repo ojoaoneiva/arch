@@ -1,7 +1,7 @@
 /** Our own title bar (doc 08): file actions left, project and view centred, native buttons right. */
 import type { JSX, ReactNode } from "react";
 import { Icon } from "../icons/icon.tsx";
-import { ICONS } from "../icons/icon-set.ts";
+import type { IconRef } from "../icons/icon-library.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 
 export interface TitleBarProps {
@@ -18,12 +18,7 @@ export interface TitleBarProps {
 
 export const TitleBar = (props: TitleBarProps): JSX.Element => {
   const t = useTranslate();
-  const action = (
-    key: string,
-    icon: "save" | "undo" | "redo",
-    onClick: () => void,
-    enabled = true,
-  ) => (
+  const action = (key: string, icon: IconRef, onClick: () => void, enabled = true) => (
     <button
       aria-label={t(key)}
       className="app-title-action"
@@ -32,7 +27,7 @@ export const TitleBar = (props: TitleBarProps): JSX.Element => {
       title={t(key)}
       type="button"
     >
-      <Icon size={16} strokes={ICONS[icon]} />
+      <Icon icon={icon} size={17} />
     </button>
   );
   return (
@@ -40,12 +35,14 @@ export const TitleBar = (props: TitleBarProps): JSX.Element => {
       <div className="app-title-left">
         <span aria-hidden="true" className="app-logo" />
         {props.menu}
-        {action("command.save", "save", props.onSave)}
-        {action("command.undo", "undo", props.onUndo, props.canUndo)}
-        {action("command.redo", "redo", props.onRedo, props.canRedo)}
+        <span aria-hidden="true" className="app-title-divider" />
+        {action("command.save", "file/save", props.onSave)}
+        {action("command.undo", "file/undo", props.onUndo, props.canUndo)}
+        {action("command.redo", "file/redo", props.onRedo, props.canRedo)}
       </div>
       <h1 className="app-window-title">
         {t("app.windowTitle", { project: props.projectTitle, view: props.viewTitle })}
+        <span className="app-window-title-app">{t("app.windowTitleSuffix")}</span>
       </h1>
     </header>
   );

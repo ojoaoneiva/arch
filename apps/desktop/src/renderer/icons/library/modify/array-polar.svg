@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Matriz polar</title>
+  <path d="M12 5a7 7 0 1 1 0 14a7 7 0 1 1 0-14" fill="none" stroke="#98a3a4" stroke-width="1" stroke-dasharray="2 1.5"/>
+  <path d="M10 3h4v4h-4z M17 10h4v4h-4z M10 17h4v4h-4z M3 10h4v4H3z" fill="#e3e6e7" stroke="#3d4647" stroke-width="1.2"/>
+</svg>

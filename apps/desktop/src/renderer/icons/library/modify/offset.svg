@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Deslocar (offset)</title>
+  <path d="M4 5h16v14H4z" fill="#e3e6e7" stroke="#44585a" stroke-width="1.4"/>
+  <path d="M8 9h8v6H8z" fill="none" stroke="#c0763f" stroke-width="1.3" stroke-dasharray="2 1.5"/>
+</svg>

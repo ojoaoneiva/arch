@@ -1,13 +1,13 @@
-/** The always-visible Modify column, next to the side panel (doc 08). Snap and Ortho toggle. */
+/** The always-visible Modify column beside the drawing (doc 08, A6 · F2). Toggles stay on. */
 import { IconButton, Tooltip } from "@grafita/ui";
-import type { JSX } from "react";
-import type { AppCommand, CommandRegistry } from "../commands/command-registry.ts";
+import { Fragment, type JSX } from "react";
+import type { AppCommand, BarLayout, CommandRegistry } from "../commands/command-registry.ts";
 import { Icon } from "../icons/icon.tsx";
-import { ICONS } from "../icons/icon-set.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 
 export interface ModifyColumnProps {
   readonly registry: CommandRegistry;
+  readonly layout: BarLayout;
   readonly activeTool: string | undefined;
   readonly toggles: ReadonlySet<string>;
   readonly onActivate: (command: AppCommand) => void;
@@ -16,33 +16,35 @@ export interface ModifyColumnProps {
 
 export const ModifyColumn = (props: ModifyColumnProps): JSX.Element => {
   const t = useTranslate();
-  const button = (command: AppCommand, active: boolean, onClick: () => void) => {
+  const button = (command: AppCommand): JSX.Element => {
     const label = t(command.labelKey);
     const hint = command.shortcut === undefined ? label : `${label} (${command.shortcut})`;
+    const toggle = command.toggle === true;
     return (
       <Tooltip content={hint} key={command.id}>
         <IconButton
-          active={active}
-          icon={<Icon size={18} strokes={ICONS[command.icon]} />}
+          active={toggle ? props.toggles.has(command.id) : command.id === props.activeTool}
+          icon={<Icon icon={command.icon} size={18} />}
           label={label}
-          onClick={onClick}
+          onClick={() => {
+            if (toggle) props.onToggle(command);
+            else props.onActivate(command);
+          }}
         />
       </Tooltip>
     );
   };
   return (
     <aside aria-label={t("modify.label")} className="app-modify-column">
-      {props.registry.inGroup("modify").map((c) =>
-        button(c, c.id === props.activeTool, () => {
-          props.onActivate(c);
-        }),
-      )}
-      <span aria-hidden="true" className="app-modify-divider" />
-      {props.registry.inGroup("toggles").map((c) =>
-        button(c, props.toggles.has(c.id), () => {
-          props.onToggle(c);
-        }),
-      )}
+      {props.layout.map((section, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <span aria-hidden="true" className="app-modify-divider" /> : null}
+          {section.flatMap((entry) => {
+            const command = typeof entry === "string" ? props.registry.get(entry) : undefined;
+            return command === undefined ? [] : [button(command)];
+          })}
+        </Fragment>
+      ))}
     </aside>
   );
 };

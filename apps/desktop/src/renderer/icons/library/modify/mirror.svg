@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Espelhar</title>
+  <path d="M12 3v18" fill="none" stroke="#98a3a4" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <path d="M8 7L3 17h5z" fill="#e3e6e7" stroke="#3d4647" stroke-width="1.3"/>
+  <path d="M16 7l5 10h-5z" fill="none" stroke="#c0763f" stroke-width="1.3" stroke-dasharray="2 1.5"/>
+</svg>

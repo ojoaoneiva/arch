@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createCommandRegistry, type AppCommand } from "./command-registry.ts";
-import { DEFAULT_COMMANDS, TOOLBAR_GROUPS } from "./default-commands.ts";
+import { createCommandRegistry, layoutCommandIds, type AppCommand } from "./command-registry.ts";
+import { DEFAULT_COMMANDS, MODIFY_LAYOUT, TOOLBAR_LAYOUT } from "./default-commands.ts";
 import { EMPTY_SEQUENCE, feedKey, SEQUENCE_TIMEOUT_MS } from "./shortcut-sequence.ts";
 
 const registry = createCommandRegistry(DEFAULT_COMMANDS);
@@ -17,17 +17,22 @@ const typeKeys = (keys: string, start = 0, gap = 100): AppCommand | undefined =>
 };
 
 describe("command registry", () => {
-  it("groups the toolbar like the approved layout", () => {
-    expect(TOOLBAR_GROUPS.map((g) => registry.inGroup(g).length)).toEqual([6, 3, 3, 4, 8]);
-    expect(registry.inGroup("modify").map((c) => c.id)).toContain("move");
+  it("groups the toolbar and the Modify column like the approved layout", () => {
+    expect(TOOLBAR_LAYOUT.map((group) => group.length)).toEqual([6, 3, 2, 2, 3, 2, 4, 5]);
+    expect(MODIFY_LAYOUT.map((section) => section.length)).toEqual([1, 10, 1, 2, 1]);
+  });
+
+  it("places every command exactly once, and only known commands", () => {
+    const placed = [...layoutCommandIds(TOOLBAR_LAYOUT), ...layoutCommandIds(MODIFY_LAYOUT)];
+    expect(new Set(placed).size).toBe(placed.length);
+    expect([...placed].sort()).toEqual(DEFAULT_COMMANDS.map((c) => c.id).sort());
   });
 
   it("refuses duplicate ids and shortcuts", () => {
     const wall: AppCommand = {
       id: "wall",
       labelKey: "x",
-      icon: "wall",
-      group: "building",
+      icon: "building/wall",
       shortcut: "WA",
     };
     expect(() => createCommandRegistry([wall, wall])).toThrow("duplicate command");

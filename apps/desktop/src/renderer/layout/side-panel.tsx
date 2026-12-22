@@ -24,17 +24,19 @@ export const SidePanel = ({
   const t = useTranslate();
   return (
     <section aria-label={t("panel.label")} className="app-side-panel">
-      <SegmentedControl
-        label={t("panel.label")}
-        onValueChange={(value) => {
-          if (isPanelTab(value)) onTabChange(value);
-        }}
-        options={[
-          { value: "properties", label: t("panel.properties") },
-          { value: "navigator", label: t("panel.navigator") },
-        ]}
-        value={tab}
-      />
+      <div className="app-side-panel-header">
+        <SegmentedControl
+          label={t("panel.label")}
+          onValueChange={(value) => {
+            if (isPanelTab(value)) onTabChange(value);
+          }}
+          options={[
+            { value: "properties", label: t("panel.properties") },
+            { value: "navigator", label: t("panel.navigator") },
+          ]}
+          value={tab}
+        />
+      </div>
       <div className="app-side-panel-body">{tab === "properties" ? properties : navigator}</div>
     </section>
   );

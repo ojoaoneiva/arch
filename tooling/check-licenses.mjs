@@ -21,6 +21,8 @@ export const ALLOWED = [
   "Python-2.0",
   "PSF-2.0",
   "Zlib",
+  // Fonts only (Inter, via @fontsource): free to bundle and embed; not a software copyleft.
+  "OFL-1.1",
 ];
 export const FORBIDDEN_ANYWHERE = ["GPL", "AGPL", "LGPL", "SSPL", "EUPL"];
 

@@ -1,6 +1,7 @@
 /** Right side of the editor: the Modify column and the Properties / Navigator panel. */
 import { useState, type JSX } from "react";
 import type { CommandRegistry } from "../commands/command-registry.ts";
+import { MODIFY_LAYOUT } from "../commands/default-commands.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { ModifyColumn } from "../layout/modify-column.tsx";
 import { NavigatorPanel, type NavigatorItem } from "../layout/navigator-panel.tsx";
@@ -36,6 +37,7 @@ export const EditorSidebar = ({
         onToggle={(command) => {
           toggles.flip(command.id);
         }}
+        layout={MODIFY_LAYOUT}
         registry={registry}
         toggles={toggles.on}
       />

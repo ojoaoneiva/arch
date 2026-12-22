@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>SketchUp (se o teste passar)</title>
+  <path d="M6 3h9l4 4v14H6z" fill="#ffffff" stroke="#44585a" stroke-width="1.3"/>
+  <path d="M15 3v4h4" fill="none" stroke="#44585a" stroke-width="1.3"/>
+  <path d="M6 12.5h13v5H6z" fill="#c0763f" stroke="#c0763f" stroke-width="0.8"/>
+</svg>

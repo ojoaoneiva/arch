@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Acabamentos</title>
+  <path d="M4 4h16v16H4z" fill="#ffffff" stroke="#44585a" stroke-width="1.2"/>
+  <path d="M4 4l16 16 M12 4L4 12 M20 12l-8 8" fill="none" stroke="#c0763f" stroke-width="0.9"/>
+</svg>

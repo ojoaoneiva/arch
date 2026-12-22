@@ -1,69 +1,57 @@
-/** One strip with every tool, grouped and separated by thin dividers (doc 08, section 10). */
-import { Tooltip } from "@grafita/ui";
-import { Fragment, type JSX } from "react";
-import type { AppCommand, CommandGroup, CommandRegistry } from "../commands/command-registry.ts";
-import { Icon } from "../icons/icon.tsx";
-import { ICONS } from "../icons/icon-set.ts";
+/** One strip with every tool, grouped and separated by thin dividers (doc 08, A6 · F2). */
+import type { JSX } from "react";
+import type { AppCommand, BarLayout, CommandRegistry } from "../commands/command-registry.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
+import { MenuButton, ToolButton } from "./toolbar-button.tsx";
 
 export interface ToolbarProps {
   readonly registry: CommandRegistry;
-  readonly groups: readonly CommandGroup[];
+  readonly layout: BarLayout;
   readonly activeTool: string | undefined;
   readonly onActivate: (command: AppCommand) => void;
 }
 
-const ToolbarButton = ({
-  command,
-  active,
-  onActivate,
-}: {
-  readonly command: AppCommand;
-  readonly active: boolean;
-  readonly onActivate: (command: AppCommand) => void;
-}): JSX.Element => {
-  const t = useTranslate();
-  const label = t(command.labelKey);
-  const hint = command.shortcut === undefined ? label : `${label} (${command.shortcut})`;
-  return (
-    <Tooltip content={hint}>
-      <button
-        aria-pressed={active}
-        className="app-tool"
-        data-active={active}
-        onClick={() => {
-          onActivate(command);
-        }}
-        type="button"
-      >
-        <Icon strokes={ICONS[command.icon]} />
-        <span className="app-tool-label">{label}</span>
-      </button>
-    </Tooltip>
-  );
-};
-
 export const Toolbar = ({
   registry,
-  groups,
+  layout,
   activeTool,
   onActivate,
 }: ToolbarProps): JSX.Element => {
   const t = useTranslate();
   return (
-    <nav aria-label={t("toolbar.label")} className="app-toolbar">
-      {groups.map((group, index) => (
-        <Fragment key={group}>
-          {index > 0 ? <span aria-hidden="true" className="app-toolbar-divider" /> : null}
-          {registry.inGroup(group).map((command) => (
-            <ToolbarButton
-              active={command.id === activeTool}
-              command={command}
-              key={command.id}
-              onActivate={onActivate}
-            />
-          ))}
-        </Fragment>
+    <nav
+      aria-label={t("toolbar.label")}
+      className="app-toolbar"
+      onWheel={(event) => {
+        // Narrow windows: the wheel scrolls the strip sideways.
+        event.currentTarget.scrollBy({ left: event.deltaY });
+      }}
+    >
+      {layout.map((group, index) => (
+        <div className="app-toolbar-group" key={index}>
+          {group.map((entry) => {
+            if (typeof entry !== "string") {
+              return (
+                <MenuButton
+                  activeTool={activeTool}
+                  key={entry.id}
+                  menu={entry}
+                  onActivate={onActivate}
+                  registry={registry}
+                />
+              );
+            }
+            const command = registry.get(entry);
+            return command === undefined ? null : (
+              <ToolButton
+                active={command.id === activeTool}
+                command={command}
+                key={command.id}
+                onActivate={onActivate}
+              />
+            );
+          })}
+        </div>
       ))}
     </nav>
   );

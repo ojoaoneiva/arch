@@ -6,7 +6,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 
 ## Como usar
 
-1. Cada bloco termina com um **relatório do bloco** (modelo abaixo) e PRs abertos com CI verde. O autor revisa, faz merge e responde "ok" (ou pede ajustes).
+1. Cada bloco termina com um **relatório do bloco** (modelo abaixo) e **um PR aberto** com CI verde (ADR-044). O autor revisa, faz merge e responde "ok" (ou pede ajustes).
 2. Ao fazer merge de uma subentrega, preencher **Real** com a data e marcar `[x]` no [12](12-implementation-plan.md).
 3. **Desvio** = Real − Previsto, em blocos (2 blocos = 1 dia). Regra de ritmo:
    - desvio de até 2 blocos num marco: seguir;
@@ -31,9 +31,9 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 
 **Recalibração no fim do M0 (2026-12-22):** o M0 fechou na meta (PRs abertos com CI verde; merge pelo autor). As metas seguintes ficam como estão. O M0 era configuração e lógica pura; o M1 traz as primeiras tarefas difíceis (snaps, DXF) e é o ponto de controle de verdade. Nenhuma meta passa do limite.
 
-### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043]
+### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043 e ADR-044]
 
-- **Uma mensagem do autor = um bloco grande:** um marco inteiro ou o que falta dele (ex.: "faça o resto do M0"). Claude executa as subentregas em sequência sem esperar merge, cada uma com branch e PR próprios **contra a `main`**, numa **fila ordenada** (cada branch parte da anterior). O autor faz o merge na ordem da fila.
+- **Uma mensagem do autor = um bloco grande:** um marco inteiro ou o que falta dele (ex.: "faça o resto do M0"). Claude executa as subentregas em sequência numa **única branch, com um único PR contra a `main`** (ADR-044). Cada subentrega ou assunto vira commits separados e organizados, e a descrição do PR explica cada commit e o que revisar nele. O autor revisa e faz o merge do PR do bloco.
 - Claude para antes do fim do bloco só por: decisão do autor (formato de arquivo publicado, segurança, licença, dado saindo da máquina, corte de escopo), CI travado depois de três tentativas, ou cota (abaixo).
 - **Recalibração automática:** ao fim de cada marco, Claude compara o tempo e a cota gastos com a meta e **recalcula as metas dos marcos seguintes** neste documento (no PR de documentação do bloco), dizendo o motivo no relatório. Se uma meta passar do limite, avisa e propõe opções, mas **não corta nada nem muda limite sozinho**.
 - **Ponto de controle de verdade:** fim do M1 (primeiro marco com tarefas difíceis). Ali a meta do MVP e da V1 é confirmada ou ajustada.
@@ -64,12 +64,12 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 
 Passos de Claude em cada bloco:
 1. Ler o relatório e os comentários do bloco anterior; aplicar os ajustes pedidos primeiro.
-2. Para cada subentrega do bloco: conferir a checklist "Antes de implementar" do CLAUDE.md, criar a branch `feat/<id>-<nome>` a partir da `main` atualizada.
+2. Criar **uma branch para o bloco** a partir da `main` atualizada (ADR-044). Para cada subentrega: conferir a checklist "Antes de implementar" do CLAUDE.md.
 3. Escrever o teste primeiro onde o doc 09 manda (TDD em `core`, `geometry`, `views`, `interop`), implementar, commitar a cada passo verde (commits intermediários, Conventional Commits).
 4. Rodar `pnpm verify` (o mesmo que o CI) e, quando a subentrega tocar arquivos externos, `pnpm verify:corpus` (local).
-5. Push, abrir PR com o modelo, esperar o CI verde. CI vermelho: corrigir até três tentativas; se não resolver, o PR fica como rascunho com o diagnóstico no relatório.
+5. Push, abrir **o PR do bloco** com o modelo (descrição explica cada commit), esperar o CI verde. CI vermelho: corrigir até três tentativas; se não resolver, o PR fica como rascunho com o diagnóstico no relatório.
 6. Revisar os PRs abertos pelo Copilot (seção abaixo) e comentar ou corrigir.
-7. Preencher o relatório do bloco e a coluna Real deste documento (no PR de documentação do bloco).
+7. Preencher o relatório do bloco e a coluna Real deste documento (num commit de documentação do mesmo PR).
 
 **Para e espera o autor** (não decide sozinho): mudança de schema do arquivo já publicado, regra de segurança, licença duvidosa, dado saindo da máquina, corte de escopo, ADR nova estrutural. A frente afetada para; as outras seguem.
 
@@ -256,3 +256,4 @@ Uma linha por bloco (ADR-027 e ADR-041).
 | N21 (2026-12-21) | M0-A4, M0-B1, M0-B2 | — | B1 P, B2 M (Cl) | ≈ 1 / 0 | 0 | — |
 | D22 (2026-12-22) | M0-B3, M0-B4, portões de qualidade (doc 09 §3.1) | — | B3 M (Cl), B4 P (Co) | ≈ 1 / ? | 0 | commitlint recusou o commit "Initial plan" do Copilot; corrigido e `verify:pr` criado |
 | N22 (2026-12-22) | M0-B5 a M0-B10: **fim do M0** (PRs #12 a #19) | — | B5 M (Co), B6 M, B7 M, B8 M, B9 P, B10 P (Cl) | ? / ? (autor informa) | 0 | Copilot parou 2 vezes por dúvida de licença MPL (orientação errada no pedido); CI Linux não captura tela no xvfb |
+| D22b (2026-12-22) | Fidelidade ao design F2: biblioteca de ícones (140 SVG), layout, Inter; regra de um PR por bloco (ADR-044) | — | M (Cl) | ? / 0 | 0 | B7 usava ícones provisórios e um layout aproximado; o Tooltip apagava o estilo dos botões de Modificar |

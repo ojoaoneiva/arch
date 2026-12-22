@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cota</title>
+  <path d="M4 8v10 M20 8v10" fill="none" stroke="#44585a" stroke-width="1.4"/>
+  <path d="M4 14h16" fill="none" stroke="#c0763f" stroke-width="1.5"/>
+  <path d="M7 12l-3 2 3 2 M17 12l3 2-3 2" fill="none" stroke="#c0763f" stroke-width="1.3"/>
+</svg>

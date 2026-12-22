@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Medir</title>
+  <path d="M3 16L16 3l5 5L8 21z" fill="#ffffff" stroke="#c4a467" stroke-width="1.4"/>
+  <path d="M7 12l2 2 M10 9l2 2 M13 6l2 2" fill="none" stroke="#c4a467" stroke-width="1.1"/>
+</svg>
