@@ -11,3 +11,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .claude/settings.local.json
+
+# Real-file corpus (never committed; docs/13-schedule.md)
+corpus/
+*.skp
+*.skb

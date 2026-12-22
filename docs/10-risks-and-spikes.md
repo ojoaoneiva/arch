@@ -34,9 +34,9 @@ Testes descartáveis (código jogado fora ou isolado em `spikes/`, fora do produ
 | **S5** Casca desktop comercial (adiado para o M6) | Electron empacotado, assinado, atualizando, com ativação de licença e janela offline. A casca básica e segura entra no M0-B6 | Instalador assina e atualiza; licença bloqueia/libera corretamente | 1 semana |
 | **S6** SKP | O OpenSKP lê os arquivos .skp reais do autor e grava um .skp que abre no SketchUp? (ADR-040) | Os 5 arquivos reais do corpus (doc 13) importados com malha, materiais e unidade; um .skp gravado abre no SketchUp; tempo e memória medidos | Até 2 horas (M0-A4) |
 
-**Decisão do autor:** antes do produto roda só o **S2** (`M0-A1`); o S1 foi eliminado (ADR-039). **S3 (push/pull)** vira mini-spike no início do `M2.8` e **S4 (DXF)** no início do `M1.6`. S6 no M0 como teste curto (M0-A4), com SKP no MVP (ADR-037); S5 no M6.
+**Decisão do autor:** nenhum spike roda antes do produto (ADR-042): o S1 foi eliminado (ADR-039), o **S2** também (risco de junções e cortes coberto por testes no M2.2 e no M3.1) e o S6 virou um teste rápido feito em 2026-12-21. **S3 (push/pull)** vira mini-spike no início do `M2.8` e **S4 (DXF)** no início do `M1.6`. S6 no M0 como teste curto (M0-A4), com SKP no MVP (ADR-037); S5 no M6.
 
-Ordem: **S2**, depois S4 (M1), S3 (M2), S6 (M0-A4, implementação no M4.11), S5 (M6). O S2 decide o resto da arquitetura. Plano completo em [12-implementation-plan.md](12-implementation-plan.md).
+Ordem: S4 (M1), S3 (M2), S6 (implementação no M4.11), S5 (M6). Plano completo em [12-implementation-plan.md](12-implementation-plan.md).
 
 ## Perguntas ainda abertas [ABERTO]
 

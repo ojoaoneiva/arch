@@ -60,7 +60,8 @@
       "PowerShell(gh pr merge *)",
       "Read(**/.env)",
       "Read(**/.env.*)",
-      "Read(~/grafita-corpus/**)"
+      "Read(corpus/**)",
+      "Read(**/*.skp)"
     ]
   }
 }

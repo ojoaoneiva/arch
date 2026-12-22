@@ -65,7 +65,7 @@ M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depoi
 | Data | Marco |
 |---|---|
 | 2026-12-21 | Autor conclui o design (Fase 4) e fecha as definições do MVP e da V1 |
-| 2026-12-21 (noite) | Primeiro bloco de execução: M0-B1, spike M0-A1 (e M0-A4 se os .skp estiverem prontos) |
+| 2026-12-21 (noite) | Primeiro bloco de execução: M0-B1 e M0-B2 (spikes resolvidos pela ADR-042) |
 | 2026-12-22 | Ritmo total, dois blocos por dia ([13](13-schedule.md)) |
 | 2026-12-24 | Ponto de controle 1: ritmo real do M0, cortes se necessário |
 | 2026-12-28 | Ponto de controle 2: M1 e M2; cortes finais do MVP |
@@ -98,8 +98,8 @@ O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A c
 
 | ID | Tam. | Entrega | Aceite |
 |---|---|---|---|
-| [ ] **M0-A1** | P | **Núcleo geométrico** (S2 reduzido, ADR-038): paredes com junções L e T + uma porta -> planta e um corte derivados (Clipper2, Manifold) | **Até meio dia.** Planta e corte coerentes a partir do modelo paramétrico; ADR curta com a abordagem. Junção X, elevação e linhas ocultas exatas ficam para o M2.2 e o M3.1 |
-| [ ] **M0-A4** | P | **SKP** (S6, ADR-040): OpenSKP lê os 5 arquivos .skp reais do corpus (doc 13) num worker e grava um .skp | **Até 2 horas.** Malha, materiais e unidade corretos; .skp gravado abre no SketchUp; tempo e memória medidos para definir o limite de tamanho; versão do Node exigida compatível com o Electron. Falhou: glTF/OBJ no MVP e o autor decide |
+| ~~M0-A1~~ | — | **Eliminado (ADR-042).** Era: núcleo geométrico (S2 reduzido, ADR-038): paredes com junções L e T + uma porta -> planta e um corte derivados (Clipper2, Manifold) | **Até meio dia.** Planta e corte coerentes a partir do modelo paramétrico; ADR curta com a abordagem. Junção X, elevação e linhas ocultas exatas ficam para o M2.2 e o M3.1 |
+| [x] **M0-A4** | P | **SKP** (S6, ADR-040/042), feito em 2026-12-21: OpenSKP 1.11.0 leu um .skp real do SketchUp 2026 (9,5 MB: 0,15 s para ler, 0,12 s para montar a cena, ~170 MB de memória) e gravou um .skp 2021+ íntegro. Falta o autor abrir o gravado no SketchUp. Mais versões e arquivos grandes são testados no M4.11 | **Até 2 horas.** Malha, materiais e unidade corretos; .skp gravado abre no SketchUp; tempo e memória medidos para definir o limite de tamanho; versão do Node exigida compatível com o Electron. Falhou: glTF/OBJ no MVP e o autor decide |
 
 Ordem: A1 e A4 em paralelo, no primeiro dia. O M0-A2 (render 2D) foi eliminado: Three.js decidido sem spike (ADR-039), com benchmarks no M0-B10. O antigo M0-A3 (fechamento) foi eliminado (ADR-038): cada spike escreve a própria ADR curta e a lista de bibliotecas é atualizada no M0-B10.
 

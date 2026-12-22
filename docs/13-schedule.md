@@ -77,7 +77,7 @@ Criada no M0-B1. Todo PR passa por:
 | Segredos | gitleaks | qualquer achado |
 | Desempenho | benchmarks do M0-B10 (a partir dele) | regressão > 20% |
 
-`pnpm verify` roda localmente os mesmos portões (E2E incluído). O corpus de arquivos reais **nunca** roda no CI: só localmente, por `pnpm verify:corpus`, que lê a pasta de `GRAFITA_CORPUS` e imprime só contagens, tempos e erros, nunca conteúdo.
+`pnpm verify` roda localmente os mesmos portões (E2E incluído). O corpus de arquivos reais **nunca** roda no CI: só localmente, por `pnpm verify:corpus`, que lê a pasta `corpus/` e imprime só contagens, tempos e erros, nunca conteúdo.
 
 ### Quando a subentrega está pronta
 
@@ -128,18 +128,19 @@ Claude não consegue ler a própria cota nem a do Copilot. Por isso:
 
 ### Corpus de arquivos reais
 
-Pasta fora do repositório, por exemplo `C:\Users\João\grafita-corpus\`, com a variável de ambiente `GRAFITA_CORPUS` apontando para ela. Claude não abre esses arquivos (bloqueado nas permissões); só os testes locais os leem e imprimem métricas.
+Pasta `corpus/` na raiz do repositório, **ignorada pelo git** (assim como `*.skp`); nada dela vai para o GitHub nem para o Copilot. A variável `GRAFITA_CORPUS` é opcional, só para usar outra pasta. Claude não abre esses arquivos (bloqueado nas permissões); só os testes locais os leem e imprimem métricas.
 
 | Pasta | Quantos | O que | Até quando | Para quê |
 |---|---|---|---|---|
-| `skp/` | 5 | um do SketchUp 2020 ou anterior; um de 2021 a 2024; um de 2025 ou 2026; um grande (> 20 MB); um com texturas e componentes | D22 (ou no máximo N28) | M0-A4 e M4.11 |
+| `skp/` | 1 já presente (SketchUp 2026); até 4 opcionais: 2020 ou anterior, 2021 a 2024, um grande (> 20 MB) | N28 | M4.11 |
 | `dxf/` | 4 | uma planta simples do AutoCAD; uma com blocos, hachuras, cotas e textos; uma de versão antiga (R2000 a 2007) ou exportada de outro programa; uma grande (> 5 MB) | D27 | M1.6 |
 
 PDF e imagens não precisam de corpus: os testes usam arquivos sintéticos.
 
 ## Pendências de definição
 
-- **Corpus:** o autor separa os arquivos da tabela acima. Sem os .skp até o N21, o M0-A4 vai para o D22.
+- **Corpus:** o autor coloca os DXF até o D27 e, se puder, mais .skp até o N28 (tabela acima).
+- **OpenSKP:** o autor abre `corpus/out/teste-grafita.skp` no SketchUp e confirma que abre (escrita do M0-A4).
 - **SketchUp (ADR-040):** o autor pode pedir acesso ao SDK oficial como plano B (https://developer.trimble.com/docs/sketchup/tools/sdk); nada espera por ele.
 - **GitHub:** `gh` instalado e logado; teste de acesso ao Copilot coding agent antes do primeiro bloco Dia.
 
@@ -151,22 +152,23 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 
 | Bloco | Previsto | Frente | Dono | Subentrega | Real | Desvio |
 |---|---|---|---|---|---|---|
+| — | 2026-12-21 | S | Cl | M0-A4 Teste rápido do OpenSKP (1 arquivo real, SketchUp 2026) | 2026-12-21 | 0 |
+| — | — | S | — | ~~M0-A1 Spike núcleo geométrico~~ eliminado (ADR-042); risco coberto por testes no M2.2 e M3.1 | | |
 | N21 | 2026-12-22 | C | Cl | M0-B1 Repositório, ferramentas e CI | | |
-| N21 | 2026-12-22 | S | Cl | M0-A1 Spike núcleo geométrico (até meio dia) | | |
-| N21 | 2026-12-22 | S | Cl | M0-A4 Teste do OpenSKP com .skp reais (até 2 h; D22 se faltarem arquivos) | | |
-| D22 | 2026-12-22 | N | Cl | M0-B2 `core` mínimo | | |
+| N21 | 2026-12-22 | N | Cl | M0-B2 `core` mínimo (adiantado com o tempo dos spikes) | | |
+| D22 | 2026-12-22 | N | Cl | M0-B3 `ProjectStore` SQLite | | |
 | D22 | 2026-12-22 | C | Co | M0-B4 i18n | | |
-| N22 | 2026-12-23 | N | Cl | M0-B3 `ProjectStore` SQLite | | |
 | N22 | 2026-12-23 | C | Cl | M0-B6 Casca Electron segura | | |
+| N22 | 2026-12-23 | C | Cl | M0-B7 Layout do design | | |
 | D23 | 2026-12-23 | C | Co | M0-B5 UI base | | |
-| D23 | 2026-12-23 | C | Cl | M0-B7 Layout do design | | |
 | D23 | 2026-12-23 | C | Co | M0-B9 Logging e erros | | |
-| N23 | 2026-12-24 | D | Cl | M0-B8 Esqueleto andante (E2E) | | |
+| D23 | 2026-12-23 | D | Cl | M0-B8 Esqueleto andante (E2E) | | |
 | N23 | 2026-12-24 | C | Cl+Co | M0-B10 Benchmarks e fechamento — **fim do M0** | | |
-| D24 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho — **ponto de controle 1** | | |
-| N24 | 2026-12-25 | D | Cl | M1.2 Snaps, entrada numérica, atalhos | | |
+| N23 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho | | |
+| D24 | 2026-12-24 | D | Cl | M1.2 Snaps, entrada numérica, atalhos — **ponto de controle 1** | | |
 | N24 | 2026-12-25 | N | Cl | M2.1 Níveis | | |
-| D25 | 2026-12-25 | N | Cl | M2.2 Paredes | | |
+| N24 | 2026-12-25 | N | Cl | M2.2 Paredes | | |
+| D25 | 2026-12-25 | — | Cl | Folga 1 (ganha com o corte dos spikes): o que atrasou no M0 e M1 | | |
 | N25 | 2026-12-26 | D | Cl | M1.3 Modificar | | |
 | N25 | 2026-12-26 | N | Cl | M2.3 Componentes, portas e janelas | | |
 | D26 | 2026-12-26 | D | Cl | M1.4 Camadas, grupos, blocos | | |
