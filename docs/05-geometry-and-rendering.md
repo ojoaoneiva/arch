@@ -101,4 +101,5 @@ Critérios dos benchmarks do M0-B10 (antes, do spike): 50 mil segmentos com zoom
 Regras que saíram das medições:
 - **Operações em massa usam comandos em lote** (`addElements`, `removeElements`): o modelo é imutável e cada comando de um elemento copia o mapa de elementos; 50 mil comandos numa transação ficam quadráticos (minutos). Se o M1.6 (DXF) precisar de mais, avaliar mapa persistente (ADR).
 - Vértices na GPU são relativos a uma **origem estável** (rebaseada só a mais de 1 km do centro), para manter precisão em float32 sem refazer buffers a cada pan.
-- O teste de 60 fps com GPU real (50 mil segmentos, zoom/pan) entra no E2E do esqueleto andante (M0-B8 parte B).
+- **60 fps com 50 mil segmentos, medido** no E2E `performance.e2e.ts` (M0-B8): mediana de 16,7 ms por quadro durante o zoom, ou seja um quadro a 60 Hz. O limite (20 ms) só é afirmado com GPU real; no CI, com GL por software, o teste mede e registra.
+- O renderer tem **duas camadas**, desenho e pré-visualização da ferramenta: mover o cursor reenvia só a pré-visualização. Só o canvas assina a cena; o resto da interface não repinta a cada movimento.

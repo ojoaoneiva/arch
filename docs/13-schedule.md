@@ -20,7 +20,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | Marco | O que é | Meta | Limite | Real | Desvio da meta |
 |---|---|---|---|---|---|
 | Fase 4 | Design concluído | 2026-12-21 | 2026-12-21 | 2026-12-21 | 0 |
-| M0 | Fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-22 | 2026-12-24 | | |
+| M0 | Fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-22 | 2026-12-24 | 2026-12-22 | 0 |
 | M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | | |
 | M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-24 | 2026-12-28 | | |
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-25 | 2026-12-29 | | |
@@ -28,6 +28,8 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-30** | **2027-01-05** | | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
 | V2 | IA com normas (depois do lançamento) | — | — | | |
+
+**Recalibração no fim do M0 (2026-12-22):** o M0 fechou na meta (PRs abertos com CI verde; merge pelo autor). As metas seguintes ficam como estão. O M0 era configuração e lógica pura; o M1 traz as primeiras tarefas difíceis (snaps, DXF) e é o ponto de controle de verdade. Nenhuma meta passa do limite.
 
 ### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043]
 
@@ -132,7 +134,7 @@ Regras: o Copilot nunca recebe arquivos reais, segredos, nem tarefas de seguran�
 ### Plano de tokens e cotas
 
 Claude não consegue ler a própria cota nem a do Copilot. Por isso:
-- **Medido até agora (cota semanal do Claude, renova em 2026-12-27):** M0-B1 + M0-B2 ≈ 1%; M0-B3 + revisão do M0-B4 ≈ 1%; total da semana 12% (inclui o planejamento da Fase 4). Tarefas de configuração e lógica pura custam ≈ 0,5% cada.
+- **Medido até agora (cota semanal do Claude, renova em 2026-12-27):** M0-B1 + M0-B2 ≈ 1%; M0-B3 + revisão do M0-B4 ≈ 1%; total da semana 12% (inclui o planejamento da Fase 4). Tarefas de configuração e lógica pura custam ≈ 0,5% cada. Resto do M0 (B6 a B10, revisão do B5, portões de qualidade): o autor informa pelo `/usage` e o número entra aqui.
 - **Estimativa a recalibrar:** tarefas de geometria, vistas, interop, 3D e marcenaria custam de 3 a 10 vezes mais (≈ 2% a 5% cada). Orçamento até 2026-12-27: M0 a M4 em cerca de 50% a 70% da semana, com folga de ≈ 15%. A V1 cai na semana seguinte, com cota nova.
 - **Economia:** ler só os trechos dos docs necessários à subentrega; não abrir subagentes salvo necessidade; não reler arquivos já lidos; preferir testes a inspeção manual; tarefas repetitivas e bem especificadas vão para o Copilot.
 - **Aviso:** o autor confere `/usage` (Claude Code) e a página de uso do Copilot no GitHub no início de cada revisão e informa o percentual. Acima de 70% da cota semanal antes da renovação, Claude passa mais tarefas ao Copilot e avisa no relatório; acima de 90%, só o caminho crítico. Quando o Copilot passar de 80% das solicitações premium do mês, o trabalho volta para Claude.
@@ -151,7 +153,7 @@ PDF e imagens não precisam de corpus: os testes usam arquivos sintéticos.
 ## Pendências de definição
 
 - **Corpus:** o autor coloca os DXF até o D27 e, se puder, mais .skp até o N28 (tabela acima).
-- **OpenSKP:** o autor abre `corpus/out/teste-grafita.skp` no SketchUp e confirma que abre (escrita do M0-A4).
+- ~~**OpenSKP:**~~ confirmado em 2026-12-22: o arquivo regravado abre no SketchUp (malha triangulada, porque o teste regravou a malha de render; o import real do M4.11 usa o modelo completo).
 - **SketchUp (ADR-040):** o autor pode pedir acesso ao SDK oficial como plano B (https://developer.trimble.com/docs/sketchup/tools/sdk); nada espera por ele.
 - **GitHub:** `gh` instalado e logado; teste de acesso ao Copilot coding agent antes do primeiro bloco Dia.
 
@@ -165,16 +167,16 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 |---|---|---|---|---|---|---|
 | — | 2026-12-21 | S | Cl | M0-A4 Teste rápido do OpenSKP (1 arquivo real, SketchUp 2026) | 2026-12-21 | 0 |
 | — | — | S | — | ~~M0-A1 Spike núcleo geométrico~~ eliminado (ADR-042); risco coberto por testes no M2.2 e M3.1 | | |
-| N21 | 2026-12-22 | C | Cl | M0-B1 Repositório, ferramentas e CI | | |
-| N21 | 2026-12-22 | N | Cl | M0-B2 `core` mínimo (adiantado com o tempo dos spikes) | | |
-| D22 | 2026-12-22 | N | Cl | M0-B3 `ProjectStore` SQLite | | |
-| D22 | 2026-12-22 | C | Co | M0-B4 i18n | | |
-| N22 | 2026-12-23 | C | Cl | M0-B6 Casca Electron segura | | |
-| N22 | 2026-12-23 | C | Cl | M0-B7 Layout do design | | |
+| N21 | 2026-12-22 | C | Cl | M0-B1 Repositório, ferramentas e CI | 2026-12-22 | 0 |
+| N21 | 2026-12-22 | N | Cl | M0-B2 `core` mínimo (adiantado com o tempo dos spikes) | 2026-12-22 | 0 |
+| D22 | 2026-12-22 | N | Cl | M0-B3 `ProjectStore` SQLite | 2026-12-22 | 0 |
+| D22 | 2026-12-22 | C | Co | M0-B4 i18n | 2026-12-22 | 0 |
+| N22 | 2026-12-23 | C | Cl | M0-B6 Casca Electron segura | 2026-12-22 | -1 dia |
+| N22 | 2026-12-23 | C | Cl | M0-B7 Layout do design | 2026-12-22 | -1 dia |
 | D23 | 2026-12-23 | C | Co | M0-B5 UI base | 2026-12-22 | -1 dia |
-| D23 | 2026-12-23 | C | Co | M0-B9 Logging e erros | | |
-| D23 | 2026-12-23 | D | Cl | M0-B8 Esqueleto andante (E2E) | | |
-| N23 | 2026-12-24 | C | Cl+Co | M0-B10 Benchmarks e fechamento — **fim do M0** | | |
+| D23 | 2026-12-23 | C | Cl | M0-B9 Logging e erros (feito por Claude: toca redação e IPC) | 2026-12-22 | -1 dia |
+| D23 | 2026-12-23 | D | Cl | M0-B8 Esqueleto andante (E2E) | 2026-12-22 | -1 dia |
+| N23 | 2026-12-24 | C | Cl | M0-B10 Benchmarks e fechamento — **fim do M0** | 2026-12-22 | -2 dias |
 | N23 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho | | |
 | D24 | 2026-12-24 | D | Cl | M1.2 Snaps, entrada numérica, atalhos — **ponto de controle 1** | | |
 | N24 | 2026-12-25 | N | Cl | M2.1 Níveis | | |
@@ -251,4 +253,6 @@ Uma linha por bloco (ADR-027 e ADR-041).
 
 | Bloco | Concluídas | Não concluídas | Tamanho real (P/M/G) e dono | Cota Claude / Copilot (%) | Desvio acumulado (blocos) | O que atrasou e por quê |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| N21 (2026-12-21) | M0-A4, M0-B1, M0-B2 | — | B1 P, B2 M (Cl) | ≈ 1 / 0 | 0 | — |
+| D22 (2026-12-22) | M0-B3, M0-B4, portões de qualidade (doc 09 §3.1) | — | B3 M (Cl), B4 P (Co) | ≈ 1 / ? | 0 | commitlint recusou o commit "Initial plan" do Copilot; corrigido e `verify:pr` criado |
+| N22 (2026-12-22) | M0-B5 a M0-B10: **fim do M0** (PRs #12 a #19) | — | B5 M (Co), B6 M, B7 M, B8 M, B9 P, B10 P (Cl) | ? / ? (autor informa) | 0 | Copilot parou 2 vezes por dúvida de licença MPL (orientação errada no pedido); CI Linux não captura tela no xvfb |
