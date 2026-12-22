@@ -1,7 +1,11 @@
 /** Composition root of the main process: wires security, IPC and the project service. */
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createLogger, errorFields } from "@grafita/core";
 import { app, ipcMain, protocol, session, type BrowserWindow } from "electron";
+import { installCrashHandlers } from "./diagnostics/crash-handlers.ts";
+import { writeErrorReport } from "./diagnostics/error-report.ts";
+import { fileSink } from "./diagnostics/file-sink.ts";
 import { projectRoutes } from "./ipc/project-routes.ts";
 import { registerHandlers } from "./ipc/register-handlers.ts";
 import { electronDialogs } from "./project/electron-dialogs.ts";
@@ -17,6 +21,21 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 const devServerUrl = app.isPackaged ? undefined : process.env["ELECTRON_RENDERER_URL"];
 const devOrigin = devServerUrl === undefined ? undefined : new URL(devServerUrl).origin;
 const csp = contentSecurityPolicy(devOrigin);
+
+const logsDir = join(app.getPath("userData"), "logs");
+const logger = createLogger(fileSink(logsDir));
+installCrashHandlers(
+  logger,
+  (error, where) => {
+    writeErrorReport(logsDir, error, {
+      appVersion: app.getVersion(),
+      platform: process.platform,
+      where,
+    });
+  },
+  process,
+  app,
+);
 
 app.enableSandbox();
 protocol.registerSchemesAsPrivileged([
@@ -40,11 +59,11 @@ const start = (): void => {
   );
   registerHandlers(ipcMain, projectRoutes(service), {
     allowedOrigins: devOrigin === undefined ? [APP_ORIGIN] : [APP_ORIGIN, devOrigin],
-    // Replaced by the redacted logger in M0-B9: only the channel name, never the error content.
-    onUnexpected: (channel) => {
-      console.error(`ipc handler failed: ${channel}`);
+    onUnexpected: (channel, error) => {
+      logger.error("ipc-handler-failed", { channel, ...errorFields(error) });
     },
   });
+  logger.info("app-started", { version: app.getVersion(), platform: process.platform });
   windowRef.current = createMainWindow(
     join(here, "../preload/index.cjs"),
     devServerUrl ?? APP_ENTRY,
