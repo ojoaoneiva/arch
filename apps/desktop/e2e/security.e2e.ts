@@ -22,22 +22,27 @@ test("window uses hardened web preferences", async () => {
   expect(prefs).toEqual({ ci: true, sandbox: true, node: false });
 });
 
-test("page has no Node.js and only the project API", async () => {
+test("page has no Node.js and only the grafita API", async () => {
   const seen = await running.page.evaluate(() => {
     const g = globalThis as Record<string, unknown>;
-    const api = g["grafita"] as { project: Record<string, unknown> };
+    const api = g["grafita"] as Record<string, Record<string, unknown>>;
+    const keys = (name: string): string[] => Object.keys(api[name] ?? {}).sort();
     return {
       require: typeof g["require"],
       process: typeof g["process"],
       api: Object.keys(api).sort(),
-      project: Object.keys(api.project).sort(),
+      project: keys("project"),
+      exchange: keys("exchange"),
+      history: keys("history"),
     };
   });
   expect(seen).toEqual({
     require: "undefined",
     process: "undefined",
-    api: ["diagnostics", "project"],
+    api: ["diagnostics", "exchange", "history", "project"],
     project: ["close", "create", "open", "save", "saveAs"],
+    exchange: ["exportFile", "importDxf", "importImage"],
+    history: ["createVersion", "listRecoverable", "listVersions", "recover", "restoreVersion"],
   });
 });
 
