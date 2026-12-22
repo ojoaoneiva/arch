@@ -1,0 +1,65 @@
+/** Layer rules from docs/03-architecture.md. Paths match packages/<name>/ anywhere (fixtures too). */
+const pkg = (name) => `(^|/)packages/${name}/`;
+const forbidLayer = (from, to, why) => ({
+  name: `${from}-not-to-${to.join("-")}`,
+  severity: "error",
+  comment: why,
+  from: { path: pkg(from) },
+  to: { path: `(^|/)packages/(${to.join("|")})/` },
+});
+module.exports = {
+  forbidden: [
+    {
+      name: "core-no-ui-or-runtime",
+      severity: "error",
+      comment: "core is pure TypeScript: no react, three, konva, electron or DOM libs (rule 1).",
+      from: { path: pkg("core") },
+      to: {
+        path: "(^|/)node_modules/(react|react-dom|three|konva|electron)(/|$)|^(react|react-dom|three|konva|electron)$",
+      },
+    },
+    {
+      name: "core-no-unresolved-runtime",
+      severity: "error",
+      from: { path: pkg("core") },
+      to: { couldNotResolve: true, path: "^(react|react-dom|three|konva|electron)" },
+    },
+    forbidLayer(
+      "core",
+      ["geometry", "views", "render2d", "render3d", "interop", "rules", "i18n", "ui"],
+      "core depends on nothing.",
+    ),
+    forbidLayer(
+      "geometry",
+      ["views", "render2d", "render3d", "interop", "rules", "ui"],
+      "geometry depends only on core.",
+    ),
+    forbidLayer(
+      "views",
+      ["render2d", "render3d", "interop", "rules", "ui"],
+      "views depends on core and geometry.",
+    ),
+    forbidLayer(
+      "interop",
+      ["views", "render2d", "render3d", "rules", "ui"],
+      "interop depends on core (and geometry).",
+    ),
+    forbidLayer(
+      "rules",
+      ["geometry", "views", "render2d", "render3d", "interop", "ui"],
+      "rules depends on core.",
+    ),
+    {
+      name: "nobody-depends-on-apps",
+      severity: "error",
+      from: { path: pkg("[^/]+") },
+      to: { path: "(^|/)apps/" },
+    },
+    { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
+  ],
+  options: {
+    doNotFollow: { path: "node_modules" },
+    tsPreCompilationDeps: true,
+    exclude: { path: "\\.test\\.ts$" },
+  },
+};
