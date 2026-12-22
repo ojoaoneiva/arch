@@ -15,17 +15,27 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 
 ## Resumo dos marcos
 
-| Marco | O que é | Previsto | Real | Desvio |
-|---|---|---|---|---|
-| Fase 4 | Design concluído | 2026-12-21 | 2026-12-21 | 0 |
-| M0 | Spikes + fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-24 | | |
-| M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-27 | | |
-| M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-28 | | |
-| M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-29 | | |
-| **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-31** | | |
-| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2027-01-05** | | |
-| M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | | |
-| V2 | IA com normas (depois do lançamento) | — | | |
+**Meta** é a data que Claude persegue e recalcula sozinho (ADR-043); **Limite** é o prazo do autor, que só ele muda.
+
+| Marco | O que é | Meta | Limite | Real | Desvio da meta |
+|---|---|---|---|---|---|
+| Fase 4 | Design concluído | 2026-12-21 | 2026-12-21 | 2026-12-21 | 0 |
+| M0 | Fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-22 | 2026-12-24 | | |
+| M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | | |
+| M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-24 | 2026-12-28 | | |
+| M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-25 | 2026-12-29 | | |
+| **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-27** | **2026-12-31** | | |
+| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-30** | **2027-01-05** | | |
+| M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
+| V2 | IA com normas (depois do lançamento) | — | — | | |
+
+### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043]
+
+- **Uma mensagem do autor = um bloco grande:** um marco inteiro ou o que falta dele (ex.: "faça o resto do M0"). Claude executa as subentregas em sequência sem esperar merge, cada uma com branch e PR próprios **contra a `main`**, numa **fila ordenada** (cada branch parte da anterior). O autor faz o merge na ordem da fila.
+- Claude para antes do fim do bloco só por: decisão do autor (formato de arquivo publicado, segurança, licença, dado saindo da máquina, corte de escopo), CI travado depois de três tentativas, ou cota (abaixo).
+- **Recalibração automática:** ao fim de cada marco, Claude compara o tempo e a cota gastos com a meta e **recalcula as metas dos marcos seguintes** neste documento (no PR de documentação do bloco), dizendo o motivo no relatório. Se uma meta passar do limite, avisa e propõe opções, mas **não corta nada nem muda limite sozinho**.
+- **Ponto de controle de verdade:** fim do M1 (primeiro marco com tarefas difíceis). Ali a meta do MVP e da V1 é confirmada ou ajustada.
+- O cronograma por subentrega abaixo passa a valer como **limite** (pior caso); a ordem de execução continua a mesma.
 
 ## MVP: o que tem (até 2026-12-31)
 
@@ -122,9 +132,10 @@ Regras: o Copilot nunca recebe arquivos reais, segredos, nem tarefas de seguran�
 ### Plano de tokens e cotas
 
 Claude não consegue ler a própria cota nem a do Copilot. Por isso:
-- **Estimativa por tamanho** (ordem de grandeza, a calibrar pelos primeiros blocos): **P** cerca de 0,3 milhão de tokens, **M** de 0,5 a 1 milhão, **G** de 1,5 a 3 milhões (contando leitura de contexto em cache). O relatório registra o tamanho real.
+- **Medido até agora (cota semanal do Claude, renova em 2026-12-27):** M0-B1 + M0-B2 ≈ 1%; M0-B3 + revisão do M0-B4 ≈ 1%; total da semana 12% (inclui o planejamento da Fase 4). Tarefas de configuração e lógica pura custam ≈ 0,5% cada.
+- **Estimativa a recalibrar:** tarefas de geometria, vistas, interop, 3D e marcenaria custam de 3 a 10 vezes mais (≈ 2% a 5% cada). Orçamento até 2026-12-27: M0 a M4 em cerca de 50% a 70% da semana, com folga de ≈ 15%. A V1 cai na semana seguinte, com cota nova.
 - **Economia:** ler só os trechos dos docs necessários à subentrega; não abrir subagentes salvo necessidade; não reler arquivos já lidos; preferir testes a inspeção manual; tarefas repetitivas e bem especificadas vão para o Copilot.
-- **Aviso:** o autor confere `/usage` (Claude Code) e a página de uso do Copilot no GitHub no início de cada revisão e informa o percentual. Acima de 70% da cota semanal antes de 2027-01-02, Claude passa mais tarefas ao Copilot e avisa no relatório; acima de 90%, só o caminho crítico. Quando o Copilot passar de 80% das solicitações premium do mês, o trabalho volta para Claude.
+- **Aviso:** o autor confere `/usage` (Claude Code) e a página de uso do Copilot no GitHub no início de cada revisão e informa o percentual. Acima de 70% da cota semanal antes da renovação, Claude passa mais tarefas ao Copilot e avisa no relatório; acima de 90%, só o caminho crítico. Quando o Copilot passar de 80% das solicitações premium do mês, o trabalho volta para Claude.
 
 ### Corpus de arquivos reais
 
@@ -146,7 +157,7 @@ PDF e imagens não precisam de corpus: os testes usam arquivos sintéticos.
 
 ## Cronograma por bloco
 
-Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivos, **V** vistas e documentação, **S** spikes. Dono: **Cl** Claude, **Co** Copilot (revisado por Claude). Previsto = data da revisão do autor.
+Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivos, **V** vistas e documentação, **S** spikes. Dono: **Cl** Claude, **Co** Copilot (revisado por Claude). **Previsto = limite (pior caso)**; a meta de cada marco está no [resumo](#resumo-dos-marcos).
 
 ### MVP
 

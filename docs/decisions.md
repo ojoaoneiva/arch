@@ -194,6 +194,18 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-043 - Blocos grandes, fila de PRs e metas recalculadas por Claude (Aceita)
+**Contexto (2026-12-22):** os primeiros blocos levaram cerca de 30 minutos e ≈ 1% da cota semanal cada; o plano por bloco estava superdimensionado para o tempo real de execução.
+**Decisão do autor:**
+- Cada mensagem pede um bloco grande (um marco ou o resto dele). Claude executa as subentregas em sequência, sem esperar merge, numa fila de PRs ordenada, todos contra a `main`.
+- Cada marco tem uma **meta** (que Claude persegue e recalcula sozinho ao fim de cada marco, conforme a dificuldade medida) e um **limite** (prazo do autor: MVP 2026-12-31, V1 2027-01-05), que só o autor muda.
+- Metas iniciais: M0 2026-12-22, M1 12-23, M2 12-24, M3 12-25, **MVP 12-27**, **V1 12-30**. O fim do M1 é o ponto de controle de verdade.
+
+**Consequências:**
+- Substitui na ADR-041 a cadência de "subentregas fixas por bloco Noite/Dia"; os turnos de revisão do autor continuam.
+- Cortes continuam sendo só decisão do autor.
+- Atualiza [13](13-schedule.md) e o CLAUDE.md.
+
 ### ADR-042 - Sem spikes antes do produto; teste rápido do OpenSKP feito (Aceita)
 **Decisão do autor (2026-12-21):**
 - **M0-A1 (spike de geometria) eliminado.** Clipper2 e Manifold são bibliotecas maduras e usadas em produção; o risco que sobra é o código próprio de junções e cortes, coberto por TDD, propriedades e golden files no M2.2 e no M3.1. Se um problema estrutural aparecer lá, a frente para e o autor decide.
@@ -205,7 +217,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Substitui na ADR-038 os spikes M0-A1 e M0-A4 e, na ADR-040, o teste com cerca de 10 arquivos (mais versões e arquivos grandes são testados no M4.11). Resolve o VERIFICAR do SketchUp 2026 na ADR-040 (leitura confirmada com arquivo real).
 - Atualiza [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
-### ADR-041 - Execução em dois blocos por dia, com Copilot, e V1 em 2027-01-05 (Aceita)
+### ADR-041 - Execução em dois blocos por dia, com Copilot, e V1 em 2027-01-05 (Aceita; cadência substituída pela ADR-043)
 **Decisão do autor (2026-12-21):**
 - A implementação roda em **dois blocos por dia**: **Noite** (executa à noite, o autor revisa de manhã) e **Dia** (executa de dia, o autor revisa no fim da tarde). Primeiro bloco: noite de 2026-12-21.
 - **Nada é cortado.** MVP continua em **2026-12-31**; **V1 passa para 2027-01-05** (antes 2027-01-06). 2027-01-04 é a meta otimista, se não houver desvio.
