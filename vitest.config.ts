@@ -3,9 +3,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: [
-      "packages/*/src/**/*.test.ts",
-      "packages/*/src/**/*.test.tsx",
-      "apps/*/src/**/*.test.ts",
+      "packages/*/src/**/*.test.{ts,tsx}",
+      "apps/*/src/**/*.test.{ts,tsx}",
       "tooling/**/*.test.ts",
     ],
     passWithNoTests: true,
@@ -24,11 +23,12 @@ export default defineConfig({
         "packages/ui/src/**/*.tsx",
         "apps/desktop/src/main/**/*.ts",
         "apps/desktop/src/packaging/**/*.ts",
+        "apps/desktop/src/renderer/commands/**/*.ts",
+        "apps/desktop/src/renderer/layout/panel-boundary.tsx",
       ],
       // Electron-bound glue and WebGL (needs a GPU) are covered by the Playwright E2E suite.
       exclude: [
-        "**/*.test.ts",
-        "**/*.test.tsx",
+        "**/*.test.{ts,tsx}",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",
@@ -36,6 +36,8 @@ export default defineConfig({
         "apps/desktop/src/main/window.ts",
         "apps/desktop/src/main/project/electron-dialogs.ts",
         "apps/desktop/src/main/security/serve-renderer.ts",
+        // React hook glue: covered by the layout E2E (keyboard shortcuts).
+        "apps/desktop/src/renderer/commands/use-shortcuts.ts",
       ],
       thresholds: {
         "packages/core/src/**": { lines: 90, functions: 90, branches: 90, statements: 90 },

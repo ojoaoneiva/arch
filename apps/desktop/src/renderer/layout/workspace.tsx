@@ -1,0 +1,43 @@
+/**
+ * The drawing area: a one-line hint on top (next step of the active tool), the canvas, a glass
+ * pill with view controls, and north + scale bottom-left (doc 08, anatomy).
+ */
+import type { JSX, ReactNode } from "react";
+import { Icon } from "../icons/icon.tsx";
+import { ICONS } from "../icons/icon-set.ts";
+import { useTranslate } from "../i18n/i18n-context.tsx";
+
+export interface WorkspaceProps {
+  readonly hint: string;
+  readonly scale: string;
+  readonly children?: ReactNode;
+}
+
+export const Workspace = ({ hint, scale, children }: WorkspaceProps): JSX.Element => {
+  const t = useTranslate();
+  return (
+    <main aria-label={t("workspace.label")} className="app-workspace">
+      <p aria-live="polite" className="app-workspace-hint">
+        {hint}
+      </p>
+      <div className="app-workspace-canvas">{children}</div>
+      <div className="app-glass-pill">
+        <button
+          aria-label={t("workspace.fit")}
+          className="app-pill-button"
+          title={t("workspace.fit")}
+          type="button"
+        >
+          <Icon size={16} strokes={ICONS.fit} />
+        </button>
+        <button className="app-pill-button app-pill-text" type="button">
+          {t("workspace.view3d")}
+        </button>
+      </div>
+      <div className="app-workspace-legend">
+        <span aria-label={t("workspace.north")} className="app-north" role="img" />
+        <span>{t("workspace.scale", { scale })}</span>
+      </div>
+    </main>
+  );
+};

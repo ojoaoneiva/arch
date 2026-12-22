@@ -42,8 +42,14 @@ export interface LicenseService {
   readonly isFeatureAvailable: (feature: string) => boolean;
 }
 
+/** Reports interface failures to the local, redacted log (M0-B9). Never sent anywhere. */
+export interface Diagnostics {
+  readonly reportError: (where: string, message: string) => void;
+}
+
 export interface PlatformServices {
   readonly project: ProjectFiles;
+  readonly diagnostics: Diagnostics;
   readonly license: LicenseService;
 }
 

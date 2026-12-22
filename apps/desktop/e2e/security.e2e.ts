@@ -29,14 +29,14 @@ test("page has no Node.js and only the project API", async () => {
     return {
       require: typeof g["require"],
       process: typeof g["process"],
-      api: Object.keys(api),
+      api: Object.keys(api).sort(),
       project: Object.keys(api.project).sort(),
     };
   });
   expect(seen).toEqual({
     require: "undefined",
     process: "undefined",
-    api: ["project"],
+    api: ["diagnostics", "project"],
     project: ["close", "create", "open", "save", "saveAs"],
   });
 });

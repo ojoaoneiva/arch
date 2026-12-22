@@ -1,0 +1,52 @@
+/** Right side of the editor: the Modify column and the Properties / Navigator panel. */
+import { useState, type JSX } from "react";
+import type { CommandRegistry } from "../commands/command-registry.ts";
+import { useTranslate } from "../i18n/i18n-context.tsx";
+import { ModifyColumn } from "../layout/modify-column.tsx";
+import { NavigatorPanel, type NavigatorItem } from "../layout/navigator-panel.tsx";
+import { PanelBoundary } from "../layout/panel-boundary.tsx";
+import { SidePanel, type PanelTab } from "../layout/side-panel.tsx";
+import type { PanelErrorProps } from "./panel-error-props.ts";
+import type { ActiveTool } from "./use-active-tool.ts";
+import { useToggles } from "./use-toggles.ts";
+
+export interface EditorSidebarProps {
+  readonly registry: CommandRegistry;
+  readonly tool: ActiveTool;
+  readonly levels: readonly NavigatorItem[];
+  readonly plans: readonly NavigatorItem[];
+  readonly errors: PanelErrorProps;
+}
+
+export const EditorSidebar = ({
+  registry,
+  tool,
+  levels,
+  plans,
+  errors,
+}: EditorSidebarProps): JSX.Element => {
+  const t = useTranslate();
+  const toggles = useToggles(["snap"]);
+  const [tab, setTab] = useState<PanelTab>("properties");
+  return (
+    <>
+      <ModifyColumn
+        activeTool={tool.id}
+        onActivate={tool.activate}
+        onToggle={(command) => {
+          toggles.flip(command.id);
+        }}
+        registry={registry}
+        toggles={toggles.on}
+      />
+      <PanelBoundary {...errors} name="side-panel">
+        <SidePanel
+          navigator={<NavigatorPanel levels={levels} plans={plans} />}
+          onTabChange={setTab}
+          properties={<p className="app-empty">{t("panel.nothingSelected")}</p>}
+          tab={tab}
+        />
+      </PanelBoundary>
+    </>
+  );
+};

@@ -1,12 +1,85 @@
 {
   "app": {
-    "title": "Grafita"
+    "title": "Grafita",
+    "untitledProject": "Projeto sem título",
+    "windowTitle": "{{project}} · {{view}} — Grafita"
   },
   "command": {
     "undo": "Desfazer",
-    "redo": "Refazer"
+    "redo": "Refazer",
+    "file": "Arquivo",
+    "save": "Salvar",
+    "revisions": "Revisões"
   },
   "units": {
     "mm": "mm"
+  },
+  "toolbar": {
+    "label": "Ferramentas",
+    "wall": "Parede",
+    "floor": "Piso",
+    "ceiling": "Forro",
+    "roof": "Telhado",
+    "stair": "Escada",
+    "structure": "Estrutura",
+    "door": "Porta",
+    "window": "Janela",
+    "opening": "Vão",
+    "room": "Ambiente",
+    "level": "Nível",
+    "terrain": "Terreno",
+    "materials": "Materiais",
+    "import": "Importar",
+    "furniture": "Mobiliário",
+    "joinery": "Marcenaria",
+    "line": "Linha",
+    "shapes": "Formas",
+    "dimension": "Cota",
+    "text": "Texto",
+    "hatch": "Hachura",
+    "section": "Corte",
+    "sheet": "Prancha",
+    "schedules": "Tabelas"
+  },
+  "modify": {
+    "label": "Modificar",
+    "select": "Selecionar",
+    "move": "Mover",
+    "rotate": "Rotacionar",
+    "copy": "Copiar",
+    "mirror": "Espelhar",
+    "array": "Matriz",
+    "measure": "Medir",
+    "snap": "Snap",
+    "ortho": "Orto"
+  },
+  "views": {
+    "label": "Vistas abertas",
+    "groundPlan": "Planta · Térreo",
+    "close": "Fechar {{view}}"
+  },
+  "workspace": {
+    "label": "Área de trabalho",
+    "idle": "Escolha uma ferramenta na barra.",
+    "north": "Norte",
+    "scale": "Escala {{scale}}",
+    "fit": "Enquadrar",
+    "view3d": "3D"
+  },
+  "panel": {
+    "label": "Painel lateral",
+    "properties": "Propriedades",
+    "navigator": "Navegador",
+    "nothingSelected": "Nada selecionado. Clique em um objeto para ver as propriedades.",
+    "project": "Projeto",
+    "levels": "Pavimentos",
+    "views2d": "Vistas 2D",
+    "plans": "Plantas",
+    "sheets": "Pranchas",
+    "search": "Buscar"
+  },
+  "errors": {
+    "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
+    "retry": "Tentar de novo"
   }
 }

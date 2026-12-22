@@ -93,9 +93,34 @@ export default tseslint.config(
   },
   {
     files: ["packages/ui/**/*.tsx", "apps/**/*.tsx"],
+    ignores: ["**/*.test.tsx", "**/*.stories.tsx"],
     languageOptions: { parser: tseslint.parser },
     plugins: { i18next },
-    rules: { "i18next/no-literal-string": ["error", { mode: "jsx-only" }] },
+    rules: {
+      // Rule 6: text the user sees comes from i18n. Identifiers (ids, values, keys) are not text.
+      "i18next/no-literal-string": [
+        "error",
+        {
+          mode: "jsx-only",
+          "jsx-attributes": {
+            include: [
+              "alt",
+              "aria-label",
+              "aria-description",
+              "placeholder",
+              "title",
+              "label",
+              "content",
+              "message",
+              "retryLabel",
+              "hint",
+            ],
+          },
+          callees: { exclude: ["t", "action", "button"] },
+          "object-properties": { exclude: ["value", "id"] },
+        },
+      ],
+    },
   },
   {
     files: ["tooling/**/*.mjs"],
