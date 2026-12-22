@@ -5,6 +5,8 @@
     "apps/*/src/**/*.ts",
     "apps/*/e2e/**/*.ts",
     "apps/*/*.config.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/ui/.storybook/**/*.ts",
     "vitest.config.ts",
     "tooling/**/*.ts"
   ],
