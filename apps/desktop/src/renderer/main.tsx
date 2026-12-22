@@ -6,8 +6,13 @@ import { App } from "./app/app.tsx";
 import { TranslateProvider, type Translate } from "./i18n/i18n-context.tsx";
 import { browserPlatform } from "./platform/browser-platform.ts";
 import { electronPlatform } from "./platform/electron-platform.ts";
+// Inter (OFL-1.1) is bundled: the interface looks the same on every machine, with no network.
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
 import "@grafita/ui/styles.css";
 import "./app/shell.css";
+import "./layout/bars.css";
 
 const platform = electronPlatform() ?? browserPlatform();
 const i18n = createI18n({ language: "pt-BR" });
