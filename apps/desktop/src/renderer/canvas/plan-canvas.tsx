@@ -26,6 +26,7 @@ export const PlanCanvas = ({ session, onRendererError }: PlanCanvasProps): JSX.E
       role="img"
       className="app-plan-canvas"
       data-elements={scene.primitives.length}
+      data-mm-per-pixel={view.mmPerPixel}
       data-selected={scene.selected.size}
       ref={canvasRef}
       {...handlers}

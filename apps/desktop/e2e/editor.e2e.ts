@@ -1,7 +1,7 @@
 // M0-B8 acceptance (walking skeleton): draw -> undo/redo -> select -> move -> save -> new -> open.
 import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { launchApp, stubDialogs, type RunningApp } from "./app.ts";
+import { launchApp, saveScreenshot, stubDialogs, type RunningApp } from "./app.ts";
 
 let running: RunningApp;
 test.beforeAll(async () => {
@@ -28,7 +28,7 @@ test("draws a line with the LI shortcut, then undoes and redoes it", async () =>
   await plan(page).click({ position: { x: 420, y: 200 } });
   await plan(page).hover({ position: { x: 420, y: 330 } });
   await expect(plan(page)).toHaveAttribute("data-elements", "1");
-  await page.screenshot({ path: join(import.meta.dirname, "../test-results/editor.png") });
+  await saveScreenshot(page, "editor.png");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   await expect(plan(page)).toHaveAttribute("data-elements", "0");

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { DETAIL_LINE, fromSnapshot, newElementId, type ModelSnapshot } from "@grafita/core";
 import { createProject } from "@grafita/store";
 import { expect, test } from "@playwright/test";
-import { launchApp, stubDialogs, type RunningApp } from "./app.ts";
+import { canScreenshot, launchApp, stubDialogs, type RunningApp } from "./app.ts";
 
 const SEGMENTS = 50_000;
 const LEVEL = "00000000-0000-4000-8000-0000000000aa";
@@ -76,11 +76,15 @@ test("zooms a 50k-segment plan at 60 fps", async () => {
   if (process.env["CI"] === undefined) expect(median).toBeLessThan(FRAME_BUDGET_MS);
 
   // The timed frames only count if the dispatched wheel events really zoom the drawing.
-  const before = await plan.screenshot();
+  const zoom = await plan.getAttribute("data-mm-per-pixel");
+  const before = canScreenshot ? await plan.screenshot() : undefined;
   await plan.evaluate((canvas) => {
     const box = canvas.getBoundingClientRect();
     const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
     canvas.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY: -400, ...at }));
   });
-  await expect.poll(async () => (await plan.screenshot()).equals(before)).toBe(false);
+  await expect(plan).not.toHaveAttribute("data-mm-per-pixel", zoom ?? "");
+  if (before !== undefined) {
+    await expect.poll(async () => (await plan.screenshot()).equals(before)).toBe(false);
+  }
 });
