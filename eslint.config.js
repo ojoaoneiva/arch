@@ -8,6 +8,7 @@ export default tseslint.config(
       "**/node_modules",
       "**/dist",
       "**/coverage",
+      "**/storybook-static",
       "spikes",
       "tooling/fixtures",
       "**/*.cjs",
@@ -15,10 +16,15 @@ export default tseslint.config(
   },
   js.configs.recommended,
   {
-    files: ["**/*.ts"],
+    files: ["**/*.ts", "**/*.tsx"],
     extends: [...tseslint.configs.strictTypeChecked],
     languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: ["packages/ui/src/component.tsx", "apps/desktop/src/component.tsx"],
+        },
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     rules: {
       "@typescript-eslint/no-floating-promises": "error",
