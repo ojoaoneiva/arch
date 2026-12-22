@@ -2,7 +2,7 @@
 
 Como usar: seguir a ordem de dependências, com frentes paralelas conforme o [modo de execução acelerada](#modo-de-execução-acelerada-decidido) (ADR-031). Cada subentrega tem ID (ex.: `M0-B3`), entregáveis, **critério de aceite verificável** e testes mínimos. Uma subentrega só é concluída quando o aceite e a [definição de pronto](09-quality-and-standards.md) estiverem cumpridos. Marcar `[x]` ao concluir.
 
-Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas), medidos no ritmo humano antigo; no modo acelerado servem só para comparar o peso relativo das subentregas. **Prazo-alvo do autor: MVP em 2026-12-31 e V1 em 2027-01-06** (ADR-037), com pontos de controle que decidem cortes de escopo. Cronograma por dia, com data prevista e real: [13-schedule.md](13-schedule.md).
+Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas), medidos no ritmo humano antigo; no modo acelerado servem só para comparar o peso relativo das subentregas. **Prazo-alvo do autor: MVP em 2026-12-31 e V1 em 2027-01-05** (ADR-037, ADR-041; dois blocos de execução por dia), com pontos de controle que decidem cortes de escopo. Cronograma por dia, com data prevista e real: [13-schedule.md](13-schedule.md).
 
 ## Modo de execução acelerada [DECIDIDO]
 
@@ -65,11 +65,12 @@ M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depoi
 | Data | Marco |
 |---|---|
 | 2026-12-21 | Autor conclui o design (Fase 4) e fecha as definições do MVP e da V1 |
-| 2026-12-22 | Início da implementação em ritmo total (M0-B1, spike M0-A1, depois as demais frentes) |
+| 2026-12-21 (noite) | Primeiro bloco de execução: M0-B1 e M0-B2 (spikes resolvidos pela ADR-042) |
+| 2026-12-22 | Ritmo total, dois blocos por dia ([13](13-schedule.md)) |
 | 2026-12-24 | Ponto de controle 1: ritmo real do M0, cortes se necessário |
 | 2026-12-28 | Ponto de controle 2: M1 e M2; cortes finais do MVP |
 | 2026-12-31 | MVP (M4) |
-| 2027-01-06 | V1 (M5) |
+| 2027-01-05 | V1 (M5) (meta otimista 2027-01-04) |
 
 **Escopo e cortes [DECIDIDO]:**
 - **Nunca saem do MVP:** desenho, BIM básico, 3D, marcenaria e pranchas.
@@ -77,7 +78,7 @@ M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depoi
 - **Push/pull básico (M2.8)** é cortado do MVP se não der tempo.
 - O autor ainda vai detalhar o MVP e a V1. Até lá, valem estas regras.
 
-O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A comercialização (M6: pagamento, licença, site, termos/LGPD, instalador assinado) depende de coisas externas (empresa ou CNPJ, contrato com o meio de pagamento, revisão jurídica, certificado de assinatura de código) e fica **desacoplada do prazo da V1** [DECIDIDO]. Em 2027-01-06 o produto fica completo; a venda começa quando o externo estiver pronto, e o autor já pode iniciá-lo.
+O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A comercialização (M6: pagamento, licença, site, termos/LGPD, instalador assinado) depende de coisas externas (empresa ou CNPJ, contrato com o meio de pagamento, revisão jurídica, certificado de assinatura de código) e fica **desacoplada do prazo da V1** [DECIDIDO]. Em 2027-01-05 o produto fica completo; a venda começa quando o externo estiver pronto, e o autor já pode iniciá-lo.
 
 ## Pré-requisitos e portões
 
@@ -97,8 +98,8 @@ O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A c
 
 | ID | Tam. | Entrega | Aceite |
 |---|---|---|---|
-| [ ] **M0-A1** | P | **Núcleo geométrico** (S2 reduzido, ADR-038): paredes com junções L e T + uma porta -> planta e um corte derivados (Clipper2, Manifold) | **Até meio dia.** Planta e corte coerentes a partir do modelo paramétrico; ADR curta com a abordagem. Junção X, elevação e linhas ocultas exatas ficam para o M2.2 e o M3.1 |
-| [ ] **M0-A4** | P | **SKP** (S6, ADR-040): OpenSKP lê cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande) num worker e grava um .skp | **Até 2 horas.** Malha, materiais e unidade corretos; .skp gravado abre no SketchUp; tempo e memória medidos para definir o limite de tamanho; versão do Node exigida compatível com o Electron. Falhou: glTF/OBJ no MVP e o autor decide |
+| ~~M0-A1~~ | — | **Eliminado (ADR-042).** Era: núcleo geométrico (S2 reduzido, ADR-038): paredes com junções L e T + uma porta -> planta e um corte derivados (Clipper2, Manifold) | **Até meio dia.** Planta e corte coerentes a partir do modelo paramétrico; ADR curta com a abordagem. Junção X, elevação e linhas ocultas exatas ficam para o M2.2 e o M3.1 |
+| [x] **M0-A4** | P | **SKP** (S6, ADR-040/042), feito em 2026-12-21: OpenSKP 1.11.0 leu um .skp real do SketchUp 2026 (9,5 MB: 0,15 s para ler, 0,12 s para montar a cena, ~170 MB de memória) e gravou um .skp 2021+ íntegro. Falta o autor abrir o gravado no SketchUp. Mais versões e arquivos grandes são testados no M4.11 | **Até 2 horas.** Malha, materiais e unidade corretos; .skp gravado abre no SketchUp; tempo e memória medidos para definir o limite de tamanho; versão do Node exigida compatível com o Electron. Falhou: glTF/OBJ no MVP e o autor decide |
 
 Ordem: A1 e A4 em paralelo, no primeiro dia. O M0-A2 (render 2D) foi eliminado: Three.js decidido sem spike (ADR-039), com benchmarks no M0-B10. O antigo M0-A3 (fechamento) foi eliminado (ADR-038): cada spike escreve a própria ADR curta e a lista de bibliotecas é atualizada no M0-B10.
 
@@ -135,7 +136,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
   - Camadas ficam numa aba do Navegador, não na faixa ([08](08-ux-ui.md) 2.2)
 - [ ] M1.5 Cotas (em cadeia, automática, identificação de extremos, propriedades do [08](08-ux-ui.md) 2.2), textos e hachuras básicos
   - Um botão por família (Linha, Formas, Hachura, Cota, Chamada), com opções ao expandir
-- [ ] M1.6 Importar e exportar DXF (**começa por mini-spike**: escolher biblioteca, ler 10 arquivos reais do AutoCAD, gravar arquivo que abre sem aviso; resultado em ADR)
+- [ ] M1.6 Importar e exportar DXF (**começa por mini-spike**: escolher biblioteca, ler os 4 arquivos DXF reais do corpus (doc 13), gravar arquivo que abre sem aviso; resultado em ADR)
 - [ ] M1.7 Imagem como base com calibração de escala
 - [ ] M1.8 Exportar PDF da vista (ainda sem pranchas)
 - [ ] M1.9 Versões nomeadas e interface de recuperação

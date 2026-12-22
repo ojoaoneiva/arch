@@ -1,16 +1,16 @@
-# 13 - Cronograma e acompanhamento de ritmo
+# 13 - Cronograma, execução em blocos e acompanhamento de ritmo
 
-Resumo do que entra no MVP e na V1, com data prevista e data real de cada entrega. Serve para ver, dia a dia, se o ritmo fecha os prazos. O detalhe de cada subentrega (aceite, testes) continua em [12-implementation-plan.md](12-implementation-plan.md); as decisões, em [decisions.md](decisions.md).
+Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada entrega, e o processo de execução autônoma (pipeline, divisão com o Copilot, plano de tokens e corpus de arquivos reais). O detalhe de cada subentrega (aceite, testes) continua em [12-implementation-plan.md](12-implementation-plan.md); as decisões, em [decisions.md](decisions.md).
 
-**Prazos [DECIDIDO, ADR-037]:** início em 2026-12-22, **MVP em 2026-12-31**, **V1 em 2027-01-06**.
+**Prazos [DECIDIDO, ADR-041]:** primeiro bloco na noite de 2026-12-21, **MVP em 2026-12-31**, **V1 em 2027-01-05** (meta otimista 2027-01-04). Nada cortado.
 
 ## Como usar
 
-1. Ao concluir uma subentrega (PR com merge), preencher **Real** com a data e marcar `[x]` no [12](12-implementation-plan.md).
-2. No fim de cada dia, preencher uma linha no [registro diário](#registro-diário).
-3. **Desvio** = Real − Previsto, em dias. Regra de ritmo:
-   - desvio de 0 a 1 dia em um marco: seguir;
-   - desvio de 2 dias ou mais em um marco, ou qualquer desvio num ponto de controle: aplicar a [ordem de corte](#candidatos-a-corte-nada-cortado) em vez de baixar a qualidade.
+1. Cada bloco termina com um **relatório do bloco** (modelo abaixo) e PRs abertos com CI verde. O autor revisa, faz merge e responde "ok" (ou pede ajustes).
+2. Ao fazer merge de uma subentrega, preencher **Real** com a data e marcar `[x]` no [12](12-implementation-plan.md).
+3. **Desvio** = Real − Previsto, em blocos (2 blocos = 1 dia). Regra de ritmo:
+   - desvio de até 2 blocos num marco: seguir;
+   - desvio de 3 blocos ou mais num marco, ou qualquer desvio num ponto de controle: aplicar a [ordem de corte](#candidatos-a-corte-nada-cortado) em vez de baixar a qualidade, **só com decisão do autor**.
 4. Pontos de controle: **2026-12-24** (fim do M0) e **2026-12-28** (fim do M2).
 
 ## Resumo dos marcos
@@ -23,7 +23,7 @@ Resumo do que entra no MVP e na V1, com data prevista e data real de cada entreg
 | M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-28 | | |
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-29 | | |
 | **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-31** | | |
-| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2027-01-06** | | |
+| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2027-01-05** | | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | | |
 | V2 | IA com normas (depois do lançamento) | — | | |
 
@@ -37,92 +37,194 @@ Resumo do que entra no MVP e na V1, com data prevista e data real de cada entreg
 - **M3, documentação:** vistas derivadas (planta, forro, corte, elevação), estilos gráficos, plantas de demolição e construção, anotações associativas, pranchas com carimbo, PDF vetorial. Tabelas e quantitativos foram para a V1 (ADR-038).
 - **M4, fecho do MVP:** marcenaria paramétrica, modular e com detalhamento automático; templates de vista e prancha; biblioteca v1; **SketchUp: importar e exportar**; polimento e onboarding; desempenho; cópia limpa; auditoria de i18n e acessibilidade; instalador de teste.
 
-## V1: o que tem (até 2027-01-06)
+## V1: o que tem (até 2027-01-05)
 
 - **M5:** terreno (lote, ficha, topografia), tabelas e quantitativos com CSV/XLSX, ferramentas que faltam (vão, eixo, rampa, escadas reta/L/U, cobertura simples, componente personalizado, região, cota de nível), estilos humanizado e apresentação, PDF como base, editor de carimbo avançado e revisões, verificação de inconsistências, EN e ES, pacotes de conteúdo, comentários no projeto, estrutura (fundação e coluna).
 
+## Execução em blocos [DECIDIDO, ADR-041]
+
+### Ciclo de um bloco
+
+| Bloco | Executa | Revisão do autor |
+|---|---|---|
+| **Noite** (ex.: N22 = noite de 22/12) | à noite, sem o autor | manhã seguinte |
+| **Dia** (ex.: D23 = dia 23/12) | de dia, com o autor disponível para dúvidas rápidas | fim da tarde |
+
+Passos de Claude em cada bloco:
+1. Ler o relatório e os comentários do bloco anterior; aplicar os ajustes pedidos primeiro.
+2. Para cada subentrega do bloco: conferir a checklist "Antes de implementar" do CLAUDE.md, criar a branch `feat/<id>-<nome>` a partir da `main` atualizada.
+3. Escrever o teste primeiro onde o doc 09 manda (TDD em `core`, `geometry`, `views`, `interop`), implementar, commitar a cada passo verde (commits intermediários, Conventional Commits).
+4. Rodar `pnpm verify` (o mesmo que o CI) e, quando a subentrega tocar arquivos externos, `pnpm verify:corpus` (local).
+5. Push, abrir PR com o modelo, esperar o CI verde. CI vermelho: corrigir até três tentativas; se não resolver, o PR fica como rascunho com o diagnóstico no relatório.
+6. Revisar os PRs abertos pelo Copilot (seção abaixo) e comentar ou corrigir.
+7. Preencher o relatório do bloco e a coluna Real deste documento (no PR de documentação do bloco).
+
+**Para e espera o autor** (não decide sozinho): mudança de schema do arquivo já publicado, regra de segurança, licença duvidosa, dado saindo da máquina, corte de escopo, ADR nova estrutural. A frente afetada para; as outras seguem.
+
+### Pipeline (portões do CI)
+
+Criada no M0-B1. Todo PR passa por:
+
+| Portão | Ferramenta | Falha quando |
+|---|---|---|
+| Tipos | `tsc --noEmit` estrito | qualquer erro |
+| Lint | ESLint + regra de texto fixo na UI + dependency-cruiser (camadas) | erro, texto literal em componente, `core` importando react/three/electron |
+| Testes | Vitest (unidade, propriedades com fast-check) | qualquer falha; cobertura de `core` < 90% |
+| Golden files | primitivas 2D e SVG comparados com referência | diferença sem atualização explícita no PR |
+| Build | Vite + electron-builder (sem assinar) | erro |
+| E2E | Playwright em Electron, runner Windows, com capturas | falha ou captura divergente |
+| Licenças | license-checker com lista permitida (sem GPL) | dependência fora da lista |
+| Segredos | gitleaks | qualquer achado |
+| Desempenho | benchmarks do M0-B10 (a partir dele) | regressão > 20% |
+
+`pnpm verify` roda localmente os mesmos portões (E2E incluído). O corpus de arquivos reais **nunca** roda no CI: só localmente, por `pnpm verify:corpus`, que lê a pasta `corpus/` e imprime só contagens, tempos e erros, nunca conteúdo.
+
+### Quando a subentrega está pronta
+
+Pela definição de pronto do doc 09 §8, verificada assim:
+
+| Camada | Teste que decide |
+|---|---|
+| `core` | unidade + propriedade "aplicar e inverter = identidade" em todo comando; cobertura ≥ 90% |
+| `store` | ida e volta do arquivo, morte no meio do salvamento, migrações com arquivos de versões anteriores |
+| `geometry` e `views` | golden files (primitivas e SVG) e casos degenerados |
+| `ui` | história no Storybook, a11y (axe), captura comparada com a Fundação do design v1.0 |
+| ferramentas | E2E do fluxo (desenhar, desfazer, salvar, reabrir) |
+| `interop` | corpus local + ida e volta + entradas hostis (tamanho, profundidade, arquivo truncado) |
+| segurança | teste da configuração do Electron e validação Zod de todo IPC; checklist H do doc 11 no PR |
+
+Sem todos os testes da camada verdes, o PR fica como rascunho e o relatório diz o que falta.
+
+### Modelo do PR e do relatório do bloco
+
+**PR:** objetivo e subentrega (link ao doc 12), o que mudou, testes adicionados, como verificar, checklist de segurança (se tocar arquivo, IPC, rede ou conteúdo externo), pontos em aberto reversíveis, dependências novas com licença.
+
+**Relatório do bloco** (comentário fixo numa issue "Blocos" no GitHub e linha no [registro](#registro-por-bloco)):
+- Concluídas (PR, CI) · Não concluídas e por quê · Decisões que esperam o autor
+- Tamanho real de cada tarefa (P/M/G) e onde foi feita (Claude/Copilot)
+- Próximo bloco: o que entra, e se algo deve ir para o Copilot
+
+### Divisão com o GitHub Copilot
+
+O Copilot coding agent recebe uma **issue** com objetivo, arquivos envolvidos, critérios de aceite e testes esperados; trabalha em GitHub Actions e abre um PR. Claude revisa o PR antes do autor.
+
+| Vai para o Copilot | Fica com Claude |
+|---|---|
+| componentes de UI a partir da Fundação do design (Storybook, tokens) | `core`, comandos, desfazer, registro de definições |
+| catálogos de i18n e traduções EN/ES | geometria, vistas derivadas, golden files |
+| conteúdo de biblioteca (M2.10, M4.5) e pacotes de conteúdo (M5.9) | formato de arquivo, SQLite, migrações |
+| exportação CSV/XLSX, comentários no projeto (UI) | segurança do Electron, IPC, workers de entrada hostil |
+| logging, fixtures sintéticas, benchmarks, instalador de teste | interop (DXF, PDF, OpenSKP), marcenaria paramétrica |
+| auditoria de i18n e acessibilidade, docs de uso | integração entre frentes e revisão de todo PR |
+
+Regras: o Copilot nunca recebe arquivos reais, segredos, nem tarefas de segurança, formato de arquivo ou interop; cada issue cabe num bloco; issue só depois que a base de que depende estiver na `main`.
+
+### Plano de tokens e cotas
+
+Claude não consegue ler a própria cota nem a do Copilot. Por isso:
+- **Estimativa por tamanho** (ordem de grandeza, a calibrar pelos primeiros blocos): **P** cerca de 0,3 milhão de tokens, **M** de 0,5 a 1 milhão, **G** de 1,5 a 3 milhões (contando leitura de contexto em cache). O relatório registra o tamanho real.
+- **Economia:** ler só os trechos dos docs necessários à subentrega; não abrir subagentes salvo necessidade; não reler arquivos já lidos; preferir testes a inspeção manual; tarefas repetitivas e bem especificadas vão para o Copilot.
+- **Aviso:** o autor confere `/usage` (Claude Code) e a página de uso do Copilot no GitHub no início de cada revisão e informa o percentual. Acima de 70% da cota semanal antes de 2027-01-02, Claude passa mais tarefas ao Copilot e avisa no relatório; acima de 90%, só o caminho crítico. Quando o Copilot passar de 80% das solicitações premium do mês, o trabalho volta para Claude.
+
+### Corpus de arquivos reais
+
+Pasta `corpus/` na raiz do repositório, **ignorada pelo git** (assim como `*.skp`); nada dela vai para o GitHub nem para o Copilot. A variável `GRAFITA_CORPUS` é opcional, só para usar outra pasta. Claude não abre esses arquivos (bloqueado nas permissões); só os testes locais os leem e imprimem métricas.
+
+| Pasta | Quantos | O que | Até quando | Para quê |
+|---|---|---|---|---|
+| `skp/` | 1 já presente (SketchUp 2026); até 4 opcionais: 2020 ou anterior, 2021 a 2024, um grande (> 20 MB) | N28 | M4.11 |
+| `dxf/` | 4 | uma planta simples do AutoCAD; uma com blocos, hachuras, cotas e textos; uma de versão antiga (R2000 a 2007) ou exportada de outro programa; uma grande (> 5 MB) | D27 | M1.6 |
+
+PDF e imagens não precisam de corpus: os testes usam arquivos sintéticos.
+
 ## Pendências de definição
 
-- **SketchUp (ADR-040):** o autor separa cerca de 10 arquivos .skp reais (versões diferentes e um grande) até 2026-12-22, para o M0-A4. Em paralelo, pede acesso ao SDK oficial como plano B (https://developer.trimble.com/docs/sketchup/tools/sdk); nada espera por ele.
+- **Corpus:** o autor coloca os DXF até o D27 e, se puder, mais .skp até o N28 (tabela acima).
+- **OpenSKP:** o autor abre `corpus/out/teste-grafita.skp` no SketchUp e confirma que abre (escrita do M0-A4).
+- **SketchUp (ADR-040):** o autor pode pedir acesso ao SDK oficial como plano B (https://developer.trimble.com/docs/sketchup/tools/sdk); nada espera por ele.
+- **GitHub:** `gh` instalado e logado; teste de acesso ao Copilot coding agent antes do primeiro bloco Dia.
 
-## Cronograma por subentrega
+## Cronograma por bloco
 
-Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivos, **V** vistas e documentação, **S** spikes.
+Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivos, **V** vistas e documentação, **S** spikes. Dono: **Cl** Claude, **Co** Copilot (revisado por Claude). Previsto = data da revisão do autor.
 
 ### MVP
 
-| Previsto | Dia | Frente | Subentrega | Real | Desvio |
-|---|---|---|---|---|---|
-| 2026-12-22 | ter | C | M0-B1 Repositório, ferramentas e CI | | |
-| 2026-12-22 | ter | N | M0-B2 `core` mínimo | | |
-| 2026-12-22 | ter | S | M0-A1 Spike núcleo geométrico (até meio dia) | | |
-| 2026-12-22 | ter | S | M0-A4 Teste do OpenSKP com .skp reais (até 2 h) | | |
-| 2026-12-23 | qua | N | M0-B3 `ProjectStore` SQLite | | |
-| 2026-12-23 | qua | C | M0-B4 i18n | | |
-| 2026-12-23 | qua | C | M0-B6 Casca Electron segura | | |
-| 2026-12-24 | qui | C | M0-B5 UI base | | |
-| 2026-12-24 | qui | C | M0-B7 Layout do design | | |
-| 2026-12-24 | qui | D | M0-B8 Esqueleto andante (E2E) | | |
-| 2026-12-24 | qui | C | M0-B9 Logging e erros | | |
-| 2026-12-24 | qui | C | M0-B10 Benchmarks e fechamento — **fim do M0, ponto de controle 1** | | |
-| 2026-12-25 | sex | D | M1.1 Ferramentas de desenho | | |
-| 2026-12-25 | sex | D | M1.2 Snaps, entrada numérica, atalhos | | |
-| 2026-12-25 | sex | N | M2.1 Níveis | | |
-| 2026-12-25 | sex | N | M2.2 Paredes | | |
-| 2026-12-26 | sáb | D | M1.3 Modificar | | |
-| 2026-12-26 | sáb | D | M1.4 Camadas, grupos, blocos | | |
-| 2026-12-26 | sáb | N | M2.3 Componentes, portas e janelas | | |
-| 2026-12-26 | sáb | V | M2.7 Vista 3D e estudo solar | | |
-| 2026-12-27 | dom | D | M1.5 Cotas, textos, hachuras | | |
-| 2026-12-27 | dom | A | M1.6 DXF importar/exportar | | |
-| 2026-12-27 | dom | A | M1.7 Imagem como base | | |
-| 2026-12-27 | dom | A | M1.8 PDF da vista | | |
-| 2026-12-27 | dom | A | M1.9 Versões nomeadas — **fim do M1** | | |
-| 2026-12-27 | dom | N | M2.4 Lajes, pisos, forros | | |
-| 2026-12-27 | dom | N | M2.5 Ambientes | | |
-| 2026-12-28 | seg | N | M2.9 Fases | | |
-| 2026-12-28 | seg | N | M2.8 Push/pull (cortável) | | |
-| 2026-12-28 | seg | A | M2.10 Biblioteca v0 — **fim do M2, ponto de controle 2** | | |
-| 2026-12-28 | seg | V | M3.1 Vistas derivadas | | |
-| 2026-12-28 | seg | V | M3.2 Estilos gráficos | | |
-| 2026-12-29 | ter | V | M3.3 Plantas de demolição e construção | | |
-| 2026-12-29 | ter | V | M3.4 Anotações associativas | | |
-| 2026-12-29 | ter | V | M3.5 Pranchas e carimbo | | |
-| 2026-12-29 | ter | V | M3.6 PDF vetorial de pranchas — **fim do M3** | | |
-| 2026-12-29 | ter | N | M4.1 Marcenaria paramétrica base | | |
-| 2026-12-29 | ter | A | M4.11 SketchUp importar | | |
-| 2026-12-30 | qua | N | M4.2 Marcenaria modular | | |
-| 2026-12-30 | qua | V | M4.3 Detalhamento automático de marcenaria | | |
-| 2026-12-30 | qua | V | M4.4 Templates de vista e prancha | | |
-| 2026-12-30 | qua | A | M4.5 Biblioteca v1 | | |
-| 2026-12-30 | qua | A | M4.11 SketchUp exportar | | |
-| 2026-12-31 | qui | C | M4.6 Polimento, onboarding, templates de projeto | | |
-| 2026-12-31 | qui | N | M4.7 Desempenho e estabilidade | | |
-| 2026-12-31 | qui | A | M4.8 Cópia limpa e metadados | | |
-| 2026-12-31 | qui | C | M4.9 Auditoria de i18n e acessibilidade | | |
-| 2026-12-31 | qui | C | M4.10 Instalador de teste — **MVP** | | |
+| Bloco | Previsto | Frente | Dono | Subentrega | Real | Desvio |
+|---|---|---|---|---|---|---|
+| — | 2026-12-21 | S | Cl | M0-A4 Teste rápido do OpenSKP (1 arquivo real, SketchUp 2026) | 2026-12-21 | 0 |
+| — | — | S | — | ~~M0-A1 Spike núcleo geométrico~~ eliminado (ADR-042); risco coberto por testes no M2.2 e M3.1 | | |
+| N21 | 2026-12-22 | C | Cl | M0-B1 Repositório, ferramentas e CI | | |
+| N21 | 2026-12-22 | N | Cl | M0-B2 `core` mínimo (adiantado com o tempo dos spikes) | | |
+| D22 | 2026-12-22 | N | Cl | M0-B3 `ProjectStore` SQLite | | |
+| D22 | 2026-12-22 | C | Co | M0-B4 i18n | | |
+| N22 | 2026-12-23 | C | Cl | M0-B6 Casca Electron segura | | |
+| N22 | 2026-12-23 | C | Cl | M0-B7 Layout do design | | |
+| D23 | 2026-12-23 | C | Co | M0-B5 UI base | | |
+| D23 | 2026-12-23 | C | Co | M0-B9 Logging e erros | | |
+| D23 | 2026-12-23 | D | Cl | M0-B8 Esqueleto andante (E2E) | | |
+| N23 | 2026-12-24 | C | Cl+Co | M0-B10 Benchmarks e fechamento — **fim do M0** | | |
+| N23 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho | | |
+| D24 | 2026-12-24 | D | Cl | M1.2 Snaps, entrada numérica, atalhos — **ponto de controle 1** | | |
+| N24 | 2026-12-25 | N | Cl | M2.1 Níveis | | |
+| N24 | 2026-12-25 | N | Cl | M2.2 Paredes | | |
+| D25 | 2026-12-25 | — | Cl | Folga 1 (ganha com o corte dos spikes): o que atrasou no M0 e M1 | | |
+| N25 | 2026-12-26 | D | Cl | M1.3 Modificar | | |
+| N25 | 2026-12-26 | N | Cl | M2.3 Componentes, portas e janelas | | |
+| D26 | 2026-12-26 | D | Cl | M1.4 Camadas, grupos, blocos | | |
+| D26 | 2026-12-26 | V | Cl | M2.7 Vista 3D e estudo solar | | |
+| D26 | 2026-12-26 | A | Co | M1.7 Imagem como base | | |
+| N26 | 2026-12-27 | D | Cl | M1.5 Cotas, textos, hachuras | | |
+| N26 | 2026-12-27 | N | Cl | M2.4 Lajes, pisos, forros | | |
+| D27 | 2026-12-27 | A | Cl | M1.6 DXF importar/exportar | | |
+| D27 | 2026-12-27 | A | Cl | M1.8 PDF da vista | | |
+| D27 | 2026-12-27 | A | Co | M1.9 Versões nomeadas (interface) — **fim do M1** | | |
+| D27 | 2026-12-27 | N | Cl | M2.5 Ambientes | | |
+| N27 | 2026-12-28 | N | Cl | M2.9 Fases | | |
+| N27 | 2026-12-28 | N | Cl | M2.8 Push/pull (cortável) | | |
+| N27 | 2026-12-28 | A | Co | M2.10 Biblioteca v0 — **fim do M2** | | |
+| D28 | 2026-12-28 | V | Cl | M3.1 Vistas derivadas — **ponto de controle 2** | | |
+| D28 | 2026-12-28 | V | Cl | M3.2 Estilos gráficos | | |
+| N28 | 2026-12-29 | V | Cl | M3.3 Plantas de demolição e construção | | |
+| N28 | 2026-12-29 | V | Cl | M3.4 Anotações associativas | | |
+| N28 | 2026-12-29 | A | Cl | M4.11 SketchUp importar | | |
+| D29 | 2026-12-29 | V | Cl | M3.5 Pranchas e carimbo | | |
+| D29 | 2026-12-29 | V | Cl | M3.6 PDF vetorial de pranchas — **fim do M3** | | |
+| D29 | 2026-12-29 | N | Cl | M4.1 Marcenaria paramétrica base | | |
+| N29 | 2026-12-30 | N | Cl | M4.2 Marcenaria modular | | |
+| N29 | 2026-12-30 | A | Cl | M4.11 SketchUp exportar | | |
+| D30 | 2026-12-30 | V | Cl | M4.3 Detalhamento automático de marcenaria | | |
+| D30 | 2026-12-30 | V | Cl | M4.4 Templates de vista e prancha | | |
+| D30 | 2026-12-30 | A | Co | M4.5 Biblioteca v1 | | |
+| N30 | 2026-12-31 | N | Cl | M4.7 Desempenho e estabilidade | | |
+| N30 | 2026-12-31 | A | Cl | M4.8 Cópia limpa e metadados | | |
+| N30 | 2026-12-31 | C | Co | M4.9 Auditoria de i18n e acessibilidade | | |
+| D31 | 2026-12-31 | C | Cl | M4.6 Polimento, onboarding, templates de projeto | | |
+| D31 | 2026-12-31 | C | Co | M4.10 Instalador de teste — **MVP** | | |
 
 ### V1
 
-| Previsto | Dia | Frente | Subentrega | Real | Desvio |
-|---|---|---|---|---|---|
-| 2027-01-01 | sex | N | M5.1 Terreno | | |
-| 2027-01-01 | sex | A | M5.3 Tabelas e quantitativos + CSV/XLSX | | |
-| 2027-01-01 | sex | N | M5.2 Ferramentas que faltam, parte 1 (escadas, rampa, cobertura) | | |
-| 2027-01-02 | sáb | D | M5.2 Ferramentas que faltam, parte 2 (vão, eixo, região, cota de nível, componente personalizado) | | |
-| 2027-01-02 | sáb | V | M5.5 Estilos humanizado e apresentação | | |
-| 2027-01-02 | sáb | C | M5.10 Comentários no projeto | | |
-| 2027-01-03 | dom | A | M5.6 PDF como base, carimbo avançado, revisões | | |
-| 2027-01-03 | dom | N | M5.7 Verificação de inconsistências e relatórios | | |
-| 2027-01-03 | dom | N | M5.11 Estrutura: fundação e coluna | | |
-| 2027-01-04 | seg | C | M5.8 Idiomas EN e ES | | |
-| 2027-01-04 | seg | A | M5.9 Pacotes de conteúdo atualizáveis | | |
-| 2027-01-05 | ter | — | Polimento, desempenho e regressão da V1 | | |
-| 2027-01-06 | qua | — | **V1 candidata a lançamento** | | |
+| Bloco | Previsto | Frente | Dono | Subentrega | Real | Desvio |
+|---|---|---|---|---|---|---|
+| N31 | 2027-01-01 | N | Cl | M5.1 Terreno | | |
+| N31 | 2027-01-01 | C | Co | M5.8 Idiomas EN e ES | | |
+| D01 | 2027-01-01 | A | Cl+Co | M5.3 Tabelas e quantitativos (Claude) + CSV/XLSX (Copilot) | | |
+| D01 | 2027-01-01 | N | Cl | M5.2 Ferramentas que faltam, parte 1 (escadas, rampa, cobertura) | | |
+| D01 | 2027-01-01 | C | Co | M5.10 Comentários no projeto | | |
+| N01 | 2027-01-02 | D | Cl | M5.2 Ferramentas que faltam, parte 2 (vão, eixo, região, cota de nível, componente personalizado) | | |
+| N01 | 2027-01-02 | V | Co | M5.5 Estilos humanizado e apresentação | | |
+| D02 | 2027-01-02 | A | Cl | M5.6 PDF como base, carimbo avançado, revisões | | |
+| D02 | 2027-01-02 | A | Co | M5.9 Pacotes de conteúdo atualizáveis | | |
+| N02 | 2027-01-03 | N | Cl | M5.7 Verificação de inconsistências e relatórios | | |
+| N02 | 2027-01-03 | N | Cl | M5.11 Estrutura: fundação e coluna | | |
+| D03 | 2027-01-03 | — | Cl | Folga: o que atrasou | | |
+| N03 | 2027-01-04 | — | Cl+Co | Polimento, desempenho e regressão da V1 (meta otimista: V1 aqui) | | |
+| D04 | 2027-01-04 | — | Cl | Correções da regressão | | |
+| — | 2027-01-05 | — | — | **V1 candidata a lançamento** | | |
 
 ## Candidatos a corte (nada cortado)
 
-Se o ritmo atrasar, adiar nesta ordem (do menos ao mais doloroso), sem tocar no que "nunca sai do MVP":
+Se o ritmo atrasar, o autor decide adiar nesta ordem (do menos ao mais doloroso), sem tocar no que "nunca sai do MVP":
 
 1. M5.8 idiomas EN/ES e M5.5 estilo apresentação → V2.
 2. M5.7 verificação de inconsistências → V2.
@@ -132,10 +234,10 @@ Se o ritmo atrasar, adiar nesta ordem (do menos ao mais doloroso), sem tocar no 
 6. Estudo solar do M2.7 → V1.
 7. M1.9 interface de versões nomeadas → V1 (a recuperação após falha do M0 continua).
 
-## Registro diário
+## Registro por bloco
 
-Uma linha por dia (ADR-027, modo acelerado: registro diário).
+Uma linha por bloco (ADR-027 e ADR-041).
 
-| Data | Horas do autor | Concluídas | Iniciadas e não concluídas | Desvio acumulado (dias) | O que atrasou e por quê |
-|---|---|---|---|---|---|
-| | | | | | |
+| Bloco | Concluídas | Não concluídas | Tamanho real (P/M/G) e dono | Cota Claude / Copilot (%) | Desvio acumulado (blocos) | O que atrasou e por quê |
+|---|---|---|---|---|---|---|
+| | | | | | | |

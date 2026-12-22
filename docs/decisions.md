@@ -87,7 +87,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 ### ADR-027 - Estimativa de prazo por medição de velocidade (Aceita; substituída em parte pela ADR-031)
 **Decisão:** a estimativa inicial (9 a 17 meses em tempo integral, palpite) é revista com dados reais ao fim da primeira semana de implementação e do M0. Ver [12](12-implementation-plan.md). Os pontos de revisão passam a ser os da ADR-031.
 
-### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita; prazo da V1 e SKP substituídos pela ADR-037)
+### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita; prazo da V1 e SKP substituídos pela ADR-037; cadência substituída pela ADR-041)
 **Contexto:** o autor quer entregar o mais rápido possível, com Claude fazendo a maior parte da implementação e o autor definindo tudo antes e revisando depois.
 **Decisão do autor:**
 - Prazo-alvo: MVP em 2026-12-31 e V1 em 2027-01-08.
@@ -141,7 +141,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Altera a ADR-010 na parte "SKP na V1".
 - Atualiza [06](06-integrations.md), [08](08-ux-ui.md), [10](10-risks-and-spikes.md) S6 e [12](12-implementation-plan.md).
 
-### ADR-037 - V1 em 2027-01-06, SketchUp no MVP e cronograma diário (Aceita; forma de ler/gravar SKP substituída pela ADR-040)
+### ADR-037 - V1 em 2027-01-06, SketchUp no MVP e cronograma diário (Aceita; forma de ler/gravar SKP substituída pela ADR-040; data da V1 substituída pela ADR-041)
 **Decisão do autor (2026-12-21):**
 - Início da implementação em 2026-12-22, MVP em 2026-12-31 e **V1 em 2027-01-06** (antes 2027-01-08).
 - **Importar e exportar SKP entram no MVP**, sem condição (nova subentrega M4.11). O teste M0-A4 continua, mas só para descobrir como fazer, não para decidir se entra.
@@ -152,7 +152,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Se os termos do SDK proibirem embutir a DLL no instalador, a decisão volta ao autor (licença). [VERIFICAR]
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md) e [12](12-implementation-plan.md).
 
-### ADR-038 - Spikes reduzidos a um dia e tabelas na V1 (Aceita; item M0-A2 substituído pela ADR-039)
+### ADR-038 - Spikes reduzidos a um dia e tabelas na V1 (Aceita; item M0-A2 substituído pela ADR-039; M0-A1 e M0-A4 substituídos pela ADR-042)
 **Decisão do autor (2026-12-21):**
 - Os spikes cabem no primeiro dia, em paralelo: M0-A1 (geometria) até meio dia, só com junções L e T, uma porta, planta e um corte; M0-A2 (render 2D) até 2 horas, só Konva vs Three ortográfico; M0-A4 (SKP) até 2 horas, só leitura. O M0-A3 (fechamento) é eliminado: cada spike escreve a própria ADR curta.
 - O que saiu dos spikes (junção X, elevação, linhas ocultas, hachura, seleção, PixiJS, exportação SKP) é testado dentro do produto, na subentrega que o usa.
@@ -171,7 +171,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - O desempenho é verificado pelos benchmarks do M0-B10 (50 mil segmentos com texto, pan/zoom fluido), como teste normal, não como spike.
 - Atualiza [03](03-architecture.md), [05](05-geometry-and-rendering.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
-### ADR-040 - SketchUp pelo OpenSKP; glTF/OBJ de segurança; SDK como plano B (Aceita)
+### ADR-040 - SketchUp pelo OpenSKP; glTF/OBJ de segurança; SDK como plano B (Aceita; teste M0-A4 substituído pela ADR-042)
 **Contexto (2026-12-21):** o SDK oficial da Trimble não está disponível para download público; o acesso depende de pedido e aprovação sem prazo, e pode ser revogado. O OpenSKP (MIT, TypeScript, sem SDK, feito por engenharia reversa) lê arquivos do SketchUp 3 ao 2021+ e grava nos formatos 2017 e 2021+.
 **Decisão do autor:**
 - **OpenSKP é o caminho principal** de importar e exportar SKP no MVP (M4.11), num worker isolado (SEC-21), atrás de um adaptador (porta `SkpReader`/`SkpWriter`), com versão fixada.
@@ -193,6 +193,34 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Substitui na ADR-037 a forma de ler/gravar SKP (SDK em processo auxiliar); o SKP continua no MVP.
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-042 - Sem spikes antes do produto; teste rápido do OpenSKP feito (Aceita)
+**Decisão do autor (2026-12-21):**
+- **M0-A1 (spike de geometria) eliminado.** Clipper2 e Manifold são bibliotecas maduras e usadas em produção; o risco que sobra é o código próprio de junções e cortes, coberto por TDD, propriedades e golden files no M2.2 e no M3.1. Se um problema estrutural aparecer lá, a frente para e o autor decide.
+- **M0-A4 reduzido a um teste rápido com um arquivo**, feito em 2026-12-21: OpenSKP 1.11.0 leu um .skp real do **SketchUp 2026** (9,5 MB, 2.072 faces: 0,15 s para ler, 0,12 s para a cena, ~170 MB de memória) e gravou um .skp 2021+ que passa na verificação de integridade. Falta o autor abrir o arquivo gravado no SketchUp.
+- O tempo ganho adianta o M0-B2 para o primeiro bloco e cria uma folga (D25) antes do M2.
+- O corpus fica em `corpus/`, dentro do repositório e ignorado pelo git (com `*.skp`).
+
+**Consequências:**
+- Substitui na ADR-038 os spikes M0-A1 e M0-A4 e, na ADR-040, o teste com cerca de 10 arquivos (mais versões e arquivos grandes são testados no M4.11). Resolve o VERIFICAR do SketchUp 2026 na ADR-040 (leitura confirmada com arquivo real).
+- Atualiza [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-041 - Execução em dois blocos por dia, com Copilot, e V1 em 2027-01-05 (Aceita)
+**Decisão do autor (2026-12-21):**
+- A implementação roda em **dois blocos por dia**: **Noite** (executa à noite, o autor revisa de manhã) e **Dia** (executa de dia, o autor revisa no fim da tarde). Primeiro bloco: noite de 2026-12-21.
+- **Nada é cortado.** MVP continua em **2026-12-31**; **V1 passa para 2027-01-05** (antes 2027-01-06). 2027-01-04 é a meta otimista, se não houver desvio.
+- **Claude** executa e verifica no PC do autor (sem nuvem para arquivos reais). **GitHub Copilot** (coding agent, em GitHub Actions, sem acesso ao corpus) recebe tarefas isoladas e bem especificadas por issue; Claude revisa o PR do Copilot antes do autor.
+- Comandos de rotina liberados em `.claude/settings.json`; commits intermediários na branch da subentrega; push e PR permitidos; **merge só pelo autor** (bloqueado nas permissões).
+- Pipeline, divisão de tarefas, plano de tokens e corpus em [13](13-schedule.md).
+
+**Riscos:**
+- Ritmo de cerca de dois blocos por subentrega grande, sem folga até 2027-01-03; um desvio no M0 ou M2 consome a folga da V1. O ponto de controle de 2026-12-24 decide se a meta de 2027-01-05 se mantém.
+- Cota de uso do Claude e do Copilot pode acabar antes do fim; Claude não lê a própria cota nem a do Copilot, então o autor confere no início de cada revisão e o bloco seguinte se ajusta.
+- Copilot roda na nuvem do GitHub: nunca recebe arquivos reais, segredos ou tarefas de segurança, formato de arquivo ou interop.
+
+**Consequências:**
+- Substitui na ADR-037 a data da V1 e, na ADR-031, a cadência "uma subentrega por rodada" (agora: uma ou mais subentregas por bloco, cada uma com branch, PR e CI verde).
+- Atualiza [12](12-implementation-plan.md), [13](13-schedule.md) e o CLAUDE.md.
 
 ### ADR-035 - Composição própria na instância: camadas de parede e configurador de esquadrias (Proposta)
 **Contexto:** referência enviada pelo autor em 2026-12-17; evitar a criação de muitas famílias e tipos específicos. **Proposta:**

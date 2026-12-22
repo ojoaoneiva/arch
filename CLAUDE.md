@@ -12,7 +12,7 @@ Documentação aprovada (Fases 2 e 3 concluídas). **Fase 4 (design) concluída 
 - nunca fazer merge;
 - marcar o que concluiu.
 
-Prazo-alvo: MVP em 2026-12-31, V1 em 2027-01-06 (ADR-037). Cronograma e ritmo: [docs/13-schedule.md](docs/13-schedule.md); ao concluir uma subentrega, preencher a data real lá.
+Prazo-alvo: MVP em 2026-12-31, V1 em 2027-01-05 (ADR-041). Execução em **dois blocos por dia** (Noite, revisada de manhã; Dia, revisada no fim da tarde), com Claude e GitHub Copilot; pipeline, divisão de tarefas, plano de tokens e corpus em [docs/13-schedule.md](docs/13-schedule.md). Ao concluir uma subentrega, preencher a data real lá e escrever o relatório do bloco. Copilot nunca recebe arquivos reais, segredos, nem tarefas de segurança, formato de arquivo ou interop.
 
 ## Onde está cada coisa
 

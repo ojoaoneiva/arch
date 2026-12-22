@@ -1,0 +1,8 @@
+{
+  "name": "openskp-smoke",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "openskp": "1.11.0"
+  }
+}

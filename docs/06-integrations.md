@@ -50,7 +50,7 @@ O formato .skp é fechado e não documentado. Há duas formas de ler e gravar: o
   - Exige Node >= 22.12: confirmar com a versão do Electron. [VERIFICAR]
 - **Rota de segurança: glTF/OBJ**, sempre disponível para importar e exportar. Confirmar quais formatos cada versão do SketchUp lê/escreve. [VERIFICAR]
 - **Plano B: SDK oficial da Trimble.** Não está disponível para download público; o acesso depende de pedido em https://developer.trimble.com/docs/sketchup/tools/sdk, sem prazo, e pode ser revogado. O autor pede acesso; nada espera por ele. Se usado, roda num processo auxiliar nativo (SEC-26).
-- **Teste M0-A4 (até 2 horas):** abrir cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande) e gravar um .skp que abra no SketchUp.
+- **Teste M0-A4 (feito em 2026-12-21, ADR-042):** um .skp real do SketchUp 2026 lido em 0,15 s e um .skp 2021+ gravado; mais versões e arquivos grandes no M4.11.
 - **Importar SKP -> componente**: grupos/componentes, malhas, materiais e texturas, unidade de origem. Vira `ComponentInstance` ou `GenericSolid`, **não** vira paredes inteligentes. Aproveitável como mobília e objetos.
 - **Exportar para SKP**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável. Grupos viram componentes e algumas texturas especiais são aproximadas.
 - **Jurídico:** engenharia reversa para interoperabilidade deve ser confirmada com advogado antes de vender (M6); marca SketchUp só de forma descritiva (R15). [VERIFICAR]

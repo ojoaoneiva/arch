@@ -30,13 +30,13 @@ Testes descartáveis (código jogado fora ou isolado em `spikes/`, fora do produ
 | ~~**S1** Render 2D~~ (eliminado, ADR-039) | Qual tecnologia aguenta 50 mil segmentos com pan/zoom fluido, espessura constante, hachuras, texto e seleção? Konva vs Three ortográfico vs PixiJS | 60 fps em máquina de referência com 50 mil segmentos e texto (reduzido pela ADR-038: só Konva vs Three; hachura e seleção no produto) | Até 2 horas |
 | **S2** Núcleo geométrico | Paredes com junções e aberturas (Clipper2 + Manifold) geram planta, corte e elevação derivados e coerentes? Manifold fatia/projeta como esperado? Linhas ocultas viáveis? | Paredes L e T + uma porta geram planta e corte coerentes (reduzido pela ADR-038; junção X, elevação e linhas ocultas no produto) | Até meio dia |
 | **S3** Push/pull | Estrutura half-edge simples permite empurrar/puxar faces planas com mesclagem de coplanares? | Operações básicas estáveis em 20 casos de teste | 1 a 2 semanas |
-| **S4** DXF | Qual biblioteca lê e escreve DXF com arquivos reais? Ida e volta com AutoCAD abre sem erro? | 10 arquivos reais abrem; exportação abre sem alertas no AutoCAD | 1 semana |
+| **S4** DXF | Qual biblioteca lê e escreve DXF com arquivos reais? Ida e volta com AutoCAD abre sem erro? | Os 4 arquivos reais do corpus (doc 13) abrem; exportação abre sem alertas no AutoCAD | 1 semana |
 | **S5** Casca desktop comercial (adiado para o M6) | Electron empacotado, assinado, atualizando, com ativação de licença e janela offline. A casca básica e segura entra no M0-B6 | Instalador assina e atualiza; licença bloqueia/libera corretamente | 1 semana |
-| **S6** SKP | O OpenSKP lê os arquivos .skp reais do autor e grava um .skp que abre no SketchUp? (ADR-040) | Cerca de 10 arquivos reais (versões diferentes e um grande) importados com malha, materiais e unidade; um .skp gravado abre no SketchUp; tempo e memória medidos | Até 2 horas (M0-A4) |
+| **S6** SKP | O OpenSKP lê os arquivos .skp reais do autor e grava um .skp que abre no SketchUp? (ADR-040) | Os 5 arquivos reais do corpus (doc 13) importados com malha, materiais e unidade; um .skp gravado abre no SketchUp; tempo e memória medidos | Até 2 horas (M0-A4) |
 
-**Decisão do autor:** antes do produto roda só o **S2** (`M0-A1`); o S1 foi eliminado (ADR-039). **S3 (push/pull)** vira mini-spike no início do `M2.8` e **S4 (DXF)** no início do `M1.6`. S6 no M0 como teste curto (M0-A4), com SKP no MVP (ADR-037); S5 no M6.
+**Decisão do autor:** nenhum spike roda antes do produto (ADR-042): o S1 foi eliminado (ADR-039), o **S2** também (risco de junções e cortes coberto por testes no M2.2 e no M3.1) e o S6 virou um teste rápido feito em 2026-12-21. **S3 (push/pull)** vira mini-spike no início do `M2.8` e **S4 (DXF)** no início do `M1.6`. S6 no M0 como teste curto (M0-A4), com SKP no MVP (ADR-037); S5 no M6.
 
-Ordem: **S2**, depois S4 (M1), S3 (M2), S6 (M0-A4, implementação no M4.11), S5 (M6). O S2 decide o resto da arquitetura. Plano completo em [12-implementation-plan.md](12-implementation-plan.md).
+Ordem: S4 (M1), S3 (M2), S6 (implementação no M4.11), S5 (M6). Plano completo em [12-implementation-plan.md](12-implementation-plan.md).
 
 ## Perguntas ainda abertas [ABERTO]
 

@@ -53,8 +53,8 @@ Elementos flutuantes: **campo numérico flutuante** junto ao cursor; **mini-barr
 
 Direção escolhida: **A (faixa clara)**, com estas mudanças em relação ao esquema acima:
 
-1. **Uma única barra lateral à esquerda**: **Propriedades em cima**, **Navegador embaixo** (com abas Projeto e Biblioteca). Não há painel à direita; a área de trabalho ocupa o resto da largura. A ficha de normas vira uma linha resumida nas propriedades ("Norma · 2 referências") que abre o detalhe.
-2. **Ribbon mais completo** na aba Arquitetura: Seleção · Construir (parede, piso, forro, cobertura, escada, rampa, guarda-corpo) · Aberturas (porta, janela, vão) · Ambientes · Referência (nível, eixo) · Biblioteca (componente, mobiliário) · **Modificar** (mover, copiar, girar, espelhar, alinhar, aparar, deslocar, apagar), este último visível em todas as abas. A coluna lateral "Modificar" deixa de existir.
+1. **Uma única barra lateral** com **Propriedades em cima** e **Navegador embaixo** (com abas Projeto e Biblioteca). **Atualizado na Fase 4 (tela A6, opção F2):** a barra fica **à direita** (cerca de 270 px), e não à esquerda; só há essa barra lateral. A ficha de normas vira uma linha resumida nas propriedades ("Norma · 2 referências") que abre o detalhe.
+2. **Ribbon mais completo** na aba Arquitetura: Seleção · Construir (parede, piso, forro, cobertura, escada, rampa, guarda-corpo) · Aberturas (porta, janela, vão) · Ambientes · Referência (nível, eixo) · Biblioteca (componente, mobiliário) · **Modificar** (mover, copiar, girar, espelhar, alinhar, aparar, deslocar, apagar), este último visível em todas as abas. **Atualizado na Fase 4 (F2):** a **coluna "Modificar" (38 px, à esquerda) foi mantida**, como na tabela da seção 2.
 3. **3D mais fácil, como no Revit**: botão **Vista 3D** na barra de título, **cubo de vistas (ViewCube)** no canto da área de trabalho e barra de navegação (orbitar, pan, zoom janela, enquadrar tudo, perspectiva), além do alternador 2D / 3D / Dividido.
 4. **Estilo de planta**: o padrão do editor é o "Executivo cobre" (referência do autor): piso com textura, paredes pretas, anotações em cobre e serifa, caixas de medidas (W/H), cotas em cadeia e chamadas com ponto. Ver [07](07-domain.md).
 5. Acento da interface: verde-petróleo (ajustável); anotações em cobre pertencem ao estilo da planta, não à interface.
@@ -462,7 +462,10 @@ Armário · Bancada · Painel · Módulo | Lista de peças · Detalhamento
 11. **Estados vazios, erros, carregamento, importação com relatório, recuperação de projeto, histórico de versões.**
 12. **Tema claro e escuro**; densidade compacta; ajuste para telas pequenas (notebook 1366x768) e grandes.
 
-## 6. Design system [PROPOSTO]
+## 6. Design system [DECIDIDO na Fase 4, 2026-12-21]
+
+A referência visual é a prancha **"Fundação do design v1.0"** do canvas de design, derivada da tela A6 desktop, opção F2. Ela fixa a anatomia da tela, cores (acento #2f3638, guia #9F2A2E, texto secundário #6c7473), tipografia Inter, espaçamento, raios, elevação, estados e as três famílias de ícones (Clay 3D até Marcenaria, 2D colorido no restante, linha monocromática). Em conflito entre este documento e a prancha, vale a prancha.
+
 
 - Base: **Tailwind CSS + shadcn/ui (Radix) + Lucide**, documentado em **Storybook**.
 - Tokens: cores (claro/escuro), grade de 4 px, escala tipográfica, raios, sombras, espaçamento, duração de animação. Densidade compacta.
