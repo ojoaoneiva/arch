@@ -16,3 +16,4 @@ export * from "./document.ts";
 export * from "./ports/platform.ts";
 export * from "./diagnostics/redact.ts";
 export * from "./diagnostics/logger.ts";
+export * from "./elements/detail-line.ts";
