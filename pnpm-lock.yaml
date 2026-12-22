@@ -120,6 +120,21 @@ importers:
         specifier: workspace:*
         version: link:../geometry
 
+  tooling/benchmarks:
+    dependencies:
+      '@grafita/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@grafita/render2d':
+        specifier: workspace:*
+        version: link:../../packages/render2d
+      '@grafita/store':
+        specifier: workspace:*
+        version: link:../../packages/store
+      '@grafita/views':
+        specifier: workspace:*
+        version: link:../../packages/views
+
 packages:
 
   '@babel/code-frame@7.29.20':

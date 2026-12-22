@@ -60,5 +60,10 @@ describe("plan derivation", () => {
     expect(pickElement(plan, vec2(500, 40), 50)).toBe(lineId(1));
     expect(pickElement(plan, vec2(500, 460), 50)).toBe(lineId(2));
     expect(pickElement(plan, vec2(500, 250), 50)).toBeUndefined();
+    expect(pickElement(plan, vec2(5000, 0), 50)).toBeUndefined();
+    // Both lines are within a large tolerance: the closer one wins.
+    expect(pickElement(plan, vec2(500, 100), 600)).toBe(lineId(1));
+    expect(pickElement(plan, vec2(500, 400), 600)).toBe(lineId(2));
+    expect(pickElement(plan, vec2(-5000, 500), 50)).toBeUndefined();
   });
 });

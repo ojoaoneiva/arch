@@ -19,3 +19,18 @@ export const closestPointOnSegment = (p: Vec2, a: Vec2, b: Vec2): Vec2 => {
 
 export const distanceToSegment = (p: Vec2, a: Vec2, b: Vec2): number =>
   length2(sub2(p, closestPointOnSegment(p, a, b)));
+
+/**
+ * Same as `distanceToSegment` on plain numbers, without allocating vectors: for hot loops such
+ * as picking among tens of thousands of segments.
+ */
+export const segmentDistance = (p: Vec2, a: Vec2, b: Vec2): number => {
+  const abx = b.x - a.x;
+  const aby = b.y - a.y;
+  const lengthSquared = abx * abx + aby * aby;
+  const t =
+    lengthSquared === 0
+      ? 0
+      : Math.min(1, Math.max(0, ((p.x - a.x) * abx + (p.y - a.y) * aby) / lengthSquared));
+  return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
+};

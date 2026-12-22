@@ -35,6 +35,7 @@ jobs:
       - run: pnpm lint:deps
       - run: pnpm format:check
       - run: pnpm test:coverage
+      - run: pnpm bench
       - run: pnpm secrets
       - run: pnpm check:licenses
       - run: pnpm audit --prod --audit-level high
