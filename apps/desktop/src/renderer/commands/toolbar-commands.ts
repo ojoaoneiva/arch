@@ -4,16 +4,18 @@
  * tool; until then a tool shows the "not available yet" hint.
  */
 import type { IconRef } from "../icons/icon-library.ts";
-import type { AppCommand, BarLayout, CommandMenu } from "./command-registry.ts";
+import {
+  withSequences,
+  type AppCommand,
+  type BarLayout,
+  type CommandMenu,
+} from "./command-registry.ts";
 
-type Entry = readonly [id: string, icon: IconRef, shortcut?: string];
+/** The third item lists the key sequences, space-separated: the first is shown in tooltips. */
+type Entry = readonly [id: string, icon: IconRef, sequences?: string];
 
-const command = ([id, icon, shortcut]: Entry): AppCommand => ({
-  id,
-  labelKey: `toolbar.${id}`,
-  icon,
-  ...(shortcut === undefined ? {} : { shortcut }),
-});
+const command = ([id, icon, sequences]: Entry): AppCommand =>
+  withSequences({ id, labelKey: `toolbar.${id}`, icon }, sequences);
 
 const menu = (id: string, icon: IconRef, commands: readonly string[]): CommandMenu => ({
   id,
@@ -49,20 +51,20 @@ const ENTRIES: readonly Entry[] = [
   ["countertop", "building/countertop"],
   ["panel", "building/panel"],
   ["module", "building/module"],
-  ["line", "draw/line", "LI"],
-  ["polyline", "draw/polyline"],
-  ["arc", "draw/arc"],
+  ["line", "draw/line", "LI L"],
+  ["polyline", "draw/polyline", "PL"],
+  ["arc", "draw/arc", "A"],
   ["spline", "draw/spline"],
   ["freehand", "draw/freehand"],
   ["detailLine", "draw/detail-line"],
   ["gridAxis", "draw/grid-axis"],
   ["rectangle", "draw/rectangle", "REC"],
-  ["circle", "draw/circle"],
+  ["circle", "draw/circle", "C"],
   ["polygon", "draw/polygon"],
   ["ellipse", "draw/ellipse"],
   ["hatch", "draw/hatch", "H"],
   ["region", "draw/region"],
-  ["dimensionLinear", "draw/dimension-linear", "DI"],
+  ["dimensionLinear", "draw/dimension-linear", "DI DLI"],
   ["dimensionAligned", "draw/dimension-aligned"],
   ["dimensionChain", "draw/dimension-chain"],
   ["dimensionTotal", "draw/dimension-total"],
@@ -71,10 +73,10 @@ const ENTRIES: readonly Entry[] = [
   ["dimensionRadius", "draw/dimension-radius"],
   ["levelPlan", "draw/level-plan"],
   ["levelSection", "draw/level-section"],
-  ["text", "draw/text", "TX"],
+  ["text", "draw/text", "TX T"],
   ["leader", "draw/leader"],
   ["roomTag", "draw/room-tag"],
-  ["elementTag", "draw/element-tag"],
+  ["elementTag", "draw/element-tag", "TG"],
   ["north", "draw/north"],
   ["scaleBar", "draw/scale-bar"],
   ["legend", "draw/legend"],

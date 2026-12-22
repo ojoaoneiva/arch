@@ -11,6 +11,8 @@ export interface AppCommand {
   readonly icon: IconRef;
   /** Revit/AutoCAD-style key sequence, e.g. "LI" (doc 08, shortcuts). */
   readonly shortcut?: string;
+  /** Other sequences for the same command (the AutoCAD spelling next to the Revit one). */
+  readonly aliases?: readonly string[];
   /** On/off state (Snap, Orto) instead of a tool. */
   readonly toggle?: boolean;
 }
@@ -33,7 +35,22 @@ export interface CommandRegistry {
   readonly all: readonly AppCommand[];
   readonly get: (id: string) => AppCommand | undefined;
   readonly byShortcut: (sequence: string) => AppCommand | undefined;
+  /** Commands with a sequence that starts with `prefix` (suggestions, uniqueness). */
+  readonly withPrefix: (prefix: string) => readonly AppCommand[];
 }
+
+/** Every key sequence of a command, upper case. */
+export const sequencesOf = (command: AppCommand): readonly string[] =>
+  [command.shortcut, ...(command.aliases ?? [])].flatMap((s) =>
+    s === undefined ? [] : [s.toUpperCase()],
+  );
+
+/** "LI L" → shortcut LI, alias L: how the command tables spell their sequences. */
+export const withSequences = (command: AppCommand, sequences: string | undefined): AppCommand => {
+  const [shortcut, ...aliases] = (sequences ?? "").split(" ").filter((s) => s !== "");
+  if (shortcut === undefined) return command;
+  return aliases.length === 0 ? { ...command, shortcut } : { ...command, shortcut, aliases };
+};
 
 export const createCommandRegistry = (commands: readonly AppCommand[]): CommandRegistry => {
   const byId = new Map<string, AppCommand>();
@@ -41,15 +58,19 @@ export const createCommandRegistry = (commands: readonly AppCommand[]): CommandR
   for (const command of commands) {
     if (byId.has(command.id)) throw new Error(`duplicate command ${command.id}`);
     byId.set(command.id, command);
-    if (command.shortcut === undefined) continue;
-    const key = command.shortcut.toUpperCase();
-    if (shortcuts.has(key)) throw new Error(`duplicate shortcut ${key}`);
-    shortcuts.set(key, command);
+    for (const key of sequencesOf(command)) {
+      if (shortcuts.has(key)) throw new Error(`duplicate shortcut ${key}`);
+      shortcuts.set(key, command);
+    }
   }
   return {
     all: commands,
     get: (id) => byId.get(id),
     byShortcut: (sequence) => shortcuts.get(sequence.toUpperCase()),
+    withPrefix: (prefix) => {
+      const key = prefix.toUpperCase();
+      return commands.filter((c) => sequencesOf(c).some((s) => s.startsWith(key)));
+    },
   };
 };
 

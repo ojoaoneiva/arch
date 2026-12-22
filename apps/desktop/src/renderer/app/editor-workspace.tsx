@@ -1,4 +1,4 @@
-/** The workspace bound to the editor: the active tool's hint over the plan canvas. */
+/** The workspace bound to the editor: the active tool's hint and the command bar over the plan canvas. */
 import type { JSX } from "react";
 import { PlanCanvas } from "../canvas/plan-canvas.tsx";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -9,16 +9,19 @@ import { useEditorValue } from "./use-editor-value.ts";
 export interface EditorWorkspaceProps {
   readonly session: EditorSession | undefined;
   readonly onRendererError: (message: string) => void;
+  /** What is being typed in the command bar. */
+  readonly commandText: string;
 }
 
 export const EditorWorkspace = ({
   session,
   onRendererError,
+  commandText,
 }: EditorWorkspaceProps): JSX.Element => {
   const t = useTranslate();
   const hintKey = useEditorValue(session, (state) => state.hintKey, "workspace.idle");
   return (
-    <Workspace hint={t(hintKey)} scale="1:50">
+    <Workspace command={commandText} hint={t(hintKey)} scale="1:50">
       {session === undefined ? null : (
         <PlanCanvas onRendererError={onRendererError} session={session} />
       )}

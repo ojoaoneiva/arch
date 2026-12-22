@@ -8,16 +8,23 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 
 export interface WorkspaceProps {
   readonly hint: string;
+  /** The command bar: letters or a value being typed (empty hides it). */
+  readonly command?: string;
   readonly scale: string;
   readonly children?: ReactNode;
 }
 
-export const Workspace = ({ hint, scale, children }: WorkspaceProps): JSX.Element => {
+export const Workspace = ({ hint, command = "", scale, children }: WorkspaceProps): JSX.Element => {
   const t = useTranslate();
   return (
     <main aria-label={t("workspace.label")} className="app-workspace">
       <p aria-live="polite" className="app-workspace-hint">
         {hint}
+        {command === "" ? null : (
+          <kbd aria-label={t("workspace.commandBar")} className="app-command-bar">
+            {command}
+          </kbd>
+        )}
       </p>
       <div className="app-workspace-canvas">{children}</div>
       <div className="app-glass-pill">

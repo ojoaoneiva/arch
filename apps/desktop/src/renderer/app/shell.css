@@ -262,3 +262,13 @@ body {
 .app-file-menu-item:focus-visible {
   background: var(--ui-accent-soft);
 }
+/* Command bar: what is being typed (a shortcut or a value), next to the hint. */
+.app-command-bar {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 4px;
+  color: var(--ui-text);
+  font-family: inherit;
+  margin-left: var(--ui-space-2);
+  padding: 1px 6px;
+}

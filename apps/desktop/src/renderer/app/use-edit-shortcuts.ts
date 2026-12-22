@@ -1,9 +1,9 @@
-/** Wires Ctrl+Z/Y/S/O/N to the open project. Text fields keep their own undo. */
+/** Wires Ctrl+Z/Y/S/O/N/A to the open project. Text fields keep their own undo. */
 import { useEffect, useRef } from "react";
 import { editActionFor, type EditAction } from "../commands/edit-shortcuts.ts";
-import { isTyping } from "../commands/use-shortcuts.ts";
+import { isTyping } from "../commands/use-command-line.ts";
 
-const TEXT_ACTIONS: ReadonlySet<EditAction> = new Set(["undo", "redo"]);
+const TEXT_ACTIONS: ReadonlySet<EditAction> = new Set(["undo", "redo", "selectAll"]);
 
 export const useEditShortcuts = (actions: Readonly<Record<EditAction, () => void>>): void => {
   const latest = useRef(actions);

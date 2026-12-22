@@ -1,19 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { createCommandRegistry, layoutCommandIds, type AppCommand } from "./command-registry.ts";
-import { DEFAULT_COMMANDS, MODIFY_LAYOUT, TOOLBAR_LAYOUT } from "./default-commands.ts";
-import { EMPTY_SEQUENCE, feedKey, SEQUENCE_TIMEOUT_MS } from "./shortcut-sequence.ts";
+import {
+  DEFAULT_COMMANDS,
+  KEYBOARD_COMMANDS,
+  MODIFY_LAYOUT,
+  TOOLBAR_LAYOUT,
+} from "./default-commands.ts";
+import { feedLine, suggestions, type LineEffect } from "./command-line.ts";
 
 const registry = createCommandRegistry(DEFAULT_COMMANDS);
 
-const typeKeys = (keys: string, start = 0, gap = 100): AppCommand | undefined => {
-  let state = EMPTY_SEQUENCE;
-  let fired: AppCommand | undefined;
-  Array.from(keys).forEach((key, i) => {
-    const step = feedKey(registry, state, key, start + i * gap);
-    state = step.state;
-    fired = step.command ?? fired;
-  });
-  return fired;
+/** Types the keys into an empty bar; returns the last effect that did something. */
+const typeKeys = (keys: readonly string[]): { text: string; effect: LineEffect } => {
+  let text = "";
+  let effect: LineEffect = { kind: "none" };
+  for (const key of keys) {
+    const step = feedLine(registry, text, key);
+    text = step.text;
+    if (step.effect.kind !== "none") effect = step.effect;
+  }
+  return { text, effect };
+};
+const ran = (keys: string): string | undefined => {
+  const { effect } = typeKeys(Array.from(keys));
+  return effect.kind === "run" ? effect.command.id : undefined;
 };
 
 describe("command registry", () => {
@@ -23,7 +33,11 @@ describe("command registry", () => {
   });
 
   it("places every command exactly once, and only known commands", () => {
-    const placed = [...layoutCommandIds(TOOLBAR_LAYOUT), ...layoutCommandIds(MODIFY_LAYOUT)];
+    const placed = [
+      ...layoutCommandIds(TOOLBAR_LAYOUT),
+      ...layoutCommandIds(MODIFY_LAYOUT),
+      ...KEYBOARD_COMMANDS.map((c) => c.id),
+    ];
     expect(new Set(placed).size).toBe(placed.length);
     expect([...placed].sort()).toEqual(DEFAULT_COMMANDS.map((c) => c.id).sort());
   });
@@ -47,17 +61,38 @@ describe("command registry", () => {
   });
 });
 
-describe("shortcut sequences", () => {
-  it("fires two-letter and one-letter shortcuts", () => {
-    expect(typeKeys("LI")?.id).toBe("line");
-    expect(typeKeys("WA")?.id).toBe("wall");
-    expect(typeKeys("H")?.id).toBe("hatch");
+describe("command bar", () => {
+  it("runs unique sequences at once and the others on Space or Enter", () => {
+    expect(ran("WA")).toBe("wall");
+    expect(ran("H")).toBe("hatch");
+    expect(ran("PL")).toBe("polyline");
+    expect(ran("L")).toBeUndefined();
+    expect(ran("L ")).toBe("line");
+    expect(ran("LI")).toBe("line");
+    expect(typeKeys(["C", "Enter"]).effect).toMatchObject({
+      kind: "run",
+      command: { id: "circle" },
+    });
+    expect(typeKeys(["E", " "]).effect).toMatchObject({ kind: "run", command: { id: "delete" } });
+    expect(ran("EX")).toBe("extend");
   });
 
-  it("resets on non-letters, unknown prefixes and pauses", () => {
-    expect(typeKeys("L1I")).toBeUndefined();
-    expect(typeKeys("QLI")?.id).toBe("line");
-    expect(typeKeys("LI", 0, SEQUENCE_TIMEOUT_MS + 1)).toBeUndefined();
-    expect(feedKey(registry, { typed: "L", at: 0 }, "Escape", 10).state).toEqual(EMPTY_SEQUENCE);
+  it("collects values, confirms, cancels and edits", () => {
+    expect(typeKeys(["1", "2", ",", "5", "Enter"]).effect).toEqual({ kind: "value", text: "12,5" });
+    expect(typeKeys(["1", "<", "9", "0", " "]).effect).toEqual({ kind: "value", text: "1<90" });
+    expect(typeKeys(["Enter"]).effect).toEqual({ kind: "confirm" });
+    expect(typeKeys(["Escape"]).effect).toEqual({ kind: "cancel" });
+    expect(typeKeys(["Q", "Escape"])).toEqual({ text: "", effect: { kind: "none" } });
+    expect(typeKeys(["1", "2", "Backspace"]).text).toBe("1");
+    expect(typeKeys(["1", "a"]).text).toBe("1");
+    expect(typeKeys(["Q", "Q", "Enter"]).effect).toEqual({ kind: "none" });
+  });
+
+  it("suggests the commands a prefix can still become", () => {
+    expect(suggestions(registry, "C").map((c) => c.id)).toEqual(
+      expect.arrayContaining(["circle", "copy"]),
+    );
+    expect(suggestions(registry, "12")).toEqual([]);
+    expect(suggestions(registry, "")).toEqual([]);
   });
 });

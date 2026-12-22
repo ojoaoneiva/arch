@@ -9,11 +9,12 @@ import { PanelBoundary } from "../layout/panel-boundary.tsx";
 import { SidePanel, type PanelTab } from "../layout/side-panel.tsx";
 import type { PanelErrorProps } from "./panel-error-props.ts";
 import type { ActiveTool } from "./use-active-tool.ts";
-import { useToggles } from "./use-toggles.ts";
+import type { Toggles } from "./use-toggles.ts";
 
 export interface EditorSidebarProps {
   readonly registry: CommandRegistry;
   readonly tool: ActiveTool;
+  readonly toggles: Toggles;
   readonly levels: readonly NavigatorItem[];
   readonly plans: readonly NavigatorItem[];
   readonly errors: PanelErrorProps;
@@ -22,12 +23,12 @@ export interface EditorSidebarProps {
 export const EditorSidebar = ({
   registry,
   tool,
+  toggles,
   levels,
   plans,
   errors,
 }: EditorSidebarProps): JSX.Element => {
   const t = useTranslate();
-  const toggles = useToggles(["snap"]);
   const [tab, setTab] = useState<PanelTab>("properties");
   return (
     <>

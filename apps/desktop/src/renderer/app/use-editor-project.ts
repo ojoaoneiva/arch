@@ -51,6 +51,7 @@ const editActions = (
   },
   undo: () => session?.undo(),
   redo: () => session?.redo(),
+  selectAll: () => session?.selectAll(),
 });
 
 const titleOf = (view: ProjectView): string => view.title ?? view.snapshot.project.name;
