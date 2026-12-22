@@ -4,25 +4,32 @@ Complexidade: B baixa, M média, A alta. Risco: onde pode dar errado. "Dep." é 
 
 ## Faixas [DECIDIDO a estrutura; o conteúdo de cada faixa é PROPOSTO]
 
-- **MVP**: núcleo que torna o produto utilizável de ponta a ponta (desenhar, modelar, documentar, exportar).
-- **V1**: diferenciais comerciais. Lançamos **MVP + V1 juntos**.
-- **V2**: pós-lançamento, guiado por demanda real.
+- **MVP** (reescopo, [ADR-029](decisions.md)): **software funcionando** com **desenho 2D e 3D paramétrico**, **marcenaria paramétrica e modular** (o usuário define valores e o app gera detalhamentos 2D e 3D) e **templates de vista e prancha** (filtros, estilos, carimbo). Esse é o núcleo do produto. Foco nas ferramentas essenciais de cada aba:
+  - Arquitetura: Selecionar, Parede, Porta, Janela, Piso, Forro, Telhado, Estrutura, Ambiente, Nível, Materiais, Mobiliário, Marcenaria, Modificar.
+  - Desenho: Texto, Cota, Símbolos, Corte, Elevação, Figuras (antes "Ambientação"), Chamada, Camadas, Hachura, Modificar.
+  - Vistas: Estilo, Visibilidade, Prancha, Carimbo, Escala, Detalhe, PDF, Impressão, Medir.
+- **V1**: completar com os ícones que faltam (ver "Fora do MVP" abaixo) e **comercialização** (conta, licença, pagamento: M6). Lançamento comercial = V1.
+- **V2**: **IA com normas** (consulta e análise assistidas), mais o que já estava na V2. Exige ADR própria de privacidade (envio de dados à rede só com consentimento explícito).
 - **Futuro**: ambicioso, avaliado depois. Nada foi removido por ser difícil; está só sequenciado.
+
+### Fora do MVP, entra na V1 [PROPOSTO, confirmar]
+
+Itens da ribbon que não estavam na lista de foco e ficam para completar na V1: Vão, Eixo, Rampa, Escada completa (L, U), Componente personalizado, Terreno topográfico (ADR-028), Ficha do terreno, Tabelas e quantitativos, Cota de nível avançada, Etiqueta ▾ avançada, Fase, Detalhe de modelo, Base/PDF como base, Região, Polilinha avançada e demais ferramentas de Desenho 2D além das essenciais. Ferramentas básicas de linha, polilinha, retângulo, círculo e arco continuam no MVP porque Desenho 2D precisa delas.
 
 ### Mínimo vendável (marcos internos) [PROPOSTO]
 
 Para reduzir o risco de lançar tudo de uma vez, o trabalho é cortado em marcos. Cada marco é utilizável por você e por testadores:
 
-Subentregas detalhadas, em ordem, em [12-implementation-plan.md](12-implementation-plan.md).
+Subentregas detalhadas, em ordem, em [12-implementation-plan.md](12-implementation-plan.md); datas previstas e reais em [13-schedule.md](13-schedule.md).
 
 | Marco | Entrega | Critério de "pronto" |
 |---|---|---|
 | M0 | Spikes técnicos + fundação (repositório, `core`, arquivo SQLite, i18n, casca desktop, esqueleto andante) | Abrir o app, desenhar uma linha, desfazer, salvar, reabrir, com CI e segurança do Electron em teste |
 | M1 | Núcleo 2D: ferramentas, snaps, modificar, DXF/PDF | Desenhar uma planta 2D e exportar DXF e PDF |
 | M2 | BIM básico: níveis, paredes, aberturas, lajes, ambientes, 3D, fases | Modelar uma casa simples e ver planta + 3D sincronizados |
-| M3 | Documentação: cortes, elevações, estilos, cotas, pranchas, quantitativos | Gerar um conjunto de pranchas PDF de um projeto real |
-| M4 | **Fim do MVP**: normas contextuais, biblioteca base, polimento, beta fechado | Usável por um testador externo sem ajuda |
-| M5 | V1: marcenaria, SKP, humanizado, i18n extra | Versão candidata a lançamento |
+| M3 | Documentação: cortes, elevações, estilos, cotas, pranchas (quantitativos na V1, ADR-038) | Gerar um conjunto de pranchas PDF de um projeto real |
+| M4 | **Fim do MVP**: marcenaria paramétrica modular (detalhamento 2D + 3D), templates de vista/prancha, biblioteca base, SketchUp (importar e exportar), polimento, beta fechado | Usável por um testador externo sem ajuda; um móvel parametrizado vira prancha de marcenaria |
+| M5 | V1: ícones faltantes (terreno, tabelas, escadas completas etc.), humanizado, i18n extra | Versão candidata a lançamento |
 | M6 | **Comercialização**: contas, licença, pagamento, landing, instalador assinado, LGPD | Assinar, instalar e usar funciona ponta a ponta |
 
 Ponto de atenção: o intervalo entre M4 e M5 é o momento natural de colocar usuários reais para testar. Mesmo com o lançamento conjunto decidido, recomendo beta fechado em M4. Contas, licença e pagamento só entram no M6, por decisão do autor.
@@ -33,10 +40,11 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 
 1. Estilo "Apresentação" e idiomas EN/ES: V1 para V2.
 2. Verificação de inconsistências e gestão de projeto: V1 para V2.
-3. Exportar para SKP (manter a importação, que traz as bibliotecas dos usuários).
+3. ~~Exportar para SKP~~ **Removido da lista**: importar e exportar SKP estão no MVP (ADR-037).
 4. Elevações com remoção **exata** de linhas ocultas: no MVP, versão simplificada.
 5. Coberturas e rampas: MVP para V1 (o foco inicial é interiores e reforma).
-6. Marcenaria paramétrica: V1 para V2 (**último recurso**, é diferencial).
+6. ~~Marcenaria paramétrica: V1 para V2~~ **Removido da lista**: marcenaria é núcleo do MVP (ADR-029), não pode ser cortada.
+7. Novos candidatos, por o MVP ter mudado: escadas retas para a V1; estilos além de "Executivo" e "Técnico"; Estrutura reduzida a pilar e viga simples.
 
 ## Catálogo
 
@@ -65,7 +73,8 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | Portas e janelas paramétricas hospedadas em parede | MVP | M | Paredes | - |
 | Lajes, pisos, forros | MVP | M | Clipper2 | - |
 | Ambientes (detecção automática, área, nome, acabamento) | MVP | M | Paredes | Detecção de contorno |
-| Escadas (reta, L, U) e rampas | MVP | M | Parâmetros | - |
+| Escada reta simples | MVP (candidata a corte) | M | Parâmetros | - |
+| Escadas (L, U) e rampas | V1 | M | Parâmetros | - |
 | Coberturas simples (uma/duas águas) | MVP | M | Geometria | - |
 | Coberturas complexas (múltiplas águas, mansarda) | V2 | A | Straight skeleton | Alto |
 | Modelagem livre (push/pull, grupos, componentes) em versão básica | MVP | A | Malha editável | **Alto** |
@@ -78,11 +87,14 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 
 | Funcionalidade | Faixa | Compl. | Dep. | Risco |
 |---|---|---|---|---|
-| Planta baixa, planta de forro | MVP | M | Vistas | - |
+| Planta baixa, planta de forro (tipo de planta escolhido nas propriedades da vista) | MVP | M | Vistas | - |
 | Cortes e elevações derivados do modelo | MVP | A | Manifold slice/project | **Alto**: linhas ocultas |
 | Fases: existente / demolir / novo e vistas de demolição/construção | MVP | M | Modelo | - |
 | Pranchas: carimbo, viewports com escala, múltiplas folhas | MVP | M | PDF | - |
 | Legendas, etiquetas (tags) de ambiente/porta, norte, escala gráfica | MVP | M | Anotações | - |
+| Legenda numerada de ambientes gerada do modelo | MVP | B | Ambientes | - |
+| Cotas em cadeia, chamadas (leaders) e bolhas de detalhe | MVP | M | Anotações | Layout automático |
+| Axonométrica explodida por pavimentos | V1 | M | Vista 3D | Candidata a corte |
 | Estilos gráficos / plantas inteligentes (técnico, executivo) | MVP | M | Vistas | - |
 | Estilos humanizado e apresentação (pisos texturizados, mobília em vista superior) | V1 | M | Render de componente | - |
 | Estilo conceitual (traço manual) | V2 | M | | |
@@ -90,13 +102,16 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | Revisões e histórico de prancha | V1 | B | | - |
 | Quadros de áreas, esquadrias, acabamentos | MVP | M | Schedules | - |
 
+> Revisão do design (ADR-030): revisões valem para o projeto inteiro (ícone ao lado de Salvar), não só para pranchas; a grade de prancha foi removida. Faixas (ADR-032): estudo solar na vista 3D e foto que duplica a vista no MVP; carimbo padrão com logo no MVP; desenhar divisões do carimbo na V1.
+
 ### Biblioteca e marcenaria
 
 | Funcionalidade | Faixa | Compl. | Dep. | Risco |
 |---|---|---|---|---|
 | Biblioteca base (esquadrias, louças, mobília básica, texturas) | MVP | M | Licenças dos ativos | **Conteúdo** |
 | Pacotes de conteúdo atualizáveis | V1 | M | Backend | - |
-| Marcenaria paramétrica simples (dimensões, portas, prateleiras, gavetas, gera 2D/3D/isométrico) | V1 | A | Motor de parâmetros | Escopo |
+| **Marcenaria paramétrica modular**: o usuário define valores (dimensões, módulos, portas, prateleiras, gavetas) e o app gera detalhamento 2D (vistas cotadas, isométrica) e 3D | **MVP (núcleo)** | A | Motor de parâmetros (M2.3), vistas derivadas (M3) | **Escopo**: manter módulos simples primeiro |
+| **Templates de vista e de prancha** (filtros de visibilidade, estilo, escala, carimbo; incluindo prancha de marcenaria) | **MVP (núcleo)** | M | Vistas, pranchas | - |
 | Marcenaria avançada (lista de corte, ferragens, plano de corte, exportação para fábrica) | V2 | A | Marcenaria simples | |
 
 ### Interoperabilidade
@@ -107,7 +122,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | PDF export | MVP | M | | |
 | Imagens import (base) e export (PNG de vistas) | MVP | B | | |
 | glTF/OBJ import para biblioteca | MVP | B | Three.js loaders | - |
-| SketchUp (SKP) import/export | V1 | A | SDK Trimble | Licença, SDK nativo |
+| SketchUp (SKP) import/export | Importação e exportação no MVP (ADR-037) | A | OpenSKP (MIT); SDK Trimble como plano B (ADR-040) | Biblioteca nova por engenharia reversa; arquivos grandes |
 | DWG direto | Futuro | A | ODA (comercial) | Licença |
 | IFC | Futuro | A | web-ifc | Baixa demanda do público |
 
@@ -115,10 +130,13 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 
 | Funcionalidade | Faixa | Compl. | Dep. | Risco |
 |---|---|---|---|---|
-| Fichas contextuais de normas por ambiente/elemento (base curada, offline) | MVP | M | Pacote de regras | **Conteúdo** e responsabilidade |
-| Ficha de terreno manual (TO, CA, TP, recuos) com verificação | MVP | M | Modelo | Regras de área computável variam |
-| Lista "o que falta pesquisar e onde" por projeto | MVP | B | Pacote de regras | - |
-| Tabelas de quantitativos exportáveis (CSV/XLSX), preços preenchidos pelo usuário | MVP | M | Schedules | - |
+| Fichas contextuais de normas por ambiente/elemento (base curada) | V2, junto da IA com normas (ADR-029) | M | Pacote de regras | **Conteúdo** e responsabilidade |
+| IA com normas (consulta e análise assistidas) | V2 | A | Fichas, camada de comandos, ADR de privacidade | Envio de dados à rede; custo; responsabilidade |
+| Ficha de terreno manual (TO, CA, TP, recuos) com verificação | V1 | M | Modelo | Regras de área computável variam |
+| Terreno: limite do lote + superfície topográfica por curvas de nível/pontos cotados (ADR-028, adiado para V1 pela ADR-029) | V1 | A | Geometria (triangulação), DXF | **Escopo e prazo**; licença da biblioteca |
+| Terreno: corte/aterro, paisagismo | V2+ | A | Terreno | - |
+| Lista "o que falta pesquisar e onde" por projeto | V2 | B | Pacote de regras | - |
+| Tabelas de quantitativos exportáveis (CSV/XLSX), preços preenchidos pelo usuário | V1 | M | Schedules | - |
 | Importar tabelas de preços (ex.: SINAPI) | V2 | M | | Direitos/atualização |
 | Verificação de inconsistências (geometria, documentação incompleta) | V1 | M | Regras próprias | - |
 
@@ -137,7 +155,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | Backup opcional em nuvem | V2 | M | Backend | Custo |
 | macOS | V2 | M | | Testes, notarização |
 | App mobile/tablet de levantamento | Futuro | A | Formato de arquivo | |
-| IA (comandos, análise), BYOK opcional | Futuro | A | Camada de comandos | Custo |
+| IA com normas (ver Normas) e IA de comandos/análise, BYOK opcional | V2 (normas) / Futuro (demais) | A | Camada de comandos | Custo |
 | Zoneamento municipal estruturado | Futuro | A | Dados | 5.570 municípios |
 | Colaboração em tempo real | Futuro | A | Modelo | |
 | Orçamento com bases de preço | V2 | M | | |

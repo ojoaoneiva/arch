@@ -25,14 +25,35 @@ Biblioteca JS de DXF: avaliar 2 ou 3 candidatas (leitura e escrita) no spike S4 
 
 Formato fechado. Leitura exige ODA (licença comercial paga) ou LibreDWG (GPL, não usar integrado). Caminho do usuário: "Salvar como DXF" no AutoCAD (gratuito e confiável). Reavaliar se muitos usuários pedirem; opções: licença ODA ou conversor externo, após ler os termos de redistribuição. [VERIFICAR]
 
-## SketchUp (V1) [PROPOSTO]
+## Menus únicos de Importar e Exportar [DECIDIDO, ADR-036]
 
-- **SDK oficial da Trimble**: biblioteca nativa em C, gratuita, Windows e macOS. Termos de uso e redistribuição a verificar antes de começar. [VERIFICAR]
-- Rodará em um **processo auxiliar** (executável pequeno) chamado pelo app: isola falhas e licença.
+- Um botão **Importar** e um **Exportar**, cada um com a lista de formatos e, abaixo, as opções do formato escolhido.
+- A lista mostra **só os formatos que funcionam** na versão instalada; nada de "em breve".
+- Cada formato é um importador/exportador **registrado** (como ferramentas e elementos), sem `switch` central.
+- Arrastar um arquivo para a janela abre a importação do formato dele.
+- MVP:
+  - **Exportar:** PDF, DXF, PNG, JPEG, glTF/OBJ, SKP.
+  - **Importar:** DXF, imagem (PNG, JPEG), glTF/OBJ, SKP.
+- DWG e IFC não aparecem até existirem.
+
+## SketchUp: importação e exportação no MVP pelo OpenSKP [DECIDIDO, ADR-037 e ADR-040]
+
+O formato .skp é fechado e não documentado. Há duas formas de ler e gravar: o SDK oficial da Trimble ou uma biblioteca aberta feita por engenharia reversa.
+
+- **Caminho principal: OpenSKP** (MIT, TypeScript, sem SDK; npm `openskp`).
+  - Lê SketchUp 3 até 2020 (formato clássico) e 2021+ (formato novo). Confirmado com arquivos reais até o 2025; 2026 só com arquivos sintéticos. [VERIFICAR com arquivo real]
+  - Grava no formato 2017 (abre em qualquer SketchUp 2017+) e no formato 2021+.
+  - Lê geometria, componentes, grupos, camadas, materiais, texturas, textos, cotas, arcos e cenas; converte para glTF/OBJ.
+  - Roda num **worker isolado** (SEC-21), com limite de tamanho, progresso e cancelamento. Referência de desempenho publicada: 18 MB em cerca de 4 s; 113 MB em cerca de 34 s com 8 a 16 GB de memória; 294 MB falha. O limite padrão fica bem abaixo disso. [VERIFICAR no M0-A4]
+  - Fica atrás de um adaptador (`SkpReader`/`SkpWriter`), com **versão fixada**; trocar a biblioteca mexe só no adaptador.
+  - Testada a cada atualização com um corpus de arquivos .skp reais (fora do git).
+  - Exige Node >= 22.12: confirmar com a versão do Electron. [VERIFICAR]
+- **Rota de segurança: glTF/OBJ**, sempre disponível para importar e exportar. Confirmar quais formatos cada versão do SketchUp lê/escreve. [VERIFICAR]
+- **Plano B: SDK oficial da Trimble.** Não está disponível para download público; o acesso depende de pedido em https://developer.trimble.com/docs/sketchup/tools/sdk, sem prazo, e pode ser revogado. O autor pede acesso; nada espera por ele. Se usado, roda num processo auxiliar nativo (SEC-26).
+- **Teste M0-A4 (até 2 horas):** abrir cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande) e gravar um .skp que abra no SketchUp.
 - **Importar SKP -> componente**: grupos/componentes, malhas, materiais e texturas, unidade de origem. Vira `ComponentInstance` ou `GenericSolid`, **não** vira paredes inteligentes. Aproveitável como mobília e objetos.
-- **Exportar para SKP**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável.
-- Compatibilidade de versões do SKP: o SDK lê formatos recentes e permite escolher a versão de saída. [VERIFICAR]
-- Rota alternativa no MVP: importar glTF/OBJ e exportar glTF/OBJ para uso no SketchUp. Confirmar quais formatos cada versão do SketchUp lê/escreve. [VERIFICAR]
+- **Exportar para SKP**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável. Grupos viram componentes e algumas texturas especiais são aproximadas.
+- **Jurídico:** engenharia reversa para interoperabilidade deve ser confirmada com advogado antes de vender (M6); marca SketchUp só de forma descritiva (R15). [VERIFICAR]
 - Aviso de conteúdo: modelos do 3D Warehouse têm termos próprios; não distribuímos nem incluímos esse conteúdo na biblioteca.
 
 ## PDF e imagens
@@ -44,6 +65,20 @@ Formato fechado. Leitura exige ODA (licença comercial paga) ou LibreDWG (GPL, n
 ## glTF / OBJ (MVP)
 
 Importar para a biblioteca de componentes (com escala/unidade e materiais). Exportar a cena 3D.
+
+## Objetos 3D importados em planta, corte e elevação [DECIDIDO, ADR-036]
+
+Vale para SKP, glTF e OBJ.
+- **Na importação:**
+  - limites de tamanho e de número de triângulos;
+  - simplificação automática da malha (decimação) para o 3D ficar leve;
+  - conferência de escala e unidade.
+- **Representação 2D (propriedade "Representação em planta"):**
+  - **Contorno automático (padrão):** silhueta externa da projeção de cima, simplificada. É calculada uma vez num worker e guardada. Corte e elevação usam a projeção naquela direção.
+  - **Retângulo envolvente:** usado automaticamente se o contorno falhar ou o objeto passar do limite.
+  - **Símbolo 2D próprio** (bloco DXF ou desenho livre): V1.
+- **Parâmetros:** o objeto importado é geometria fixa. Edita-se posição, rotação, escala (uniforme ou por eixo), material por grupo e "mostrar em". Parametrização de verdade fica nos elementos nativos (marcenaria, esquadrias).
+
 
 ## IFC [DECIDIDO: não planejado]
 

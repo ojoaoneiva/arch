@@ -71,6 +71,22 @@ Regras:
 - Snapshot só com revisão (nunca aceitar em massa).
 - Teste manual com arquivos reais de usuários antes de cada marco.
 
+### 5.1 Verificação autônoma [DECIDIDO]
+
+Necessária para o [modo acelerado](12-implementation-plan.md#modo-de-execução-acelerada-decidido) (ADR-031): Claude precisa conseguir provar sozinho que a rodada está certa, sem o autor abrir o app.
+
+| Tipo | Como funciona | Onde vale |
+|---|---|---|
+| **Golden files de desenho** | Um modelo fixo gera a lista de primitivas 2D (independente do renderer) e um SVG. O resultado é comparado com a referência aprovada, com tolerância numérica. A referência muda só com aprovação no PR (antes e depois lado a lado) | `views`, `geometry`, plantas, cortes, elevações, marcenaria, pranchas |
+| **E2E com captura de tela** | Playwright abre o Electron, executa o fluxo (ex.: desenhar parede, digitar 3,50, Tab, Enter) e compara a tela com a referência, com tolerância de pixels | Ferramentas, painéis, faixa, vistas |
+| **Corpus de arquivos reais** | Arquivos DXF (e SKP na V1) do autor: abrir, contar entidades, ida e volta, sem erro | `interop` |
+| **Referência visual do design** | O canvas da Fase 4 é a referência de aparência e comportamento; cada subentrega de interface aponta a prancha correspondente | `ui`, `app` |
+
+Regras:
+- **Privacidade do corpus:** arquivos reais de clientes **não entram no repositório**. Ficam numa pasta local fora do git, indicada por variável de ambiente, e só rodam na máquina do autor. O CI usa arquivos sintéticos ou próprios do autor sem dados de cliente ([11](11-security-and-privacy.md)).
+- Referências de captura de tela são geradas numa resolução e tema fixos, para não falhar por diferença de máquina.
+- O autor fornece **exemplos do resultado esperado** (imagem, prancha do canvas, desenho de referência) junto com a definição; o golden file inicial é gerado a partir deles e aprovado no primeiro PR.
+
 ## 6. Portões do CI [PROPOSTO]
 
 Nada entra em `main` sem passar: typecheck, lint (inclui fronteiras e i18n), testes + cobertura, build, auditoria de dependências, verificação de licenças, varredura de segredos, análise estática de segurança, benchmarks (quando houver). Mesmo trabalhando sozinho, usar PR para o CI rodar.
@@ -92,4 +108,4 @@ Uma funcionalidade só está pronta quando:
 4. Segue o checklist de segurança do PR ([11](11-security-and-privacy.md)), principalmente se toca arquivos, IPC ou rede.
 5. Tipos, nomes e API revisados (sem `any`, sem duplicação evidente).
 6. Sem regressão de desempenho nos benchmarks.
-7. Testada manualmente em arquivo real; docs/ADR atualizados se algo estrutural mudou.
+7. Testada manualmente em arquivo real; docs/ADR atualizados se algo estrutural mudou. No modo acelerado (ADR-031), o teste manual acontece na revisão em lote do autor e na rodada de polimento do marco. Na rodada, ele é substituído pela verificação autônoma (seção 5.1).

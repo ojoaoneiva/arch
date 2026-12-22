@@ -34,7 +34,7 @@ Custo e complexidade. **Decisão:** nenhum recurso de IA no escopo. Futuro poss�
 ### ADR-009 - Quantitativos automáticos, preços do usuário (Aceita)
 **Decisão:** o app calcula quantidades e exporta tabelas; preços são inseridos pelo usuário. Bases de preço na V2.
 
-### ADR-010 - Interoperabilidade: DXF e PDF no MVP, SKP na V1, DWG/IFC sob demanda (Aceita)
+### ADR-010 - Interoperabilidade: DXF e PDF no MVP, SKP na V1, DWG/IFC sob demanda (Aceita; alterada pelas ADR-036 e ADR-037: importação e exportação SKP no MVP)
 **Decisão:** AutoCAD apenas 2D via DXF; SketchUp apenas 3D via SDK (importar como componentes, exportar como malhas). Revit/Archicad fora. Ver [06](06-integrations.md).
 
 ### ADR-011 - i18n completa desde o início; pt-BR primeiro (Aceita)
@@ -48,7 +48,7 @@ Custo e complexidade. **Decisão:** nenhum recurso de IA no escopo. Futuro poss�
 
 ### ADR-014 - Formato de arquivo: um único arquivo SQLite (Aceita)
 Substitui a proposta anterior (ZIP + JSON). Revit e Archicad usam um único arquivo de projeto com cópia de trabalho, backups e recuperação; SQLite entrega isso com gravação incremental e atômica, abertura rápida de projetos grandes e tecnologia aberta.
-**Decisão:** `.arch` = banco SQLite com `schemaVersion`, migrações testadas, cópia de trabalho + salvar atômico + backups rotativos, versões nomeadas dentro do arquivo. Ver [04](04-bim-data-model.md).
+**Decisão:** `.grafita` = banco SQLite com `schemaVersion`, migrações testadas, cópia de trabalho + salvar atômico + backups rotativos, versões nomeadas dentro do arquivo. Ver [04](04-bim-data-model.md).
 **Consequência:** módulo SQLite nativo no Electron e SQLite WASM no navegador; criptografia por senha só na V2.
 
 ### ADR-015 - Licenciamento com ativação online e tolerância offline (Proposta; adiada para o M6)
@@ -57,7 +57,7 @@ Substitui a proposta anterior (ZIP + JSON). Revit e Archicad usam um único arqu
 ### ADR-016 - Lançar MVP e V1 juntos (Aceita, com risco registrado)
 **Decisão do autor:** lançar o MVP completo e a V1 para começar a divulgar e validar. **Mitigação proposta:** marcos M0-M5 e beta fechado em M4. Ver [02](02-features-roadmap.md), [10](10-risks-and-spikes.md).
 
-### ADR-017 - Tecnologia de render 2D (Aberta)
+### ADR-017 - Tecnologia de render 2D (Substituída pela ADR-039)
 Konva, Three.js ortográfico ou PixiJS. **Decisão após spike S1.** A lista de primitivas 2D independente do renderer protege contra a escolha errada.
 
 ### ADR-018 - Stack do backend e hospedagem (Aberta, adiada para o M6)
@@ -84,8 +84,137 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 ### ADR-025 - Spikes antes da Fase 5 (Aceita)
 **Decisão:** só dois spikes antes do produto: núcleo geométrico (S2) e render 2D (S1). Código descartável fica em `spikes/`, só com autorização do autor, após a Fase 3. Push/pull (S3) e DXF (S4) viram mini-spikes no início de `M2.8` e `M1.6`. Código de produto só após a Fase 4. Ver [12](12-implementation-plan.md).
 
-### ADR-027 - Estimativa de prazo por medição de velocidade (Aceita)
-**Decisão:** a estimativa inicial (9 a 17 meses em tempo integral, palpite) é revista com dados reais ao fim da primeira semana de implementação e do M0. Ver [12](12-implementation-plan.md).
+### ADR-027 - Estimativa de prazo por medição de velocidade (Aceita; substituída em parte pela ADR-031)
+**Decisão:** a estimativa inicial (9 a 17 meses em tempo integral, palpite) é revista com dados reais ao fim da primeira semana de implementação e do M0. Ver [12](12-implementation-plan.md). Os pontos de revisão passam a ser os da ADR-031.
 
-### ADR-026 - Estrutura de UX para a Fase 4 (Proposta)
-**Decisão:** barra superior com abas (Arquitetura, Desenho 2D, Modelagem 3D, Anotar, Vistas, Pranchas, Análise; Marcenaria na V1), coluna Modificar, painel direito (Propriedades, Projeto, Biblioteca, Normas), abas de vistas com alternador 2D/3D/dividido. Inventário de botões em [08](08-ux-ui.md); será refinado no protótipo.
+### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita; prazo da V1 e SKP substituídos pela ADR-037)
+**Contexto:** o autor quer entregar o mais rápido possível, com Claude fazendo a maior parte da implementação e o autor definindo tudo antes e revisando depois.
+**Decisão do autor:**
+- Prazo-alvo: MVP em 2026-12-31 e V1 em 2027-01-08.
+- Rodadas contínuas, dia e noite, uma subentrega por rodada, cada uma numa branch própria com PR. Frentes paralelas em worktrees quando as dependências permitem. Claude não faz merge.
+- Revisão em lote pelo autor de manhã, com uma lista única de problemas.
+- Verificação autônoma obrigatória: golden files, E2E com captura de tela e corpus de arquivos reais (fora do git).
+- Primeiro funcionar, depois refinar, com uma rodada de polimento por marco.
+- Pontos em aberto não param a rodada: seguir o PROPOSTO ou a opção reversível e registrar no PR. A frente só para em decisões difíceis de reverter (formato do arquivo, segurança, licença, dados saindo da máquina).
+- SKP e DWG completo saem do caminho crítico.
+
+**Consequências:**
+- O "seguir em ordem, uma subentrega por vez" vira "seguir dependências, com frentes paralelas".
+- Pontos de controle em 2026-12-24 e 2026-12-28 aplicam a ordem de corte em vez de baixar a qualidade.
+- Qualidade de `core`, geometria, formato de arquivo e segurança não muda.
+- Beta externo e comercialização (M6) ficam fora do prazo-alvo [PROPOSTO].
+- Ver [12](12-implementation-plan.md) (modo de execução acelerada) e [09](09-quality-and-standards.md) seção 5.1.
+
+### ADR-032 - Definições de interação para o MVP (Aceita)
+**Contexto:** fechamento das definições em 2026-12-17, antes do início da implementação.
+**Decisão do autor:**
+- **Esc** termina sequências (parede, cota em cadeia, polilinha) e mantém o que foi criado; Enter confirma o valor digitado.
+- **Atalhos** no padrão do Revit e do AutoCAD, personalizáveis.
+- **Cotas** com modos em cadeia e automática, identificação automática de extremos, linhas de referência e propriedades de traço, terminações e texto. A cota de nível tem os parâmetros usuais.
+- **Carimbo padrão** baseado na prancha de referência do design, com logo PNG/JPEG no MVP. O desenho de divisões fica para a V1.
+- **Estudo solar no MVP:** o usuário só define o norte; a latitude vem da cidade do projeto.
+- **Extensão do arquivo:** `.grafita`.
+
+**Consequências:** detalhes em [08](08-ux-ui.md) seção 2.2; [02](02-features-roadmap.md) e [12](12-implementation-plan.md) (M1.2, M1.5, M2.7, M3.5) atualizados; a ADR-014 passa a citar `.grafita`.
+
+### ADR-033 - Escopo de corte, revisões, barra de título e comercialização (Aceita)
+**Decisão do autor (2026-12-17):**
+- **Nunca saem do MVP:** desenho, BIM básico, 3D, marcenaria e pranchas.
+- **Escadas e cobertura** vão para a V1; **push/pull básico** sai do MVP se não der tempo. O autor ainda vai detalhar MVP e V1.
+- **Revisões:** no MVP só versões nomeadas; revisões formais na V1.
+- **Barra de título própria**, com os botões de janela nativos.
+- **Booleanas** só em áreas 2D no MVP.
+- **Comercialização (M6)** desacoplada do prazo da V1.
+
+**Consequências:** [08](08-ux-ui.md) seção 2.2 e [12](12-implementation-plan.md) atualizados; substitui a ordem de corte proposta na ADR-031.
+
+### ADR-034 - Comentários, desenho livre, tipo de planta e estrutura (Aceita)
+**Decisão do autor (2026-12-17):** comentários no projeto na V1 (marcador na vista, lista, ocultar; locais, sem rede); desenho livre no botão Linha; "Planta de forro" sai de Nova vista e o tipo de planta vai para as propriedades da vista; Estrutura ganha fundação e coluna (V1), treliça e contraventamento (V2). **Pendente:** símbolos de instalações (elétrica, hidráulica). Ver [08](08-ux-ui.md) seção 2.2 e [12](12-implementation-plan.md) M5.10 e M5.11.
+
+### ADR-036 - Importar e exportar por menu único; SKP no MVP condicionado a teste (Aceita; parte SKP substituída pela ADR-037)
+**Decisão do autor (2026-12-17):**
+- Importar e Exportar são menus únicos com lista de formatos, mostrando só os que funcionam.
+- A importação SKP entra no MVP se um teste curto do SDK oficial passar: leitura técnica e termos de redistribuição. O teste tem prioridade baixa e não pode atrasar o caminho crítico. A exportação SKP fica na V1.
+- Objetos 3D importados aparecem em planta, corte e elevação por contorno automático, com retângulo envolvente como fallback. O símbolo 2D próprio vai para a V1. O objeto é geometria fixa, com escala e materiais editáveis.
+
+**Consequências:**
+- Altera a ADR-010 na parte "SKP na V1".
+- Atualiza [06](06-integrations.md), [08](08-ux-ui.md), [10](10-risks-and-spikes.md) S6 e [12](12-implementation-plan.md).
+
+### ADR-037 - V1 em 2027-01-06, SketchUp no MVP e cronograma diário (Aceita; forma de ler/gravar SKP substituída pela ADR-040)
+**Decisão do autor (2026-12-21):**
+- Início da implementação em 2026-12-22, MVP em 2026-12-31 e **V1 em 2027-01-06** (antes 2027-01-08).
+- **Importar e exportar SKP entram no MVP**, sem condição (nova subentrega M4.11). O teste M0-A4 continua, mas só para descobrir como fazer, não para decidir se entra.
+- Cronograma por dia com data prevista e real em [13](13-schedule.md), com registro diário de ritmo.
+
+**Consequências:**
+- Substitui na ADR-031 a data da V1 e o item "SKP sai do caminho crítico"; substitui na ADR-036 a parte "importação SKP condicionada a teste, exportação na V1".
+- Se os termos do SDK proibirem embutir a DLL no instalador, a decisão volta ao autor (licença). [VERIFICAR]
+- Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md) e [12](12-implementation-plan.md).
+
+### ADR-038 - Spikes reduzidos a um dia e tabelas na V1 (Aceita; item M0-A2 substituído pela ADR-039)
+**Decisão do autor (2026-12-21):**
+- Os spikes cabem no primeiro dia, em paralelo: M0-A1 (geometria) até meio dia, só com junções L e T, uma porta, planta e um corte; M0-A2 (render 2D) até 2 horas, só Konva vs Three ortográfico; M0-A4 (SKP) até 2 horas, só leitura. O M0-A3 (fechamento) é eliminado: cada spike escreve a própria ADR curta.
+- O que saiu dos spikes (junção X, elevação, linhas ocultas, hachura, seleção, PixiJS, exportação SKP) é testado dentro do produto, na subentrega que o usa.
+- **Tabelas e quantitativos** ficam só na V1 (M5.3); o M3.7 sai do MVP.
+
+**Consequências:**
+- Risco: um problema de geometria pode aparecer no M2.2 ou no M3.1 em vez do M0. Se aparecer, a frente para e o plano é revisto no ponto de controle.
+- Atualiza [02](02-features-roadmap.md), [10](10-risks-and-spikes.md) S1/S2, [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-039 - Render 2D com Three.js, sem spike (Aceita)
+**Decisão do autor (2026-12-21):** o render 2D usa **Three.js com câmera ortográfica**, o mesmo motor da vista 3D. O spike S1 (M0-A2) é eliminado; Konva e PixiJS ficam descartados.
+**Motivos:** uma dependência só para 2D e 3D; GPU aguenta desenhos densos; espessura constante de linha e texto têm solução conhecida (linhas largas do próprio Three; troika-three-text, licença a checar); seleção e snaps são calculados no `core`, não no renderer.
+**Consequências:**
+- Substitui a ADR-017 e, na ADR-038, o item do M0-A2.
+- A lista de primitivas 2D continua independente do renderer (regra 3): se o Three falhar, troca-se só o adaptador.
+- O desempenho é verificado pelos benchmarks do M0-B10 (50 mil segmentos com texto, pan/zoom fluido), como teste normal, não como spike.
+- Atualiza [03](03-architecture.md), [05](05-geometry-and-rendering.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-040 - SketchUp pelo OpenSKP; glTF/OBJ de segurança; SDK como plano B (Aceita)
+**Contexto (2026-12-21):** o SDK oficial da Trimble não está disponível para download público; o acesso depende de pedido e aprovação sem prazo, e pode ser revogado. O OpenSKP (MIT, TypeScript, sem SDK, feito por engenharia reversa) lê arquivos do SketchUp 3 ao 2021+ e grava nos formatos 2017 e 2021+.
+**Decisão do autor:**
+- **OpenSKP é o caminho principal** de importar e exportar SKP no MVP (M4.11), num worker isolado (SEC-21), atrás de um adaptador (porta `SkpReader`/`SkpWriter`), com versão fixada.
+- **glTF/OBJ** sempre disponíveis como rota de segurança.
+- **SDK oficial como plano B:** o autor pede acesso, mas nada espera por ele.
+- O teste M0-A4 passa a ser com o OpenSKP: até 2 horas, cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande), e um .skp gravado que abra no SketchUp.
+
+**Riscos e mitigação:**
+- Biblioteca nova (primeira versão em 2026-06, versão 1.11.0 em 2026-12-16), com um mantenedor principal: versão fixada, corpus de arquivos reais testado a cada atualização, cópia própria (fork) se for abandonada.
+- Versão nova do SketchUp pode mudar o formato: o app continua funcionando com os formatos conhecidos; saídas são o fork, glTF/OBJ ou o SDK.
+- SketchUp 2026 só testado com arquivos sintéticos pelo autor da biblioteca. [VERIFICAR com arquivo real]
+- Memória em arquivos grandes (113 MB pede de 8 a 16 GB; 294 MB falha): limite de tamanho com aviso claro, progresso e cancelamento.
+- Exportação: grupos viram componentes e algumas texturas especiais são aproximadas; aceito para o MVP.
+- Engenharia reversa para interoperabilidade: confirmar com advogado antes de vender (M6). [VERIFICAR]
+- Exige Node >= 22.12: confirmar que a versão do Electron atende. [VERIFICAR]
+- Licenças das dependências (earcut, fflate, flatbuffers) checadas ao adicionar (regra 5). [VERIFICAR]
+
+**Consequências:**
+- Substitui na ADR-037 a forma de ler/gravar SKP (SDK em processo auxiliar); o SKP continua no MVP.
+- SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
+- Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-035 - Composição própria na instância: camadas de parede e configurador de esquadrias (Proposta)
+**Contexto:** referência enviada pelo autor em 2026-12-17; evitar a criação de muitas famílias e tipos específicos. **Proposta:**
+- A parede selecionada (uma ou várias) edita suas camadas (material, preenchimento em corte, espessura) e passa a ter uma composição própria copiada do tipo, com "Salvar como tipo" e "Voltar ao tipo".
+- Portas e janelas ganham um configurador em diálogo: folhas, bandeira e abertura por folha, com elevação, corte e planta ao vivo.
+- No MVP o configurador faz uma linha de folhas mais a bandeira; grades livres na V1.
+
+**Consequências:**
+- O modelo guarda a composição efetiva por instância, com referência ao tipo de origem ([04](04-bim-data-model.md) princípio 1).
+- Afeta as subentregas de parede, porta e janela no [12](12-implementation-plan.md).
+- Detalhes em [08](08-ux-ui.md) seção 2.2.
+
+### ADR-029 - Reescopo: MVP centrado em desenho, marcenaria paramétrica e templates (Aceita)
+**Contexto:** foco em entregar software funcionando. **Decisão do autor:** o MVP é **desenho 2D e 3D paramétrico + marcenaria paramétrica e modular (valores do usuário geram detalhamento e 3D) + templates de vista e prancha**. Ferramentas essenciais por aba listadas em [02](02-features-roadmap.md). A **V1** completa os ícones que faltam e traz **comercialização** (pagamento, M6). A **V2** traz a **IA com normas**.
+**Consequências:** marcenaria paramétrica sobe de V1 para MVP (sai da lista de cortes); fichas de normas, "o que pesquisar" e ficha do terreno saem do MVP; terreno topográfico (ADR-028), tabelas/quantitativos e escadas L/U/rampas vão para a V1 (**PROPOSTO, o autor confirma**). Substitui parcialmente ADR-006 (IA passa de "sem IA até a V2" para "IA com normas na V2", que exige ADR de privacidade) e ADR-008 (a base curada de normas passa para a V2). ADR-016 permanece, mas o lançamento comercial é a V1 com pagamento. Plano em [12](12-implementation-plan.md): M4 reescrito, M5 vira "completar ícones", novo bloco V2.
+
+### ADR-026 - Estrutura de UX para a Fase 4 (Aceita, direção A no gate G1)
+**Decisão:** barra superior com abas de ribbon (Arquitetura, Desenho 2D, Modelagem 3D, Anotar, Vistas, Pranchas, Análise; Marcenaria na V1) com grupo **Modificar** sempre visível, **barra lateral única à esquerda** (Propriedades em cima, Navegador embaixo), abas de vistas com alternador 2D/3D/dividido, botão Vista 3D, ViewCube e barra de navegação. Estilo padrão de planta "Executivo cobre". Detalhes em [08](08-ux-ui.md) seção 2.1.
+
+### ADR-030 - Edição por propriedades e faixa enxuta (Aceita)
+**Contexto:** revisão do design em 2026-12-16. **Decisão do autor:** a faixa guarda ações; ajustes de vista, prancha e carimbo são feitos nas propriedades, ao clicar no objeto. Estilo, visibilidade, fase e modelo de vista vão para as propriedades da vista. Ferramentas da mesma família viram um botão (Linha, Formas, Hachura, Cota com cota de nível, Chamada). As abas Desenho e Vistas viram uma só, "Vistas" (ícones de desenho, depois de vista, depois de modificar). Camadas viram aba do Navegador. Revisões vão ao lado de Salvar, para o projeto todo. Grade de prancha removida. Ficha do terreno dentro de Tabelas. Vista 3D com sol editável e foto que duplica a vista. Vistas em abas, com tela dividida de divisórias arrastáveis e uma janela solta que pode ser expandida. Ferramentas com mensagem de ajuda, campos numéricos junto ao cursor, guias em vermelho escuro, 1º clique fixa e 2º define a direção (esquadrias, mobiliário) e paredes encadeadas com junção automática.
+**Consequências:** complementa a ADR-026 e prevalece sobre o inventário das seções 4 e 4.1 do [08](08-ux-ui.md); detalhes, itens propostos e pontos abertos na seção 2.2. O modelo passa a guardar os dados de vista descritos no [04](04-bim-data-model.md).
+
+### ADR-028 - Terreno com curvas de nível no MVP (Aceita)
+**Decisão:** o MVP inclui terreno: limite do lote com recuos (ligado à ficha do terreno) **e** superfície topográfica gerada a partir de curvas de nível (linhas com cota) e pontos cotados, por triangulação. Corte/aterro e paisagismo ficam fora (V2+). Terreno é elemento do modelo BIM (`core`), não geometria de vista. **Pendências:** escolher e checar a licença da biblioteca de triangulação (ex.: Delaunay) e do import de curvas (DXF); estimar o impacto no prazo do MVP (ADR-027); adicionar subentrega ao doc 12.

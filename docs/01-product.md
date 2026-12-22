@@ -29,8 +29,8 @@ Evolução: edificações, comerciais e tipologias mais complexas depois (V2 em 
 3. **Plantas inteligentes**: a mesma planta em estilos técnico, humanizado, conceitual ou de apresentação.
 4. Pranchas automatizadas a partir do modelo e de templates.
 5. Biblioteca brasileira (blocos, mobiliário, materiais).
-6. Fichas contextuais de normas (referências, não consultoria).
-7. Marcenaria paramétrica (V1, versão simples).
+6. Fichas contextuais de normas (referências, não consultoria): **V2, junto da IA com normas** (ADR-029). O MVP foca em desenho 2D/3D paramétrico, marcenaria paramétrica modular e templates de vista/prancha.
+7. Marcenaria paramétrica e modular (**núcleo do MVP**, ADR-029): o usuário define valores e o app gera detalhamento e 3D.
 8. Funciona offline, preço acessível.
 
 ## Concorrência [VERIFICAR preços e recursos atuais antes de usar em material público]

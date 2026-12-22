@@ -51,7 +51,7 @@ Normativo: as regras abaixo (**SEC-xx**) são **obrigatórias** e fazem parte da
 | SEC-23 | Validar estruturas importadas com schema antes de entrarem no modelo; valores numéricos (NaN, Infinity, coordenadas absurdas) rejeitados ou normalizados. |
 | SEC-24 | O **arquivo de projeto** também é entrada não confiável (pode vir de terceiros): validado com schema ao abrir, sem executar nada embutido, tamanho de blobs limitado. |
 | SEC-25 | **Pacotes de conteúdo** (biblioteca, regras de normas) são **dados**, nunca código; têm **manifesto assinado** e hash verificado antes do uso; licença de cada ativo registrada. |
-| SEC-26 | Processos auxiliares nativos (SDK do SketchUp) rodam com **privilégios mínimos**, sem rede, comunicando só por canal definido. |
+| SEC-26 | Processos auxiliares nativos (SDK do SketchUp, se o plano B da ADR-040 for usado) rodam com **privilégios mínimos**, sem rede, comunicando só por canal definido. |
 
 ## D. Cadeia de suprimentos e desenvolvimento
 

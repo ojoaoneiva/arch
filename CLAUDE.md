@@ -4,7 +4,15 @@ Software CAD/BIM para arquitetura (nome provisório: Arch). Desktop (Electron, W
 
 ## Fase atual
 
-Documentação aprovada (Fases 2 e 3 concluídas). **Próxima: Fase 4 (design).** Nome do produto ainda em definição (marca/INPI/domínio). **Não implementar código, instalar dependências ou criar `apps/`/`packages/` até o usuário aprovar a documentação e o design.** Exceção: spikes descartáveis em `spikes/`, só com autorização explícita, após a Fase 3. Fase 4 (design) usa Claude Design. Fase 5 segue [docs/12-implementation-plan.md](docs/12-implementation-plan.md) **em ordem**, uma subentrega por vez (M0-A1, M0-B1...), marcando o que concluiu.
+Documentação aprovada (Fases 2 e 3 concluídas). **Fase 4 (design) concluída em 2026-12-21**: tela base A6 · opção F2 e sistema de design na prancha "Fundação do design v1.0" do canvas de design. **Próxima: Fase 5 (implementação), a partir de 2026-12-22.** Nome do produto ainda em definição (marca/INPI/domínio). **Não implementar código, instalar dependências ou criar `apps/`/`packages/` até o usuário aprovar a documentação e o design.** Exceção: spikes descartáveis em `spikes/`, só com autorização explícita, após a Fase 3. Fase 4 (design) usa Claude Design. Fase 5 segue [docs/12-implementation-plan.md](docs/12-implementation-plan.md) no **modo de execução acelerada** (ADR-031). Funciona assim:
+- uma subentrega por rodada, numa branch própria com PR e CI verde;
+- frentes paralelas quando as dependências permitem;
+- verificação autônoma pelos testes;
+- pontos em aberto reversíveis registrados no PR, sem parar;
+- nunca fazer merge;
+- marcar o que concluiu.
+
+Prazo-alvo: MVP em 2026-12-31, V1 em 2027-01-06 (ADR-037). Cronograma e ritmo: [docs/13-schedule.md](docs/13-schedule.md); ao concluir uma subentrega, preencher a data real lá.
 
 ## Onde está cada coisa
 
@@ -25,6 +33,7 @@ Documentação aprovada (Fases 2 e 3 concluídas). **Próxima: Fase 4 (design).*
 | Riscos e spikes | docs/10-risks-and-spikes.md |
 | **Segurança e privacidade (SEC-xx)** | docs/11-security-and-privacy.md |
 | Plano de implementação M0 a M6 | docs/12-implementation-plan.md |
+| Cronograma por dia (previsto x real) | docs/13-schedule.md |
 
 Status usados nos docs: DECIDIDO, PROPOSTO, HIPÓTESE, ABERTO, VERIFICAR. Não tratar PROPOSTO/ABERTO como decidido.
 
@@ -45,7 +54,7 @@ Status usados nos docs: DECIDIDO, PROPOSTO, HIPÓTESE, ABERTO, VERIFICAR. Não t
 
 - **Dados do usuário nunca saem da máquina** sem consentimento explícito e ADR. Sem telemetria, analytics, CDN ou SDK que envie dados. Logs e erros com redação; nunca conteúdo de projeto nem caminhos absolutos.
 - Electron: `contextIsolation`, `sandbox`, sem `nodeIntegration`, CSP estrita, IPC mínimo com validação Zod de todo payload, navegação/janelas/permissões negadas, Fuses.
-- **Todo arquivo externo (DXF, SKP, glTF, PDF, o próprio `.arch`) é entrada hostil**: worker/processo isolado, limites, schema, sem rede.
+- **Todo arquivo externo (DXF, SKP, glTF, PDF, o próprio `.grafita`) é entrada hostil**: worker/processo isolado, limites, schema, sem rede.
 - Nada de `eval`, `new Function`, `dangerouslyDisableSandbox` ou HTML não sanitizado. Sem segredos no repositório.
 - Antes de qualquer mudança que toque arquivo, IPC, rede ou conteúdo externo: aplicar o checklist de PR da seção H do doc 11.
 

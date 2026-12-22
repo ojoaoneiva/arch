@@ -22,7 +22,7 @@ packages/
   core/        Modelo BIM, comandos, histórico, serialização, migrações. TypeScript puro.
   geometry/    Operações geométricas (2D/3D) sobre bibliotecas. Funções puras, roda em worker.
   views/       Gera desenhos 2D (planta, corte, elevação) a partir do modelo -> lista de primitivas de desenho
-  render2d/    Desenha primitivas 2D na tela (tecnologia a decidir: spike S1)
+  render2d/    Desenha primitivas 2D na tela (Three.js ortográfico, ADR-039)
   render3d/    Three.js: cena, câmeras, seleção
   interop/     DXF, PDF, glTF/OBJ, (SKP via processo auxiliar)
   rules/       Pacotes de regras/normas e motor de fichas contextuais
