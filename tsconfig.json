@@ -8,6 +8,7 @@
     "packages/*/src/**/*.tsx",
     "packages/ui/.storybook/**/*.ts",
     "vitest.config.ts",
+    "vitest.bench.config.ts",
     "tooling/**/*.ts"
   ],
   "exclude": ["**/node_modules", "tooling/fixtures"]

@@ -3,6 +3,7 @@ import type { LinePrimitive } from "@grafita/views";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DRAWING_THEME, toLineBuffers } from "./buffers/line-buffers.ts";
+import { chooseOrigin, REBASE_DISTANCE_MM } from "./buffers/origin.ts";
 import {
   panBy,
   resize,
@@ -77,5 +78,16 @@ describe("line buffers", () => {
     expect(rgb(0)).toEqual(hex(DEFAULT_DRAWING_THEME.line));
     expect(rgb(1)).toEqual(hex(DEFAULT_DRAWING_THEME.selected));
     expect(rgb(2)).toEqual(hex(DEFAULT_DRAWING_THEME.preview));
+  });
+});
+
+describe("buffer origin", () => {
+  it("keeps the origin while panning nearby and rebases when far", () => {
+    const first = chooseOrigin(undefined, vec2(1234.6, -10.2));
+    expect(first).toEqual(vec2(1235, -10));
+    expect(chooseOrigin(first, vec2(5000, 7000))).toBe(first);
+    expect(chooseOrigin(first, vec2(REBASE_DISTANCE_MM * 2, 0))).toEqual(
+      vec2(REBASE_DISTANCE_MM * 2, 0),
+    );
   });
 });

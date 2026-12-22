@@ -1,4 +1,5 @@
 /** Public API of @grafita/render2d: draws 2D primitives on screen with Three.js (ADR-039). */
 export * from "./viewport/viewport.ts";
 export * from "./buffers/line-buffers.ts";
+export * from "./buffers/origin.ts";
 export * from "./webgl/renderer.ts";

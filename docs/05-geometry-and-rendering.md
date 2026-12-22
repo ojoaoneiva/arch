@@ -83,3 +83,22 @@ Critérios dos benchmarks do M0-B10 (antes, do spike): 50 mil segmentos com zoom
 - Metas iniciais: projeto residencial médio (ordem de 10 mil elementos) abre em poucos segundos e responde a edições em menos de 100 ms, na máquina de referência.
 - Táticas: workers para geometria, recomputo incremental, instanciamento (`InstancedMesh`) para componentes repetidos, BVH para seleção, nível de detalhe para componentes SKP pesados, malhas de preview durante arrasto.
 - Orçamentos de desempenho viram testes automáticos (ver [09](09-quality-and-standards.md)).
+
+### Orçamentos medidos no M0-B10 [DECIDIDO, 2026-12-22]
+
+`pnpm bench` roda sozinho (`tooling/benchmarks`), no CI e no `pnpm verify`. Mediana de 5 execuções no notebook de desenvolvimento, que varia de 4 a 5 vezes entre rodadas (estado de energia); o orçamento é uma rede contra regressão (cerca de 3 vezes o pior valor; no CI, mais 3 vezes).
+
+| Medida | Melhor | Pior | Orçamento |
+|---|---|---|---|
+| Reconstruir buffers de 50 mil segmentos (só após edição; pan e zoom só movem a câmera) | 20 ms | 25 ms | 60 ms |
+| Derivar a planta de 50 mil elementos | 13 ms | 51 ms | 150 ms |
+| Selecionar sob o cursor entre 50 mil segmentos | 9 ms | 17 ms | 50 ms |
+| Adicionar 50 mil elementos em lote (importar, colar) | 0,4 s | 2,1 s | 6 s |
+| Editar + desfazer num modelo de 10 mil elementos | 4 ms | 215 ms | 250 ms |
+| Salvar projeto de 10 mil elementos | 0,2 s | 2,5 s | 6 s |
+| Abrir e carregar projeto de 10 mil elementos | 0,1 s | 0,8 s | 4 s |
+
+Regras que saíram das medições:
+- **Operações em massa usam comandos em lote** (`addElements`, `removeElements`): o modelo é imutável e cada comando de um elemento copia o mapa de elementos; 50 mil comandos numa transação ficam quadráticos (minutos). Se o M1.6 (DXF) precisar de mais, avaliar mapa persistente (ADR).
+- Vértices na GPU são relativos a uma **origem estável** (rebaseada só a mais de 1 km do centro), para manter precisão em float32 sem refazer buffers a cada pan.
+- O teste de 60 fps com GPU real (50 mil segmentos, zoom/pan) entra no E2E do esqueleto andante (M0-B8 parte B).

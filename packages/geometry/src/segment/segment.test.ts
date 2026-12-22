@@ -1,7 +1,7 @@
 import { length2, sub2, vec2 } from "@grafita/core";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { closestPointOnSegment, distanceToSegment } from "./segment.ts";
+import { closestPointOnSegment, distanceToSegment, segmentDistance } from "./segment.ts";
 
 const point = fc.record({
   x: fc.double({ min: -1e6, max: 1e6, noNaN: true }),
@@ -20,6 +20,7 @@ describe("segment", () => {
 
   it("treats a degenerate segment as a point", () => {
     expect(distanceToSegment(vec2(3, 4), vec2(0, 0), vec2(0, 0))).toBe(5);
+    expect(segmentDistance(vec2(3, 4), vec2(0, 0), vec2(0, 0))).toBe(5);
   });
 
   it("is never farther than either end point (property)", async () => {
@@ -29,6 +30,7 @@ describe("segment", () => {
         const slack = 1e-6 * (1 + length2(sub2(p, a)) + length2(sub2(p, b)));
         expect(d).toBeLessThanOrEqual(length2(sub2(p, a)) + slack);
         expect(d).toBeLessThanOrEqual(length2(sub2(p, b)) + slack);
+        expect(Math.abs(segmentDistance(p, a, b) - d)).toBeLessThanOrEqual(slack);
       }),
       { numRuns: 500 },
     );

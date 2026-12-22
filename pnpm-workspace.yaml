@@ -1,3 +1,5 @@
 packages:
   - "packages/*"
   - "apps/*"
+  # Not shipped: performance budgets (M0-B10), kept out of the root so the license gate stays fast.
+  - "tooling/benchmarks"
