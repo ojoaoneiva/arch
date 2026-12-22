@@ -6,6 +6,7 @@ import { app, ipcMain, protocol, session, type BrowserWindow } from "electron";
 import { installCrashHandlers } from "./diagnostics/crash-handlers.ts";
 import { writeErrorReport } from "./diagnostics/error-report.ts";
 import { fileSink } from "./diagnostics/file-sink.ts";
+import { diagnosticsRoutes } from "./ipc/diagnostics-routes.ts";
 import { projectRoutes } from "./ipc/project-routes.ts";
 import { registerHandlers } from "./ipc/register-handlers.ts";
 import { electronDialogs } from "./project/electron-dialogs.ts";
@@ -57,7 +58,7 @@ const start = (): void => {
     workDir,
     electronDialogs(() => windowRef.current),
   );
-  registerHandlers(ipcMain, projectRoutes(service), {
+  registerHandlers(ipcMain, [...projectRoutes(service), ...diagnosticsRoutes(logger)], {
     allowedOrigins: devOrigin === undefined ? [APP_ORIGIN] : [APP_ORIGIN, devOrigin],
     onUnexpected: (channel, error) => {
       logger.error("ipc-handler-failed", { channel, ...errorFields(error) });

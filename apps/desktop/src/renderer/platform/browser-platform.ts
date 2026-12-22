@@ -22,6 +22,11 @@ export const browserPlatform = (): PlatformServices => {
   };
   return {
     license: alwaysAllowedLicense,
+    diagnostics: {
+      reportError: (where, message) => {
+        console.error(`[${where}] ${message}`);
+      },
+    },
     project: {
       create: (name) => {
         current = { title: null, snapshot: toSnapshot(createModel({ id: newProjectId(), name })) };

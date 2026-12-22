@@ -4,5 +4,7 @@ import { API_KEY, type GrafitaApi } from "../../contract/ipc-contract.ts";
 
 export const electronPlatform = (): PlatformServices | undefined => {
   const api = (globalThis as Record<string, unknown>)[API_KEY] as GrafitaApi | undefined;
-  return api === undefined ? undefined : { project: api.project, license: alwaysAllowedLicense };
+  return api === undefined
+    ? undefined
+    : { project: api.project, diagnostics: api.diagnostics, license: alwaysAllowedLicense };
 };

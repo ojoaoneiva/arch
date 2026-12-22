@@ -1,12 +1,85 @@
 {
   "app": {
-    "title": "Grafita"
+    "title": "Grafita",
+    "untitledProject": "Untitled project",
+    "windowTitle": "{{project}} · {{view}} — Grafita"
   },
   "command": {
     "undo": "Undo",
-    "redo": "Redo"
+    "redo": "Redo",
+    "file": "File",
+    "save": "Save",
+    "revisions": "Revisions"
   },
   "units": {
     "mm": "mm"
+  },
+  "toolbar": {
+    "label": "Tools",
+    "wall": "Wall",
+    "floor": "Floor",
+    "ceiling": "Ceiling",
+    "roof": "Roof",
+    "stair": "Stair",
+    "structure": "Structure",
+    "door": "Door",
+    "window": "Window",
+    "opening": "Opening",
+    "room": "Room",
+    "level": "Level",
+    "terrain": "Terrain",
+    "materials": "Materials",
+    "import": "Import",
+    "furniture": "Furniture",
+    "joinery": "Joinery",
+    "line": "Line",
+    "shapes": "Shapes",
+    "dimension": "Dimension",
+    "text": "Text",
+    "hatch": "Hatch",
+    "section": "Section",
+    "sheet": "Sheet",
+    "schedules": "Schedules"
+  },
+  "modify": {
+    "label": "Modify",
+    "select": "Select",
+    "move": "Move",
+    "rotate": "Rotate",
+    "copy": "Copy",
+    "mirror": "Mirror",
+    "array": "Array",
+    "measure": "Measure",
+    "snap": "Snap",
+    "ortho": "Ortho"
+  },
+  "views": {
+    "label": "Open views",
+    "groundPlan": "Plan · Ground floor",
+    "close": "Close {{view}}"
+  },
+  "workspace": {
+    "label": "Workspace",
+    "idle": "Pick a tool in the toolbar.",
+    "north": "North",
+    "scale": "Scale {{scale}}",
+    "fit": "Fit",
+    "view3d": "3D"
+  },
+  "panel": {
+    "label": "Side panel",
+    "properties": "Properties",
+    "navigator": "Navigator",
+    "nothingSelected": "Nothing selected. Click an object to see its properties.",
+    "project": "Project",
+    "levels": "Levels",
+    "views2d": "2D views",
+    "plans": "Plans",
+    "sheets": "Sheets",
+    "search": "Search"
+  },
+  "errors": {
+    "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
+    "retry": "Try again"
   }
 }

@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "electron-vite";
 
 // Workspace packages (@grafita/*) are TypeScript sources: bundle them; externalize the rest.
@@ -21,6 +22,7 @@ export const config = defineConfig({
   },
   renderer: {
     root: entry("src/renderer"),
+    plugins: [tailwindcss()],
     build: { rolldownOptions: { input: entry("src/renderer/index.html") } },
   },
 });
