@@ -40,6 +40,11 @@ module.exports = {
       "views depends on core and geometry.",
     ),
     forbidLayer(
+      "render2d",
+      ["render3d", "interop", "rules", "store", "ui"],
+      "render2d draws view primitives: core and views only.",
+    ),
+    forbidLayer(
       "interop",
       ["views", "render2d", "render3d", "rules", "ui"],
       "interop depends on core (and geometry).",
