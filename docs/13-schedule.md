@@ -22,16 +22,30 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | Fase 4 | Design concluído | 2026-12-21 | 2026-12-21 | 2026-12-21 | 0 |
 | M0 | Fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-22 | 2026-12-24 | 2026-12-22 | 0 |
 | M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | 2026-12-22 (falta a interface do M1.9 e o corpus DXF) | -1 dia |
-| M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-24 | 2026-12-28 | | |
-| M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-25 | 2026-12-29 | | |
-| **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-27** | **2026-12-31** | | |
-| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-30** | **2027-01-05** | | |
+| M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-23 | 2026-12-28 | | |
+| M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-24 | 2026-12-29 | | |
+| **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-26** | **2026-12-31** | | |
+| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-29** | **2027-01-05** | | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
 | V2 | IA com normas (depois do lançamento) | — | — | | |
 
 **Recalibração no fim do M0 (2026-12-22):** o M0 fechou na meta (PRs abertos com CI verde; merge pelo autor). As metas seguintes ficam como estão. O M0 era configuração e lógica pura; o M1 traz as primeiras tarefas difíceis (snaps, DXF) e é o ponto de controle de verdade. Nenhuma meta passa do limite.
 
-**Recalibração no fim do M1 (2026-12-22, ponto de controle de verdade):** o M1 inteiro coube num bloco, um dia antes da meta. Ficam de fora só a interface do M1.9 (Copilot, issue #21) e a conferência com o corpus DXF, que depende dos arquivos do autor. As tarefas difíceis (snaps, aparar/estender, DXF) não estouraram. **Metas mantidas:** M2 em 2026-12-24, M3 em 2026-12-25, MVP em 2026-12-27 e V1 em 2026-12-30, todas dentro do limite. O risco passa para o M2 (3D e paredes com junção). Cota de Claude: 20% da semana no início do bloco e 27% no fim (o M1 inteiro gastou 7%), em 4 h 30 min; Copilot em 2% do mês.
+**Recalibração no fim do M1 (2026-12-22, ponto de controle de verdade):** o M1 inteiro coube num bloco de **4 h 30 min** e gastou **7% da cota semanal do Claude** (de 20% para 27%). O Copilot está em 2% do mês. Ficam pendentes só a interface do M1.9 (Copilot, issue #21) e a conferência com o corpus DXF, que depende dos arquivos do autor. As tarefas difíceis (snaps, aparar e estender, DXF) não estouraram.
+
+Usando o M1 como unidade (1 M1 = 4 h 30 min e 7% de cota), as metas sobem um dia: **M2 em 2026-12-23, M3 em 2026-12-24, MVP em 2026-12-26 e V1 em 2026-12-29**. Todas ficam dentro do limite, com folga de 2 a 7 dias. Os limites não mudam. O risco continua no M2 (paredes com junção e vista 3D) e no M4 (marcenaria e SketchUp).
+
+**Previsão por marco [HIPÓTESE, recalcular ao fim de cada um]:**
+
+| Marco | Tamanho (M1 = 1) | Tempo de Claude | Cota de Claude | Cota acumulada na semana | Por quê |
+|---|---|---|---|---|---|
+| M1 (real) | 1 | 4 h 30 min | 7% | 27% | — |
+| M2 | 1,5 a 2 | 7 a 9 h | 10% a 14% | 37% a 41% | geometria de paredes com junção, motor de componentes, vista 3D; 10 subentregas |
+| M3 | 1,3 a 1,6 | 6 a 7 h | 9% a 11% | 46% a 52% | cortes e elevações derivados, estilos, pranchas; reaproveita o PDF do M1.8 |
+| M4 (MVP) | 1,8 a 2,2 | 8 a 10 h | 12% a 15% | 58% a 67% | marcenaria paramétrica e detalhamento, SketchUp pelo OpenSKP, polimento |
+| M5 (V1) | 1,8 a 2,2 | 8 a 10 h | 12% a 15% da semana nova | — | muitas frentes pequenas; a cota renova em 2026-12-27 |
+
+O MVP fecha com 58% a 67% da semana, abaixo do aviso de 70%. Se o M2 passar de 14%, Claude passa ao Copilot as tarefas de UI e de catálogo do M3 e do M4 e avisa no relatório. O Copilot está subutilizado (2% do mês): no M2 ele recebe a interface do M1.9 (issue #21), o catálogo da biblioteca v0 sobre as famílias paramétricas que Claude criar (M2.10) e telas sem regra de formato de arquivo. O tempo de revisão do autor entre um bloco e outro não entra nessas horas.
 
 ### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043 e ADR-044]
 
@@ -136,8 +150,8 @@ Regras: o Copilot nunca recebe arquivos reais, segredos, nem tarefas de seguran�
 ### Plano de tokens e cotas
 
 Claude não consegue ler a própria cota nem a do Copilot. Por isso:
-- **Medido até agora (cota semanal do Claude, renova em 2026-12-27):** M0-B1 + M0-B2 ≈ 1%; M0-B3 + revisão do M0-B4 ≈ 1%; total da semana 12% (inclui o planejamento da Fase 4). Tarefas de configuração e lógica pura custam ≈ 0,5% cada. Resto do M0 (B6 a B10, revisão do B5, portões de qualidade): o autor informa pelo `/usage` e o número entra aqui.
-- **Estimativa a recalibrar:** tarefas de geometria, vistas, interop, 3D e marcenaria custam de 3 a 10 vezes mais (≈ 2% a 5% cada). Orçamento até 2026-12-27: M0 a M4 em cerca de 50% a 70% da semana, com folga de ≈ 15%. A V1 cai na semana seguinte, com cota nova.
+- **Medido até agora (cota semanal do Claude, renova em 2026-12-27):** M0-B1 + M0-B2 ≈ 1%; M0-B3 + revisão do M0-B4 ≈ 1%; até o fim do M0 e da fidelidade ao design, 20% (inclui o planejamento da Fase 4). **M1 inteiro: 7% em 4 h 30 min** (≈ 1,5% por hora de trabalho), chegando a 27%. Copilot: 2% do mês. Tarefas de configuração e lógica pura custam ≈ 0,5% cada; uma subentrega de geometria ou interop do M1 custou ≈ 0,8%.
+- **Estimativa recalibrada no fim do M1:** a previsão por marco está na tabela da recalibração do M1, acima. Orçamento até 2026-12-27: M0 a M4 em 58% a 67% da semana, com folga de ≈ 25%. A V1 cai na semana seguinte, com cota nova.
 - **Economia:** ler só os trechos dos docs necessários à subentrega; não abrir subagentes salvo necessidade; não reler arquivos já lidos; preferir testes a inspeção manual; tarefas repetitivas e bem especificadas vão para o Copilot.
 - **Aviso:** o autor confere `/usage` (Claude Code) e a página de uso do Copilot no GitHub no início de cada revisão e informa o percentual. Acima de 70% da cota semanal antes da renovação, Claude passa mais tarefas ao Copilot e avisa no relatório; acima de 90%, só o caminho crítico. Quando o Copilot passar de 80% das solicitações premium do mês, o trabalho volta para Claude.
 
