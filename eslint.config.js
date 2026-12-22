@@ -71,7 +71,7 @@ export default tseslint.config(
   },
   {
     // Tests read as specifications: long describe blocks are fine, files still bounded.
-    files: ["**/*.test.ts", "**/*.test.tsx", "**/testing/**/*.ts"],
+    files: ["**/*.test.ts", "**/*.test.tsx", "**/*.bench.ts", "**/testing/**/*.ts"],
     rules: {
       "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
       "max-lines-per-function": "off",
@@ -127,7 +127,7 @@ export default tseslint.config(
     languageOptions: { globals: { process: "readonly", console: "readonly" } },
   },
   {
-    files: ["vitest.config.ts", "**/*.config.ts"],
+    files: ["vitest.config.ts", "vitest.bench.config.ts", "**/*.config.ts"],
     rules: { "no-restricted-syntax": "off" },
   },
 );

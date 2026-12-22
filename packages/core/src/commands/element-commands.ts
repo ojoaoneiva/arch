@@ -1,11 +1,12 @@
 /** Commands that add, remove and edit elements. Props are validated by the registered definition. */
 import type { ElementId } from "../ids.ts";
-import { withEntry, withoutEntry, type Element } from "../model/model.ts";
+import { withEntry, withoutEntry, type Element, type Model } from "../model/model.ts";
 import { elementSchema } from "../model/schemas.ts";
 import { err, ok } from "../result.ts";
 import { elementChange } from "./changes.ts";
 import type { Command, CommandContext, CommandError } from "./command.ts";
 import type { Result } from "../result.ts";
+import type { Vec2 } from "../vector.ts";
 
 const validateProps = (
   context: CommandContext,
@@ -16,20 +17,30 @@ const validateProps = (
   return validated.ok ? validated : err(validated.error);
 };
 
+/** Checks a new element against the model and its definition; returns what will be stored. */
+export const prepareElement = (
+  model: Model,
+  context: CommandContext,
+  element: Element,
+): Result<Element, CommandError> => {
+  const parsed = elementSchema.safeParse(element);
+  if (!parsed.success) {
+    return err({ code: "invalid-input", issues: parsed.error.issues.map((i) => i.message) });
+  }
+  if (model.elements.has(element.id)) return err({ code: "element-exists", id: element.id });
+  if (!model.levels.has(element.levelId)) {
+    return err({ code: "level-not-found", id: element.levelId });
+  }
+  const props = validateProps(context, element.kind, element.props);
+  return props.ok ? ok({ ...parsed.data, props: props.value }) : props;
+};
+
 export const addElement = (element: Element): Command => ({
   type: "element.add",
   apply: (model, context) => {
-    const parsed = elementSchema.safeParse(element);
-    if (!parsed.success) {
-      return err({ code: "invalid-input", issues: parsed.error.issues.map((i) => i.message) });
-    }
-    if (model.elements.has(element.id)) return err({ code: "element-exists", id: element.id });
-    if (!model.levels.has(element.levelId)) {
-      return err({ code: "level-not-found", id: element.levelId });
-    }
-    const props = validateProps(context, element.kind, element.props);
-    if (!props.ok) return props;
-    const stored: Element = { ...parsed.data, props: props.value };
+    const prepared = prepareElement(model, context, element);
+    if (!prepared.ok) return prepared;
+    const stored = prepared.value;
     return ok({
       model: { ...model, elements: withEntry(model.elements, element.id, stored) },
       changes: elementChange("added", element.id),
@@ -70,5 +81,17 @@ export const setElementProps = (
       changes: elementChange("updated", id),
       inverse: setElementProps(id, existing.props),
     });
+  },
+});
+
+/** Moves an element by `delta` using its registered `translate` (CLAUDE.md rule 4). */
+export const moveElement = (id: ElementId, delta: Vec2): Command => ({
+  type: "element.move",
+  apply: (model, context) => {
+    const existing = model.elements.get(id);
+    if (existing === undefined) return err({ code: "element-not-found", id });
+    const moved = context.registry.translate(existing.kind, existing.props, delta);
+    if (!moved.ok) return moved;
+    return setElementProps(id, moved.value).apply(model, context);
   },
 });
