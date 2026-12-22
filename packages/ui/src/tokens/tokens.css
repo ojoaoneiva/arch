@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ui-surface: #ffffff;
+  --ui-canvas: #fdfdfd;
+  --ui-chrome: #f4f5f5;
+  --ui-tab-active: #eef1f1;
+  --ui-track: #e8eaea;
+  --ui-border: #e6e9e8;
+  --ui-divider: #e4e7e6;
+  --ui-border-strong: #cfd4d3;
+  --ui-icon-muted: #8a9190;
+  --ui-text-muted: #6c7473;
+  --ui-icon-list: #5f6766;
+  --ui-text-medium: #4a5251;
+  --ui-icon: #2a3231;
+  --ui-text: #1c2322;
+  --ui-accent: #2f3638;
+  --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 11%, transparent);
+  --ui-text-on-accent: #ffffff;
+  --ui-guide: #9f2a2e;
+  --ui-danger: #c0392b;
+  --ui-warning: #b7791f;
+  --ui-success: #2f7d5b;
+  --ui-info: #3a6fb0;
+  --ui-font-family: Inter, system-ui, sans-serif;
+  --ui-screen-title: 28px;
+  --ui-dialog-title: 20px;
+  --ui-section-title: 15px;
+  --ui-panel-title: 12.5px;
+  --ui-body: 12px;
+  --ui-window-title: 11.5px;
+  --ui-muted: 11px;
+  --ui-counter: 10.5px;
+  --ui-field-label: 10px;
+  --ui-toolbar-label: 8.5px;
+  --ui-weight-regular: 400;
+  --ui-weight-medium: 500;
+  --ui-weight-semibold: 600;
+  --ui-space-0-5: 2px;
+  --ui-space-1: 4px;
+  --ui-space-1-5: 6px;
+  --ui-space-2: 8px;
+  --ui-space-2-5: 10px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-10: 40px;
+  --ui-space-12: 48px;
+  --ui-radius-tab: 6px;
+  --ui-radius-tree: 7px;
+  --ui-radius-control: 8px;
+  --ui-radius-action: 9px;
+  --ui-radius-segmented: 10px;
+  --ui-radius-glass: 14px;
+  --ui-radius-pill: 999px;
+  --ui-elevation-0: 0 0 0 1px var(--ui-divider);
+  --ui-elevation-2: color-mix(in srgb, #ffffff 56%, transparent);
+  --ui-elevation-3: 0 14px 36px rgb(0 0 0 / 16%);
+  --ui-glass-blur: 18px;
+  --ui-motion-max: 150ms;
+  --ui-focus-ring: 3px;
+}
+
+[data-theme="dark"] {
+  /* TODO V1: replace placeholder dark palette with approved values. */
+  color-scheme: dark;
+  --ui-surface: #242828;
+  --ui-canvas: #1c2020;
+  --ui-chrome: #2b3030;
+  --ui-tab-active: #343a39;
+  --ui-track: #3b4140;
+  --ui-border: #414746;
+  --ui-divider: #3b4140;
+  --ui-border-strong: #59615f;
+  --ui-icon-muted: #929a98;
+  --ui-text-muted: #a7afad;
+  --ui-icon-list: #b5bcba;
+  --ui-text-medium: #c2c9c7;
+  --ui-icon: #d3d9d7;
+  --ui-text: #eef2f1;
+  --ui-accent: #687274;
+  --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 11%, transparent);
+  --ui-text-on-accent: #ffffff;
+  --ui-guide: #e06b70;
+  --ui-danger: #e46b5f;
+  --ui-warning: #d99a37;
+  --ui-success: #5aa57f;
+  --ui-info: #6b9bd2;
+  --ui-font-family: Inter, system-ui, sans-serif;
+  --ui-screen-title: 28px;
+  --ui-dialog-title: 20px;
+  --ui-section-title: 15px;
+  --ui-panel-title: 12.5px;
+  --ui-body: 12px;
+  --ui-window-title: 11.5px;
+  --ui-muted: 11px;
+  --ui-counter: 10.5px;
+  --ui-field-label: 10px;
+  --ui-toolbar-label: 8.5px;
+  --ui-weight-regular: 400;
+  --ui-weight-medium: 500;
+  --ui-weight-semibold: 600;
+  --ui-space-0-5: 2px;
+  --ui-space-1: 4px;
+  --ui-space-1-5: 6px;
+  --ui-space-2: 8px;
+  --ui-space-2-5: 10px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-10: 40px;
+  --ui-space-12: 48px;
+  --ui-radius-tab: 6px;
+  --ui-radius-tree: 7px;
+  --ui-radius-control: 8px;
+  --ui-radius-action: 9px;
+  --ui-radius-segmented: 10px;
+  --ui-radius-glass: 14px;
+  --ui-radius-pill: 999px;
+  --ui-elevation-0: 0 0 0 1px var(--ui-divider);
+  --ui-elevation-2: color-mix(in srgb, #ffffff 12%, transparent);
+  --ui-elevation-3: 0 14px 36px rgb(0 0 0 / 44%);
+  --ui-glass-blur: 18px;
+  --ui-motion-max: 150ms;
+  --ui-focus-ring: 3px;
+}
+
+[data-accent="teal"] {
+  --ui-accent: #2c5f5d;
+}
+
+[data-accent="blue"] {
+  --ui-accent: #3a5bd9;
+}
+
+[data-accent="copper"] {
+  --ui-accent: #a8683f;
+}
+
+[data-accent="violet"] {
+  --ui-accent: #6d4ae0;
+}
+
+@theme {
+  --color-surface: var(--ui-surface);
+  --color-canvas: var(--ui-canvas);
+  --color-chrome: var(--ui-chrome);
+  --color-tab-active: var(--ui-tab-active);
+  --color-track: var(--ui-track);
+  --color-border: var(--ui-border);
+  --color-divider: var(--ui-divider);
+  --color-border-strong: var(--ui-border-strong);
+  --color-icon-muted: var(--ui-icon-muted);
+  --color-text-muted: var(--ui-text-muted);
+  --color-icon-list: var(--ui-icon-list);
+  --color-text-medium: var(--ui-text-medium);
+  --color-icon: var(--ui-icon);
+  --color-text: var(--ui-text);
+  --color-accent: var(--ui-accent);
+  --color-accent-soft: var(--ui-accent-soft);
+  --color-text-on-accent: var(--ui-text-on-accent);
+  --color-guide: var(--ui-guide);
+  --color-danger: var(--ui-danger);
+  --color-warning: var(--ui-warning);
+  --color-success: var(--ui-success);
+  --color-info: var(--ui-info);
+  --color-glass: var(--ui-elevation-2);
+  --font-ui: var(--ui-font-family);
+  --text-screen-title: var(--ui-screen-title);
+  --text-dialog-title: var(--ui-dialog-title);
+  --text-section-title: var(--ui-section-title);
+  --text-panel-title: var(--ui-panel-title);
+  --text-body: var(--ui-body);
+  --text-window-title: var(--ui-window-title);
+  --text-muted: var(--ui-muted);
+  --text-counter: var(--ui-counter);
+  --text-field-label: var(--ui-field-label);
+  --text-toolbar-label: var(--ui-toolbar-label);
+  --font-weight-regular: var(--ui-weight-regular);
+  --font-weight-medium: var(--ui-weight-medium);
+  --font-weight-semibold: var(--ui-weight-semibold);
+  --spacing-space-half: var(--ui-space-0-5);
+  --spacing-space-1: var(--ui-space-1);
+  --spacing-space-1-and-half: var(--ui-space-1-5);
+  --spacing-space-2: var(--ui-space-2);
+  --spacing-space-2-and-half: var(--ui-space-2-5);
+  --spacing-space-3: var(--ui-space-3);
+  --spacing-space-4: var(--ui-space-4);
+  --spacing-space-6: var(--ui-space-6);
+  --spacing-space-8: var(--ui-space-8);
+  --spacing-space-10: var(--ui-space-10);
+  --spacing-space-12: var(--ui-space-12);
+  --radius-tab: var(--ui-radius-tab);
+  --radius-tree: var(--ui-radius-tree);
+  --radius-control: var(--ui-radius-control);
+  --radius-action: var(--ui-radius-action);
+  --radius-segmented: var(--ui-radius-segmented);
+  --radius-glass: var(--ui-radius-glass);
+  --radius-pill: var(--ui-radius-pill);
+  --shadow-level-0: var(--ui-elevation-0);
+  --shadow-level-3: var(--ui-elevation-3);
+  --blur-glass: var(--ui-glass-blur);
+  --transition-duration-maximum: var(--ui-motion-max);
+}

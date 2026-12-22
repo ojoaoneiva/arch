@@ -3,8 +3,11 @@
   "include": [
     "packages/*/src/**/*.ts",
     "apps/*/src/**/*.ts",
+    "apps/*/src/**/*.tsx",
     "apps/*/e2e/**/*.ts",
     "apps/*/*.config.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/ui/.storybook/**/*.ts",
     "vitest.config.ts",
     "tooling/**/*.ts"
   ],
