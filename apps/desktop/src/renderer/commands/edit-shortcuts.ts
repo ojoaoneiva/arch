@@ -1,6 +1,6 @@
-/** Standard Ctrl shortcuts for the document (doc 08, section 2.2): undo, redo and file actions. */
+/** Standard Ctrl shortcuts for the document (doc 08, section 2.2): undo, redo, select all and file actions. */
 
-export type EditAction = "undo" | "redo" | "save" | "saveAs" | "open" | "new";
+export type EditAction = "undo" | "redo" | "save" | "saveAs" | "open" | "new" | "selectAll";
 
 export interface KeyChord {
   readonly key: string;
@@ -16,6 +16,7 @@ const PLAIN: Readonly<Record<string, EditAction>> = {
   s: "save",
   o: "open",
   n: "new",
+  a: "selectAll",
 };
 const SHIFTED: Readonly<Record<string, EditAction>> = { z: "redo", s: "saveAs" };
 

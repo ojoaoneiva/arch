@@ -7,10 +7,15 @@ import { useEditorValue } from "./use-editor-value.ts";
 
 export interface EditorTitleBarProps {
   readonly project: EditorProject;
+  readonly exchange: Readonly<Record<string, () => void>>;
   readonly viewTitle: string;
 }
 
-export const EditorTitleBar = ({ project, viewTitle }: EditorTitleBarProps): JSX.Element => {
+export const EditorTitleBar = ({
+  project,
+  exchange,
+  viewTitle,
+}: EditorTitleBarProps): JSX.Element => {
   const { actions, session } = project;
   const canUndo = useEditorValue(session, (state) => state.canUndo, false);
   const canRedo = useEditorValue(session, (state) => state.canRedo, false);
@@ -18,7 +23,7 @@ export const EditorTitleBar = ({ project, viewTitle }: EditorTitleBarProps): JSX
     <TitleBar
       canRedo={canRedo}
       canUndo={canUndo}
-      menu={<FileMenu actions={actions} />}
+      menu={<FileMenu actions={actions} exchange={exchange} />}
       onRedo={actions.redo}
       onSave={actions.save}
       onUndo={actions.undo}

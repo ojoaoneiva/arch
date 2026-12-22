@@ -3,3 +3,5 @@ export * from "./viewport/viewport.ts";
 export * from "./buffers/line-buffers.ts";
 export * from "./buffers/origin.ts";
 export * from "./webgl/renderer.ts";
+export * from "./text/text-layer.ts";
+export * from "./image/image-layer.ts";

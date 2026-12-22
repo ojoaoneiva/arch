@@ -33,6 +33,9 @@ export interface ProjectService {
   readonly save: (snapshot: unknown) => Reply<ProjectView>;
   readonly saveAs: (snapshot: unknown) => Reply<ProjectView>;
   readonly close: () => Reply<null>;
+  /** For the history service (not an IPC route): the open project, and adopting another. */
+  readonly current: () => OpenProject | undefined;
+  readonly adopt: (project: OpenProject) => void;
 }
 
 const withExtension = (path: string): string =>
@@ -43,12 +46,12 @@ const titleOf = (project: OpenProject): string | null => {
   return path === undefined ? null : basename(path);
 };
 
-const viewOf = (project: OpenProject, model: Model): ProjectView => ({
+export const viewOf = (project: OpenProject, model: Model): ProjectView => ({
   title: titleOf(project),
   snapshot: toSnapshot(model),
 });
 
-const loadOpened = (opened: OpenProject): Result<ProjectView, PlatformError> => {
+export const loadOpened = (opened: OpenProject): Result<ProjectView, PlatformError> => {
   const loaded = opened.load();
   if (!loaded.ok) {
     opened.close();
@@ -103,5 +106,7 @@ export const createProjectService = (workDir: string, dialogs: ProjectDialogs): 
       current = undefined;
       return Promise.resolve(ok(null));
     },
+    current: () => current,
+    adopt: replace,
   };
 };

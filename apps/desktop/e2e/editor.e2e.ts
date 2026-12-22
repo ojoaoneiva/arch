@@ -29,6 +29,8 @@ test("draws a line with the LI shortcut, then undoes and redoes it", async () =>
   await plan(page).hover({ position: { x: 420, y: 330 } });
   await expect(plan(page)).toHaveAttribute("data-elements", "1");
   await saveScreenshot(page, "editor.png");
+  // The first Esc ends the chain, the second returns to Select (doc 08).
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   await expect(plan(page)).toHaveAttribute("data-elements", "0");

@@ -6,6 +6,7 @@ import { err, ok } from "../result.ts";
 import { elementChange } from "./changes.ts";
 import type { Command, CommandContext, CommandError } from "./command.ts";
 import type { Result } from "../result.ts";
+import { translation, type Affine2 } from "../transform2.ts";
 import type { Vec2 } from "../vector.ts";
 
 const validateProps = (
@@ -84,14 +85,18 @@ export const setElementProps = (
   },
 });
 
-/** Moves an element by `delta` using its registered `translate` (CLAUDE.md rule 4). */
-export const moveElement = (id: ElementId, delta: Vec2): Command => ({
-  type: "element.move",
+/** Maps an element through `m` using its registered `transform` (CLAUDE.md rule 4). */
+export const transformElement = (id: ElementId, m: Affine2): Command => ({
+  type: "element.transform",
   apply: (model, context) => {
     const existing = model.elements.get(id);
     if (existing === undefined) return err({ code: "element-not-found", id });
-    const moved = context.registry.translate(existing.kind, existing.props, delta);
-    if (!moved.ok) return moved;
-    return setElementProps(id, moved.value).apply(model, context);
+    const mapped = context.registry.transform(existing.kind, existing.props, m);
+    if (!mapped.ok) return mapped;
+    return setElementProps(id, mapped.value).apply(model, context);
   },
 });
+
+/** Moves an element by `delta` (mm, plan). */
+export const moveElement = (id: ElementId, delta: Vec2): Command =>
+  transformElement(id, translation(delta));

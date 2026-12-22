@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { AssetId } from "@grafita/core";
 import { describe, expect, it } from "vitest";
-import { migrate, readSchemaVersion, CURRENT_SCHEMA_VERSION } from "./migrations.ts";
+import { migrate, readSchemaVersion, CURRENT_SCHEMA_VERSION, MIGRATIONS } from "./migrations.ts";
+import { readModel } from "./model-io.ts";
 import {
   createProject,
   findRecoverable,
@@ -27,6 +29,20 @@ describe("project store", () => {
     project.close();
     const reopened = must(openProject(file, join(dir, "work")));
     expect(plain(must(reopened.load()))).toEqual(plain(model));
+    reopened.close();
+  });
+
+  it("keeps base images as bytes and gives them back as base64", () => {
+    const dir = tempDir();
+    const id = "00000000-0000-4000-8000-0000000000aa" as AssetId;
+    const asset = { id, mime: "image/png" as const, data: "iVBORw0KGgo=" };
+    const model = { ...sampleModel(1), assets: new Map([[id, asset]]) };
+    const project = must(createProject(join(dir, "work"), model));
+    const file = join(dir, "imagem.grafita");
+    must(project.save(file));
+    project.close();
+    const reopened = must(openProject(file, join(dir, "work")));
+    expect([...must(reopened.load()).assets.values()]).toEqual([asset]);
     reopened.close();
   });
 
@@ -132,6 +148,32 @@ describe("project store", () => {
     expect(migrate(db, v2)).toEqual({ ok: true, value: 2 });
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
     expect(tables.map((t) => (t as { name: string }).name)).toContain("extra");
+    db.close();
+  });
+
+  it("opens a v1 file (before layers and blocks) with the current schema", () => {
+    const db = openDatabase(join(tempDir(), "v1.grafita"));
+    expect(migrate(db, MIGRATIONS.slice(0, 1)).ok).toBe(true);
+    const level = { id: "00000000-0000-4000-8000-000000000001", name: "T", elevation: 0 };
+    const element = {
+      id: "00000000-0000-4000-8000-000000000002",
+      kind: "detail-line",
+      levelId: level.id,
+      props: { start: { x: 0, y: 0 }, end: { x: 1, y: 0 } },
+    };
+    const project = { id: "00000000-0000-4000-8000-000000000003", name: "Casa" };
+    db.prepare("INSERT INTO meta (key, value) VALUES ('project', ?)").run(JSON.stringify(project));
+    db.prepare("INSERT INTO levels (id, data) VALUES (?, ?)").run(level.id, JSON.stringify(level));
+    db.prepare("INSERT INTO elements (id, kind, level_id, data) VALUES (?, ?, ?, ?)").run(
+      element.id,
+      element.kind,
+      level.id,
+      JSON.stringify(element),
+    );
+    expect(migrate(db)).toEqual({ ok: true, value: CURRENT_SCHEMA_VERSION });
+    const model = readModel(db);
+    expect(model.ok && model.value.elements.size).toBe(1);
+    expect(model.ok && model.value.layers.size).toBe(0);
     db.close();
   });
 });

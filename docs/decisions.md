@@ -194,6 +194,32 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-046 - PDF da vista com pdf-lib e imagem de base como anexo do projeto (Proposta)
+**Contexto:** M1.7 e M1.8 (doc 12). A imagem de base precisa ir no arquivo do projeto, nas versões nomeadas e no PDF; o PDF precisa ser vetorial e não vazar dados (SEC-06).
+**Decisão (Proposta):**
+- **Imagem de base:** PNG ou JPEG até 32 MiB, guardado como anexo (`assets`). No modelo, no snapshot (v3) e no IPC vai em base64; no arquivo, como BLOB (esquema v3). O tamanho declarado no cabeçalho (até 20 000 px de lado e 100 megapixels) é conferido antes de qualquer decodificação: no main ao importar e no renderer ao abrir um projeto. A decodificação é feita pelo renderer, que roda em sandbox. Até calibrar, 1 pixel = 10 mm. **Calibrar** (CAL): dois cliques e a medida real digitada aplicam uma escala, como um só passo de desfazer.
+- **PDF:** `pdf-lib` 1.17.1 (MIT, sem versão nova desde 2021, estável). Gera uma folha A3 (retrato se o desenho for mais alto que largo) com o desenho inteiro do pavimento, na menor escala padrão que caiba (1:20, 1:25, 1:50, 1:75, 1:100…), indicada no canto. Traços com espessura de pena em mm de papel (0,25 desenho; 0,18 cota; 0,13 hachura, cinza). Textos em Helvetica: caracteres fora do WinAnsi viram "?". Imagens por baixo. Sem Producer, Creator, autor, título ou datas.
+- Montado no renderer a partir da mesma lista de primitivas da tela e do DXF; o main só grava os bytes (payload limitado a 256 MiB).
+
+**Consequências:**
+- Pranchas, carimbo, fontes embutidas (acentos e outros alfabetos) e escolha de escala ficam para o M3 (pranchas).
+- Anexo apagado junto com a imagem fica no arquivo (o desfazer pode precisar dele); limpeza de anexos órfãos no polimento.
+
+### ADR-045 - DXF: dxf-parser para ler, @tarikjabiri/dxf para gravar, num worker (Proposta)
+**Contexto:** mini-spike do M1.6 (doc 12). Era preciso ler DXF do AutoCAD e de outros programas e gravar um arquivo que abra sem aviso, sem GPL e tratando o arquivo como entrada hostil (SEC-21, SEC-23).
+**Decisão (Proposta):**
+- **Leitura:** `dxf-parser` 1.1.2 (MIT; única dependência `loglevel`, MIT). É pequeno e estável, embora sem versão nova desde 2022. Ele roda num `worker_threads` do processo principal, com limite de memória (1,5 GB) e de tempo (60 s), e os avisos que ele imprime (com conteúdo do arquivo) são silenciados.
+- **Validação:** a saída do parser também é hostil. Cada entidade passa por schema Zod (números finitos), com limites de 64 MiB por arquivo, 200 mil corpos, 8 níveis de bloco, 2 000 camadas e 1 000 caracteres por texto. A resposta é validada de novo no main e no renderer, e cada corpo passa pelo registro de elementos.
+- **Entidades:** LINE, LWPOLYLINE/POLYLINE (bulge vira 8 cordas), CIRCLE, ARC, TEXT e MTEXT (formatação removida). INSERT é explodido, só com escala uniforme (com ou sem espelho). As demais (SPLINE, ELLIPSE, HATCH, DIMENSION…) são contadas como ignoradas e informadas ao usuário. XREF nunca é seguido. `$INSUNITS` converte para mm.
+- **Gravação:** `@tarikjabiri/dxf` 2.10.1 (MIT, sem dependências, ativo). Grava AC1021 (AutoCAD 2007) em mm. O `$LASTSAVEDBY` (nome do pacote) sai em branco, sem autor, caminho ou data (SEC-06). Grava o que a planta mostra: cotas e hachuras saem como linhas e textos, e cada traço fica na camada do seu elemento.
+- **Descartadas:** `@dxfom/dxf` (GPL-3.0), `dxf-writer` (parado) e `dxf` (mais dependências).
+
+**Consequências:**
+- `@grafita/interop` expõe a leitura só em `@grafita/interop/dxf-read` (usada pelo worker) e a gravação e os tipos na entrada principal (usada pelo renderer).
+- Importar é um só passo de desfazer: as camadas usadas são criadas (ou reaproveitadas pelo nome) e a camada "0" vira "sem camada".
+- **Pendente (o autor confirma):** rodar `pnpm verify:corpus` com os 4 DXF reais em `corpus/dxf/` (ainda vazio em 2026-12-22) e abrir no AutoCAD um DXF exportado para conferir que abre sem aviso. Se algum dos dois falhar, esta ADR é revista.
+- Hachuras, cotas e blocos como blocos (sem explodir) entram no polimento, com ADR própria se mudar a biblioteca.
+
 ### ADR-044 - Um PR por bloco, com commits organizados (Aceita)
 **Contexto (2026-12-22):** a fila de PRs do M0 (um por subentrega, cada branch partindo da anterior) gerou conflitos em cascata a cada merge (eslint.config.js, pnpm-lock.yaml, tsconfig.json, vitest.config.ts) e tempo perdido para resolvê-los.
 **Decisão do autor:**

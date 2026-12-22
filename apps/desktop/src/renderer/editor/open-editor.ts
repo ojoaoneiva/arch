@@ -7,12 +7,12 @@ import {
   addLevel,
   createDefinitionRegistry,
   createDocument,
-  detailLineDefinition,
   err,
   fromSnapshot,
   mm,
   newLevelId,
   ok,
+  PLAN_ELEMENT_DEFINITIONS,
   type CommandContext,
   type CommandError,
   type LevelId,
@@ -20,7 +20,7 @@ import {
   type ModelSnapshot,
   type Result,
 } from "@grafita/core";
-import { createPlanRegistry, detailLinePlan } from "@grafita/views";
+import { PLAN_REPRESENTATIONS, createPlanRegistry } from "@grafita/views";
 import { createEditorSession, type EditorSession } from "./editor-session.ts";
 import { DEFAULT_TOOL, TOOLS } from "./tools/tool-registry.ts";
 
@@ -32,8 +32,8 @@ export interface EditorOptions {
 
 export type OpenEditorError = { readonly code: "invalid-project" };
 
-const definitions = createDefinitionRegistry([detailLineDefinition]);
-const plans = createPlanRegistry([detailLinePlan]);
+const definitions = createDefinitionRegistry(PLAN_ELEMENT_DEFINITIONS);
+const plans = createPlanRegistry(PLAN_REPRESENTATIONS);
 
 const withGroundLevel = (
   model: Model,

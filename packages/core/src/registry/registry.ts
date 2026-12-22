@@ -4,7 +4,7 @@
  */
 import type { z } from "zod";
 import { err, ok, type Result } from "../result.ts";
-import type { Vec2 } from "../vector.ts";
+import type { Affine2 } from "../transform2.ts";
 
 type Props = Readonly<Record<string, unknown>>;
 
@@ -12,8 +12,11 @@ export interface ElementDefinition {
   readonly kind: string;
   /** Validates and normalises the element's parameters. */
   readonly schema: z.ZodType<Props>;
-  /** Moves the element by `delta` (mm, plan). Kinds without it cannot be moved. */
-  readonly translate?: (props: Props, delta: Vec2) => Props;
+  /**
+   * Maps the element through a plan transform (move, rotate, mirror, uniform scale).
+   * Kinds without it cannot be moved or copied with a transform.
+   */
+  readonly transform?: (props: Props, m: Affine2) => Props;
 }
 
 export type DefinitionError =
@@ -24,7 +27,7 @@ export type DefinitionError =
 export interface DefinitionRegistry {
   readonly has: (kind: string) => boolean;
   readonly validate: (kind: string, props: unknown) => Result<Props, DefinitionError>;
-  readonly translate: (kind: string, props: Props, delta: Vec2) => Result<Props, DefinitionError>;
+  readonly transform: (kind: string, props: Props, m: Affine2) => Result<Props, DefinitionError>;
 }
 
 export const createDefinitionRegistry = (
@@ -50,11 +53,11 @@ export const createDefinitionRegistry = (
       }
       return ok(parsed.data);
     },
-    translate: (kind, props, delta) => {
+    transform: (kind, props, m) => {
       const definition = byKind.get(kind);
       if (definition === undefined) return err({ code: "unknown-kind", kind });
-      if (definition.translate === undefined) return err({ code: "not-movable", kind });
-      return ok(definition.translate(props, delta));
+      if (definition.transform === undefined) return err({ code: "not-movable", kind });
+      return ok(definition.transform(props, m));
     },
   });
 };

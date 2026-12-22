@@ -21,7 +21,9 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm lint:deps && pnpm format:check && pnpm test:coverage && pnpm bench && pnpm test:e2e && pnpm secrets && pnpm check:licenses",
     "verify:pr": "pnpm verify && git fetch -q origin main && commitlint --from origin/main --to HEAD",
     "prepare": "husky",
-    "bench": "vitest run --config vitest.bench.config.ts"
+    "bench": "vitest run --config vitest.bench.config.ts",
+    "start": "pnpm --filter @grafita/desktop preview",
+    "verify:corpus": "vitest run packages/interop/src/dxf/dxf-corpus.test.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

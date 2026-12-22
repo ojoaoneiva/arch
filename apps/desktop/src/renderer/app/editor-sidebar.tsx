@@ -9,11 +9,15 @@ import { PanelBoundary } from "../layout/panel-boundary.tsx";
 import { SidePanel, type PanelTab } from "../layout/side-panel.tsx";
 import type { PanelErrorProps } from "./panel-error-props.ts";
 import type { ActiveTool } from "./use-active-tool.ts";
-import { useToggles } from "./use-toggles.ts";
+import type { Toggles } from "./use-toggles.ts";
+import type { EditorSession } from "../editor/editor-session.ts";
+import { LayersContainer, SelectionContainer } from "./use-drawing-panels.tsx";
 
 export interface EditorSidebarProps {
   readonly registry: CommandRegistry;
   readonly tool: ActiveTool;
+  readonly toggles: Toggles;
+  readonly session: EditorSession | undefined;
   readonly levels: readonly NavigatorItem[];
   readonly plans: readonly NavigatorItem[];
   readonly errors: PanelErrorProps;
@@ -22,12 +26,13 @@ export interface EditorSidebarProps {
 export const EditorSidebar = ({
   registry,
   tool,
+  toggles,
+  session,
   levels,
   plans,
   errors,
 }: EditorSidebarProps): JSX.Element => {
   const t = useTranslate();
-  const toggles = useToggles(["snap"]);
   const [tab, setTab] = useState<PanelTab>("properties");
   return (
     <>
@@ -43,9 +48,20 @@ export const EditorSidebar = ({
       />
       <PanelBoundary {...errors} name="side-panel">
         <SidePanel
-          navigator={<NavigatorPanel levels={levels} plans={plans} />}
+          navigator={
+            <>
+              <NavigatorPanel levels={levels} plans={plans} />
+              {session === undefined ? null : <LayersContainer session={session} />}
+            </>
+          }
           onTabChange={setTab}
-          properties={<p className="app-empty">{t("panel.nothingSelected")}</p>}
+          properties={
+            session === undefined ? (
+              <p className="app-empty">{t("panel.nothingSelected")}</p>
+            ) : (
+              <SelectionContainer session={session} />
+            )
+          }
           tab={tab}
         />
       </PanelBoundary>

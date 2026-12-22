@@ -5,6 +5,10 @@ export type Brand<T, B extends string> = T & { readonly [brand]: B };
 export type ProjectId = Brand<string, "ProjectId">;
 export type LevelId = Brand<string, "LevelId">;
 export type ElementId = Brand<string, "ElementId">;
+export type LayerId = Brand<string, "LayerId">;
+export type GroupId = Brand<string, "GroupId">;
+export type BlockId = Brand<string, "BlockId">;
+export type AssetId = Brand<string, "AssetId">;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,3 +19,7 @@ export const isUuid = (value: string): boolean => UUID.test(value);
 export const newProjectId = (): ProjectId => newUuid() as ProjectId;
 export const newLevelId = (): LevelId => newUuid() as LevelId;
 export const newElementId = (): ElementId => newUuid() as ElementId;
+export const newLayerId = (): LayerId => newUuid() as LayerId;
+export const newGroupId = (): GroupId => newUuid() as GroupId;
+export const newBlockId = (): BlockId => newUuid() as BlockId;
+export const newAssetId = (): AssetId => newUuid() as AssetId;

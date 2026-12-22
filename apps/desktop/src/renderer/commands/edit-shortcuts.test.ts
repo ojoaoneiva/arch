@@ -19,6 +19,7 @@ describe("edit shortcuts", () => {
     expect(editActionFor(chord("S", { shiftKey: true }))).toBe("saveAs");
     expect(editActionFor(chord("o", { ctrlKey: false, metaKey: true }))).toBe("open");
     expect(editActionFor(chord("n"))).toBe("new");
+    expect(editActionFor(chord("a"))).toBe("selectAll");
   });
 
   it("ignores plain keys, Alt chords and unknown keys", () => {

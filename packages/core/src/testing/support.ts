@@ -44,6 +44,9 @@ export const toPlain = (model: Model): unknown => ({
   project: model.project,
   levels: [...model.levels.values()].sort((a, b) => a.id.localeCompare(b.id)),
   elements: [...model.elements.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  layers: [...model.layers.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  blocks: [...model.blocks.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  assets: [...model.assets.values()].sort((a, b) => a.id.localeCompare(b.id)),
 });
 
 /** Deterministic valid UUID for tests: uid(1) -> 00000000-0000-4000-8000-000000000001. */

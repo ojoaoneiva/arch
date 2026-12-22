@@ -14,6 +14,9 @@ export interface CommandContext {
 export type CommandError =
   | { readonly code: "level-exists" | "level-not-found" | "level-in-use"; readonly id: string }
   | { readonly code: "element-exists" | "element-not-found"; readonly id: string }
+  | { readonly code: "layer-not-found" | "layer-in-use"; readonly id: string }
+  | { readonly code: "block-not-found" | "block-in-use"; readonly id: string }
+  | { readonly code: "asset-not-found"; readonly id: string }
   | { readonly code: "unknown-kind" | "not-movable"; readonly kind: string }
   | { readonly code: "invalid-props"; readonly kind: string; readonly issues: readonly string[] }
   | { readonly code: "invalid-input"; readonly issues: readonly string[] }

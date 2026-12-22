@@ -1,0 +1,32 @@
+/** System dialogs of the exchange service: the only way an import or export path appears. */
+import { dialog, type BrowserWindow, type FileFilter } from "electron";
+import type { ExportFormat } from "@grafita/core";
+import type { ExchangeDialogs } from "./exchange-service.ts";
+
+const IMPORT_FILTERS: Readonly<Record<"dxf" | "image", FileFilter[]>> = {
+  dxf: [{ name: "DXF", extensions: ["dxf"] }],
+  image: [{ name: "PNG, JPEG", extensions: ["png", "jpg", "jpeg"] }],
+};
+const EXPORT_FILTERS: Readonly<Record<ExportFormat, FileFilter[]>> = {
+  dxf: [{ name: "DXF", extensions: ["dxf"] }],
+  pdf: [{ name: "PDF", extensions: ["pdf"] }],
+};
+
+export const exchangeDialogs = (window: () => BrowserWindow | undefined): ExchangeDialogs => ({
+  chooseImport: async (kind) => {
+    const parent = window();
+    const options = { properties: ["openFile" as const], filters: IMPORT_FILTERS[kind] };
+    const result = parent
+      ? await dialog.showOpenDialog(parent, options)
+      : await dialog.showOpenDialog(options);
+    return result.canceled ? undefined : result.filePaths[0];
+  },
+  chooseExport: async (format) => {
+    const parent = window();
+    const options = { filters: EXPORT_FILTERS[format] };
+    const result = parent
+      ? await dialog.showSaveDialog(parent, options)
+      : await dialog.showSaveDialog(options);
+    return result.canceled ? undefined : result.filePath;
+  },
+});
