@@ -8,7 +8,7 @@ describe("icon library", () => {
     expect(icons).toHaveLength(140);
     const sections = new Set(icons.map((icon) => icon.split("/")[0]));
     expect([...sections].sort()).toEqual(
-      ["build", "draw", "file", "guides", "modify", "status", "symbols", "view3d"].sort(),
+      ["building", "draw", "file", "guides", "modify", "status", "symbols", "view3d"].sort(),
     );
   });
 
@@ -21,7 +21,7 @@ describe("icon library", () => {
   });
 
   it("tells the clay 3D icons apart", () => {
-    expect(isClay("build/wall")).toBe(true);
+    expect(isClay("building/wall")).toBe(true);
     expect(isClay("draw/line")).toBe(false);
     expect(iconUrl("draw/missing")).toBeUndefined();
   });

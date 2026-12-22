@@ -10,9 +10,9 @@ const files = import.meta.glob<string>("./library/*/*.svg", {
 });
 
 export type IconSection =
-  "build" | "draw" | "modify" | "file" | "view3d" | "symbols" | "guides" | "status";
+  "building" | "draw" | "modify" | "file" | "view3d" | "symbols" | "guides" | "status";
 
-/** "section/name", e.g. "build/wall". */
+/** "section/name", e.g. "building/wall". */
 export type IconRef = `${IconSection}/${string}`;
 
 const PREFIX = "./library/";
@@ -25,4 +25,4 @@ export const iconUrl = (icon: IconRef): string | undefined => urls.get(icon);
 export const libraryIcons = (): readonly string[] => [...urls.keys()];
 
 /** Clay 3D icons (section "build") sit slightly larger than their box, as on the board. */
-export const isClay = (icon: IconRef): boolean => icon.startsWith("build/");
+export const isClay = (icon: IconRef): boolean => icon.startsWith("building/");

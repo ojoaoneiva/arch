@@ -32,7 +32,7 @@ describe("command registry", () => {
     const wall: AppCommand = {
       id: "wall",
       labelKey: "x",
-      icon: "build/wall",
+      icon: "building/wall",
       shortcut: "WA",
     };
     expect(() => createCommandRegistry([wall, wall])).toThrow("duplicate command");
