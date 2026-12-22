@@ -2,7 +2,7 @@
 
 Como usar: seguir a ordem de dependências, com frentes paralelas conforme o [modo de execução acelerada](#modo-de-execução-acelerada-decidido) (ADR-031). Cada subentrega tem ID (ex.: `M0-B3`), entregáveis, **critério de aceite verificável** e testes mínimos. Uma subentrega só é concluída quando o aceite e a [definição de pronto](09-quality-and-standards.md) estiverem cumpridos. Marcar `[x]` ao concluir.
 
-Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas), medidos no ritmo humano antigo; no modo acelerado servem só para comparar o peso relativo das subentregas. **Prazo-alvo do autor: MVP em 2026-12-31 e V1 em 2027-01-08** (ADR-031), com pontos de controle que decidem cortes de escopo.
+Tamanho: P (poucos dias), M (1 a 2 semanas), G (mais de 2 semanas), medidos no ritmo humano antigo; no modo acelerado servem só para comparar o peso relativo das subentregas. **Prazo-alvo do autor: MVP em 2026-12-31 e V1 em 2027-01-06** (ADR-037), com pontos de controle que decidem cortes de escopo. Cronograma por dia, com data prevista e real: [13-schedule.md](13-schedule.md).
 
 ## Modo de execução acelerada [DECIDIDO]
 
@@ -57,19 +57,19 @@ M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depoi
 
 ### Fora do caminho crítico
 
-- **SKP (M5.4)** e o import completo de DWG vão para depois da V1, ou entram só como importação básica, se o mini-spike mostrar que são lentos.
+- O import completo de DWG fica para depois da V1. **SKP (M4.11) está no MVP**, pelo OpenSKP (ADR-037/040).
 - **DXF (M1.6)** começa com linhas, polilinhas, arcos, textos, camadas e blocos simples; o resto entra no polimento.
 
 ### Calendário e pontos de controle
 
 | Data | Marco |
 |---|---|
-| 2026-12-17 | Autor conclui o design (Fase 4) e fecha as definições do MVP e da V1 |
-| 2026-12-18 | Início da implementação em ritmo total (M0-B1, spike M0-A1, depois as demais frentes) |
+| 2026-12-21 | Autor conclui o design (Fase 4) e fecha as definições do MVP e da V1 |
+| 2026-12-22 | Início da implementação em ritmo total (M0-B1, spike M0-A1, depois as demais frentes) |
 | 2026-12-24 | Ponto de controle 1: ritmo real do M0, cortes se necessário |
 | 2026-12-28 | Ponto de controle 2: M1 e M2; cortes finais do MVP |
 | 2026-12-31 | MVP (M4) |
-| 2027-01-08 | V1 (M5) |
+| 2027-01-06 | V1 (M5) |
 
 **Escopo e cortes [DECIDIDO]:**
 - **Nunca saem do MVP:** desenho, BIM básico, 3D, marcenaria e pranchas.
@@ -77,7 +77,7 @@ M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depoi
 - **Push/pull básico (M2.8)** é cortado do MVP se não der tempo.
 - O autor ainda vai detalhar o MVP e a V1. Até lá, valem estas regras.
 
-O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A comercialização (M6: pagamento, licença, site, termos/LGPD, instalador assinado) depende de coisas externas (empresa ou CNPJ, contrato com o meio de pagamento, revisão jurídica, certificado de assinatura de código) e fica **desacoplada do prazo da V1** [DECIDIDO]. Em 2027-01-08 o produto fica completo; a venda começa quando o externo estiver pronto, e o autor já pode iniciá-lo.
+O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A comercialização (M6: pagamento, licença, site, termos/LGPD, instalador assinado) depende de coisas externas (empresa ou CNPJ, contrato com o meio de pagamento, revisão jurídica, certificado de assinatura de código) e fica **desacoplada do prazo da V1** [DECIDIDO]. Em 2027-01-06 o produto fica completo; a venda começa quando o externo estiver pronto, e o autor já pode iniciá-lo.
 
 ## Pré-requisitos e portões
 
@@ -87,7 +87,7 @@ O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A c
 | Fase 4 (design) aprovada | Interface real: `M0-B5`, `M0-B7` em diante |
 | `M0-A` concluído com ADRs | Decisões de render 2D e núcleo geométrico congeladas |
 
-`M0-B1` a `M0-B4` e `M0-B6` não dependem do design visual e podem começar após o spike `M0-A1`.
+`M0-B1` a `M0-B4` e `M0-B6` não dependem do design visual e começam em paralelo com os spikes (ADR-038).
 
 ---
 
@@ -97,12 +97,10 @@ O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A c
 
 | ID | Tam. | Entrega | Aceite |
 |---|---|---|---|
-| [ ] **M0-A1** | M | **Núcleo geométrico** (S2): paredes com junções L/T/X + portas/janelas -> planta, corte e elevação derivados (Clipper2, Manifold) | Uma casa simples paramétrica gera os 3 desenhos coerentes; relatório com limitações e decisão sobre linhas ocultas |
-| [ ] **M0-A2** | P | **Render 2D** (S1): Konva vs Three ortográfico vs PixiJS | Medições de 50 mil segmentos, hachuras, texto, seleção; ADR-017 fechada |
-| [ ] **M0-A4** | P | **SKP** (S6 reduzido, prioridade baixa, ADR-036): SDK oficial lê um .skp real do 3D Warehouse num processo auxiliar; termos de redistribuição lidos. O autor baixa o SDK com a conta dele | Até meio dia. Passou: importação SKP entra no MVP. Falhou: fica glTF/OBJ |
-| [ ] **M0-A3** | P | **Fechamento**: ADRs, ajustes nos docs 03/04/05/06 conforme aprendido, lista final de bibliotecas com licença verificada | Docs coerentes; nenhum ABERTO técnico restante para o M1 |
+| [ ] **M0-A1** | P | **Núcleo geométrico** (S2 reduzido, ADR-038): paredes com junções L e T + uma porta -> planta e um corte derivados (Clipper2, Manifold) | **Até meio dia.** Planta e corte coerentes a partir do modelo paramétrico; ADR curta com a abordagem. Junção X, elevação e linhas ocultas exatas ficam para o M2.2 e o M3.1 |
+| [ ] **M0-A4** | P | **SKP** (S6, ADR-040): OpenSKP lê cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande) num worker e grava um .skp | **Até 2 horas.** Malha, materiais e unidade corretos; .skp gravado abre no SketchUp; tempo e memória medidos para definir o limite de tamanho; versão do Node exigida compatível com o Electron. Falhou: glTF/OBJ no MVP e o autor decide |
 
-Ordem: A1 -> A2 -> A3.
+Ordem: A1 e A4 em paralelo, no primeiro dia. O M0-A2 (render 2D) foi eliminado: Three.js decidido sem spike (ADR-039), com benchmarks no M0-B10. O antigo M0-A3 (fechamento) foi eliminado (ADR-038): cada spike escreve a própria ADR curta e a lista de bibliotecas é atualizada no M0-B10.
 
 **Decisão do autor:** só dois spikes. Os testes de push/pull (S3) e de DXF (S4) viram **mini-spikes dentro do produto**, como primeira tarefa de `M2.8` e `M1.6`: mesma pergunta, mas o resultado já entra no código real. Se algum falhar, o plano é revisto naquele marco.
 
@@ -166,7 +164,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M3.5 Pranchas, carimbo com variáveis, viewports com escala
   - Carimbo pré-configurado; editar clicando na prancha ou no carimbo. Sem grade de prancha. Carimbo padrão e logo (PNG/JPEG) aqui; desenhar divisões no M5.6 (ADR-032)
 - [ ] M3.6 PDF vetorial de pranchas
-- [ ] M3.7 Tabelas e quantitativos + exportação CSV/XLSX
+- ~~M3.7 Tabelas e quantitativos~~ movido para o M5.3, na V1 (ADR-038)
 - **Aceite**: gerar um conjunto de pranchas PDF de um projeto real.
 
 ### M4 - MVP completo (reescopo ADR-029: marcenaria e templates são o núcleo)
@@ -180,6 +178,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M4.8 "Salvar cópia limpa", metadados de exportação (SEC-05/06)
 - [ ] M4.9 Auditoria de i18n (nenhum texto fixo) e de acessibilidade
 - [ ] M4.10 Instalador de teste (não assinado) e **beta fechado** com arquitetos e marceneiros reais
+- [ ] M4.11 **SketchUp: importar e exportar** (ADR-037/040; OpenSKP em worker isolado, atrás de adaptador, versão fixada, limite de tamanho, corpus de arquivos reais)
 - **Aceite**: um testador externo conclui um projeto sem ajuda, incluindo um móvel parametrizado que gera 3D e prancha de marcenaria.
 
 Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do terreno (V2/V1).
@@ -187,8 +186,8 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 ### M5 - V1 (completar os ícones que faltam)
 - [ ] M5.1 Terreno: limite do lote, ficha do terreno e superfície topográfica por curvas de nível (ADR-028; escolher biblioteca de triangulação e checar licença)
 - [ ] M5.2 Ferramentas que ficaram fora do MVP: Vão, Eixo, Rampa, Escadas L/U, Componente personalizado, Fase/demolição, Região, Cota de nível
-- [ ] M5.3 Tabelas e quantitativos + exportação CSV/XLSX
-- [ ] M5.4 Exportar SketchUp; importar, se não entrou no MVP pelo M0-A4 (SDK em processo auxiliar)
+- [ ] M5.3 Tabelas e quantitativos + exportação CSV/XLSX (ADR-038)
+- ~~M5.4 Exportar e importar SketchUp~~ movido para o M4.11 (ADR-037)
 - [ ] M5.5 Estilos humanizado e apresentação
 - [ ] M5.6 PDF como base; editor de carimbo avançado; revisões de prancha
 - [ ] M5.7 Verificação de inconsistências; relatórios de projeto

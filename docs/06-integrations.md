@@ -32,26 +32,28 @@ Formato fechado. Leitura exige ODA (licença comercial paga) ou LibreDWG (GPL, n
 - Cada formato é um importador/exportador **registrado** (como ferramentas e elementos), sem `switch` central.
 - Arrastar um arquivo para a janela abre a importação do formato dele.
 - MVP:
-  - **Exportar:** PDF, DXF, PNG, JPEG, glTF/OBJ.
-  - **Importar:** DXF, imagem (PNG, JPEG), glTF/OBJ e SKP se o teste passar.
+  - **Exportar:** PDF, DXF, PNG, JPEG, glTF/OBJ, SKP.
+  - **Importar:** DXF, imagem (PNG, JPEG), glTF/OBJ, SKP.
 - DWG e IFC não aparecem até existirem.
 
-## SketchUp: importação no MVP se o teste passar [DECIDIDO, ADR-036; exportação na V1]
+## SketchUp: importação e exportação no MVP pelo OpenSKP [DECIDIDO, ADR-037 e ADR-040]
 
-- **Teste (spike S6 reduzido, até meio dia):**
-  - O SDK lê um .skp real do 3D Warehouse dentro de um processo auxiliar e devolve malha, materiais, texturas e unidade.
-  - O processo é chamado pelo Node via FFI (koffi, MIT), sem compilar C++. Se FFI não servir, a alternativa é um executável pequeno em C.
-  - O autor baixa o SDK e aceita os termos com a própria conta Trimble. Claude não baixa.
-  - Os termos de redistribuição são lidos antes. Se não permitirem embutir a DLL no instalador, o teste para e o MVP fica com glTF/OBJ. [VERIFICAR]
-- Não há biblioteca aberta que leia SKP de forma confiável: o formato é fechado. O SDK é o caminho.
-- Prioridade baixa: o teste não bloqueia as frentes do caminho crítico e roda numa rodada livre.
+O formato .skp é fechado e não documentado. Há duas formas de ler e gravar: o SDK oficial da Trimble ou uma biblioteca aberta feita por engenharia reversa.
 
-- **SDK oficial da Trimble**: biblioteca nativa em C, gratuita, Windows e macOS. Termos de uso e redistribuição a verificar antes de começar. [VERIFICAR]
-- Rodará em um **processo auxiliar** (executável pequeno) chamado pelo app: isola falhas e licença.
+- **Caminho principal: OpenSKP** (MIT, TypeScript, sem SDK; npm `openskp`).
+  - Lê SketchUp 3 até 2020 (formato clássico) e 2021+ (formato novo). Confirmado com arquivos reais até o 2025; 2026 só com arquivos sintéticos. [VERIFICAR com arquivo real]
+  - Grava no formato 2017 (abre em qualquer SketchUp 2017+) e no formato 2021+.
+  - Lê geometria, componentes, grupos, camadas, materiais, texturas, textos, cotas, arcos e cenas; converte para glTF/OBJ.
+  - Roda num **worker isolado** (SEC-21), com limite de tamanho, progresso e cancelamento. Referência de desempenho publicada: 18 MB em cerca de 4 s; 113 MB em cerca de 34 s com 8 a 16 GB de memória; 294 MB falha. O limite padrão fica bem abaixo disso. [VERIFICAR no M0-A4]
+  - Fica atrás de um adaptador (`SkpReader`/`SkpWriter`), com **versão fixada**; trocar a biblioteca mexe só no adaptador.
+  - Testada a cada atualização com um corpus de arquivos .skp reais (fora do git).
+  - Exige Node >= 22.12: confirmar com a versão do Electron. [VERIFICAR]
+- **Rota de segurança: glTF/OBJ**, sempre disponível para importar e exportar. Confirmar quais formatos cada versão do SketchUp lê/escreve. [VERIFICAR]
+- **Plano B: SDK oficial da Trimble.** Não está disponível para download público; o acesso depende de pedido em https://developer.trimble.com/docs/sketchup/tools/sdk, sem prazo, e pode ser revogado. O autor pede acesso; nada espera por ele. Se usado, roda num processo auxiliar nativo (SEC-26).
+- **Teste M0-A4 (até 2 horas):** abrir cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande) e gravar um .skp que abra no SketchUp.
 - **Importar SKP -> componente**: grupos/componentes, malhas, materiais e texturas, unidade de origem. Vira `ComponentInstance` ou `GenericSolid`, **não** vira paredes inteligentes. Aproveitável como mobília e objetos.
-- **Exportar para SKP (V1)**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável.
-- Compatibilidade de versões do SKP: o SDK lê formatos recentes e permite escolher a versão de saída. [VERIFICAR]
-- Rota alternativa no MVP: importar glTF/OBJ e exportar glTF/OBJ para uso no SketchUp. Confirmar quais formatos cada versão do SketchUp lê/escreve. [VERIFICAR]
+- **Exportar para SKP**: modelo -> malhas agrupadas por categoria/tipo, com materiais. Via única; não há ida e volta editável. Grupos viram componentes e algumas texturas especiais são aproximadas.
+- **Jurídico:** engenharia reversa para interoperabilidade deve ser confirmada com advogado antes de vender (M6); marca SketchUp só de forma descritiva (R15). [VERIFICAR]
 - Aviso de conteúdo: modelos do 3D Warehouse têm termos próprios; não distribuímos nem incluímos esse conteúdo na biblioteca.
 
 ## PDF e imagens

@@ -64,7 +64,9 @@ Linhas ocultas em elevações: abordagem inicial por ordenação de profundidade
 
 Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perpendicular, paralelo, tangente, bloqueio de eixo (X/Y/Z), rastreamento a partir de ponto. Código próprio, funções puras, muito testado. É decisivo para a sensação de precisão.
 
-## Render 2D: decisão aberta [ABERTO, spike S1]
+## Render 2D: Three.js ortográfico [DECIDIDO, ADR-039]
+
+Decidido sem spike: Three.js com câmera ortográfica, o mesmo motor do 3D. A tabela abaixo fica como registro das opções avaliadas.
 
 | Opção | Prós | Contras |
 |---|---|---|
@@ -73,7 +75,7 @@ Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perp
 | PixiJS (WebGL 2D) | Muito rápido, 2D nativo | Mais uma dependência |
 | Canvas próprio | Controle total | Mais código |
 
-Critérios do spike: 50 mil segmentos com zoom/pan a 60 fps; espessura constante na tela; hachuras; texto legível; hit-testing para seleção e snaps; custo de manter.
+Critérios dos benchmarks do M0-B10 (antes, do spike): 50 mil segmentos com zoom/pan a 60 fps; espessura constante na tela; hachuras; texto legível; hit-testing para seleção e snaps; custo de manter.
 
 ## Desempenho [HIPÓTESE; metas a validar]
 

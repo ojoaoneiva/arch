@@ -20,16 +20,16 @@ Itens da ribbon que não estavam na lista de foco e ficam para completar na V1: 
 
 Para reduzir o risco de lançar tudo de uma vez, o trabalho é cortado em marcos. Cada marco é utilizável por você e por testadores:
 
-Subentregas detalhadas, em ordem, em [12-implementation-plan.md](12-implementation-plan.md).
+Subentregas detalhadas, em ordem, em [12-implementation-plan.md](12-implementation-plan.md); datas previstas e reais em [13-schedule.md](13-schedule.md).
 
 | Marco | Entrega | Critério de "pronto" |
 |---|---|---|
 | M0 | Spikes técnicos + fundação (repositório, `core`, arquivo SQLite, i18n, casca desktop, esqueleto andante) | Abrir o app, desenhar uma linha, desfazer, salvar, reabrir, com CI e segurança do Electron em teste |
 | M1 | Núcleo 2D: ferramentas, snaps, modificar, DXF/PDF | Desenhar uma planta 2D e exportar DXF e PDF |
 | M2 | BIM básico: níveis, paredes, aberturas, lajes, ambientes, 3D, fases | Modelar uma casa simples e ver planta + 3D sincronizados |
-| M3 | Documentação: cortes, elevações, estilos, cotas, pranchas, quantitativos | Gerar um conjunto de pranchas PDF de um projeto real |
-| M4 | **Fim do MVP**: marcenaria paramétrica modular (detalhamento 2D + 3D), templates de vista/prancha, biblioteca base, polimento, beta fechado | Usável por um testador externo sem ajuda; um móvel parametrizado vira prancha de marcenaria |
-| M5 | V1: ícones faltantes (terreno, tabelas, escadas completas etc.), SKP, humanizado, i18n extra | Versão candidata a lançamento |
+| M3 | Documentação: cortes, elevações, estilos, cotas, pranchas (quantitativos na V1, ADR-038) | Gerar um conjunto de pranchas PDF de um projeto real |
+| M4 | **Fim do MVP**: marcenaria paramétrica modular (detalhamento 2D + 3D), templates de vista/prancha, biblioteca base, SketchUp (importar e exportar), polimento, beta fechado | Usável por um testador externo sem ajuda; um móvel parametrizado vira prancha de marcenaria |
+| M5 | V1: ícones faltantes (terreno, tabelas, escadas completas etc.), humanizado, i18n extra | Versão candidata a lançamento |
 | M6 | **Comercialização**: contas, licença, pagamento, landing, instalador assinado, LGPD | Assinar, instalar e usar funciona ponta a ponta |
 
 Ponto de atenção: o intervalo entre M4 e M5 é o momento natural de colocar usuários reais para testar. Mesmo com o lançamento conjunto decidido, recomendo beta fechado em M4. Contas, licença e pagamento só entram no M6, por decisão do autor.
@@ -40,7 +40,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 
 1. Estilo "Apresentação" e idiomas EN/ES: V1 para V2.
 2. Verificação de inconsistências e gestão de projeto: V1 para V2.
-3. Exportar para SKP (manter a importação, que traz as bibliotecas dos usuários).
+3. ~~Exportar para SKP~~ **Removido da lista**: importar e exportar SKP estão no MVP (ADR-037).
 4. Elevações com remoção **exata** de linhas ocultas: no MVP, versão simplificada.
 5. Coberturas e rampas: MVP para V1 (o foco inicial é interiores e reforma).
 6. ~~Marcenaria paramétrica: V1 para V2~~ **Removido da lista**: marcenaria é núcleo do MVP (ADR-029), não pode ser cortada.
@@ -122,7 +122,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | PDF export | MVP | M | | |
 | Imagens import (base) e export (PNG de vistas) | MVP | B | | |
 | glTF/OBJ import para biblioteca | MVP | B | Three.js loaders | - |
-| SketchUp (SKP) import/export | Importação no MVP se o teste passar (ADR-036); exportação V1 | A | SDK Trimble | Licença, SDK nativo |
+| SketchUp (SKP) import/export | Importação e exportação no MVP (ADR-037) | A | OpenSKP (MIT); SDK Trimble como plano B (ADR-040) | Biblioteca nova por engenharia reversa; arquivos grandes |
 | DWG direto | Futuro | A | ODA (comercial) | Licença |
 | IFC | Futuro | A | web-ifc | Baixa demanda do público |
 

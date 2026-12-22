@@ -34,7 +34,7 @@ Custo e complexidade. **Decisão:** nenhum recurso de IA no escopo. Futuro poss�
 ### ADR-009 - Quantitativos automáticos, preços do usuário (Aceita)
 **Decisão:** o app calcula quantidades e exporta tabelas; preços são inseridos pelo usuário. Bases de preço na V2.
 
-### ADR-010 - Interoperabilidade: DXF e PDF no MVP, SKP na V1, DWG/IFC sob demanda (Aceita; alterada pela ADR-036: importação SKP pode entrar no MVP)
+### ADR-010 - Interoperabilidade: DXF e PDF no MVP, SKP na V1, DWG/IFC sob demanda (Aceita; alterada pelas ADR-036 e ADR-037: importação e exportação SKP no MVP)
 **Decisão:** AutoCAD apenas 2D via DXF; SketchUp apenas 3D via SDK (importar como componentes, exportar como malhas). Revit/Archicad fora. Ver [06](06-integrations.md).
 
 ### ADR-011 - i18n completa desde o início; pt-BR primeiro (Aceita)
@@ -57,7 +57,7 @@ Substitui a proposta anterior (ZIP + JSON). Revit e Archicad usam um único arqu
 ### ADR-016 - Lançar MVP e V1 juntos (Aceita, com risco registrado)
 **Decisão do autor:** lançar o MVP completo e a V1 para começar a divulgar e validar. **Mitigação proposta:** marcos M0-M5 e beta fechado em M4. Ver [02](02-features-roadmap.md), [10](10-risks-and-spikes.md).
 
-### ADR-017 - Tecnologia de render 2D (Aberta)
+### ADR-017 - Tecnologia de render 2D (Substituída pela ADR-039)
 Konva, Three.js ortográfico ou PixiJS. **Decisão após spike S1.** A lista de primitivas 2D independente do renderer protege contra a escolha errada.
 
 ### ADR-018 - Stack do backend e hospedagem (Aberta, adiada para o M6)
@@ -87,7 +87,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 ### ADR-027 - Estimativa de prazo por medição de velocidade (Aceita; substituída em parte pela ADR-031)
 **Decisão:** a estimativa inicial (9 a 17 meses em tempo integral, palpite) é revista com dados reais ao fim da primeira semana de implementação e do M0. Ver [12](12-implementation-plan.md). Os pontos de revisão passam a ser os da ADR-031.
 
-### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita)
+### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita; prazo da V1 e SKP substituídos pela ADR-037)
 **Contexto:** o autor quer entregar o mais rápido possível, com Claude fazendo a maior parte da implementação e o autor definindo tudo antes e revisando depois.
 **Decisão do autor:**
 - Prazo-alvo: MVP em 2026-12-31 e V1 em 2027-01-08.
@@ -131,7 +131,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 ### ADR-034 - Comentários, desenho livre, tipo de planta e estrutura (Aceita)
 **Decisão do autor (2026-12-17):** comentários no projeto na V1 (marcador na vista, lista, ocultar; locais, sem rede); desenho livre no botão Linha; "Planta de forro" sai de Nova vista e o tipo de planta vai para as propriedades da vista; Estrutura ganha fundação e coluna (V1), treliça e contraventamento (V2). **Pendente:** símbolos de instalações (elétrica, hidráulica). Ver [08](08-ux-ui.md) seção 2.2 e [12](12-implementation-plan.md) M5.10 e M5.11.
 
-### ADR-036 - Importar e exportar por menu único; SKP no MVP condicionado a teste (Aceita)
+### ADR-036 - Importar e exportar por menu único; SKP no MVP condicionado a teste (Aceita; parte SKP substituída pela ADR-037)
 **Decisão do autor (2026-12-17):**
 - Importar e Exportar são menus únicos com lista de formatos, mostrando só os que funcionam.
 - A importação SKP entra no MVP se um teste curto do SDK oficial passar: leitura técnica e termos de redistribuição. O teste tem prioridade baixa e não pode atrasar o caminho crítico. A exportação SKP fica na V1.
@@ -140,6 +140,59 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 **Consequências:**
 - Altera a ADR-010 na parte "SKP na V1".
 - Atualiza [06](06-integrations.md), [08](08-ux-ui.md), [10](10-risks-and-spikes.md) S6 e [12](12-implementation-plan.md).
+
+### ADR-037 - V1 em 2027-01-06, SketchUp no MVP e cronograma diário (Aceita; forma de ler/gravar SKP substituída pela ADR-040)
+**Decisão do autor (2026-12-21):**
+- Início da implementação em 2026-12-22, MVP em 2026-12-31 e **V1 em 2027-01-06** (antes 2027-01-08).
+- **Importar e exportar SKP entram no MVP**, sem condição (nova subentrega M4.11). O teste M0-A4 continua, mas só para descobrir como fazer, não para decidir se entra.
+- Cronograma por dia com data prevista e real em [13](13-schedule.md), com registro diário de ritmo.
+
+**Consequências:**
+- Substitui na ADR-031 a data da V1 e o item "SKP sai do caminho crítico"; substitui na ADR-036 a parte "importação SKP condicionada a teste, exportação na V1".
+- Se os termos do SDK proibirem embutir a DLL no instalador, a decisão volta ao autor (licença). [VERIFICAR]
+- Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md) e [12](12-implementation-plan.md).
+
+### ADR-038 - Spikes reduzidos a um dia e tabelas na V1 (Aceita; item M0-A2 substituído pela ADR-039)
+**Decisão do autor (2026-12-21):**
+- Os spikes cabem no primeiro dia, em paralelo: M0-A1 (geometria) até meio dia, só com junções L e T, uma porta, planta e um corte; M0-A2 (render 2D) até 2 horas, só Konva vs Three ortográfico; M0-A4 (SKP) até 2 horas, só leitura. O M0-A3 (fechamento) é eliminado: cada spike escreve a própria ADR curta.
+- O que saiu dos spikes (junção X, elevação, linhas ocultas, hachura, seleção, PixiJS, exportação SKP) é testado dentro do produto, na subentrega que o usa.
+- **Tabelas e quantitativos** ficam só na V1 (M5.3); o M3.7 sai do MVP.
+
+**Consequências:**
+- Risco: um problema de geometria pode aparecer no M2.2 ou no M3.1 em vez do M0. Se aparecer, a frente para e o plano é revisto no ponto de controle.
+- Atualiza [02](02-features-roadmap.md), [10](10-risks-and-spikes.md) S1/S2, [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-039 - Render 2D com Three.js, sem spike (Aceita)
+**Decisão do autor (2026-12-21):** o render 2D usa **Three.js com câmera ortográfica**, o mesmo motor da vista 3D. O spike S1 (M0-A2) é eliminado; Konva e PixiJS ficam descartados.
+**Motivos:** uma dependência só para 2D e 3D; GPU aguenta desenhos densos; espessura constante de linha e texto têm solução conhecida (linhas largas do próprio Three; troika-three-text, licença a checar); seleção e snaps são calculados no `core`, não no renderer.
+**Consequências:**
+- Substitui a ADR-017 e, na ADR-038, o item do M0-A2.
+- A lista de primitivas 2D continua independente do renderer (regra 3): se o Three falhar, troca-se só o adaptador.
+- O desempenho é verificado pelos benchmarks do M0-B10 (50 mil segmentos com texto, pan/zoom fluido), como teste normal, não como spike.
+- Atualiza [03](03-architecture.md), [05](05-geometry-and-rendering.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-040 - SketchUp pelo OpenSKP; glTF/OBJ de segurança; SDK como plano B (Aceita)
+**Contexto (2026-12-21):** o SDK oficial da Trimble não está disponível para download público; o acesso depende de pedido e aprovação sem prazo, e pode ser revogado. O OpenSKP (MIT, TypeScript, sem SDK, feito por engenharia reversa) lê arquivos do SketchUp 3 ao 2021+ e grava nos formatos 2017 e 2021+.
+**Decisão do autor:**
+- **OpenSKP é o caminho principal** de importar e exportar SKP no MVP (M4.11), num worker isolado (SEC-21), atrás de um adaptador (porta `SkpReader`/`SkpWriter`), com versão fixada.
+- **glTF/OBJ** sempre disponíveis como rota de segurança.
+- **SDK oficial como plano B:** o autor pede acesso, mas nada espera por ele.
+- O teste M0-A4 passa a ser com o OpenSKP: até 2 horas, cerca de 10 arquivos .skp reais do autor (versões diferentes e um grande), e um .skp gravado que abra no SketchUp.
+
+**Riscos e mitigação:**
+- Biblioteca nova (primeira versão em 2026-06, versão 1.11.0 em 2026-12-16), com um mantenedor principal: versão fixada, corpus de arquivos reais testado a cada atualização, cópia própria (fork) se for abandonada.
+- Versão nova do SketchUp pode mudar o formato: o app continua funcionando com os formatos conhecidos; saídas são o fork, glTF/OBJ ou o SDK.
+- SketchUp 2026 só testado com arquivos sintéticos pelo autor da biblioteca. [VERIFICAR com arquivo real]
+- Memória em arquivos grandes (113 MB pede de 8 a 16 GB; 294 MB falha): limite de tamanho com aviso claro, progresso e cancelamento.
+- Exportação: grupos viram componentes e algumas texturas especiais são aproximadas; aceito para o MVP.
+- Engenharia reversa para interoperabilidade: confirmar com advogado antes de vender (M6). [VERIFICAR]
+- Exige Node >= 22.12: confirmar que a versão do Electron atende. [VERIFICAR]
+- Licenças das dependências (earcut, fflate, flatbuffers) checadas ao adicionar (regra 5). [VERIFICAR]
+
+**Consequências:**
+- Substitui na ADR-037 a forma de ler/gravar SKP (SDK em processo auxiliar); o SKP continua no MVP.
+- SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
+- Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
 ### ADR-035 - Composição própria na instância: camadas de parede e configurador de esquadrias (Proposta)
 **Contexto:** referência enviada pelo autor em 2026-12-17; evitar a criação de muitas famílias e tipos específicos. **Proposta:**
