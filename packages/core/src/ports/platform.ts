@@ -38,6 +38,38 @@ export interface ProjectFiles {
   readonly close: () => Promise<Result<null, PlatformError>>;
 }
 
+/** A named version kept inside the project file (doc 04). */
+export interface VersionView {
+  readonly id: string;
+  readonly name: string;
+  /** ISO 8601. */
+  readonly createdAt: string;
+}
+
+/** A working copy left by a crash: an opaque id, never its path (SEC-18). */
+export interface RecoverableView {
+  readonly id: string;
+  /** File name of the project it belongs to, or null if it was never saved. */
+  readonly title: string | null;
+  /** ISO 8601. */
+  readonly modifiedAt: string;
+}
+
+/** Named versions and crash recovery (M1.9). */
+export interface ProjectHistory {
+  readonly listVersions: () => Promise<Result<readonly VersionView[], PlatformError>>;
+  /** Keeps `snapshot` as a version named `name`; replies with the updated list. */
+  readonly createVersion: (
+    name: string,
+    snapshot: ModelSnapshot,
+  ) => Promise<Result<readonly VersionView[], PlatformError>>;
+  /** The version's model, to open in place of the current one (saved only on Save). */
+  readonly restoreVersion: (id: string) => Promise<Result<ProjectView, PlatformError>>;
+  /** Working copies found when the app started, before this session's own. */
+  readonly listRecoverable: () => Promise<Result<readonly RecoverableView[], PlatformError>>;
+  readonly recover: (id: string) => Promise<Result<ProjectView, PlatformError>>;
+}
+
 /** Formats the interface can export (M1.6, M1.8); the bytes are built in the renderer. */
 export type ExportFormat = "dxf" | "pdf";
 
@@ -74,6 +106,7 @@ export interface Diagnostics {
 export interface PlatformServices {
   readonly project: ProjectFiles;
   readonly exchange: ExchangeFiles;
+  readonly history: ProjectHistory;
   readonly diagnostics: Diagnostics;
   readonly license: LicenseService;
 }

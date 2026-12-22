@@ -22,6 +22,13 @@ export const browserPlatform = (): PlatformServices => {
   };
   return {
     license: alwaysAllowedLicense,
+    history: {
+      listVersions: () => Promise.resolve(ok([])),
+      createVersion: () => Promise.resolve(err({ code: "no-project" })),
+      restoreVersion: () => Promise.resolve(err({ code: "not-found" })),
+      listRecoverable: () => Promise.resolve(ok([])),
+      recover: () => Promise.resolve(err({ code: "not-found" })),
+    },
     exchange: {
       importDxf: () => Promise.resolve(err({ code: "cancelled" })),
       importImage: () => Promise.resolve(err({ code: "cancelled" })),

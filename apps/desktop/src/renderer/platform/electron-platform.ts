@@ -9,6 +9,7 @@ export const electronPlatform = (): PlatformServices | undefined => {
     : {
         project: api.project,
         exchange: api.exchange,
+        history: api.history,
         diagnostics: api.diagnostics,
         license: alwaysAllowedLicense,
       };
