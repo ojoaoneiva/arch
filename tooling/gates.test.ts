@@ -21,6 +21,8 @@ describe("CI gates", () => {
     expect(r.stdout).toContain("core-no-unresolved-runtime");
     expect(r.stdout).toContain("core-not-to-");
     expect(r.stdout).toContain("no-reaching-into-other-packages");
+    expect(r.stdout).toContain("renderer-no-node-or-electron");
+    expect(r.stdout).toContain("processes-stay-apart");
   });
 
   it("commitlint rejects a non-conventional message and accepts a conventional one", () => {

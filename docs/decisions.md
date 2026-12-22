@@ -186,7 +186,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Memória em arquivos grandes (113 MB pede de 8 a 16 GB; 294 MB falha): limite de tamanho com aviso claro, progresso e cancelamento.
 - Exportação: grupos viram componentes e algumas texturas especiais são aproximadas; aceito para o MVP.
 - Engenharia reversa para interoperabilidade: confirmar com advogado antes de vender (M6). [VERIFICAR]
-- Exige Node >= 22.12: confirmar que a versão do Electron atende. [VERIFICAR]
+- Exige Node >= 22.12: o Electron 45.8.2 traz Node 24.24 (confirmado no M0-B6, 2026-12-22).
 - Licenças das dependências (earcut, fflate, flatbuffers) checadas ao adicionar (regra 5). [VERIFICAR]
 
 **Consequências:**

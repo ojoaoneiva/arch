@@ -36,6 +36,16 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test:coverage
       - run: pnpm bench
+      # Electron end-to-end (M0-B6). Linux runners need a virtual display, and Ubuntu 24.04
+      # restricts the unprivileged user namespaces Chromium's sandbox relies on.
+      - name: e2e (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run --auto-servernum pnpm test:e2e
+      - name: e2e (Windows)
+        if: runner.os == 'Windows'
+        run: pnpm test:e2e
       - run: pnpm secrets
       - run: pnpm check:licenses
       - run: pnpm audit --prod --audit-level high

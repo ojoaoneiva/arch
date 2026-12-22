@@ -4,6 +4,8 @@ storybook-static/
 out/
 build/
 coverage/
+test-results/
+playwright-report/
 .env
 .env.*
 *.log
