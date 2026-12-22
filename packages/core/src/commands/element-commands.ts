@@ -1,0 +1,74 @@
+/** Commands that add, remove and edit elements. Props are validated by the registered definition. */
+import type { ElementId } from "../ids.ts";
+import { withEntry, withoutEntry, type Element } from "../model/model.ts";
+import { elementSchema } from "../model/schemas.ts";
+import { err, ok } from "../result.ts";
+import { elementChange } from "./changes.ts";
+import type { Command, CommandContext, CommandError } from "./command.ts";
+import type { Result } from "../result.ts";
+
+const validateProps = (
+  context: CommandContext,
+  kind: string,
+  props: unknown,
+): Result<Readonly<Record<string, unknown>>, CommandError> => {
+  const validated = context.registry.validate(kind, props);
+  return validated.ok ? validated : err(validated.error);
+};
+
+export const addElement = (element: Element): Command => ({
+  type: "element.add",
+  apply: (model, context) => {
+    const parsed = elementSchema.safeParse(element);
+    if (!parsed.success) {
+      return err({ code: "invalid-input", issues: parsed.error.issues.map((i) => i.message) });
+    }
+    if (model.elements.has(element.id)) return err({ code: "element-exists", id: element.id });
+    if (!model.levels.has(element.levelId)) {
+      return err({ code: "level-not-found", id: element.levelId });
+    }
+    const props = validateProps(context, element.kind, element.props);
+    if (!props.ok) return props;
+    const stored: Element = { ...parsed.data, props: props.value };
+    return ok({
+      model: { ...model, elements: withEntry(model.elements, element.id, stored) },
+      changes: elementChange("added", element.id),
+      inverse: removeElement(element.id),
+    });
+  },
+});
+
+export const removeElement = (id: ElementId): Command => ({
+  type: "element.remove",
+  apply: (model) => {
+    const existing = model.elements.get(id);
+    if (existing === undefined) return err({ code: "element-not-found", id });
+    return ok({
+      model: { ...model, elements: withoutEntry(model.elements, id) },
+      changes: elementChange("removed", id),
+      inverse: addElement(existing),
+    });
+  },
+});
+
+/** Replaces all props of an element (partial edits are built by the caller). */
+export const setElementProps = (
+  id: ElementId,
+  props: Readonly<Record<string, unknown>>,
+): Command => ({
+  type: "element.set-props",
+  apply: (model, context) => {
+    const existing = model.elements.get(id);
+    if (existing === undefined) return err({ code: "element-not-found", id });
+    const validated = validateProps(context, existing.kind, props);
+    if (!validated.ok) return validated;
+    return ok({
+      model: {
+        ...model,
+        elements: withEntry(model.elements, id, { ...existing, props: validated.value }),
+      },
+      changes: elementChange("updated", id),
+      inverse: setElementProps(id, existing.props),
+    });
+  },
+});
