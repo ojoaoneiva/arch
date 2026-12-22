@@ -17,6 +17,7 @@
     "secrets": "secretlint \"**/*\"",
     "check:licenses": "node tooling/check-licenses.mjs",
     "verify": "pnpm typecheck && pnpm lint && pnpm lint:deps && pnpm format:check && pnpm test:coverage && pnpm secrets && pnpm check:licenses",
+    "verify:pr": "pnpm verify && git fetch -q origin main && commitlint --from origin/main --to HEAD",
     "prepare": "husky"
   },
   "devDependencies": {
