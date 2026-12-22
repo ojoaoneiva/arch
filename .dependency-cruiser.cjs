@@ -77,6 +77,30 @@ module.exports = {
         pathNot: ["(^|/)packages/$2/", "(^|/)packages/[^/]+/src/index\\.ts$"],
       },
     },
+    {
+      name: "renderer-no-node-or-electron",
+      severity: "error",
+      comment:
+        "The renderer is sandboxed web code: no Node.js built-ins, no electron (SEC-11, SEC-13).",
+      from: { path: "(^|/)apps/[^/]+/src/renderer/" },
+      to: { dependencyTypes: ["core"] },
+    },
+    {
+      name: "renderer-no-electron-package",
+      severity: "error",
+      from: { path: "(^|/)apps/[^/]+/src/renderer/" },
+      to: { path: "(^|/)node_modules/electron/|^electron$" },
+    },
+    {
+      name: "processes-stay-apart",
+      severity: "error",
+      comment: "main, preload and renderer share code only through src/contract.",
+      from: { path: "(^|/)apps/[^/]+/src/(main|preload|renderer)/" },
+      to: {
+        path: "(^|/)apps/[^/]+/src/(main|preload|renderer)/",
+        pathNot: "(^|/)apps/[^/]+/src/$2/",
+      },
+    },
     { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
   ],
   options: {
