@@ -6,3 +6,4 @@ export * from "./curves/curve.ts";
 export * from "./curves/trim.ts";
 export * from "./curves/extend.ts";
 export * from "./curves/offset-curve.ts";
+export * from "./hatch/hatch.ts";
