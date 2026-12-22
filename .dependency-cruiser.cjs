@@ -61,6 +61,17 @@ module.exports = {
       from: { path: pkg("[^/]+") },
       to: { path: "(^|/)apps/" },
     },
+    {
+      name: "no-reaching-into-other-packages",
+      severity: "error",
+      comment:
+        "Import another package only through its public API (@grafita/<name>, src/index.ts).",
+      from: { path: "(^|/)packages/([^/]+)/" },
+      to: {
+        path: "(^|/)packages/[^/]+/",
+        pathNot: ["(^|/)packages/$2/", "(^|/)packages/[^/]+/src/index\\.ts$"],
+      },
+    },
     { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
   ],
   options: {

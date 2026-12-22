@@ -25,6 +25,14 @@ export default tseslint.config(
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
       "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "typeLike", format: ["PascalCase"] },
+        { selector: "variable", format: ["camelCase", "UPPER_CASE", "PascalCase"] },
+        { selector: "function", format: ["camelCase", "PascalCase"] },
+      ],
       "no-restricted-syntax": [
         "error",
         { selector: "ExportDefaultDeclaration", message: "Use named exports." },
@@ -34,6 +42,32 @@ export default tseslint.config(
           message: "new Function is forbidden (SEC).",
         },
       ],
+    },
+  },
+  {
+    // Size and readability limits (doc 09 section 3.1). Raise only with a justified disable comment.
+    files: ["**/*.ts", "**/*.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", 10],
+      "max-depth": ["error", 3],
+      "max-params": ["error", 4],
+      "max-nested-callbacks": ["error", 4],
+      "no-nested-ternary": "error",
+      "no-else-return": ["error", { allowElseIf: false }],
+      eqeqeq: ["error", "always"],
+      "prefer-const": "error",
+      "no-param-reassign": ["error", { props: true }],
+    },
+  },
+  {
+    // Tests read as specifications: long describe blocks are fine, files still bounded.
+    files: ["**/*.test.ts", "**/*.test.tsx", "**/testing/**/*.ts"],
+    rules: {
+      "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": "off",
+      "max-nested-callbacks": "off",
     },
   },
   {
