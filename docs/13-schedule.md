@@ -171,7 +171,7 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 | D22 | 2026-12-22 | C | Co | M0-B4 i18n | | |
 | N22 | 2026-12-23 | C | Cl | M0-B6 Casca Electron segura | | |
 | N22 | 2026-12-23 | C | Cl | M0-B7 Layout do design | | |
-| D23 | 2026-12-23 | C | Co | M0-B5 UI base | | |
+| D23 | 2026-12-23 | C | Co | M0-B5 UI base | 2026-12-22 | -1 dia |
 | D23 | 2026-12-23 | C | Co | M0-B9 Logging e erros | | |
 | D23 | 2026-12-23 | D | Cl | M0-B8 Esqueleto andante (E2E) | | |
 | N23 | 2026-12-24 | C | Cl+Co | M0-B10 Benchmarks e fechamento — **fim do M0** | | |
