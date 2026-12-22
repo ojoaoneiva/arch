@@ -9,6 +9,7 @@ import {
   type PolylineProps,
 } from "@grafita/core";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
+import { blockInsertPlan } from "./block-plan.ts";
 import { detailLinePlan } from "./detail-line-plan.ts";
 import { arcCurve, circleCurve, curveElement, polylineCurve } from "./element-curves.ts";
 
@@ -64,4 +65,5 @@ export const PLAN_REPRESENTATIONS: readonly PlanRepresentation[] = [
   polylinePlan,
   circlePlan,
   arcPlan,
+  blockInsertPlan,
 ];
