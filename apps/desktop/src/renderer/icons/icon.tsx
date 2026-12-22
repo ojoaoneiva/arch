@@ -1,27 +1,21 @@
-/** SVG icon from path data. Decorative: the button around it carries the accessible label. */
+/** An icon of the approved library. Decorative: the control around it carries the label. */
 import type { JSX } from "react";
-
-export interface IconStroke {
-  readonly d: string;
-  /** Design token name for the stroke (doc 08: ink, copper, blue, ochre). */
-  readonly tone?: "ink" | "copper" | "blue" | "ochre";
-  readonly fill?: "none" | "light" | "light-blue" | "light-copper" | "white";
-}
+import { iconUrl, isClay, type IconRef } from "./icon-library.ts";
 
 export interface IconProps {
-  readonly strokes: readonly IconStroke[];
+  readonly icon: IconRef;
   readonly size?: number;
 }
 
-export const Icon = ({ strokes, size = 24 }: IconProps): JSX.Element => (
-  <svg aria-hidden="true" className="app-icon" height={size} viewBox="0 0 24 24" width={size}>
-    {strokes.map((stroke) => (
-      <path
-        d={stroke.d}
-        data-fill={stroke.fill ?? "none"}
-        data-tone={stroke.tone ?? "ink"}
-        key={stroke.d}
-      />
-    ))}
-  </svg>
+export const Icon = ({ icon, size = 24 }: IconProps): JSX.Element => (
+  <img
+    alt=""
+    aria-hidden="true"
+    className="app-icon"
+    data-clay={isClay(icon)}
+    draggable={false}
+    height={size}
+    src={iconUrl(icon)}
+    width={size}
+  />
 );

@@ -12,7 +12,7 @@ export const createMainWindow = (preloadPath: string, entryUrl: string): Browser
     backgroundColor: "#f4f5f5",
     // Our own title bar (doc 08); Windows draws its native buttons over it.
     titleBarStyle: "hidden",
-    titleBarOverlay: { color: "#f4f5f5", symbolColor: "#2a3231", height: 32 },
+    titleBarOverlay: { color: "#ebebee", symbolColor: "#4d5253", height: 32 },
     webPreferences: secureWebPreferences(preloadPath),
   });
   window.once("ready-to-show", () => {

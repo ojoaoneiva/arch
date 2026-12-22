@@ -3,8 +3,7 @@
  * pill with view controls, and north + scale bottom-left (doc 08, anatomy).
  */
 import type { JSX, ReactNode } from "react";
-import { Icon } from "../icons/icon.tsx";
-import { ICONS } from "../icons/icon-set.ts";
+import { LineIcon } from "../icons/line-icon.tsx";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 
 export interface WorkspaceProps {
@@ -28,8 +27,9 @@ export const Workspace = ({ hint, scale, children }: WorkspaceProps): JSX.Elemen
           title={t("workspace.fit")}
           type="button"
         >
-          <Icon size={16} strokes={ICONS.fit} />
+          <LineIcon name="fit" size={16} strokeWidth={1.6} />
         </button>
+        <span aria-hidden="true" className="app-pill-divider" />
         <button className="app-pill-button app-pill-text" type="button">
           {t("workspace.view3d")}
         </button>

@@ -46,6 +46,34 @@ test("switches the side panel and activates tools by click and shortcut", async 
   await expect(page.getByRole("button", { name: "Orto" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("opens a ▾ menu and activates the chosen variant", async () => {
+  const page = running.page;
+  await page.getByRole("button", { name: "Estrutura" }).click();
+  const menu = page.getByRole("menu", { name: "Estrutura" });
+  await expect(menu.getByRole("menuitem")).toHaveCount(6);
+  await saveScreenshot(page, "toolbar-menu.png");
+  await menu.getByRole("menuitem", { name: "Viga" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.getByRole("button", { name: "Estrutura" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Formas" }).click();
+  await page.locator("body").press("Escape");
+  await expect(page.getByRole("menu", { name: "Formas" })).toBeHidden();
+});
+
+test("loads every toolbar icon from the bundle", async () => {
+  const broken = await running.page
+    .locator(".app-toolbar img, .app-modify-column img, .app-title-bar img")
+    .evaluateAll(
+      (images) =>
+        images.filter((image) => !(image instanceof HTMLImageElement) || image.naturalWidth === 0)
+          .length,
+    );
+  expect(broken).toBe(0);
+});
+
 test("raised no errors in the page", () => {
   expect(errors).toEqual([]);
 });

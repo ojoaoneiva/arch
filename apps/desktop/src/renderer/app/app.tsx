@@ -5,7 +5,7 @@
 import type { PlatformServices } from "@grafita/core";
 import { useEffect, useMemo, type JSX } from "react";
 import { createCommandRegistry } from "../commands/command-registry.ts";
-import { DEFAULT_COMMANDS, TOOLBAR_GROUPS } from "../commands/default-commands.ts";
+import { DEFAULT_COMMANDS, TOOLBAR_LAYOUT } from "../commands/default-commands.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { PanelBoundary } from "../layout/panel-boundary.tsx";
 import { Toolbar } from "../layout/toolbar.tsx";
@@ -43,7 +43,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
       <EditorTitleBar project={project} viewTitle={t("views.groundPlan")} />
       <Toolbar
         activeTool={tool.id}
-        groups={TOOLBAR_GROUPS}
+        layout={TOOLBAR_LAYOUT}
         onActivate={tool.activate}
         registry={registry}
       />
