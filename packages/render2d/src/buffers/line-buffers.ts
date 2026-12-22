@@ -6,7 +6,7 @@
  * to `origin` (the viewport center), where numbers stay small. The camera does the same.
  */
 import type { ElementId, Vec2 } from "@grafita/core";
-import type { DrawingPrimitive } from "@grafita/views";
+import { segmentCount, segmentsOf, type DrawingPrimitive } from "@grafita/views";
 
 export type Rgb = readonly [number, number, number];
 
@@ -43,19 +43,30 @@ const colorOf = (input: BufferInput, primitive: DrawingPrimitive, isPreview: boo
 
 export const toLineBuffers = (input: BufferInput): LineBuffers => {
   const all = [...input.primitives, ...input.preview];
-  const positions = new Float32Array(all.length * 6);
-  const colors = new Float32Array(all.length * 6);
+  let count = 0;
+  for (const primitive of all) count += segmentCount(primitive);
+  const positions = new Float32Array(count * 6);
+  const colors = new Float32Array(count * 6);
+  const { origin } = input;
+  let o = 0;
+  const write = (a: Vec2, b: Vec2, [r, g, bl]: Rgb): void => {
+    // z stays 0 (Float32Array starts zeroed). Direct writes: this runs for every segment.
+    positions[o] = a.x - origin.x;
+    positions[o + 1] = a.y - origin.y;
+    positions[o + 3] = b.x - origin.x;
+    positions[o + 4] = b.y - origin.y;
+    colors[o] = r;
+    colors[o + 1] = g;
+    colors[o + 2] = bl;
+    colors[o + 3] = r;
+    colors[o + 4] = g;
+    colors[o + 5] = bl;
+    o += 6;
+  };
   all.forEach((primitive, index) => {
-    // z stays 0 (Float32Array starts zeroed).
     const color = colorOf(input, primitive, index >= input.primitives.length);
-    const o = index * 6;
-    // Direct writes (no temporary arrays): this loop runs for every segment on screen.
-    positions[o] = primitive.a.x - input.origin.x;
-    positions[o + 1] = primitive.a.y - input.origin.y;
-    positions[o + 3] = primitive.b.x - input.origin.x;
-    positions[o + 4] = primitive.b.y - input.origin.y;
-    const [r, g, b] = color;
-    colors.set([r, g, b, r, g, b], o);
+    if (primitive.kind === "line") write(primitive.a, primitive.b, color);
+    else for (const [a, b] of segmentsOf(primitive)) write(a, b, color);
   });
   return { positions, colors };
 };

@@ -4,7 +4,8 @@
  */
 import type { ElementId, Vec2 } from "@grafita/core";
 
-export type LineStyle = "detail";
+/** `preview` and `guide` are interface-only (tool previews, temporary dimensions). */
+export type LineStyle = "detail" | "dimension" | "hatch" | "preview" | "guide";
 
 export interface LinePrimitive {
   readonly kind: "line";
@@ -15,5 +16,29 @@ export interface LinePrimitive {
   readonly style: LineStyle;
 }
 
-/** Grows with polyline, arc, text, hatch and image (M1). */
-export type DrawingPrimitive = LinePrimitive;
+/** Counter-clockwise from `startAngle` through `sweep` radians; a circle has sweep 2π. */
+export interface ArcPrimitive {
+  readonly kind: "arc";
+  readonly source: ElementId;
+  readonly center: Vec2;
+  readonly radius: number;
+  readonly startAngle: number;
+  readonly sweep: number;
+  readonly style: LineStyle;
+}
+
+export type TextAlign = "left" | "center" | "right";
+
+/** Text in model units: `height` is the cap height in mm on the plan. */
+export interface TextPrimitive {
+  readonly kind: "text";
+  readonly source: ElementId;
+  readonly position: Vec2;
+  readonly text: string;
+  readonly height: number;
+  readonly rotation: number;
+  readonly align: TextAlign;
+  readonly style: LineStyle;
+}
+
+export type DrawingPrimitive = LinePrimitive | ArcPrimitive | TextPrimitive;
