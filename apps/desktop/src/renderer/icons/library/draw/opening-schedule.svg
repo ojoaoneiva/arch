@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Esquadrias</title>
+  <path d="M4 4h16v16H4z" fill="#ffffff" stroke="#44585a" stroke-width="1.2"/>
+  <path d="M4 9h16 M4 14h16 M12 4v16" fill="none" stroke="#44585a" stroke-width="1.1"/>
+  <path d="M6 15.5h4v3H6z" fill="#ffffff" stroke="#c4a467" stroke-width="1"/>
+</svg>

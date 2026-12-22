@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Quadro de áreas</title>
+  <path d="M4 4h16v16H4z" fill="#ffffff" stroke="#44585a" stroke-width="1.2"/>
+  <path d="M4 10h16 M10 4v16" fill="none" stroke="#44585a" stroke-width="1.1"/>
+  <path d="M12 12h6v6h-6z" fill="#e3e6e7" stroke="#3d4647" stroke-width="1.1"/>
+</svg>

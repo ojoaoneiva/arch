@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Hachura</title>
+  <path d="M4 4h16v16H4z" fill="#ffffff" stroke="#c4a467" stroke-width="1.2"/>
+  <path d="M4 12L12 4 M4 18L18 4 M8 20L20 8 M14 20l6-6" fill="none" stroke="#c4a467" stroke-width="1"/>
+</svg>

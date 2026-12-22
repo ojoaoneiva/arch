@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Elevação (fachada)</title>
+  <path d="M3 20h18" fill="none" stroke="#44585a" stroke-width="1.4"/>
+  <path d="M5 20v-8l7-6 7 6v8z" fill="#e3e6e7" stroke="#3d4647" stroke-width="1.4"/>
+  <path d="M10 20v-5h4v5" fill="#ffffff" stroke="#3d4647" stroke-width="1.1"/>
+</svg>

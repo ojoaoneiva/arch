@@ -23,7 +23,11 @@ export const config = defineConfig({
   renderer: {
     root: entry("src/renderer"),
     plugins: [tailwindcss()],
-    build: { rolldownOptions: { input: entry("src/renderer/index.html") } },
+    build: {
+      rolldownOptions: { input: entry("src/renderer/index.html") },
+      // Icons stay files on app://: the page CSP allows no data: images.
+      assetsInlineLimit: 0,
+    },
   },
 });
 

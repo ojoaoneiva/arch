@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Marcador de elevação</title>
+  <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" fill="#ffffff" stroke="#2f3638" stroke-width="1.2"/>
+  <path d="M12 2.5l4 5.2H8z" fill="#2f3638" stroke="#2f3638" stroke-width="1"/>
+</svg>

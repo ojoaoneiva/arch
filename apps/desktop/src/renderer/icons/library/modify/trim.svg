@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Aparar e estender</title>
+  <path d="M3 12h18" fill="none" stroke="#44585a" stroke-width="1.6"/>
+  <path d="M12 3v18" fill="none" stroke="#98a3a4" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <path d="M15 8l5-5 M15 16l5 5" fill="none" stroke="#c0763f" stroke-width="1.5"/>
+</svg>

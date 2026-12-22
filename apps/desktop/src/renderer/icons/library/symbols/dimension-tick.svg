@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cota (traço oblíquo)</title>
+  <path d="M3 12h18" fill="none" stroke="#2f3638" stroke-width="1"/>
+  <path d="M1.5 13.5l3-3 M19.5 13.5l3-3" fill="none" stroke="#2f3638" stroke-width="1.4"/>
+  <path d="M3 9v8 M21 9v8" fill="none" stroke="#2f3638" stroke-width="0.8"/>
+  <path d="M9 8h6" fill="none" stroke="#2f3638" stroke-width="1.4"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Tamanho do objeto</title>
+  <path d="M3 15h18" fill="none" stroke="#9aa1a0" stroke-width="1"/>
+  <path d="M3 12v6 M21 12v6" fill="none" stroke="#9aa1a0" stroke-width="1.3"/>
+  <path d="M8 10h8" fill="none" stroke="#9aa1a0" stroke-width="1.6"/>
+</svg>

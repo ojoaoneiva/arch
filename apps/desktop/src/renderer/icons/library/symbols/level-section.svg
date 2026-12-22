@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Cota de nível em corte</title>
+  <path d="M3 15h18" fill="none" stroke="#2f3638" stroke-width="1.2"/>
+  <path d="M12 15l-4-6h8z" fill="#ffffff" stroke="#2f3638" stroke-width="1.2"/>
+  <path d="M14 7h7" fill="none" stroke="#2f3638" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" stroke-linecap="round" stroke-linejoin="round">
+  <title>Interseção</title>
+  <path d="M4 4h11v11H4z M9 9h11v11H9z" fill="none" stroke="#98a3a4" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+  <path d="M9 9h6v6H9z" fill="#e3e6e7" stroke="#3d4647" stroke-width="1.5"/>
+</svg>
