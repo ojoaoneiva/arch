@@ -49,6 +49,12 @@ module.exports = {
       ["geometry", "views", "render2d", "render3d", "interop", "ui"],
       "rules depends on core.",
     ),
+    forbidLayer(
+      "store",
+      ["geometry", "views", "render2d", "render3d", "interop", "rules", "ui"],
+      "store depends only on core.",
+    ),
+    forbidLayer("core", ["store"], "core never knows how it is stored."),
     {
       name: "nobody-depends-on-apps",
       severity: "error",

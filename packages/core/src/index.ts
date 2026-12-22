@@ -5,6 +5,7 @@ export * from "./units.ts";
 export * from "./vector.ts";
 export * from "./model/model.ts";
 export * from "./model/schemas.ts";
+export * from "./model/snapshot.ts";
 export * from "./registry/registry.ts";
 export * from "./commands/changes.ts";
 export * from "./commands/command.ts";

@@ -1,0 +1,70 @@
+/**
+ * File schema and migrations (doc 04): `schemaVersion` is mandatory; each migration is vN -> vN+1.
+ * A file newer than the app is refused, never touched.
+ */
+import { err, ok, type Result } from "@grafita/core";
+import { inTransaction, type Database } from "./sqlite.ts";
+
+/** Ordered migrations; index i migrates from version i to i + 1. */
+const MIGRATIONS: readonly string[] = [
+  `CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+   CREATE TABLE levels (id TEXT PRIMARY KEY, data TEXT NOT NULL);
+   CREATE TABLE elements (
+     id TEXT PRIMARY KEY,
+     kind TEXT NOT NULL,
+     level_id TEXT NOT NULL REFERENCES levels(id),
+     data TEXT NOT NULL
+   );
+   CREATE INDEX elements_by_level ON elements(level_id);
+   CREATE INDEX elements_by_kind ON elements(kind);
+   CREATE TABLE versions (
+     id TEXT PRIMARY KEY,
+     name TEXT NOT NULL,
+     created_at TEXT NOT NULL,
+     snapshot BLOB NOT NULL
+   );`,
+];
+
+export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
+
+export type MigrationError =
+  | { readonly code: "file-too-new"; readonly fileVersion: number }
+  | { readonly code: "not-a-project"; readonly reason: string };
+
+export const readSchemaVersion = (db: Database): Result<number, MigrationError> => {
+  const table = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meta'")
+    .get();
+  if (table === undefined) {
+    const other = db.prepare("SELECT count(*) AS n FROM sqlite_master").get() as { n: number };
+    return other.n === 0 ? ok(0) : err({ code: "not-a-project", reason: "missing meta table" });
+  }
+  const row = db.prepare("SELECT value FROM meta WHERE key = 'schemaVersion'").get() as
+    { value: string } | undefined;
+  const version = Number(row?.value);
+  if (!Number.isInteger(version) || version < 1) {
+    return err({ code: "not-a-project", reason: "invalid schemaVersion" });
+  }
+  return ok(version);
+};
+
+/** Brings the file to the current schema. `migrations` is injectable for tests of future versions. */
+export const migrate = (
+  db: Database,
+  migrations: readonly string[] = MIGRATIONS,
+): Result<number, MigrationError> => {
+  const current = readSchemaVersion(db);
+  if (!current.ok) return current;
+  if (current.value > migrations.length) {
+    return err({ code: "file-too-new", fileVersion: current.value });
+  }
+  for (let version = current.value; version < migrations.length; version += 1) {
+    inTransaction(db, () => {
+      db.exec(migrations[version] ?? "");
+      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('schemaVersion', ?)").run(
+        String(version + 1),
+      );
+    });
+  }
+  return ok(migrations.length);
+};
