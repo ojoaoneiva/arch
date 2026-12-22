@@ -99,7 +99,7 @@ Dados dos elementos ficam em JSON validado por Zod dentro de colunas; índices p
 - Arquivo de versão mais nova que o app: abre em modo leitura ou recusa com mensagem clara, nunca corrompe.
 - O arquivo é **entrada não confiável** (SEC-24): validado por schema, limites de tamanho, nada executável dentro.
 - Só caminhos relativos e nenhum dado do sistema do usuário (SEC-05).
-- Interface `ProjectStore` esconde o armazenamento (pacote `store`). Implementação desktop: **módulo SQLite embutido do Node (`node:sqlite`)**, escolhido no M0-B3: sem módulo nativo para recompilar no Electron e sem dependência nova; better-sqlite3 fica como alternativa se o Electron não expuser o módulo (confirmar no M0-B6) [VERIFICAR]. Navegador (SQLite WASM) para desenvolvimento/demo, depois.
+- Interface `ProjectStore` esconde o armazenamento (pacote `store`). Implementação desktop: **módulo SQLite embutido do Node (`node:sqlite`)**, escolhido no M0-B3: sem módulo nativo para recompilar no Electron e sem dependência nova; confirmado no M0-B6 (2026-12-22): o Electron 45.8.2 traz Node 24.24 e `node:sqlite` com SQLite 3.54.1 no processo principal. better-sqlite3 deixa de ser necessário. Navegador (SQLite WASM) para desenvolvimento/demo, depois.
 - O formato é **documentado e estável**: ele é o ativo do usuário. Ferramenta de diagnóstico para exportar o conteúdo em JSON legível.
 - Criptografia do arquivo por senha: V2, ver [11](11-security-and-privacy.md) seção G.
 
