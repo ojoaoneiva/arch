@@ -1,0 +1,29 @@
+/** Title bar bound to the open project: File menu, save, undo/redo state and the window title. */
+import type { JSX } from "react";
+import { FileMenu } from "../layout/file-menu.tsx";
+import { TitleBar } from "../layout/title-bar.tsx";
+import type { EditorProject } from "./use-editor-project.ts";
+import { useEditorValue } from "./use-editor-value.ts";
+
+export interface EditorTitleBarProps {
+  readonly project: EditorProject;
+  readonly viewTitle: string;
+}
+
+export const EditorTitleBar = ({ project, viewTitle }: EditorTitleBarProps): JSX.Element => {
+  const { actions, session } = project;
+  const canUndo = useEditorValue(session, (state) => state.canUndo, false);
+  const canRedo = useEditorValue(session, (state) => state.canRedo, false);
+  return (
+    <TitleBar
+      canRedo={canRedo}
+      canUndo={canUndo}
+      menu={<FileMenu actions={actions} />}
+      onRedo={actions.redo}
+      onSave={actions.save}
+      onUndo={actions.undo}
+      projectTitle={project.title}
+      viewTitle={viewTitle}
+    />
+  );
+};

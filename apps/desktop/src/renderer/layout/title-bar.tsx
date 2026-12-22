@@ -1,5 +1,5 @@
 /** Our own title bar (doc 08): file actions left, project and view centred, native buttons right. */
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 import { Icon } from "../icons/icon.tsx";
 import { ICONS } from "../icons/icon-set.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -7,6 +7,8 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 export interface TitleBarProps {
   readonly projectTitle: string;
   readonly viewTitle: string;
+  /** The File menu (a container: it runs project actions). */
+  readonly menu: ReactNode;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly onSave: () => void;
@@ -37,9 +39,7 @@ export const TitleBar = (props: TitleBarProps): JSX.Element => {
     <header className="app-title-bar">
       <div className="app-title-left">
         <span aria-hidden="true" className="app-logo" />
-        <button className="app-menu-button" type="button">
-          {t("command.file")}
-        </button>
+        {props.menu}
         {action("command.save", "save", props.onSave)}
         {action("command.undo", "undo", props.onUndo, props.canUndo)}
         {action("command.redo", "redo", props.onRedo, props.canRedo)}

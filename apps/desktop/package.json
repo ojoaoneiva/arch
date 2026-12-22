@@ -16,7 +16,9 @@
     "@grafita/i18n": "workspace:*",
     "@grafita/ui": "workspace:*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@grafita/views": "workspace:*",
+    "@grafita/render2d": "workspace:*"
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",
