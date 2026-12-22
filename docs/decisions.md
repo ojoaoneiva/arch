@@ -87,7 +87,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 ### ADR-027 - Estimativa de prazo por medição de velocidade (Aceita; substituída em parte pela ADR-031)
 **Decisão:** a estimativa inicial (9 a 17 meses em tempo integral, palpite) é revista com dados reais ao fim da primeira semana de implementação e do M0. Ver [12](12-implementation-plan.md). Os pontos de revisão passam a ser os da ADR-031.
 
-### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita; prazo da V1 e SKP substituídos pela ADR-037)
+### ADR-031 - Execução acelerada com rodadas autônomas e prazo-alvo (Aceita; prazo da V1 e SKP substituídos pela ADR-037; cadência substituída pela ADR-041)
 **Contexto:** o autor quer entregar o mais rápido possível, com Claude fazendo a maior parte da implementação e o autor definindo tudo antes e revisando depois.
 **Decisão do autor:**
 - Prazo-alvo: MVP em 2026-12-31 e V1 em 2027-01-08.
@@ -141,7 +141,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Altera a ADR-010 na parte "SKP na V1".
 - Atualiza [06](06-integrations.md), [08](08-ux-ui.md), [10](10-risks-and-spikes.md) S6 e [12](12-implementation-plan.md).
 
-### ADR-037 - V1 em 2027-01-06, SketchUp no MVP e cronograma diário (Aceita; forma de ler/gravar SKP substituída pela ADR-040)
+### ADR-037 - V1 em 2027-01-06, SketchUp no MVP e cronograma diário (Aceita; forma de ler/gravar SKP substituída pela ADR-040; data da V1 substituída pela ADR-041)
 **Decisão do autor (2026-12-21):**
 - Início da implementação em 2026-12-22, MVP em 2026-12-31 e **V1 em 2027-01-06** (antes 2027-01-08).
 - **Importar e exportar SKP entram no MVP**, sem condição (nova subentrega M4.11). O teste M0-A4 continua, mas só para descobrir como fazer, não para decidir se entra.
@@ -193,6 +193,23 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Substitui na ADR-037 a forma de ler/gravar SKP (SDK em processo auxiliar); o SKP continua no MVP.
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
+### ADR-041 - Execução em dois blocos por dia, com Copilot, e V1 em 2027-01-05 (Aceita)
+**Decisão do autor (2026-12-21):**
+- A implementação roda em **dois blocos por dia**: **Noite** (executa à noite, o autor revisa de manhã) e **Dia** (executa de dia, o autor revisa no fim da tarde). Primeiro bloco: noite de 2026-12-21.
+- **Nada é cortado.** MVP continua em **2026-12-31**; **V1 passa para 2027-01-05** (antes 2027-01-06). 2027-01-04 é a meta otimista, se não houver desvio.
+- **Claude** executa e verifica no PC do autor (sem nuvem para arquivos reais). **GitHub Copilot** (coding agent, em GitHub Actions, sem acesso ao corpus) recebe tarefas isoladas e bem especificadas por issue; Claude revisa o PR do Copilot antes do autor.
+- Comandos de rotina liberados em `.claude/settings.json`; commits intermediários na branch da subentrega; push e PR permitidos; **merge só pelo autor** (bloqueado nas permissões).
+- Pipeline, divisão de tarefas, plano de tokens e corpus em [13](13-schedule.md).
+
+**Riscos:**
+- Ritmo de cerca de dois blocos por subentrega grande, sem folga até 2027-01-03; um desvio no M0 ou M2 consome a folga da V1. O ponto de controle de 2026-12-24 decide se a meta de 2027-01-05 se mantém.
+- Cota de uso do Claude e do Copilot pode acabar antes do fim; Claude não lê a própria cota nem a do Copilot, então o autor confere no início de cada revisão e o bloco seguinte se ajusta.
+- Copilot roda na nuvem do GitHub: nunca recebe arquivos reais, segredos ou tarefas de segurança, formato de arquivo ou interop.
+
+**Consequências:**
+- Substitui na ADR-037 a data da V1 e, na ADR-031, a cadência "uma subentrega por rodada" (agora: uma ou mais subentregas por bloco, cada uma com branch, PR e CI verde).
+- Atualiza [12](12-implementation-plan.md), [13](13-schedule.md) e o CLAUDE.md.
 
 ### ADR-035 - Composição própria na instância: camadas de parede e configurador de esquadrias (Proposta)
 **Contexto:** referência enviada pelo autor em 2026-12-17; evitar a criação de muitas famílias e tipos específicos. **Proposta:**
