@@ -21,7 +21,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 |---|---|---|---|---|---|
 | Fase 4 | Design concluído | 2026-12-21 | 2026-12-21 | 2026-12-21 | 0 |
 | M0 | Fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-22 | 2026-12-24 | 2026-12-22 | 0 |
-| M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | | |
+| M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | 2026-12-22 (falta a interface do M1.9 e o corpus DXF) | -1 dia |
 | M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-24 | 2026-12-28 | | |
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-25 | 2026-12-29 | | |
 | **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-27** | **2026-12-31** | | |
@@ -30,6 +30,8 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | V2 | IA com normas (depois do lançamento) | — | — | | |
 
 **Recalibração no fim do M0 (2026-12-22):** o M0 fechou na meta (PRs abertos com CI verde; merge pelo autor). As metas seguintes ficam como estão. O M0 era configuração e lógica pura; o M1 traz as primeiras tarefas difíceis (snaps, DXF) e é o ponto de controle de verdade. Nenhuma meta passa do limite.
+
+**Recalibração no fim do M1 (2026-12-22, ponto de controle de verdade):** o M1 inteiro coube num bloco, um dia antes da meta. Ficam de fora só a interface do M1.9 (Copilot, issue #21) e a conferência com o corpus DXF, que depende dos arquivos do autor. As tarefas difíceis (snaps, aparar/estender, DXF) não estouraram. **Metas mantidas:** M2 em 2026-12-24, M3 em 2026-12-25, MVP em 2026-12-27 e V1 em 2026-12-30, todas dentro do limite. O risco passa para o M2 (3D e paredes com junção). Cota de Claude no início do bloco: 20% da semana; no fim, o autor informa.
 
 ### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043 e ADR-044]
 
@@ -177,21 +179,21 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 | D23 | 2026-12-23 | C | Cl | M0-B9 Logging e erros (feito por Claude: toca redação e IPC) | 2026-12-22 | -1 dia |
 | D23 | 2026-12-23 | D | Cl | M0-B8 Esqueleto andante (E2E) | 2026-12-22 | -1 dia |
 | N23 | 2026-12-24 | C | Cl | M0-B10 Benchmarks e fechamento — **fim do M0** | 2026-12-22 | -2 dias |
-| N23 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho | | |
-| D24 | 2026-12-24 | D | Cl | M1.2 Snaps, entrada numérica, atalhos — **ponto de controle 1** | | |
+| N23 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho | 2026-12-22 | -2 dias |
+| D24 | 2026-12-24 | D | Cl | M1.2 Snaps, entrada numérica, atalhos — **ponto de controle 1** | 2026-12-22 | -2 dias |
 | N24 | 2026-12-25 | N | Cl | M2.1 Níveis | | |
 | N24 | 2026-12-25 | N | Cl | M2.2 Paredes | | |
 | D25 | 2026-12-25 | — | Cl | Folga 1 (ganha com o corte dos spikes): o que atrasou no M0 e M1 | | |
-| N25 | 2026-12-26 | D | Cl | M1.3 Modificar | | |
+| N25 | 2026-12-26 | D | Cl | M1.3 Modificar | 2026-12-22 | -4 dias |
 | N25 | 2026-12-26 | N | Cl | M2.3 Componentes, portas e janelas | | |
-| D26 | 2026-12-26 | D | Cl | M1.4 Camadas, grupos, blocos | | |
+| D26 | 2026-12-26 | D | Cl | M1.4 Camadas, grupos, blocos | 2026-12-22 | -4 dias |
 | D26 | 2026-12-26 | V | Cl | M2.7 Vista 3D e estudo solar | | |
-| D26 | 2026-12-26 | A | Co | M1.7 Imagem como base | | |
-| N26 | 2026-12-27 | D | Cl | M1.5 Cotas, textos, hachuras | | |
+| D26 | 2026-12-26 | A | Co | M1.7 Imagem como base | 2026-12-22 (feito por Claude: entrada hostil) | -4 dias |
+| N26 | 2026-12-27 | D | Cl | M1.5 Cotas, textos, hachuras | 2026-12-22 | -5 dias |
 | N26 | 2026-12-27 | N | Cl | M2.4 Lajes, pisos, forros | | |
-| D27 | 2026-12-27 | A | Cl | M1.6 DXF importar/exportar | | |
-| D27 | 2026-12-27 | A | Cl | M1.8 PDF da vista | | |
-| D27 | 2026-12-27 | A | Co | M1.9 Versões nomeadas (interface) — **fim do M1** | | |
+| D27 | 2026-12-27 | A | Cl | M1.6 DXF importar/exportar | 2026-12-22 (corpus pendente) | -5 dias |
+| D27 | 2026-12-27 | A | Cl | M1.8 PDF da vista | 2026-12-22 | -5 dias |
+| D27 | 2026-12-27 | A | Co | M1.9 Versões nomeadas (interface) — **fim do M1** | porta e main 2026-12-22 (Cl); interface na issue #21 |  |
 | D27 | 2026-12-27 | N | Cl | M2.5 Ambientes | | |
 | N27 | 2026-12-28 | N | Cl | M2.9 Fases | | |
 | N27 | 2026-12-28 | N | Cl | M2.8 Push/pull (cortável) | | |
@@ -257,3 +259,4 @@ Uma linha por bloco (ADR-027 e ADR-041).
 | D22 (2026-12-22) | M0-B3, M0-B4, portões de qualidade (doc 09 §3.1) | — | B3 M (Cl), B4 P (Co) | ≈ 1 / ? | 0 | commitlint recusou o commit "Initial plan" do Copilot; corrigido e `verify:pr` criado |
 | N22 (2026-12-22) | M0-B5 a M0-B10: **fim do M0** (PRs #12 a #19) | — | B5 M (Co), B6 M, B7 M, B8 M, B9 P, B10 P (Cl) | ? / ? (autor informa) | 0 | Copilot parou 2 vezes por dúvida de licença MPL (orientação errada no pedido); CI Linux não captura tela no xvfb |
 | D22b (2026-12-22) | Fidelidade ao design F2: biblioteca de ícones (140 SVG), layout, Inter; regra de um PR por bloco (ADR-044) | — | M (Cl) | ? / 0 | 0 | B7 usava ícones provisórios e um layout aproximado; o Tooltip apagava o estilo dos botões de Modificar |
+| D22c (2026-12-22) | M1.1 a M1.8; M1.9 porta e main: **M1 no PR único** | M1.9 interface (issue #21, Co); corpus DXF (autor) | G (Cl) | 20 → ? / 2 | 0 | Nada atrasou. M1.7 passou de Co para Cl (entrada hostil); o corpus `dxf/` ainda estava vazio |

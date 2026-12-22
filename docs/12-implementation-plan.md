@@ -129,17 +129,19 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 ## Marcos seguintes (detalhar quando chegar; subentregas ordenadas)
 
 ### M1 - Núcleo 2D e arquivos
-- [ ] M1.1 Ferramentas: polilinha, retângulo, círculo, arco, polígono
-- [ ] M1.2 Motor de snaps/inferências + entrada numérica direta + barra de comandos e atalhos (tabela do [08](08-ux-ui.md) 2.2)
-- [ ] M1.3 Modificar: mover, copiar, girar, espelhar, escalar, deslocar (offset), aparar, estender, matriz
-- [ ] M1.4 Camadas, grupos, blocos, seleção avançada
+- [x] M1.1 Ferramentas: polilinha, retângulo, círculo, arco, polígono
+- [x] M1.2 Motor de snaps/inferências + entrada numérica direta + barra de comandos e atalhos (tabela do [08](08-ux-ui.md) 2.2)
+- [x] M1.3 Modificar: mover, copiar, girar, espelhar, escalar, deslocar (offset), aparar, estender, matriz
+- [x] M1.4 Camadas, grupos, blocos, seleção avançada
   - Camadas ficam numa aba do Navegador, não na faixa ([08](08-ux-ui.md) 2.2)
-- [ ] M1.5 Cotas (em cadeia, automática, identificação de extremos, propriedades do [08](08-ux-ui.md) 2.2), textos e hachuras básicos
+- [x] M1.5 Cotas (em cadeia, automática, identificação de extremos, propriedades do [08](08-ux-ui.md) 2.2), textos e hachuras básicos
   - Um botão por família (Linha, Formas, Hachura, Cota, Chamada), com opções ao expandir
-- [ ] M1.6 Importar e exportar DXF (**começa por mini-spike**: escolher biblioteca, ler os 4 arquivos DXF reais do corpus (doc 13), gravar arquivo que abre sem aviso; resultado em ADR)
-- [ ] M1.7 Imagem como base com calibração de escala
-- [ ] M1.8 Exportar PDF da vista (ainda sem pranchas)
+- [x] M1.6 Importar e exportar DXF (**começa por mini-spike**: escolher biblioteca, ler os 4 arquivos DXF reais do corpus (doc 13), gravar arquivo que abre sem aviso; resultado em ADR)
+  - ADR-045. **Pendente do autor:** colocar os 4 DXF em `corpus/dxf/` e rodar `pnpm verify:corpus`; abrir no AutoCAD um DXF exportado
+- [x] M1.7 Imagem como base com calibração de escala
+- [x] M1.8 Exportar PDF da vista (ainda sem pranchas)
 - [ ] M1.9 Versões nomeadas e interface de recuperação
+  - Porta `ProjectHistory`, IPC e main prontos (Claude); interface na issue #21 (Copilot)
 - **Aceite do marco**: desenhar uma planta 2D completa e exportar DXF e PDF.
 
 ### M2 - BIM básico e 3D

@@ -331,6 +331,16 @@ Padrão do Revit e do AutoCAD, para quem vem de um ou de outro não reaprender. 
 
 **Tab:** dentro de uma ferramenta, alterna campos ou inverte/gira o objeto (seção acima); fora dela, alterna entre objetos sobrepostos sob o cursor, como no Revit. [PROPOSTO]
 
+#### Como ficou no M1 (pontos reversíveis, o autor confirma) [PROPOSTO]
+
+- **Valores digitados:** `1200` é comprimento na direção do cursor (vírgula ou ponto decimal); `1200<90` é polar, em graus; `300;400` é deslocamento relativo ao último ponto. O separador do par é `;` para a vírgula continuar sendo o decimal do pt-BR.
+- **Teclado sem botão (por enquanto):** Estender (EX), Apagar (Delete, DE, E) e Calibrar imagem (CAL), até a coluna Modificar desenhar os menus de família.
+- **Seleção por janela:** dois cliques (o primeiro no vazio começa, o segundo fecha); da esquerda para a direita, janela; da direita para a esquerda, cruzamento; Shift soma ou tira.
+- **Cotas:** texto em mm inteiros; texto padrão com 125 mm de altura no modelo.
+- **Arquivo:** Importar DXF…, Importar imagem de base…, Exportar DXF… e Exportar PDF… no menu Arquivo. O resultado aparece por alguns segundos na linha de dica.
+- **Imagem de base:** entra com 1 pixel = 10 mm, esmaecida sob o desenho; o contorno serve para seleção e snap e não sai no DXF nem no PDF.
+- **PDF da vista:** A3, desenho inteiro do pavimento na menor escala padrão que caiba, escala anotada no canto (ADR-046).
+
 ## 3. Painel direito (substituído pelo item 1 da seção 2.1; conteúdo mantido)
 
 - **Propriedades**: sem seleção, mostra as propriedades da **vista** (nível, escala, estilo gráfico, fase, visibilidade); com seleção, mostra tipo e parâmetros do elemento (instância e tipo), com edição direta e campos numéricos. Múltiplos selecionados mostram só o comum.
