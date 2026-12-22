@@ -47,6 +47,8 @@ export interface EditorState {
   /** The model as of this state (panels read layers and blocks from it). */
   readonly model: Model;
   readonly currentLayer: LayerId | undefined;
+  /** The tool waits for typed text: the workspace shows a text field. */
+  readonly textEntry: boolean;
 }
 
 export interface EditorSetup extends SessionSetup {
@@ -86,6 +88,7 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   elementCount: document.model().elements.size,
   model: document.model(),
   currentLayer: working.currentLayer,
+  textEntry: working.step.textEntry === true,
 });
 
 /** The drawn plan, and what of it may be picked (locked layers are drawn, not picked). */

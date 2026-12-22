@@ -285,3 +285,42 @@ describe("layers, groups and blocks", () => {
     expect(session.state().scene.primitives).toHaveLength(4);
   });
 });
+
+describe("annotations", () => {
+  it("writes text, dimensions a chain and hatches a rectangle", () => {
+    const { session } = open();
+    session.activateTool("text");
+    session.pointerDown(vec2(0, 0), T);
+    expect(session.state().textEntry).toBe(true);
+    session.enterText("  Sala  ");
+    expect(ofKind(session, "text")[0]?.props["text"]).toBe("Sala");
+    session.activateTool("dimensionChain");
+    clicks(session, [
+      [0, 0],
+      [1000, 0],
+      [2500, 0],
+    ]);
+    expect(session.finish()).toBe(true);
+    session.pointerDown(vec2(0, 600), T);
+    expect(ofKind(session, "dimension")[0]?.props).toMatchObject({ offset: 600 });
+    session.activateTool("dimensionLinear");
+    clicks(session, [
+      [0, 0],
+      [1000, 0],
+      [500, -300],
+    ]);
+    expect(ofKind(session, "dimension")[1]?.props["offset"]).toBe(-300);
+    session.activateTool("rectangle");
+    clicks(session, [
+      [0, 1000],
+      [1000, 2000],
+    ]);
+    session.activateTool("hatch");
+    session.typed("50");
+    session.pointerDown(vec2(500, 1500), T);
+    expect(ofKind(session, "hatch")[0]?.props).toMatchObject({ spacing: 50 });
+    session.activateTool("dimensionAuto");
+    session.pointerDown(vec2(500, 1000), 1);
+    expect(ofKind(session, "dimension")).toHaveLength(3);
+  });
+});

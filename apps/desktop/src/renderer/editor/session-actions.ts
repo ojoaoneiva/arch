@@ -21,6 +21,8 @@ export interface SessionActions {
   readonly escape: () => boolean;
   readonly deleteSelection: () => void;
   readonly selectAll: () => void;
+  /** The line typed in the text field (text tool). */
+  readonly enterText: (value: string) => void;
 }
 
 export const keyboardActions = (
@@ -55,6 +57,10 @@ export const keyboardActions = (
     if (store.get().selection.size === 0) return;
     const command = removeElements([...store.get().selection]);
     driver.apply({ ...store.get().step, command, selection: new Set() });
+  },
+  enterText: (value) => {
+    const { tool } = store.get();
+    if (tool.text !== undefined) driver.apply(tool.text(driver.context(), value));
   },
   selectAll: () => {
     const model = setup.document.model();

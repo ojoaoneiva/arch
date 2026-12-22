@@ -9,6 +9,14 @@ import {
   createPolygonTool,
   createRectangleTool,
 } from "./draw-tools.ts";
+import {
+  createChainDimensionTool,
+  createDimensionTool,
+  createHatchTool,
+  createTextTool,
+} from "./annotation-tools.ts";
+import { createAutoDimensionTool } from "./auto-dimension.ts";
+import { findHatchBoundary } from "./hatch-boundary.ts";
 import { createExtendTool, createOffsetTool, createTrimTool } from "./edit-tools.ts";
 import {
   createArrayTool,
@@ -41,4 +49,11 @@ export const TOOLS: ReadonlyMap<string, ToolFactory> = new Map([
   ["offset", createOffsetTool],
   ["trim", createTrimTool],
   ["extend", createExtendTool],
+  ["text", createTextTool],
+  ["dimensionLinear", createDimensionTool],
+  ["dimensionAligned", createDimensionTool],
+  ["dimensionTotal", createDimensionTool],
+  ["dimensionChain", createChainDimensionTool],
+  ["dimensionAuto", createAutoDimensionTool],
+  ["hatch", () => createHatchTool(findHatchBoundary)],
 ]);

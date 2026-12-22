@@ -39,7 +39,7 @@ describe("panel model", () => {
   it("summarises a selection's layer, and the next free name", () => {
     expect(selectionSummary(model, new Set(["a" as ElementId])).layerId).toBe(layer.id);
     expect(selectionSummary(model, new Set(["a", "b"] as ElementId[])).layerId).toBeNull();
-    expect(nextNumber(["Camada 1"], (n) => `Camada ${n}`)).toBe("Camada 2");
+    expect(nextNumber(["Camada 1"], (n) => `Camada ${String(n)}`)).toBe("Camada 2");
   });
 
   it("finds the lower-left corner of the selection", () => {

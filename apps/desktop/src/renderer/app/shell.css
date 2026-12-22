@@ -299,3 +299,19 @@ body {
   gap: var(--ui-space-2);
   grid-template-columns: 1fr 1fr;
 }
+/* Texts of the plan, drawn over the WebGL canvas; clicks pass through to the plan. */
+.app-text-canvas {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+.app-text-entry {
+  font: inherit;
+  left: var(--ui-space-3);
+  position: absolute;
+  top: 32px;
+  width: 280px;
+  z-index: 2;
+}

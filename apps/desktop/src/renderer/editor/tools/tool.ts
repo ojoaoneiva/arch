@@ -30,6 +30,8 @@ export interface ToolStep {
    * lengths ("1200", "1200<90", "300,400") work relative to it.
    */
   readonly anchor?: Vec2 | undefined;
+  /** The tool waits for a line of text (the text tool): the interface shows a text field. */
+  readonly textEntry?: boolean;
 }
 
 export interface Tool {
@@ -40,6 +42,8 @@ export interface Tool {
   readonly finish?: (context: ToolContext) => ToolStep;
   /** A typed value the tool reads itself (sides, count, distance); undefined = not its kind. */
   readonly typed?: (context: ToolContext, value: number) => ToolStep | undefined;
+  /** The text typed in the field opened by `textEntry`. */
+  readonly text?: (context: ToolContext, value: string) => ToolStep;
 }
 
 export type ToolFactory = () => Tool;

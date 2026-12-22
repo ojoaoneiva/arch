@@ -137,7 +137,8 @@
     "fit": "Fit",
     "view3d": "3D",
     "plan": "Level plan",
-    "commandBar": "Command bar"
+    "commandBar": "Command bar",
+    "textEntry": "Text"
   },
   "panel": {
     "label": "Side panel",
@@ -208,6 +209,14 @@
     "offsetPick": "Click the object to offset (type the distance first, if you like).",
     "offsetSide": "Click the side of the offset.",
     "selectWindow": "Click the opposite corner: to the right, only what lies inside; to the left, everything the window touches.",
-    "insertBlock": "Click where to insert the block. Esc ends."
+    "insertBlock": "Click where to insert the block. Esc ends.",
+    "textPlace": "Click where the text starts.",
+    "textType": "Type the text and press Enter. Esc cancels.",
+    "dimensionFirst": "Click the first point to dimension.",
+    "dimensionSecond": "Click the second point.",
+    "dimensionNext": "Click the next point. Enter ends and places the dimension.",
+    "dimensionOffset": "Click where the dimension line goes.",
+    "dimensionAuto": "Click a line or polyline to dimension every segment.",
+    "hatch": "Click inside a closed outline (type the spacing first, if you like)."
   }
 }

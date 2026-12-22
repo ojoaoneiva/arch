@@ -137,7 +137,8 @@
     "fit": "Enquadrar",
     "view3d": "3D",
     "plan": "Planta do pavimento",
-    "commandBar": "Barra de comandos"
+    "commandBar": "Barra de comandos",
+    "textEntry": "Texto"
   },
   "panel": {
     "label": "Painel lateral",
@@ -208,6 +209,14 @@
     "offsetPick": "Clique no objeto a deslocar (digite a distância antes, se quiser).",
     "offsetSide": "Clique no lado do deslocamento.",
     "selectWindow": "Clique no canto oposto: para a direita, só o que fica dentro; para a esquerda, tudo o que a janela toca.",
-    "insertBlock": "Clique onde inserir o bloco. Esc termina."
+    "insertBlock": "Clique onde inserir o bloco. Esc termina.",
+    "textPlace": "Clique onde o texto começa.",
+    "textType": "Digite o texto e tecle Enter. Esc cancela.",
+    "dimensionFirst": "Clique no primeiro ponto a cotar.",
+    "dimensionSecond": "Clique no segundo ponto.",
+    "dimensionNext": "Clique no próximo ponto. Enter termina e posiciona a cota.",
+    "dimensionOffset": "Clique onde fica a linha de cota.",
+    "dimensionAuto": "Clique numa linha ou polilinha para cotar todos os trechos.",
+    "hatch": "Clique dentro de um contorno fechado (digite o espaçamento antes, se quiser)."
   }
 }

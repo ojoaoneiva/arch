@@ -142,7 +142,10 @@ export const createDriver = (
   return {
     context,
     apply,
-    busy: () => store.get().step.anchor !== undefined || store.get().step.preview.length > 0,
+    busy: () => {
+      const { step } = store.get();
+      return step.anchor !== undefined || step.preview.length > 0 || step.textEntry === true;
+    },
     leaveSequence: () => {
       store.set({ guides: NO_PREVIEW });
       apply(store.get().tool.finish?.(context()) ?? store.get().tool.start(context()));
