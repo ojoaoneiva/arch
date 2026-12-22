@@ -83,4 +83,36 @@ describe("DXF entities", () => {
     expect(open?.closed).toBe(false);
     expect(open?.points).toHaveLength(3 + 7);
   });
+
+  it("refuses malformed entities and inserts, and nests mirrored inserts", () => {
+    const w = walk([], { B: { entities: [arc] }, E: {} });
+    entityBodies(
+      [
+        { type: "LWPOLYLINE", vertices: "x" },
+        { type: "ARC", center: { x: 0, y: 0 } },
+        { type: "TEXT", text: 3 },
+        { type: "INSERT", position: { x: 0, y: 0 } },
+        { type: "INSERT", name: "E", position: { x: 0, y: 0 } },
+        { type: "INSERT", name: "B", position: { x: 5, y: 0 }, xScale: 2, yScale: -2 },
+        {
+          type: "LWPOLYLINE",
+          vertices: [
+            { x: 0, y: 0, bulge: 1 },
+            { x: 0, y: 0 },
+          ],
+        },
+      ],
+      mirror,
+      w,
+    );
+    expect(Object.fromEntries(w.skipped)).toEqual({ LWPOLYLINE: 1, ARC: 1, TEXT: 1, INSERT: 1 });
+    expect(w.bodies).toHaveLength(2);
+    expect(w.bodies[0]).toMatchObject({ kind: "arc", props: { radius: 4 } });
+    expect(w.bodies[1]?.props).toMatchObject({
+      points: [
+        { x: 0, y: 0 },
+        { x: 0, y: 0 },
+      ],
+    });
+  });
 });

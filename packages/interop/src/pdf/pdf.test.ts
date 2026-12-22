@@ -69,4 +69,40 @@ describe("PDF", () => {
     expect(doc.getAuthor()).toBeUndefined();
     expect(doc.getCreationDate()).toBeUndefined();
   });
+
+  it("draws open polylines, left text and JPEG images, and skips empty pens", async () => {
+    const jpeg = Uint8Array.from([
+      0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 0, 1, 0, 1, 3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0, 0xff,
+      0xd9,
+    ]);
+    const bytes = await writePdf({
+      items: [
+        {
+          shape: {
+            kind: "polyline",
+            points: [
+              { x: 0, y: 0 },
+              { x: 10, y: 5 },
+            ],
+            closed: false,
+          },
+          pen: "detail",
+        },
+        { shape: { kind: "polyline", points: [], closed: true }, pen: "hatch" },
+        {
+          shape: { kind: "text", position: { x: 0, y: 0 }, text: "A", height: 100, rotation: 0 },
+          pen: "detail",
+        },
+      ],
+      images: [
+        {
+          mime: "image/jpeg",
+          data: Buffer.from(jpeg).toString("base64"),
+          matrix: { a: 10, b: 0, c: 0, d: 10, e: 0, f: 0 },
+        },
+      ],
+      caption: () => "",
+    });
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  });
 });

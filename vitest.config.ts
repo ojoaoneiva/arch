@@ -43,7 +43,7 @@ export default defineConfig({
         "packages/interop/src/dxf/dxf-corpus.test.ts",
         "apps/desktop/src/main/security/serve-renderer.ts",
         // React hook glue: covered by the layout E2E (keyboard shortcuts).
-        "apps/desktop/src/renderer/commands/use-shortcuts.ts",
+        "apps/desktop/src/renderer/commands/use-command-line.ts",
       ],
       thresholds: {
         "packages/core/src/**": { lines: 90, functions: 90, branches: 90, statements: 90 },
