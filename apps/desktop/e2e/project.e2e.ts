@@ -1,5 +1,5 @@
 // M0-B6 acceptance: the app creates, saves and reopens an empty project through dialogs.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { launchApp, stubDialogs } from "./app.ts";
@@ -36,5 +36,10 @@ test("create, save as, close and reopen an empty project", async () => {
   expect(existsSync(file)).toBe(true);
   const id = result.created.ok ? result.created.value.snapshot.project.id : "";
   expect(result.reopened).toMatchObject({ ok: true, value: { snapshot: { project: { id } } } });
+
+  // M0-B9: the local log exists and never contains the user's folders.
+  const log = readFileSync(join(running.dir, "profile", "logs", "grafita.log"), "utf8");
+  expect(log).toContain("app-started");
+  expect(log).not.toContain(running.dir);
   await running.quit();
 });
