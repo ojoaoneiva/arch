@@ -31,7 +31,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 
 **Recalibração no fim do M0 (2026-12-22):** o M0 fechou na meta (PRs abertos com CI verde; merge pelo autor). As metas seguintes ficam como estão. O M0 era configuração e lógica pura; o M1 traz as primeiras tarefas difíceis (snaps, DXF) e é o ponto de controle de verdade. Nenhuma meta passa do limite.
 
-**Recalibração no fim do M1 (2026-12-22, ponto de controle de verdade):** o M1 inteiro coube num bloco, um dia antes da meta. Ficam de fora só a interface do M1.9 (Copilot, issue #21) e a conferência com o corpus DXF, que depende dos arquivos do autor. As tarefas difíceis (snaps, aparar/estender, DXF) não estouraram. **Metas mantidas:** M2 em 2026-12-24, M3 em 2026-12-25, MVP em 2026-12-27 e V1 em 2026-12-30, todas dentro do limite. O risco passa para o M2 (3D e paredes com junção). Cota de Claude no início do bloco: 20% da semana; no fim, o autor informa.
+**Recalibração no fim do M1 (2026-12-22, ponto de controle de verdade):** o M1 inteiro coube num bloco, um dia antes da meta. Ficam de fora só a interface do M1.9 (Copilot, issue #21) e a conferência com o corpus DXF, que depende dos arquivos do autor. As tarefas difíceis (snaps, aparar/estender, DXF) não estouraram. **Metas mantidas:** M2 em 2026-12-24, M3 em 2026-12-25, MVP em 2026-12-27 e V1 em 2026-12-30, todas dentro do limite. O risco passa para o M2 (3D e paredes com junção). Cota de Claude: 20% da semana no início do bloco e 27% no fim (o M1 inteiro gastou 7%), em 4 h 30 min; Copilot em 2% do mês.
 
 ### Modo de blocos grandes e recalibração [DECIDIDO, ADR-043 e ADR-044]
 
@@ -259,4 +259,4 @@ Uma linha por bloco (ADR-027 e ADR-041).
 | D22 (2026-12-22) | M0-B3, M0-B4, portões de qualidade (doc 09 §3.1) | — | B3 M (Cl), B4 P (Co) | ≈ 1 / ? | 0 | commitlint recusou o commit "Initial plan" do Copilot; corrigido e `verify:pr` criado |
 | N22 (2026-12-22) | M0-B5 a M0-B10: **fim do M0** (PRs #12 a #19) | — | B5 M (Co), B6 M, B7 M, B8 M, B9 P, B10 P (Cl) | ? / ? (autor informa) | 0 | Copilot parou 2 vezes por dúvida de licença MPL (orientação errada no pedido); CI Linux não captura tela no xvfb |
 | D22b (2026-12-22) | Fidelidade ao design F2: biblioteca de ícones (140 SVG), layout, Inter; regra de um PR por bloco (ADR-044) | — | M (Cl) | ? / 0 | 0 | B7 usava ícones provisórios e um layout aproximado; o Tooltip apagava o estilo dos botões de Modificar |
-| D22c (2026-12-22) | M1.1 a M1.8; M1.9 porta e main: **M1 no PR único** | M1.9 interface (issue #21, Co); corpus DXF (autor) | G (Cl) | 20 → ? / 2 | 0 | Nada atrasou. M1.7 passou de Co para Cl (entrada hostil); o corpus `dxf/` ainda estava vazio |
+| D22c (2026-12-22) | M1.1 a M1.8; M1.9 porta e main: **M1 no PR único** | M1.9 interface (issue #21, Co); corpus DXF (autor) | G (Cl), 4 h 30 min | 20 → 27 / 2 | 0 | Nada atrasou. M1.7 passou de Co para Cl (entrada hostil); o corpus `dxf/` ainda estava vazio |
