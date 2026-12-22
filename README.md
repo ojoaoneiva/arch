@@ -16,9 +16,11 @@ Requisitos: Node 24 e pnpm 10.
 
 ```
 pnpm install
-pnpm dev
+pnpm start
 ```
 
-Abre o app em modo de desenvolvimento. Para fechar, feche a janela ou use Ctrl+C no terminal.
+Compila e abre o app como na versão final. Para fechar, feche a janela ou use Ctrl+C no terminal.
+
+`pnpm dev` abre com recarga automática, mas sem o visual certo: o Vite injeta o CSS como `<style>` inline, e a CSP do app (`style-src 'self'`, SEC-12) bloqueia esses estilos de propósito. Use `pnpm dev` só para lógica; para ver a tela, use `pnpm start`.
 
 Testar antes de um PR: `pnpm verify:pr` (tipos, lint, testes, benchmarks, E2E e licenças).
