@@ -3,6 +3,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import { expect, test, vi } from "vitest";
+import { Tooltip } from "../tooltip/tooltip.js";
 import { IconButton } from "./icon-button.js";
 
 const label = "Add item";
@@ -24,4 +25,15 @@ test("exposes its accessible label, active state and disabled behavior", async (
   expect(activeButton.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(activeButton);
   expect(onClick).toHaveBeenCalledOnce();
+});
+
+test("keeps its own style when a Tooltip wraps it", () => {
+  const { container } = render(
+    <Tooltip content={label}>
+      <IconButton icon={icon} label={label} />
+    </Tooltip>,
+  );
+  const button = container.querySelector("button");
+  expect(button?.classList.contains("ui-icon-button")).toBe(true);
+  expect(button?.classList.contains("ui-tooltip-trigger")).toBe(true);
 });

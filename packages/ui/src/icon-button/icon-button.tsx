@@ -15,14 +15,16 @@ export function IconButton({
   active = false,
   ...props
 }: IconButtonProps): JSX.Element {
+  // Wrappers such as Tooltip (Radix asChild) inject a className: keep ours and add theirs.
+  const { className: injected, ...rest } = props as typeof props & { readonly className?: string };
   return (
     <button
       aria-label={label}
       aria-pressed={active}
-      className="ui-icon-button"
       data-active={active}
       type="button"
-      {...props}
+      {...rest}
+      className={injected === undefined ? "ui-icon-button" : `ui-icon-button ${injected}`}
     >
       {icon}
     </button>
