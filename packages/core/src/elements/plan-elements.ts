@@ -3,6 +3,7 @@ import { addElement } from "../commands/element-commands.ts";
 import type { Command } from "../commands/command.ts";
 import { newElementId, type ElementId, type LevelId } from "../ids.ts";
 import type { ElementDefinition } from "../registry/registry.ts";
+import { blockInsertDefinition } from "./block-insert.ts";
 import { arcDefinition, circleDefinition } from "./circle-arc.ts";
 import { detailLineDefinition } from "./detail-line.ts";
 import { polylineDefinition } from "./polyline.ts";
@@ -12,6 +13,7 @@ export const PLAN_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   polylineDefinition,
   circleDefinition,
   arcDefinition,
+  blockInsertDefinition,
 ];
 
 /** Adds a plan element of any registered kind; the registry validates `props` on apply. */

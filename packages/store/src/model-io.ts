@@ -13,12 +13,16 @@ import { inTransaction, type Database } from "./sqlite.ts";
 export const writeModel = (db: Database, model: Model): void => {
   const snapshot = toSnapshot(model);
   inTransaction(db, () => {
-    db.exec("DELETE FROM elements; DELETE FROM levels;");
+    db.exec("DELETE FROM elements; DELETE FROM levels; DELETE FROM layers; DELETE FROM blocks;");
     db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('project', ?)").run(
       JSON.stringify(snapshot.project),
     );
     const insertLevel = db.prepare("INSERT INTO levels (id, data) VALUES (?, ?)");
     for (const level of snapshot.levels) insertLevel.run(level.id, JSON.stringify(level));
+    const insertLayer = db.prepare("INSERT INTO layers (id, data) VALUES (?, ?)");
+    for (const layer of snapshot.layers) insertLayer.run(layer.id, JSON.stringify(layer));
+    const insertBlock = db.prepare("INSERT INTO blocks (id, data) VALUES (?, ?)");
+    for (const block of snapshot.blocks) insertBlock.run(block.id, JSON.stringify(block));
     const insertElement = db.prepare(
       "INSERT INTO elements (id, kind, level_id, data) VALUES (?, ?, ?, ?)",
     );
@@ -49,7 +53,10 @@ export const readModel = (db: Database): Result<Model, ReadError> => {
     { value?: unknown } | undefined;
   const levels = parseRows(db.prepare("SELECT data FROM levels").all());
   const elements = parseRows(db.prepare("SELECT data FROM elements").all());
-  if (typeof projectRow?.value !== "string" || levels === undefined || elements === undefined) {
+  const layers = parseRows(db.prepare("SELECT data FROM layers").all());
+  const blocks = parseRows(db.prepare("SELECT data FROM blocks").all());
+  const tables = [levels, elements, layers, blocks];
+  if (typeof projectRow?.value !== "string" || tables.some((rows) => rows === undefined)) {
     return err({ code: "corrupt-json" });
   }
   let project: unknown;
@@ -58,5 +65,5 @@ export const readModel = (db: Database): Result<Model, ReadError> => {
   } catch {
     return err({ code: "corrupt-json" });
   }
-  return fromSnapshot({ version: 1, project, levels, elements });
+  return fromSnapshot({ version: 2, project, levels, elements, layers, blocks });
 };

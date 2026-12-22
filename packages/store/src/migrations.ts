@@ -6,7 +6,7 @@ import { err, ok, type Result } from "@grafita/core";
 import { inTransaction, type Database } from "./sqlite.ts";
 
 /** Ordered migrations; index i migrates from version i to i + 1. */
-const MIGRATIONS: readonly string[] = [
+export const MIGRATIONS: readonly string[] = [
   `CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
    CREATE TABLE levels (id TEXT PRIMARY KEY, data TEXT NOT NULL);
    CREATE TABLE elements (
@@ -23,6 +23,9 @@ const MIGRATIONS: readonly string[] = [
      created_at TEXT NOT NULL,
      snapshot BLOB NOT NULL
    );`,
+  // v2 (M1.4): drawing layers and block definitions.
+  `CREATE TABLE layers (id TEXT PRIMARY KEY, data TEXT NOT NULL);
+   CREATE TABLE blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL);`,
 ];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;

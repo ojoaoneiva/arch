@@ -1,6 +1,6 @@
 /** Zod schemas: single source for validating model data that crosses a boundary (file, IPC). */
 import { z } from "zod";
-import type { ElementId, LevelId, ProjectId } from "../ids.ts";
+import type { BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
 import type { Millimeters } from "../units.ts";
 
 const uuid = z.uuid();
@@ -25,4 +25,24 @@ export const elementSchema = z.object({
   kind: z.string().min(1).max(100),
   levelId: uuid.transform((v) => v as LevelId),
   props: z.record(z.string(), z.unknown()),
+  layerId: uuid.transform((v) => v as LayerId).optional(),
+  groupId: uuid.transform((v) => v as GroupId).optional(),
+});
+
+export const layerSchema = z.object({
+  id: uuid.transform((v) => v as LayerId),
+  name: z.string().min(1).max(100),
+  visible: z.boolean(),
+  locked: z.boolean(),
+});
+
+/** Limit on the parts of one block, so a crafted file cannot exhaust memory. */
+export const BLOCK_MAX_PARTS = 100_000;
+
+export const blockSchema = z.object({
+  id: uuid.transform((v) => v as BlockId),
+  name: z.string().min(1).max(100),
+  parts: z
+    .array(z.object({ kind: z.string().min(1).max(100), props: z.record(z.string(), z.unknown()) }))
+    .max(BLOCK_MAX_PARTS),
 });

@@ -25,9 +25,20 @@ describe("model snapshot", () => {
     });
     expect(!bad.ok && bad.error.code).toBe("invalid-snapshot");
     expect(!fromSnapshot(null).ok).toBe(true);
-    const future = fromSnapshot({ ...toSnapshot(emptyModel()), version: 2 });
+    const future = fromSnapshot({ ...toSnapshot(emptyModel()), version: 3 });
     expect(!future.ok && future.error.code).toBe("invalid-snapshot");
     const dangling = fromSnapshot({ ...toSnapshot(emptyModel()), elements: [box(uid(2), uid(9))] });
     expect(!dangling.ok && dangling.error.code).toBe("dangling-level");
+    const model = toSnapshot(emptyModel());
+    const onLayer = { ...box(uid(2), uid(1)), layerId: uid(7) };
+    const noLayer = fromSnapshot({ ...model, levels: [level(uid(1))], elements: [onLayer] });
+    expect(!noLayer.ok && noLayer.error.code).toBe("dangling-layer");
+  });
+
+  it("migrates a v1 snapshot (no layers, no blocks) forward", () => {
+    const v1 = { version: 1, project: toSnapshot(emptyModel()).project, levels: [], elements: [] };
+    const migrated = fromSnapshot(v1);
+    expect(migrated.ok && migrated.value.layers.size).toBe(0);
+    expect(migrated.ok && migrated.value.blocks.size).toBe(0);
   });
 });

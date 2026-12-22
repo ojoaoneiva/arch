@@ -1,53 +1,89 @@
 /**
  * Plain, versioned representation of the model for storage (doc 04).
  * `fromSnapshot` treats its input as hostile (SEC-24): everything is validated by schema.
+ * Older layouts are migrated forward on read (v1 had no layers nor blocks); never backwards.
  */
 import { z } from "zod";
 import { err, ok, type Result } from "../result.ts";
 import type { Model } from "./model.ts";
-import { elementSchema, levelSchema, projectSchema } from "./schemas.ts";
+import { blockSchema, elementSchema, layerSchema, levelSchema, projectSchema } from "./schemas.ts";
 
 /** Version of the model snapshot layout. Bump only with a migration. */
-export const SNAPSHOT_VERSION = 1;
+export const SNAPSHOT_VERSION = 2;
 
 /** Hard limits so a crafted file cannot exhaust memory. */
-export const SNAPSHOT_LIMITS = { levels: 1_000, elements: 1_000_000 } as const;
+export const SNAPSHOT_LIMITS = {
+  levels: 1_000,
+  elements: 1_000_000,
+  layers: 10_000,
+  blocks: 10_000,
+} as const;
 
 const snapshotSchema = z.object({
   version: z.literal(SNAPSHOT_VERSION),
   project: projectSchema,
   levels: z.array(levelSchema).max(SNAPSHOT_LIMITS.levels),
+  layers: z.array(layerSchema).max(SNAPSHOT_LIMITS.layers),
+  blocks: z.array(blockSchema).max(SNAPSHOT_LIMITS.blocks),
   elements: z.array(elementSchema).max(SNAPSHOT_LIMITS.elements),
 });
 
 export type ModelSnapshot = z.input<typeof snapshotSchema>;
 
+/** v1 → v2: no layers and no blocks yet. Anything else is left for the schema to judge. */
+const migrate = (data: unknown): unknown => {
+  if (typeof data !== "object" || data === null) return data;
+  const record = data as Record<string, unknown>;
+  return record["version"] === 1 ? { ...record, version: 2, layers: [], blocks: [] } : data;
+};
+
 export const toSnapshot = (model: Model): ModelSnapshot => ({
   version: SNAPSHOT_VERSION,
   project: model.project,
   levels: [...model.levels.values()],
+  layers: [...model.layers.values()],
+  blocks: [...model.blocks.values()].map((b) => ({ ...b, parts: b.parts.map((p) => ({ ...p })) })),
   elements: [...model.elements.values()].map((e) => ({ ...e, props: { ...e.props } })),
 });
 
 export type SnapshotError =
   | { readonly code: "invalid-snapshot"; readonly issues: readonly string[] }
-  | { readonly code: "dangling-level"; readonly id: string };
+  | { readonly code: "dangling-level"; readonly id: string }
+  | { readonly code: "dangling-layer"; readonly id: string };
+
+type Parsed = z.output<typeof snapshotSchema>;
+
+const danglingReference = (data: Parsed): SnapshotError | undefined => {
+  const levels = new Set(data.levels.map((l) => l.id));
+  const layers = new Set(data.layers.map((l) => l.id));
+  for (const element of data.elements) {
+    if (!levels.has(element.levelId)) return { code: "dangling-level", id: element.levelId };
+    if (element.layerId !== undefined && !layers.has(element.layerId)) {
+      return { code: "dangling-layer", id: element.layerId };
+    }
+  }
+  return undefined;
+};
+
+/** Drops absent optional keys, so a parsed element equals the one that was written. */
+const compact = <T extends object>(value: T): T =>
+  Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 
 export const fromSnapshot = (data: unknown): Result<Model, SnapshotError> => {
-  const parsed = snapshotSchema.safeParse(data);
+  const parsed = snapshotSchema.safeParse(migrate(data));
   if (!parsed.success) {
     return err({
       code: "invalid-snapshot",
       issues: parsed.error.issues.slice(0, 20).map((i) => `${i.path.join(".")}: ${i.message}`),
     });
   }
-  const levels = new Map(parsed.data.levels.map((l) => [l.id, l] as const));
-  for (const element of parsed.data.elements) {
-    if (!levels.has(element.levelId)) return err({ code: "dangling-level", id: element.levelId });
-  }
+  const dangling = danglingReference(parsed.data);
+  if (dangling !== undefined) return err(dangling);
   return ok({
     project: parsed.data.project,
-    levels,
-    elements: new Map(parsed.data.elements.map((e) => [e.id, e] as const)),
+    levels: new Map(parsed.data.levels.map((l) => [l.id, l] as const)),
+    layers: new Map(parsed.data.layers.map((l) => [l.id, l] as const)),
+    blocks: new Map(parsed.data.blocks.map((b) => [b.id, b] as const)),
+    elements: new Map(parsed.data.elements.map((e) => [e.id, compact(e)] as const)),
   });
 };
