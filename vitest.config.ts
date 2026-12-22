@@ -8,6 +8,8 @@ export default defineConfig({
       "tooling/**/*.test.ts",
     ],
     passWithNoTests: true,
+    // Shells may export NODE_ENV=production, which loads React's production build (no act()).
+    env: { NODE_ENV: "test" },
     testTimeout: 60_000,
     coverage: {
       provider: "v8",

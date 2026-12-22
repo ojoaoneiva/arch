@@ -77,6 +77,19 @@ export default tseslint.config(
     },
   },
   {
+    // Rule 1: domain packages never touch the browser, even though DOM types are available
+    // to the whole monorepo (packages/ui needs them).
+    files: ["packages/{core,geometry,views,store,interop,rules,i18n}/src/**/*.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        ...["window", "document", "navigator", "localStorage", "sessionStorage", "location"].map(
+          (name) => ({ name, message: "Domain packages must not use browser globals (rule 1)." }),
+        ),
+      ],
+    },
+  },
+  {
     files: ["packages/ui/**/*.tsx", "apps/**/*.tsx"],
     languageOptions: { parser: tseslint.parser },
     plugins: { i18next },
