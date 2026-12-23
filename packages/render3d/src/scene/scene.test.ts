@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { LineSegments, Mesh } from "three";
+import { vec3, type ElementId } from "@grafita/core";
+import { box } from "@grafita/geometry";
+import type { Solid } from "@grafita/views";
+import { boundsOf, fitDistance, presetDirection, sphereOf } from "./camera-math.ts";
+import { buildSceneObjects, disposeSceneObjects } from "./scene-objects.ts";
+import { sunSetup } from "./sun-light.ts";
+import { lookOf } from "./styles.ts";
+
+const solid = (material: Solid["material"]): Solid => ({
+  source: "w" as ElementId,
+  mesh: box({ x: 0, y: 0 }, { x: 1000, y: 200, z0: 0, z1: 2800 }),
+  material,
+});
+
+describe("3D scene", () => {
+  it("builds meshes with their element and edges, and none in wireframe", () => {
+    const empty: Solid = {
+      source: "e" as ElementId,
+      mesh: { positions: [], indices: [] },
+      material: "wall",
+    };
+    const group = buildSceneObjects([solid("wall"), solid("glass"), empty], "porcelain");
+    const meshes = group.children.filter((o) => o instanceof Mesh);
+    expect(meshes).toHaveLength(2);
+    expect(meshes[0]?.userData["source"]).toBe("w");
+    expect(meshes[1]?.castShadow).toBe(false);
+    const wire = buildSceneObjects([solid("wall")], "wireframe");
+    expect(wire.children.every((o) => o instanceof LineSegments)).toBe(true);
+    disposeSceneObjects(group);
+    disposeSceneObjects(wire);
+    expect(lookOf("shaded", "floor").color).not.toBe(lookOf("porcelain", "floor").color);
+  });
+
+  it("frames the model and turns standard views with north", () => {
+    const bounds = boundsOf([solid("wall")]);
+    expect(bounds?.max.z).toBe(2800);
+    expect(boundsOf([])).toBeUndefined();
+    const sphere = sphereOf(bounds);
+    expect(sphere.center.z).toBe(1400);
+    expect(sphereOf(undefined).radius).toBe(5000);
+    expect(fitDistance({ center: vec3(0, 0, 0), radius: 1000 }, 60)).toBeCloseTo(2000);
+    const front = presetDirection("front", Math.PI / 2);
+    expect(front.x).toBeCloseTo(1);
+    for (const preset of ["top", "back", "left", "right", "iso"] as const) {
+      const d = presetDirection(preset, 0);
+      expect(Math.hypot(d.x, d.y, d.z)).toBeCloseTo(1);
+    }
+  });
+
+  it("puts the sun along its direction and hides it below the horizon", () => {
+    const sphere = { center: vec3(0, 0, 0), radius: 1000 };
+    const up = sunSetup(vec3(0, 0, 1), sphere);
+    expect(up.position.z).toBe(2000);
+    expect(up.visible).toBe(true);
+    expect(sunSetup(vec3(0, 1, -0.1), sphere).visible).toBe(false);
+  });
+});

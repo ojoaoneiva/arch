@@ -1,0 +1,83 @@
+/**
+ * Where the camera goes (M2.7): fitting the model in view and the standard views of the view
+ * cube. Pure numbers, so they are tested without a GPU.
+ *
+ * Geometry notes:
+ * - The model is enclosed in a sphere (centre and radius of its bounding box). A perspective
+ *   camera with vertical field of view f sees the whole sphere from distance r / sin(f/2).
+ * - Standard views look at the centre from a direction: "top" from +Z, "front" from the south
+ *   (the side opposite the project's north), the isometric from south-east and above.
+ */
+import { vec3, type Vec3 } from "@grafita/core";
+import type { Solid } from "@grafita/views";
+
+export interface Bounds {
+  readonly min: Vec3;
+  readonly max: Vec3;
+}
+
+/** Smallest and largest value of one axis (0 = x, 1 = y, 2 = z) over every vertex. */
+const axisRange = (solids: readonly Solid[], axis: number): readonly [number, number] => {
+  let low = Infinity;
+  let high = -Infinity;
+  for (const solid of solids) {
+    const p = solid.mesh.positions;
+    for (let i = axis; i < p.length; i += 3) {
+      low = Math.min(low, p[i] as number);
+      high = Math.max(high, p[i] as number);
+    }
+  }
+  return [low, high];
+};
+
+export const boundsOf = (solids: readonly Solid[]): Bounds | undefined => {
+  const [x0, x1] = axisRange(solids, 0);
+  if (!Number.isFinite(x0)) return undefined;
+  const [y0, y1] = axisRange(solids, 1);
+  const [z0, z1] = axisRange(solids, 2);
+  return { min: vec3(x0, y0, z0), max: vec3(x1, y1, z1) };
+};
+
+export interface Sphere {
+  readonly center: Vec3;
+  readonly radius: number;
+}
+
+/** The sphere around the bounds; a 10 m sphere at the origin for an empty model. */
+export const sphereOf = (bounds: Bounds | undefined): Sphere => {
+  if (bounds === undefined) return { center: vec3(0, 0, 0), radius: 5000 };
+  const { min, max } = bounds;
+  const center = vec3((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2);
+  const radius = Math.max(Math.hypot(max.x - min.x, max.y - min.y, max.z - min.z) / 2, 500);
+  return { center, radius };
+};
+
+export type ViewPreset = "top" | "front" | "back" | "left" | "right" | "iso";
+
+/** Unit direction from the target towards the camera, with north turned by `north` radians. */
+export const presetDirection = (preset: ViewPreset, north: number): Vec3 => {
+  const turn = (x: number, y: number, z: number): Vec3 => {
+    const c = Math.cos(north);
+    const s = Math.sin(north);
+    const len = Math.hypot(x, y, z);
+    return vec3((x * c - y * s) / len, (x * s + y * c) / len, z / len);
+  };
+  switch (preset) {
+    case "top":
+      return vec3(0, -1e-6, 1);
+    case "front":
+      return turn(0, -1, 0);
+    case "back":
+      return turn(0, 1, 0);
+    case "left":
+      return turn(-1, 0, 0);
+    case "right":
+      return turn(1, 0, 0);
+    case "iso":
+      return turn(1, -1, 0.9);
+  }
+};
+
+/** Camera distance that shows the whole sphere with vertical field of view `fovDeg`. */
+export const fitDistance = (sphere: Sphere, fovDeg: number): number =>
+  sphere.radius / Math.sin((fovDeg * Math.PI) / 180 / 2);

@@ -25,12 +25,14 @@ export default defineConfig({
         "packages/geometry/src/**/*.ts",
         "packages/views/src/**/*.ts",
         "packages/render2d/src/**/*.ts",
+        "packages/render3d/src/**/*.ts",
         "packages/interop/src/**/*.ts",
       ],
       // Electron-bound glue and WebGL (needs a GPU) are covered by the Playwright E2E suite.
       exclude: [
         "**/*.test.{ts,tsx}",
         "packages/render2d/src/webgl/**",
+        "packages/render3d/src/webgl/**",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",
@@ -50,7 +52,7 @@ export default defineConfig({
         "packages/store/src/**": { lines: 90, functions: 90, branches: 75, statements: 90 },
         "apps/desktop/src/**": { lines: 90, functions: 90, branches: 85, statements: 90 },
         "packages/ui/src/**": { lines: 90, functions: 90, branches: 90, statements: 90 },
-        "packages/{geometry,views,render2d,interop}/src/**": {
+        "packages/{geometry,views,render2d,render3d,interop}/src/**": {
           lines: 90,
           functions: 90,
           branches: 90,

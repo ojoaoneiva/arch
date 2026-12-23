@@ -191,7 +191,24 @@ importers:
         specifier: ^0.188.0
         version: 0.188.0
 
-  packages/render3d: {}
+  packages/render3d:
+    dependencies:
+      '@grafita/core':
+        specifier: workspace:*
+        version: link:../core
+      '@grafita/geometry':
+        specifier: workspace:*
+        version: link:../geometry
+      '@grafita/views':
+        specifier: workspace:*
+        version: link:../views
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
+    devDependencies:
+      '@types/three':
+        specifier: ^0.188.0
+        version: 0.188.0
 
   packages/rules: {}
 
