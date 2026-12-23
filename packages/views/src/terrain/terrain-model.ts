@@ -17,14 +17,14 @@ const ring = (source: Element["id"], points: readonly Vec2[], style: LineStyle) 
     kind: "line",
     source,
     a,
-    b: points[(i + 1) % points.length] ?? a,
+    b: points[(i + 1) % points.length] as Vec2,
     style,
   }));
 
 const turning = (points: readonly Vec2[]): number => {
   let sum = 0;
   points.forEach((a, i) => {
-    const b = points[(i + 1) % points.length] ?? a;
+    const b = points[(i + 1) % points.length] as Vec2;
     sum += a.x * b.y - b.x * a.y;
   });
   return Math.sign(sum);

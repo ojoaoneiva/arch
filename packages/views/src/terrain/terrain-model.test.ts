@@ -45,6 +45,16 @@ describe("terrain", () => {
       createSolidRegistry(BIM_SOLIDS),
     );
     expect(solids).toHaveLength(1);
+    const flat = {
+      ...terrain([]),
+      props: {
+        boundary: [vec2(0, 0), vec2(1, 0), vec2(2, 0)],
+        points: [],
+        interval: 500,
+        setback: 0,
+      },
+    };
+    expect(createSolidRegistry(BIM_SOLIDS).solids(flat, modelOf([]))).toEqual([]);
     expect(solids[0]?.material).toBe("terrain");
   });
 });

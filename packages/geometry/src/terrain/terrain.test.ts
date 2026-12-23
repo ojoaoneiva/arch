@@ -3,7 +3,14 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { area } from "../polygon/polygon.ts";
 import { contourSegments, MAX_CONTOUR_SEGMENTS } from "./contours.ts";
-import { interpolatedHeight, terrainTin, tinMesh, tinRange, type Tin } from "./tin.ts";
+import {
+  interpolatedHeight,
+  terrainTin,
+  tinMesh,
+  tinRange,
+  upwardTriangle,
+  type Tin,
+} from "./tin.ts";
 
 const square = [vec2(0, 0), vec2(10_000, 0), vec2(10_000, 10_000), vec2(0, 10_000)];
 /** A slope rising 1 m every 10 m eastwards: z = x / 10. */
@@ -34,6 +41,17 @@ describe("terrain TIN", () => {
     expect(tinRange(tin)).toEqual([0, 1000]);
     const mesh = tinMesh(tin);
     expect(mesh.positions).toHaveLength(tin.points.length * 3);
+  });
+
+  it("turns clockwise triangles upward and has no range when empty", () => {
+    const pts = [
+      { x: 0, y: 0, z: 0 },
+      { x: 1, y: 0, z: 0 },
+      { x: 0, y: 1, z: 0 },
+    ];
+    expect(upwardTriangle(pts, [0, 1, 2])).toEqual([0, 1, 2]);
+    expect(upwardTriangle(pts, [0, 2, 1])).toEqual([0, 1, 2]);
+    expect(tinRange({ points: [], triangles: [] })).toEqual([0, 0]);
   });
 
   it("drops the triangles outside a concave lot", () => {

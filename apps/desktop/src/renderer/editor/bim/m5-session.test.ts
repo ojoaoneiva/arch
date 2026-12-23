@@ -165,6 +165,20 @@ describe("V1 panels and properties", () => {
     );
   });
 
+  it("lists the fields of every V1 kind", () => {
+    const keys = (kind: string, props: Record<string, unknown>): string[] =>
+      elementFields(model, { id: newElementId(), kind, levelId, props }).map((f) => f.key);
+    expect(keys("opening", {})).toEqual(["width", "height", "sill"]);
+    expect(keys("column", { shape: "rectangle" })).toContain("depth");
+    expect(keys("foundation", {})).toContain("top");
+    expect(keys("stair", { shape: "straight" })).not.toContain("turn");
+    expect(keys("stair", { shape: "u" })).toContain("turn");
+    expect(keys("ramp", {})).toEqual(["width", "rise"]);
+    expect(keys("grid-axis", {})).toEqual(["label"]);
+    expect(keys("level-mark", {})).toEqual(["level"]);
+    expect(keys("terrain", {})).toEqual(["interval", "setback"]);
+  });
+
   it("hides the depth of round columns and toggles a comment", () => {
     const column: Element = {
       id: newElementId(),

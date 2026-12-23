@@ -32,9 +32,7 @@ const cut = (corners: readonly Point3[], h: number): readonly Vec2[] => {
 };
 
 const cornersOf = (tin: Tin, i: number): readonly Point3[] =>
-  [tin.triangles[i], tin.triangles[i + 1], tin.triangles[i + 2]].map(
-    (k) => tin.points[k ?? 0] ?? { x: 0, y: 0, z: 0 },
-  );
+  tin.triangles.slice(i, i + 3).map((k) => tin.points[k] as Point3);
 
 /** The contour segments every `interval` (heights that are multiples of it). */
 export const contourSegments = (tin: Tin, interval: number): readonly ContourSegment[] => {

@@ -49,13 +49,15 @@ const distinct = (points: readonly Point3[]): Point3[] => {
   });
 };
 
-const at = (points: readonly Point3[], i: number | undefined): Point3 =>
-  points[i ?? 0] ?? { x: 0, y: 0, z: 0 };
+type Triangle = readonly [number, number, number];
 
-const upward = (points: readonly Point3[], tri: readonly number[]): readonly number[] => {
-  const [a, b, c] = [at(points, tri[0]), at(points, tri[1]), at(points, tri[2])];
+const corner = (points: readonly Point3[], k: number): Point3 => points[k] as Point3;
+
+/** The triangle counter-clockwise seen from above (so its normal points up in 3D). */
+export const upwardTriangle = (points: readonly Point3[], tri: Triangle): Triangle => {
+  const [a, b, c] = tri.map((k) => corner(points, k)) as [Point3, Point3, Point3];
   const cross = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-  return cross >= 0 ? tri : [tri[0] ?? 0, tri[2] ?? 0, tri[1] ?? 0];
+  return cross >= 0 ? tri : [tri[0], tri[2], tri[1]];
 };
 
 /** The surface over `boundary` from `spots` (those outside the lot only shape the corners). */
@@ -71,10 +73,10 @@ export const terrainTin = (boundary: readonly Vec2[], spots: readonly Point3[]):
   ).triangles;
   const triangles: number[] = [];
   for (let i = 0; i + 2 < raw.length; i += 3) {
-    const tri = [raw[i] ?? 0, raw[i + 1] ?? 0, raw[i + 2] ?? 0];
-    const [a, b, c] = tri.map((k) => at(points, k)) as [Point3, Point3, Point3];
+    const tri: Triangle = [raw[i] as number, raw[i + 1] as number, raw[i + 2] as number];
+    const [a, b, c] = tri.map((k) => corner(points, k)) as [Point3, Point3, Point3];
     const centre = { x: (a.x + b.x + c.x) / 3, y: (a.y + b.y + c.y) / 3 };
-    if (pointInRing(centre, boundary)) triangles.push(...upward(points, tri));
+    if (pointInRing(centre, boundary)) triangles.push(...upwardTriangle(points, tri));
   }
   return { points, triangles };
 };

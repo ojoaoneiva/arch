@@ -104,7 +104,7 @@ const levelMark =
 const drawComment = (element: Element): readonly DrawingPrimitive[] => {
   const p = element.props as unknown as CommentProps;
   if (p.hidden) return [];
-  const first = p.text.split("\n")[0] ?? "";
+  const first = p.text.split("\n", 1)[0] as string;
   const short = first.length > 40 ? `${first.slice(0, 39)}…` : first;
   const tip = vec2(p.position.x + MARK * 2, p.position.y + MARK * 2);
   return [

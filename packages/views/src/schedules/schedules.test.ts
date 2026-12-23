@@ -112,6 +112,17 @@ describe("schedules", () => {
     expect(rows[1]).toEqual(["R1", { key: "finish.baseboard" }, "", 17.4, "m"]);
   });
 
+  it("fills the lot sheet of a flat lot without setback", () => {
+    const lot = [vec2(0, 0), vec2(10_000, 0), vec2(10_000, 10_000), vec2(0, 10_000)];
+    const model = modelOf([
+      at(51, "terrain", { boundary: lot, points: [], interval: 500, setback: 0 }),
+    ]);
+    const rows = buildSchedule(model, "lotSheet").rows.map((row) => keyOf(row[0]));
+    expect(rows).not.toContain("schedule.item.buildableArea");
+    expect(valueOf(model, "lotSheet", "schedule.item.heightDifference")).toBe(0);
+    expect(valueOf(model, "lotSheet", "schedule.item.occupation")).toBe(0);
+  });
+
   it("builds every schedule of an empty model", () => {
     for (const scheduleId of SCHEDULE_IDS)
       expect(buildSchedule(modelOf([]), scheduleId).columns.length).toBeGreaterThan(0);

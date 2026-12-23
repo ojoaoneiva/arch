@@ -110,6 +110,18 @@ describe("M5 plans and solids", () => {
     expect(by(4)).toHaveLength(1);
   });
 
+  it("lifts solids to their level and gives a vão no solid of its own", () => {
+    const upper = {
+      ...model,
+      levels: new Map([...model.levels].map(([k, l]) => [k, { ...l, elevation: 3000 as never }])),
+    };
+    const solids = deriveSolids(upper, createSolidRegistry(BIM_SOLIDS));
+    const column = solids.find((s) => s.source === id(1));
+    expect(Math.min(...(column?.mesh.positions ?? []).filter((_, i) => i % 3 === 2))).toBe(3000);
+    const registry = createSolidRegistry(BIM_SOLIDS);
+    expect(registry.solids(at(9, "opening", {}), model)).toEqual([]);
+  });
+
   it("makes a closed wedge rising along the ring", () => {
     const mesh = wedge([vec2(0, 0), vec2(10, 0), vec2(10, 1), vec2(0, 1)], 0, 5);
     expect(mesh.indices.length % 3).toBe(0);
@@ -131,6 +143,7 @@ describe("markers", () => {
     const label = comment.find((p) => p.kind === "text");
     expect(label?.kind === "text" && label.text.length).toBe(40);
     expect(draw(at(4, "comment", { position: vec2(0, 0), text, hidden: true }))).toEqual([]);
+    expect(draw(at(5, "grid-axis", { a: vec2(1, 1), b: vec2(1, 1), label: "B" }))).toEqual([]);
   });
 
   it("files comments in their own category, hidden in every saved view", () => {
