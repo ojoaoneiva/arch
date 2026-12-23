@@ -41,6 +41,7 @@ describe("3D scene", () => {
     expect(sphere.center.z).toBe(1400);
     expect(sphereOf(undefined).radius).toBe(5000);
     expect(fitDistance({ center: vec3(0, 0, 0), radius: 1000 }, 60)).toBeCloseTo(2000);
+    expect(fitDistance({ center: vec3(0, 0, 0), radius: 1000 }, 60, 0.5)).toBeGreaterThan(2000);
     const front = presetDirection("front", Math.PI / 2);
     expect(front.x).toBeCloseTo(1);
     for (const preset of ["top", "back", "left", "right", "iso"] as const) {

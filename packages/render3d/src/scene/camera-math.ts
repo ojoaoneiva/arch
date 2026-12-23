@@ -78,6 +78,13 @@ export const presetDirection = (preset: ViewPreset, north: number): Vec3 => {
   }
 };
 
-/** Camera distance that shows the whole sphere with vertical field of view `fovDeg`. */
-export const fitDistance = (sphere: Sphere, fovDeg: number): number =>
-  sphere.radius / Math.sin((fovDeg * Math.PI) / 180 / 2);
+/**
+ * Camera distance that shows the whole sphere with vertical field of view `fovDeg`. In a view
+ * narrower than tall (aspect < 1) the horizontal field is the smaller one, tan(h/2) = aspect ·
+ * tan(f/2), so that one decides.
+ */
+export const fitDistance = (sphere: Sphere, fovDeg: number, aspect = 1): number => {
+  const half = (fovDeg * Math.PI) / 180 / 2;
+  const horizontal = Math.atan(Math.tan(half) * aspect);
+  return sphere.radius / Math.sin(Math.min(half, horizontal));
+};

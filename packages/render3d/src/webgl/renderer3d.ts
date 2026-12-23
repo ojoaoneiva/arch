@@ -66,7 +66,7 @@ const fitOrtho = (stage: Stage, state: State): void => {
 
 const look = (stage: Stage, state: State, direction: Vec3): void => {
   const { center } = state.sphere;
-  const distance = fitDistance(state.sphere, FOV) * 1.05;
+  const distance = fitDistance(state.sphere, FOV, state.width / state.height) * 1.05;
   state.camera.position.set(
     center.x + direction.x * distance,
     center.y + direction.y * distance,
