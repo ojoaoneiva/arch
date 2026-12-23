@@ -10,6 +10,7 @@ import { columnDefinition, foundationDefinition } from "./structure.ts";
 import { terrainDefinition } from "./terrain.ts";
 import { roomDefinition } from "./room.ts";
 import { roomSeparatorDefinition } from "./room-separator.ts";
+import { railingDefinition } from "./railing.ts";
 import { ceilingDefinition, floorDefinition, slabDefinition } from "./surfaces.ts";
 import { wallDefinition } from "./wall.ts";
 
@@ -31,5 +32,6 @@ export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   foundationDefinition,
   stairDefinition,
   rampDefinition,
+  railingDefinition,
   terrainDefinition,
 ];

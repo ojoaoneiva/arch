@@ -360,7 +360,9 @@
     "separatorEnd": "Clique na face oposta. A linha fica oculta; Linhas ocultas a mostra.",
     "roomLabelMove": "Leve o nome para outro ponto do ambiente e clique. Esc cancela.",
     "roomLabelOutside": "O nome fica dentro do ambiente.",
-    "roomRename": "Digite o novo nome do ambiente e Enter."
+    "roomRename": "Digite o novo nome do ambiente e Enter.",
+    "railingStart": "Clique no início do guarda-corpo.",
+    "railingEnd": "Clique no fim do guarda-corpo."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -550,7 +552,12 @@
       "true": "Oculto"
     },
     "interval": "Equidistância das curvas",
-    "setback": "Recuo"
+    "setback": "Recuo",
+    "infill": "Fechamento",
+    "railingInfills": {
+      "glass": "Vidro",
+      "bars": "Barras verticais"
+    }
   },
   "furniture": {
     "sofa": "Sofá",

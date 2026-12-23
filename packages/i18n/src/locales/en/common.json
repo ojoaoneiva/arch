@@ -360,7 +360,9 @@
     "separatorEnd": "Click the opposite face. The line hides; Hidden lines shows it.",
     "roomLabelMove": "Take the name to another point of the room and click. Esc cancels.",
     "roomLabelOutside": "The name stays inside the room.",
-    "roomRename": "Type the room's new name and press Enter."
+    "roomRename": "Type the room's new name and press Enter.",
+    "railingStart": "Click where the railing starts.",
+    "railingEnd": "Click where the railing ends."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -550,7 +552,12 @@
       "true": "Hidden"
     },
     "interval": "Contour interval",
-    "setback": "Setback"
+    "setback": "Setback",
+    "infill": "Infill",
+    "railingInfills": {
+      "glass": "Glass",
+      "bars": "Vertical bars"
+    }
   },
   "furniture": {
     "sofa": "Sofa",

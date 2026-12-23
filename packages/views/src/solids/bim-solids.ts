@@ -27,6 +27,7 @@ import type { Solid, SolidRepresentation } from "./solids.ts";
 import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
 import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
+import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
 
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
   clipBand(info.shape.outline, { origin: info.props.start, dir: info.dir, from, to });
@@ -113,4 +114,5 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ...STRUCTURE_SOLIDS,
   ...TERRAIN_SOLIDS,
   ...CIRCULATION_SOLIDS,
+  ...RAILING_SOLIDS,
 ];

@@ -3,6 +3,7 @@
  * builders as the other kinds; registered next to them (rule 4).
  */
 import {
+  RAILING_INFILLS,
   COLUMN_SHAPES,
   STAIR_SHAPES,
   STRUCTURE_MATERIALS,
@@ -44,6 +45,11 @@ export const M5_FIELDS: Readonly<Record<string, Fields>> = {
     numberField(e, "tread"),
   ],
   ramp: (_model, e) => [numberField(e, "width"), numberField(e, "rise")],
+  railing: (_model, e) => [
+    numberField(e, "height"),
+    numberField(e, "baseOffset"),
+    selectField(e, "infill", RAILING_INFILLS, "properties.railingInfills"),
+  ],
   terrain: (_model, e) => [numberField(e, "interval"), numberField(e, "setback")],
   "grid-axis": (_model, e) => [textField(e, "label")],
   "level-mark": (_model, e) => [numberField(e, "level")],
