@@ -28,7 +28,7 @@ export const SelectionPanel = (props: SelectionPanelProps): JSX.Element => {
   const t = useTranslate();
   return (
     <div className="app-selection-panel">
-      <p className="app-empty">{t("panel.selected", { count: String(props.count) })}</p>
+      <h3 className="app-panel-heading">{t("properties.section.organization")}</h3>
       <label className="app-field">
         <span>{t("panel.layer")}</span>
         <select

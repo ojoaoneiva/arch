@@ -58,13 +58,29 @@ const placementAt = (context: ToolContext, p: Vec2, width: number): Placement | 
 
 type OpeningKind = "door" | "window";
 
+/** The next opening's props: the standard ones with what Properties set before placing. */
+const defaultsOf = (context: ToolContext, kind: OpeningKind) =>
+  kind === DOOR
+    ? { ...DEFAULT_DOOR, ...context.defaults.door }
+    : { ...DEFAULT_WINDOW, ...context.defaults.window };
+
+/** What is placed: the kind and its props before the wall, position, side and hinge. */
+interface Opening {
+  readonly kind: OpeningKind;
+  readonly props: ReturnType<typeof defaultsOf>;
+}
+
+const openingOf = (context: ToolContext, kind: OpeningKind): Opening => ({
+  kind,
+  props: defaultsOf(context, kind),
+});
+
 const openingElement = (
-  kind: OpeningKind,
+  { kind, props: defaults }: Opening,
   placement: Placement,
   cursor: Vec2 | undefined,
   id: ElementId,
 ): Element => {
-  const defaults = kind === DOOR ? DEFAULT_DOOR : DEFAULT_WINDOW;
   const side = cursor === undefined || across(placement.wall, cursor) >= 0 ? "left" : "right";
   const hinge =
     cursor === undefined || along(placement.wall, cursor) <= placement.position ? "start" : "end";
@@ -89,13 +105,12 @@ const openingPreview = (
 ): readonly DrawingPrimitive[] =>
   context.plans
     .draw(
-      openingElement(kind, placement, cursor, PREVIEW_SOURCE),
+      openingElement(openingOf(context, kind), placement, cursor, PREVIEW_SOURCE),
       scopeAt(context.model, context.plans, 0),
     )
     .map((p) => ({ ...p, source: PREVIEW_SOURCE }));
 
 export const createOpeningTool = (kind: OpeningKind): Tool => {
-  const defaults = kind === DOOR ? DEFAULT_DOOR : DEFAULT_WINDOW;
   let placed: Placement | undefined;
   const waiting = (): ToolStep =>
     hintOnly(placed === undefined ? OPENING_HINTS.place : OPENING_HINTS.side);
@@ -106,15 +121,17 @@ export const createOpeningTool = (kind: OpeningKind): Tool => {
     },
     pointerDown: (context, point) => {
       if (placed === undefined) {
-        placed = placementAt(context, point, defaults.width);
+        placed = placementAt(context, point, defaultsOf(context, kind).width);
         return placed === undefined ? hintOnly(OPENING_HINTS.noWall) : waiting();
       }
-      const command = addElement(openingElement(kind, placed, point, newElementId()));
+      const command = addElement(
+        openingElement(openingOf(context, kind), placed, point, newElementId()),
+      );
       placed = undefined;
       return { ...waiting(), command };
     },
     pointerMove: (context, cursor) => {
-      const placement = placed ?? placementAt(context, cursor, defaults.width);
+      const placement = placed ?? placementAt(context, cursor, defaultsOf(context, kind).width);
       if (placement === undefined) return { ...waiting(), preview: NO_PREVIEW };
       return {
         ...waiting(),

@@ -14,3 +14,7 @@ const SETS: Readonly<Record<PhaseFilter, ReadonlySet<Phase> | undefined>> = {
 };
 
 export const phasesOf = (filter: PhaseFilter): ReadonlySet<Phase> | undefined => SETS[filter];
+
+/** The filter that shows `phases` (everything when no filter matches). */
+export const filterOf = (phases: ReadonlySet<Phase> | undefined): PhaseFilter =>
+  PHASE_FILTERS.find((filter) => SETS[filter] === phases) ?? "all";

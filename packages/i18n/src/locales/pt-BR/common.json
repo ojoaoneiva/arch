@@ -189,7 +189,7 @@
     "label": "Área de trabalho",
     "idle": "Escolha uma ferramenta na barra.",
     "north": "Norte",
-    "scale": "Escala {{scale}}",
+    "scale": "{{scale}}",
     "fit": "Enquadrar",
     "plan": "Planta do pavimento",
     "commandBar": "Barra de comandos",
@@ -200,6 +200,7 @@
       "split": "Dividida"
     },
     "phases": "Fases",
+    "open3d": "Ver em 3D",
     "phaseFilter": {
       "all": "Todas as fases",
       "demolition": "Demolição",
@@ -250,7 +251,13 @@
     "sheet": "Prancha",
     "titleBlock": "Carimbo",
     "finishes": "Revestimentos",
-    "joinery": "Marcenaria"
+    "joinery": "Marcenaria",
+    "sections": "Cortes",
+    "elevations": "Elevações",
+    "details": "Detalhes",
+    "filterEmpty": "Ocultar pastas vazias",
+    "collapseAll": "Recolher tudo",
+    "projectData": "Dados do projeto"
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
@@ -358,21 +365,21 @@
   },
   "properties": {
     "wallType": "Tipo de parede",
-    "height": "Altura (mm)",
-    "baseOffset": "Deslocamento da base (mm)",
+    "height": "Altura",
+    "baseOffset": "Deslocamento da base",
     "alignment": "Alinhamento",
-    "width": "Largura (mm)",
-    "sill": "Peitoril (mm)",
+    "width": "Largura",
+    "sill": "Peitoril",
     "operation": "Abertura",
     "side": "Lado",
     "hinge": "Dobradiça",
     "leaves": "Folhas",
-    "thickness": "Espessura (mm)",
-    "offset": "Cota (mm)",
+    "thickness": "Espessura",
+    "offset": "Cota",
     "name": "Nome",
     "number": "Número",
     "family": "Família",
-    "elevation": "Elevação (mm)",
+    "elevation": "Elevação",
     "phase": "Fase",
     "alignments": {
       "center": "Eixo",
@@ -436,13 +443,44 @@
       "ceiling": "Forro (código)",
       "baseboard": "Rodapé (código)"
     },
-    "floorLevel": "Nível do piso (mm)",
-    "ceilingHeight": "Pé-direito (mm)",
+    "floorLevel": "Nível do piso",
+    "ceilingHeight": "Pé-direito",
     "ceilingFinish": "Forro",
     "symbol": "Símbolo",
     "circuit": "Circuito",
     "voltage": "Tensão",
-    "note": "Especificação"
+    "note": "Especificação",
+    "section": {
+      "general": "Geral",
+      "geometry": "Geometria",
+      "constraints": "Restrições",
+      "dimensions": "Dimensões",
+      "opening": "Abertura",
+      "position": "Posição",
+      "identification": "Identificação",
+      "levels": "Níveis",
+      "installation": "Instalação",
+      "material": "Material",
+      "construction": "Construção",
+      "modules": "Módulos",
+      "module": "Módulo {{n}}",
+      "finishes": "Acabamentos",
+      "phase": "Fase",
+      "organization": "Organização"
+    },
+    "preset": "Modelo de marcenaria",
+    "typeCount": "{{shown}} de {{total}}",
+    "inserting": "Novo elemento",
+    "selectedOne": "1 elemento selecionado",
+    "selectedMany": "{{count}} elementos selecionados",
+    "several": "Vários elementos",
+    "element": "Elemento",
+    "viewIdle": "Vista ativa · nada selecionado",
+    "length": "Comprimento",
+    "startX": "Início X",
+    "startY": "Início Y",
+    "endX": "Fim X",
+    "endY": "Fim Y"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -468,17 +506,17 @@
       "kitchen": "Cozinha"
     },
     "param": {
-      "width": "Largura (mm)",
+      "width": "Largura",
       "seats": "Lugares",
-      "seatWidth": "Largura do assento (mm)",
-      "depth": "Profundidade (mm)",
-      "length": "Comprimento (mm)",
+      "seatWidth": "Largura do assento",
+      "depth": "Profundidade",
+      "length": "Comprimento",
       "nightstands": "Criados-mudos",
       "chairsPerSide": "Cadeiras por lado",
       "endChairs": "Cadeiras nas cabeceiras",
-      "diameter": "Diâmetro (mm)",
+      "diameter": "Diâmetro",
       "chairs": "Cadeiras",
-      "height": "Altura (mm)"
+      "height": "Altura"
     }
   },
   "view3d": {
@@ -499,10 +537,27 @@
     "style": "Estilo",
     "porcelain": "Porcelana",
     "shaded": "Sombreado",
-    "wireframe": "Arame",
-    "sun": "Sol",
-    "month": "Mês {{month}}",
-    "hour": "{{hour}} h"
+    "wireframe": "Aramado",
+    "sun": "Sol e sombras",
+    "month": "Mês do sol: {{month}}",
+    "hour": "Hora do sol: {{hour}}",
+    "close": "Fechar vista 3D",
+    "expand": "Expandir ou reduzir",
+    "styleMenu": "Projeção e estilo",
+    "shadows": "Sombras",
+    "sunCaption": "Sol às {{hour}} · arraste para mudar a hora",
+    "from": {
+      "north": "Olhar do norte",
+      "south": "Olhar do sul",
+      "east": "Olhar do leste",
+      "west": "Olhar do oeste"
+    },
+    "point": {
+      "north": "N",
+      "south": "S",
+      "east": "L",
+      "west": "O"
+    }
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

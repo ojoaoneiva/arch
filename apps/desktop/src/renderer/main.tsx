@@ -13,6 +13,9 @@ import "@fontsource/inter/latin-600.css";
 import "@grafita/ui/styles.css";
 import "./app/shell.css";
 import "./layout/bars.css";
+import "./layout/panels.css";
+import "./layout/navigator.css";
+import "./layout/view-chrome.css";
 
 const platform = electronPlatform() ?? browserPlatform();
 const i18n = createI18n({ language: "pt-BR" });
