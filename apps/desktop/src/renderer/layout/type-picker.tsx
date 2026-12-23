@@ -6,7 +6,7 @@
 import { useState, type JSX } from "react";
 import { LineIcon } from "../icons/line-icon.tsx";
 import { useTranslate } from "../i18n/i18n-context.tsx";
-import { optionLabel, type FormField, type FormOption } from "./properties-form.tsx";
+import { optionLabel, type FormField, type FormOption } from "./form-field.ts";
 
 export interface TypePickerProps {
   readonly field: FormField;
