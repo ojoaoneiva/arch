@@ -66,7 +66,7 @@ O MVP fecha com 58% a 67% da semana, abaixo do aviso de 70%. Se o M2 passar de 1
 - **M0, fundação:** spike de geometria (paredes, planta e corte), teste de SketchUp; render 2D já decidido (Three.js, ADR-039); repositório e CI, `core`, arquivo SQLite, i18n, UI base, Electron seguro, layout do design, linha de ponta a ponta, logging, benchmarks.
 - **M1, 2D e arquivos:** ferramentas (polilinha, retângulo, círculo, arco, polígono), snaps e entrada numérica, modificar (mover, copiar, girar, espelhar, escalar, offset, aparar, estender, matriz), camadas, grupos e blocos, cotas, textos e hachuras, DXF, imagem como base, PDF da vista, versões nomeadas.
 - **M2, BIM e 3D:** níveis, paredes com camadas e junções, portas e janelas paramétricas, lajes/pisos/forros, ambientes, vista 3D com estudo solar, fases, biblioteca v0 (push/pull foi para a V1, ADR-048).
-- **M3, documentação:** vistas derivadas (planta, forro, corte, elevação), estilos gráficos, plantas de demolição e construção, anotações associativas, pranchas com carimbo, PDF vetorial. Tabelas e quantitativos foram para a V1 (ADR-038).
+- **M3, documentação:** vistas derivadas (planta, forro, corte, elevação), estilos gráficos, anotações associativas, pranchas com carimbo, plantas técnicas de interiores e símbolos (ADR-049), PDF vetorial. Plantas de demolição e construção foram para a V1 (ADR-049). Tabelas e quantitativos foram para a V1 (ADR-038).
 - **M4, fecho do MVP:** marcenaria paramétrica, modular e com detalhamento automático; templates de vista e prancha; biblioteca v1; **SketchUp: importar e exportar**; polimento e onboarding; desempenho; cópia limpa; auditoria de i18n e acessibilidade; instalador de teste.
 
 ## V1: o que tem (até 2027-01-05)
@@ -218,7 +218,9 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 | N27 | 2026-12-28 | A | Co | M2.10 Biblioteca v0 — **fim do M2** | 2026-12-22 (14 famílias por Claude; catálogo maior com o Copilot) | -6 dias |
 | D28 | 2026-12-28 | V | Cl | M3.1 Vistas derivadas — **ponto de controle 2** | | |
 | D28 | 2026-12-28 | V | Cl | M3.2 Estilos gráficos | | |
-| N28 | 2026-12-29 | V | Cl | M3.3 Plantas de demolição e construção | | |
+| N28 | 2026-12-29 | V | Cl | ~~M3.3 Plantas de demolição e construção~~ | movido para a V1 (M5.14, ADR-049) | |
+| N28 | 2026-12-29 | V | Cl | M3.8 Plantas técnicas de interiores | | |
+| N28 | 2026-12-29 | A | Co | M3.9 Biblioteca de símbolos técnicos | | |
 | N28 | 2026-12-29 | V | Cl | M3.4 Anotações associativas | | |
 | N28 | 2026-12-29 | A | Cl | M4.11 SketchUp importar | | |
 | D29 | 2026-12-29 | V | Cl | M3.5 Pranchas e carimbo | | |
@@ -263,7 +265,7 @@ Se o ritmo atrasar, o autor decide adiar nesta ordem (do menos ao mais doloroso)
 2. M5.7 verificação de inconsistências → V2.
 3. ~~M2.8 push/pull → V1.~~ Aplicado (ADR-048).
 4. M1.7 imagem como base e M1.8 PDF da vista (redundante com o M3.6) → V1.
-5. M2.9 fases e M3.3 demolição/construção → V1.
+5. M2.9 fases e ~~M3.3 demolição/construção~~ → V1 (M3.3 aplicado, ADR-049).
 6. Estudo solar do M2.7 → V1.
 7. M1.9 interface de versões nomeadas → V1 (a recuperação após falha do M0 continua).
 
