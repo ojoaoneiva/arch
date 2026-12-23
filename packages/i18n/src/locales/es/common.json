@@ -4,7 +4,8 @@
     "untitledProject": "Proyecto sin título",
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
-    "locale": "es"
+    "locale": "es",
+    "language": "Idioma de la interfaz"
   },
   "command": {
     "undo": "Deshacer",
@@ -116,7 +117,11 @@
     },
     "slab": "Losa",
     "outlet": "Toma",
-    "luminaire": "Luminaria"
+    "luminaire": "Luminaria",
+    "comment": "Comentario",
+    "grid-axis": "Eje guía",
+    "level-mark": "Cota de nivel",
+    "projectCheck": "Revisión del proyecto"
   },
   "modify": {
     "label": "Modificar",
@@ -152,7 +157,9 @@
       "lighting": "Planta de iluminación",
       "ceiling": "Planta de cielo",
       "section": "Corte {{mark}}",
-      "elevation": "Alzado {{mark}}"
+      "elevation": "Alzado {{mark}}",
+      "demolition": "Planta de demolición",
+      "construction": "Planta de construcción"
     },
     "kind": {
       "plan": "Planta",
@@ -170,7 +177,9 @@
     },
     "style": {
       "technical": "Técnico",
-      "executive": "Ejecutivo"
+      "executive": "Ejecutivo",
+      "humanized": "Humanizado",
+      "presentation": "Presentación"
     },
     "category": {
       "walls": "Muros",
@@ -181,7 +190,8 @@
       "electrical": "Eléctrica",
       "lighting": "Iluminación",
       "annotations": "Anotaciones",
-      "drawing": "Dibujo 2D"
+      "drawing": "Dibujo 2D",
+      "comments": "Comentarios"
     },
     "levelPlan": "Planta · {{level}}"
   },
@@ -327,7 +337,21 @@
     "sectionStart": "Haz clic en el inicio de la línea de corte.",
     "sectionEnd": "Haz clic en el final de la línea. La vista mira hacia su izquierda.",
     "joineryPlace": "Haz clic en la esquina posterior izquierda del mueble.",
-    "joineryTurn": "Haz clic hacia donde mira el frente del mueble."
+    "joineryTurn": "Haz clic hacia donde mira el frente del mueble.",
+    "placePoint": "Haz clic donde ubicarlo.",
+    "stairStart": "Haz clic en el inicio de la escalera (centro del primer peldaño).",
+    "stairDirection": "Haz clic en la dirección de subida.",
+    "rampStart": "Haz clic en el pie de la rampa.",
+    "rampEnd": "Haz clic en la parte superior de la rampa.",
+    "axisStart": "Haz clic en el inicio del eje.",
+    "axisEnd": "Haz clic en el final del eje.",
+    "levelMark": "Haz clic donde marcar el nivel.",
+    "comment": "Haz clic donde dejar el comentario.",
+    "commentType": "Escribe el comentario y presiona Enter. Esc cancela.",
+    "terrainStart": "Haz clic en la primera esquina del lote.",
+    "terrainNext": "Haz clic en la siguiente esquina; Enter o la primera esquina cierra el lote.",
+    "terrainSpot": "Haz clic dentro del lote para añadir una cota puntual.",
+    "terrainHeight": "Escribe la cota en metros y presiona Enter."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -433,7 +457,8 @@
       "x": "Centro x (mm)",
       "y": "Centro y (mm)",
       "add": "Ubicar vista",
-      "choose": "Elegir…"
+      "choose": "Elegir…",
+      "issueRevision": "Emitir revisión (cambios)"
     },
     "finishName": "Descripción",
     "addFinish": "Nuevo acabado",
@@ -480,7 +505,43 @@
     "startX": "Inicio X",
     "startY": "Inicio Y",
     "endX": "Final X",
-    "endY": "Final Y"
+    "endY": "Final Y",
+    "depth": "Profundidad",
+    "material": "Material",
+    "shape": "Forma",
+    "top": "Parte superior",
+    "turn": "Giro",
+    "risers": "Contrahuellas",
+    "riserHeight": "Altura de contrahuella",
+    "tread": "Huella",
+    "rise": "Desnivel",
+    "columnShapes": {
+      "rectangle": "Rectangular",
+      "circle": "Circular"
+    },
+    "structureMaterials": {
+      "concrete": "Hormigón",
+      "steel": "Acero",
+      "wood": "Madera"
+    },
+    "stairShapes": {
+      "straight": "Recta",
+      "l": "En L",
+      "u": "En U"
+    },
+    "turns": {
+      "left": "Izquierda",
+      "right": "Derecha"
+    },
+    "label": "Rótulo",
+    "level": "Nivel (mm)",
+    "text": "Texto",
+    "commentHidden": {
+      "false": "Visible",
+      "true": "Oculto"
+    },
+    "interval": "Equidistancia de curvas",
+    "setback": "Retiro"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -616,7 +677,10 @@
     "date": "Fecha / revisión",
     "address": "Dirección",
     "sheet": "Lámina",
-    "scale": "Escala"
+    "scale": "Escala",
+    "revision": "Rev.",
+    "revisionDate": "Fecha",
+    "revisionDescription": "Descripción"
   },
   "sheet": {
     "and": "y",
@@ -692,5 +756,75 @@
     "mdf-grey": "MDF gris",
     "mdf-black": "MDF negro",
     "plywood": "Contrachapado"
+  },
+  "plan": {
+    "stairUp": "SUBE"
+  },
+  "schedule": {
+    "empty": "Aún no hay elementos para listar",
+    "close": "Cerrar cuadro",
+    "exportCsv": "Exportar CSV",
+    "exportXlsx": "Exportar XLSX",
+    "total": "Total",
+    "column": {
+      "level": "Nivel",
+      "number": "N.º",
+      "room": "Ambiente",
+      "area": "Área (m²)",
+      "perimeter": "Perímetro (m)",
+      "kind": "Tipo",
+      "width": "Ancho (mm)",
+      "height": "Altura (mm)",
+      "sill": "Antepecho (mm)",
+      "count": "Cantidad",
+      "code": "Código",
+      "name": "Descripción",
+      "quantity": "Cantidad",
+      "unit": "Unidad",
+      "item": "Concepto",
+      "severity": "Gravedad",
+      "rule": "Incidencia",
+      "element": "Elemento"
+    },
+    "item": {
+      "wallLength": "Muros: longitud",
+      "wallArea": "Muros: área de cara (sin descontar aberturas)",
+      "wallVolume": "Muros: volumen",
+      "slabArea": "Losas: área",
+      "floorArea": "Pisos: área",
+      "ceilingArea": "Cielos: área",
+      "columnVolume": "Columnas: volumen",
+      "foundationVolume": "Cimientos: volumen",
+      "lotArea": "Área del lote",
+      "lotPerimeter": "Perímetro del lote",
+      "buildableArea": "Área dentro de los retiros",
+      "builtArea": "Área construida (losas de planta baja)",
+      "occupation": "Ocupación del lote",
+      "lowest": "Cota más baja",
+      "highest": "Cota más alta",
+      "heightDifference": "Desnivel",
+      "devices": "Puntos eléctricos y luminarias"
+    }
+  },
+  "check": {
+    "severity": {
+      "error": "Error",
+      "warning": "Advertencia"
+    },
+    "rule": {
+      "roomOpen": "Ambiente sin muros que cierren el contorno",
+      "roomNumberRepeated": "Número de ambiente repetido en el nivel",
+      "openingOutsideWall": "La abertura excede el muro",
+      "openingsOverlap": "Las aberturas se superponen en el muro",
+      "stairComfort": "Escalera fuera de la regla de Blondel (2 contrahuellas + huella entre 63 y 65 cm)",
+      "stairRise": "La escalera no alcanza el nivel superior",
+      "rampSlope": "Rampa con pendiente superior al 8,33 %",
+      "spotOutsideLot": "Cota puntual fuera del lote (excluida de la superficie)"
+    }
+  },
+  "language": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English",
+    "es": "Español"
   }
 }
