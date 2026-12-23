@@ -41,6 +41,8 @@ export default defineConfig({
         "apps/desktop/src/main/exchange/exchange-dialogs.ts",
         // Worker entry: wiring only (decodeDxf and readDxf are tested in interop).
         "apps/desktop/src/main/exchange/dxf-worker.ts",
+        // Worker entry: wiring only (readSkp and writeSkp are tested in interop).
+        "apps/desktop/src/main/exchange/skp-worker.ts",
         // Reads the author's local corpus; skipped elsewhere.
         "packages/interop/src/dxf/dxf-corpus.test.ts",
         "apps/desktop/src/main/security/serve-renderer.ts",
