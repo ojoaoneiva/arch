@@ -5,18 +5,13 @@
  *
  * SketchUp stores inches with Z up: millimetres are divided by 25.4, axes kept.
  */
+import { triples } from "@grafita/core";
 import { createVff } from "openskp";
 import type { SkpExport, SkpExportGroup } from "./skp-types.ts";
 
 const INCH = 25.4;
 
 type Point3 = [number, number, number];
-
-const pointOf = (positions: readonly number[], index: number): Point3 => [
-  (positions[index * 3] ?? 0) / INCH,
-  (positions[index * 3 + 1] ?? 0) / INCH,
-  (positions[index * 3 + 2] ?? 0) / INCH,
-];
 
 /** Twice the triangle's area, squared: zero for the slivers SketchUp refuses as faces. */
 type Face = readonly [Point3, Point3, Point3];
@@ -31,13 +26,16 @@ const degenerate = ([a, b, c]: Face): boolean => {
 };
 
 const facesOf = (group: SkpExportGroup): Face[] => {
-  const faces: Face[] = [];
-  const at = (i: number): Point3 => pointOf(group.positions, group.indices[i] ?? 0);
-  for (let i = 0; i + 2 < group.indices.length; i += 3) {
-    const face: Face = [at(i), at(i + 1), at(i + 2)];
-    if (!degenerate(face)) faces.push(face);
-  }
-  return faces;
+  // The schema keeps every index inside the positions, so each lookup finds a point.
+  const points = triples(group.positions).map(([x, y, z]): Point3 => [
+    x / INCH,
+    y / INCH,
+    z / INCH,
+  ]);
+  const at = (index: number): Point3 => points[index] as Point3;
+  return triples(group.indices)
+    .map(([a, b, c]): Face => [at(a), at(b), at(c)])
+    .filter((face) => !degenerate(face));
 };
 
 export const writeSkp = (data: SkpExport): Uint8Array => {

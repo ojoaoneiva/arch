@@ -65,11 +65,11 @@ export interface CutItem {
   readonly count: number;
 }
 
-const sizesOf = (p: Panel): [number, number, number] => {
-  const [length, width, thickness] = [p.w, p.d, p.h]
-    .map((v) => Math.round(v))
-    .sort((a, b) => b - a);
-  return [length ?? 0, width ?? 0, thickness ?? 0];
+const sizesOf = (p: Panel): readonly [number, number, number] => {
+  const [a, b, c] = [Math.round(p.w), Math.round(p.d), Math.round(p.h)];
+  const length = Math.max(a, b, c);
+  const thickness = Math.min(a, b, c);
+  return [length, a + b + c - length - thickness, thickness];
 };
 
 /** The cut list (lista de peças) of a run, grouped by role and size, in role order. */

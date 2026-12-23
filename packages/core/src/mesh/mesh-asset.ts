@@ -21,6 +21,19 @@ export interface MeshGroup {
   readonly indices: readonly number[];
 }
 
+export type Triple = readonly [number, number, number];
+
+/**
+ * Consecutive (x, y, z) of a flat list. Lists here are validated (length a multiple of three),
+ * so every read is in range.
+ */
+export const triples = (values: ArrayLike<number>): Triple[] => {
+  const out: Triple[] = [];
+  for (let i = 0; i + 2 < values.length; i += 3)
+    out.push([Number(values[i]), Number(values[i + 1]), Number(values[i + 2])]);
+  return out;
+};
+
 const MAGIC = [0x47, 0x4d, 0x53, 0x31];
 const HEADER = 8;
 const GROUP_HEADER = 12;

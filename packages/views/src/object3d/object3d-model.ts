@@ -8,6 +8,7 @@ import {
   decodeMesh,
   MESH_MIME,
   OBJECT3D,
+  triples,
   vec2,
   type Element,
   type ImageAsset,
@@ -45,26 +46,30 @@ export const object3dPlan: PlanRepresentation = {
   },
 };
 
-const decoded = new WeakMap<ImageAsset, readonly MeshGroup[] | undefined>();
+const decoded = new WeakMap<ImageAsset, readonly MeshGroup[]>();
 
 /** The groups of the object's mesh asset, decoded once per asset. */
 export const object3dGroups = (model: Model, props: Object3dProps): readonly MeshGroup[] => {
   const asset = model.assets.get(props.assetId);
   if (asset?.mime !== MESH_MIME) return [];
-  if (!decoded.has(asset)) decoded.set(asset, decodeMesh(asset.data));
-  return decoded.get(asset) ?? [];
+  const known = decoded.get(asset);
+  if (known) return known;
+  // A damaged asset draws nothing, once.
+  const groups = decodeMesh(asset.data) ?? [];
+  decoded.set(asset, groups);
+  return groups;
 };
 
 const placed = (group: MeshGroup, props: Object3dProps): Mesh => {
   const m = furnitureMatrix(props);
   const positions: number[] = [];
-  for (let i = 0; i < group.positions.length; i += 3) {
-    const q = applyAffine(m, vec2(group.positions[i] ?? 0, group.positions[i + 1] ?? 0));
-    positions.push(q.x, q.y, (group.positions[i + 2] ?? 0) + props.elevation);
+  for (const [x, y, z] of triples(group.positions)) {
+    const q = applyAffine(m, vec2(x, y));
+    positions.push(q.x, q.y, z + props.elevation);
   }
   // A mirror turns the triangles inside out: their order is reversed to keep normals outwards.
   const indices = props.mirrored
-    ? group.indices.map((_, i, all) => all[i - (i % 3) + (2 - (i % 3))] ?? 0)
+    ? triples(group.indices).flatMap(([a, b, c]) => [c, b, a])
     : group.indices;
   return { positions, indices };
 };
