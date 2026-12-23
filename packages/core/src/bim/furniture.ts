@@ -39,7 +39,13 @@ export const furnitureSchema = z.object({
   elevation: z.number().min(-100_000).max(100_000),
 });
 
-const transformFurniture = (p: FurnitureProps, m: Affine2): FurnitureProps => {
+/** Position, rotation and mirror of a placed element (furniture, joinery) under a transform. */
+export const transformPlacement = <
+  P extends { readonly position: Vec2; readonly rotation: number; readonly mirrored: boolean },
+>(
+  p: P,
+  m: Affine2,
+): P => {
   const axis = vec2(Math.cos(p.rotation), Math.sin(p.rotation));
   const image = vec2(m.a * axis.x + m.c * axis.y, m.b * axis.x + m.d * axis.y);
   return {
@@ -54,7 +60,7 @@ export const furnitureDefinition: ElementDefinition = {
   kind: FURNITURE,
   schema: furnitureSchema,
   transform: (props, m) =>
-    transformFurniture(props as unknown as FurnitureProps, m) as unknown as Readonly<
+    transformPlacement(props as unknown as FurnitureProps, m) as unknown as Readonly<
       Record<string, unknown>
     >,
 };

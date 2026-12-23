@@ -1,15 +1,17 @@
 /** System dialogs of the exchange service: the only way an import or export path appears. */
 import { dialog, type BrowserWindow, type FileFilter } from "electron";
 import type { ExportFormat } from "@grafita/core";
-import type { ExchangeDialogs } from "./exchange-service.ts";
+import type { ExchangeDialogs, ImportKind } from "./exchange-service.ts";
 
-const IMPORT_FILTERS: Readonly<Record<"dxf" | "image", FileFilter[]>> = {
+const IMPORT_FILTERS: Readonly<Record<ImportKind, FileFilter[]>> = {
   dxf: [{ name: "DXF", extensions: ["dxf"] }],
+  skp: [{ name: "SketchUp", extensions: ["skp"] }],
   image: [{ name: "PNG, JPEG", extensions: ["png", "jpg", "jpeg"] }],
 };
 const EXPORT_FILTERS: Readonly<Record<ExportFormat, FileFilter[]>> = {
   dxf: [{ name: "DXF", extensions: ["dxf"] }],
   pdf: [{ name: "PDF", extensions: ["pdf"] }],
+  skp: [{ name: "SketchUp", extensions: ["skp"] }],
 };
 
 export const exchangeDialogs = (window: () => BrowserWindow | undefined): ExchangeDialogs => ({

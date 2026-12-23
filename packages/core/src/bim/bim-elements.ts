@@ -2,6 +2,8 @@
 import type { ElementDefinition } from "../registry/registry.ts";
 import { deviceDefinition } from "./device.ts";
 import { furnitureDefinition } from "./furniture.ts";
+import { joineryDefinition } from "./joinery.ts";
+import { object3dDefinition } from "./object3d.ts";
 import { doorDefinition, windowDefinition } from "./openings.ts";
 import { roomDefinition } from "./room.ts";
 import { ceilingDefinition, floorDefinition, slabDefinition } from "./surfaces.ts";
@@ -17,4 +19,6 @@ export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   roomDefinition,
   furnitureDefinition,
   deviceDefinition,
+  joineryDefinition,
+  object3dDefinition,
 ];

@@ -16,7 +16,7 @@ import {
 } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { basename, dirname, join } from "node:path";
-import { err, ok, type Model, type Result } from "@grafita/core";
+import { cleanCopy, err, ok, type Model, type Result } from "@grafita/core";
 import { migrate, type MigrationError } from "./migrations.ts";
 import { readModel, writeModel, type ReadError } from "./model-io.ts";
 import { isIntact, openDatabase, type Database } from "./sqlite.ts";
@@ -149,6 +149,25 @@ export const createProject = (workDir: string, model: Model): Result<OpenProject
   const opened = openWorking(newWorkPath(workDir), undefined);
   if (opened.ok) opened.value.write(model);
   return opened;
+};
+
+/**
+ * "Salvar cópia limpa" (M4.8, SEC-05): `model` alone in a new file at `destination`, with no
+ * version history and no asset nothing uses; the file is compacted like every save. Its working
+ * copy is removed at once.
+ */
+export const saveCleanCopy = (
+  workDir: string,
+  model: Model,
+  destination: string,
+): Result<string, StoreError> => {
+  const created = createProject(workDir, cleanCopy(model));
+  if (!created.ok) return created;
+  try {
+    return created.value.save(destination);
+  } finally {
+    created.value.close();
+  }
 };
 
 /** Opens an existing project file through a fresh working copy. */

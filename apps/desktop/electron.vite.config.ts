@@ -2,8 +2,9 @@ import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "electron-vite";
 
-// Workspace packages (@grafita/*) are TypeScript sources: bundle them; externalize the rest.
-const externalizeDeps = { exclude: ["@grafita/core", "@grafita/store", "@grafita/interop"] };
+// Main and preload are bundled whole (workspace sources, zod, OpenSKP): the packaged app then
+// needs no node_modules, only Electron and Node built-ins (M4.10).
+const externalizeDeps = false;
 const entry = (path: string): string => resolve(import.meta.dirname, path);
 
 export const config = defineConfig({

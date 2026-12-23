@@ -16,7 +16,7 @@ import {
   type ProjectView,
   type Result,
 } from "@grafita/core";
-import { createProject, openProject, type OpenProject } from "@grafita/store";
+import { createProject, openProject, saveCleanCopy, type OpenProject } from "@grafita/store";
 import { toPlatformError } from "./project-errors.ts";
 
 export const PROJECT_EXTENSION = ".grafita";
@@ -33,6 +33,7 @@ export interface ProjectService {
   readonly open: () => Reply<ProjectView>;
   readonly save: (snapshot: unknown) => Reply<ProjectView>;
   readonly saveAs: (snapshot: unknown) => Reply<ProjectView>;
+  readonly saveCleanCopy: (snapshot: unknown) => Reply<null>;
   readonly close: () => Reply<null>;
   /** For the history service (not an IPC route): the open project, and adopting another. */
   readonly current: () => OpenProject | undefined;
@@ -59,6 +60,28 @@ export const loadOpened = (opened: OpenProject): Result<ProjectView, PlatformErr
     return err(toPlatformError(loaded.error));
   }
   return ok(viewOf(opened, loaded.value));
+};
+
+interface CopyContext {
+  readonly workDir: string;
+  readonly dialogs: ProjectDialogs;
+  readonly current: OpenProject | undefined;
+}
+
+/** "Salvar cópia limpa" (SEC-05); never onto the open project itself, whose versions it keeps. */
+const cleanCopyOf = async (
+  { workDir, dialogs, current }: CopyContext,
+  snapshot: unknown,
+): Reply<null> => {
+  if (current === undefined) return err({ code: "no-project" });
+  const model = fromSnapshot(snapshot);
+  if (!model.ok) return err({ code: "invalid-request" });
+  const chosen = await dialogs.chooseSaveLocation(titleOf(current));
+  if (chosen === undefined) return err({ code: "cancelled" });
+  const destination = withExtension(chosen);
+  if (destination === current.projectPath()) return err({ code: "invalid-request" });
+  const saved = saveCleanCopy(workDir, model.value, destination);
+  return saved.ok ? ok(null) : err(toPlatformError(saved.error));
 };
 
 export const createProjectService = (workDir: string, dialogs: ProjectDialogs): ProjectService => {
@@ -102,6 +125,7 @@ export const createProjectService = (workDir: string, dialogs: ProjectDialogs): 
     },
     save: (snapshot) => store(snapshot, "same"),
     saveAs: (snapshot) => store(snapshot, "ask"),
+    saveCleanCopy: (snapshot) => cleanCopyOf({ workDir, dialogs, current }, snapshot),
     close: () => {
       current?.close();
       current = undefined;

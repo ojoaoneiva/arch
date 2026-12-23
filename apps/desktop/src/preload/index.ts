@@ -21,12 +21,15 @@ const project: ProjectFiles = {
   open: () => invoke(IPC_CHANNELS.open),
   save: (snapshot) => invoke(IPC_CHANNELS.save, snapshot),
   saveAs: (snapshot) => invoke(IPC_CHANNELS.saveAs, snapshot),
+  saveCleanCopy: (snapshot) => invoke(IPC_CHANNELS.saveCleanCopy, snapshot),
   close: () => invoke(IPC_CHANNELS.close),
 };
 
 const exchange: ExchangeFiles = {
   importDxf: () => invoke(EXCHANGE_CHANNELS.importDxf),
   importImage: () => invoke(EXCHANGE_CHANNELS.importImage),
+  importSkp: () => invoke(EXCHANGE_CHANNELS.importSkp),
+  exportSkp: (model) => invoke(EXCHANGE_CHANNELS.exportSkp, model),
   exportFile: (format, data) => invoke(EXCHANGE_CHANNELS.exportFile, { format, data }),
 };
 

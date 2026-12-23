@@ -91,6 +91,8 @@ export interface BlockDefinition {
 }
 
 export type ImageMime = "image/png" | "image/jpeg";
+/** Images, and the triangles of imported 3D objects (M4.11, mesh/mesh-asset.ts). */
+export type AssetMime = ImageMime | "model/vnd.grafita.mesh";
 
 /**
  * A file kept inside the project (doc 04): for now base images (M1.7). The bytes are base64 so
@@ -98,7 +100,7 @@ export type ImageMime = "image/png" | "image/jpeg";
  */
 export interface ImageAsset {
   readonly id: AssetId;
-  readonly mime: ImageMime;
+  readonly mime: AssetMime;
   readonly data: string;
 }
 

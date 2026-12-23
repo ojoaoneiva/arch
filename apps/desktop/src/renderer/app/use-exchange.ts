@@ -3,7 +3,7 @@
  * editor turns the reply into one undoable command. The outcome is shown for a few seconds in
  * the hint line; failures other than "cancelled" also go to the local log.
  */
-import type { PlatformError, PlatformServices, Result } from "@grafita/core";
+import { toSnapshot, type PlatformError, type PlatformServices, type Result } from "@grafita/core";
 import { writeDxf, writePdf, writeSheetsPdf } from "@grafita/interop";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -12,10 +12,19 @@ import { pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
 import { pdfSheets } from "../editor/exchange/export-sheets.ts";
 import { planImport } from "../editor/exchange/import-drawing.ts";
 import { placeImage } from "../editor/exchange/place-image.ts";
+import { skpExport } from "../editor/exchange/export-skp.ts";
+import { placeSkp } from "../editor/exchange/import-skp.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
 export type ExchangeAction =
-  "importDxf" | "importImage" | "exportDxf" | "exportPdf" | "exportSheets";
+  | "saveCleanCopy"
+  | "importDxf"
+  | "importImage"
+  | "importSkp"
+  | "exportDxf"
+  | "exportPdf"
+  | "exportSheets"
+  | "exportSkp";
 
 const NOTICE_MS = 6000;
 
@@ -93,6 +102,36 @@ const importImage = ({ platform, session, settle, setNotice, t }: ActionContext)
   });
 };
 
+/** "Salvar cópia limpa" (M4.8, SEC-05): a copy to send, without versions or unused assets. */
+const saveCleanCopy = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  settle(platform.project.saveCleanCopy(toSnapshot(session.document.model())), () => {
+    setNotice(t("exchange.cleanCopySaved"));
+  });
+};
+
+/** A SketchUp model becomes one imported 3D object (M4.11). */
+const importSkp = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  settle(platform.exchange.importSkp(), (raw) => {
+    const command = placeSkp(session.levelId, raw, t("exchange.skpObject"));
+    const placed = command !== undefined && session.execute(command);
+    setNotice(t(placed ? "exchange.skpImported" : "exchange.failed"));
+  });
+};
+
+/** The model's 3D, grouped by category, written by the platform as a .skp. */
+const exportSkp = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  const model = skpExport(session.document.model(), (material) =>
+    t(`exchange.skpGroup.${material}`),
+  );
+  if (model === undefined) {
+    setNotice(t("exchange.skpNothing"));
+    return;
+  }
+  settle(platform.exchange.exportSkp(model), () => {
+    setNotice(t("exchange.exported"));
+  });
+};
+
 const exportDxf = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
   const items = dxfItems(session.document.model(), session.state().scene.primitives);
   settle(platform.exchange.exportFile("dxf", writeDxf(items)), () => {
@@ -137,11 +176,14 @@ const exportSheets = (context: ActionContext): void => {
 };
 
 const RUNNERS: Readonly<Record<ExchangeAction, (context: ActionContext) => void>> = {
+  saveCleanCopy,
   importDxf,
   importImage,
+  importSkp,
   exportDxf,
   exportPdf,
   exportSheets,
+  exportSkp,
 };
 
 export const useExchange = (
@@ -156,11 +198,14 @@ export const useExchange = (
       if (session !== undefined) RUNNERS[action]({ platform, session, settle, setNotice, t });
     };
     return {
+      saveCleanCopy: run("saveCleanCopy"),
       importDxf: run("importDxf"),
       importImage: run("importImage"),
+      importSkp: run("importSkp"),
       exportDxf: run("exportDxf"),
       exportPdf: run("exportPdf"),
       exportSheets: run("exportSheets"),
+      exportSkp: run("exportSkp"),
     };
   }, [platform, session, settle, setNotice, t]);
   return { actions, notice };

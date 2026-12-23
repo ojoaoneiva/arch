@@ -40,8 +40,8 @@ test("page has no Node.js and only the grafita API", async () => {
     require: "undefined",
     process: "undefined",
     api: ["diagnostics", "exchange", "history", "project"],
-    project: ["close", "create", "open", "save", "saveAs"],
-    exchange: ["exportFile", "importDxf", "importImage"],
+    project: ["close", "create", "open", "save", "saveAs", "saveCleanCopy"],
+    exchange: ["exportFile", "exportSkp", "importDxf", "importImage", "importSkp"],
     history: ["createVersion", "listRecoverable", "listVersions", "recover", "restoreVersion"],
   });
 });

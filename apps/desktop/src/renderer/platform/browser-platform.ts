@@ -33,6 +33,8 @@ export const browserPlatform = (): PlatformServices => {
     exchange: {
       importDxf: () => Promise.resolve(err({ code: "cancelled" })),
       importImage: () => Promise.resolve(err({ code: "cancelled" })),
+      importSkp: () => Promise.resolve(err({ code: "cancelled" })),
+      exportSkp: () => Promise.resolve(err({ code: "cancelled" })),
       exportFile: () => Promise.resolve(err({ code: "cancelled" })),
     },
     diagnostics: {
@@ -51,6 +53,7 @@ export const browserPlatform = (): PlatformServices => {
       open: () => Promise.resolve(current ? ok(current) : err({ code: "cancelled" })),
       save: (snapshot) => Promise.resolve(ok(keep(snapshot))),
       saveAs: (snapshot) => Promise.resolve(ok(keep(snapshot))),
+      saveCleanCopy: () => Promise.resolve(err({ code: "cancelled" })),
       close: () => {
         current = undefined;
         return Promise.resolve(ok(null));

@@ -3,12 +3,13 @@
  * how to look at the model, never what it shows: the drawing is derived every time (rule 3).
  * A sheet places views on paper at their scale, with the title block filled from the project.
  */
-import type { AssetId, LevelId, SheetId, ViewId } from "../ids.ts";
+import type { AssetId, ElementId, LevelId, SheetId, ViewId } from "../ids.ts";
 import type { Phase } from "../model/phases.ts";
 import type { Vec2 } from "../vector.ts";
 
 /** Plan and ceiling look down at a level; section and elevation look across a line. */
-export const VIEW_KINDS = ["plan", "ceiling", "section", "elevation"] as const;
+/** "joinery": the detail drawing of one cabinet run (M4.3), see JoineryView. */
+export const VIEW_KINDS = ["plan", "ceiling", "section", "elevation", "joinery"] as const;
 export type ViewKind = (typeof VIEW_KINDS)[number];
 
 /**
@@ -59,6 +60,8 @@ export interface View {
   readonly line?: ViewLine | undefined;
   /** How far a section or elevation sees beyond its line, in millimetres. */
   readonly depth?: number | undefined;
+  /** Joinery detail only: the cabinet run it details. */
+  readonly element?: ElementId | undefined;
 }
 
 export const STANDARD_SCALES = [10, 20, 25, 50, 75, 100, 125, 200, 250, 500] as const;

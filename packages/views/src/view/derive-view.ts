@@ -4,6 +4,7 @@
  * sections and elevations from the 3D solids. Texts are written for 1:50 and scaled to the
  * view's scale, so they keep their size on paper.
  */
+import { joineryDetail } from "../joinery/joinery-detail.ts";
 import { ROOM, DEVICE, type DeviceProps, type Element, type Model, type View } from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import { derivePlan } from "../plan/derive-plan.ts";
@@ -85,6 +86,7 @@ export const deriveView = (
   registries: ViewRegistries,
   format: ViewFormat,
 ): readonly DrawingPrimitive[] => {
+  if (view.kind === "joinery") return joineryDetail(model, view, format);
   if (view.kind === "section" || view.kind === "elevation") {
     const drawn = deriveSection(model, view, registries.solids);
     return scaledTexts([...drawn, ...levelMarks(model, drawn, format)], view.scale);

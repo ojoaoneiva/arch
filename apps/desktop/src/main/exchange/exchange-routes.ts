@@ -1,4 +1,5 @@
 /** IPC routes of the exchange service (SEC-13): every payload is validated here. */
+import { skpExportSchema } from "@grafita/interop";
 import { z } from "zod";
 import { EXCHANGE_CHANNELS } from "../../contract/ipc-contract.ts";
 import { route, type IpcRoute } from "../ipc/register-handlers.ts";
@@ -22,6 +23,12 @@ export const exchangeRoutes = (service: ExchangeService): readonly IpcRoute<z.Zo
     channel: EXCHANGE_CHANNELS.importImage,
     payload: noPayload,
     handle: service.importImage,
+  }),
+  route({ channel: EXCHANGE_CHANNELS.importSkp, payload: noPayload, handle: service.importSkp }),
+  route({
+    channel: EXCHANGE_CHANNELS.exportSkp,
+    payload: skpExportSchema,
+    handle: (model) => service.exportSkp(model),
   }),
   route({
     channel: EXCHANGE_CHANNELS.exportFile,

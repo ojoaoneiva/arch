@@ -9,12 +9,15 @@ export const IPC_CHANNELS = {
   open: "project:open",
   save: "project:save",
   saveAs: "project:save-as",
+  saveCleanCopy: "project:save-clean-copy",
   close: "project:close",
 } as const satisfies Record<keyof ProjectFiles, string>;
 
 export const EXCHANGE_CHANNELS = {
   importDxf: "exchange:import-dxf",
   importImage: "exchange:import-image",
+  importSkp: "exchange:import-skp",
+  exportSkp: "exchange:export-skp",
   exportFile: "exchange:export-file",
 } as const satisfies Record<keyof ExchangeFiles, string>;
 

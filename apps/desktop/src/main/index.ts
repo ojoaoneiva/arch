@@ -11,8 +11,9 @@ import { fileSink } from "./diagnostics/file-sink.ts";
 import { exchangeDialogs } from "./exchange/exchange-dialogs.ts";
 import { exchangeRoutes } from "./exchange/exchange-routes.ts";
 import { createExchangeService, type ExchangeIo } from "./exchange/exchange-service.ts";
-import { runDxfWorker } from "./exchange/run-dxf-worker.ts";
+import { runWorker } from "./exchange/run-worker.ts";
 import createDxfWorker from "./exchange/dxf-worker.ts?nodeWorker";
+import createSkpWorker from "./exchange/skp-worker.ts?nodeWorker";
 import { diagnosticsRoutes } from "./ipc/diagnostics-routes.ts";
 import { projectRoutes } from "./ipc/project-routes.ts";
 import { registerHandlers } from "./ipc/register-handlers.ts";
@@ -59,7 +60,8 @@ const exchangeIo: ExchangeIo = {
   sizeOf: async (path) => (await stat(path)).size,
   read: (path) => readFile(path),
   write: (path, data) => writeFile(path, data),
-  parseDxf: (bytes) => runDxfWorker(createDxfWorker, bytes),
+  parseDxf: (bytes) => runWorker(createDxfWorker, bytes),
+  runSkp: (job) => runWorker(createSkpWorker, job),
 };
 
 const start = (): void => {

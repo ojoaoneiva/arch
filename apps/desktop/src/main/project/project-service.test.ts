@@ -85,4 +85,36 @@ describe("project service", () => {
       error: { code: "not-found" },
     });
   });
+
+  it("saves a clean copy elsewhere, never onto the open project", async () => {
+    const path = join(dir, "casa.grafita");
+    const files = service(path);
+    expect(await files.saveCleanCopy({})).toEqual({ ok: false, error: { code: "no-project" } });
+    const created = await files.create("Casa");
+    if (!created.ok) throw new Error("create failed");
+    expect(await files.saveCleanCopy({ version: 99 })).toEqual({
+      ok: false,
+      error: { code: "invalid-request" },
+    });
+    await files.saveAs(created.value.snapshot);
+    expect(await files.saveCleanCopy(created.value.snapshot)).toEqual({
+      ok: false,
+      error: { code: "invalid-request" },
+    });
+    const other = createProjectService(join(dir, "work"), {
+      chooseProjectToOpen: () => Promise.resolve(path),
+      chooseSaveLocation: () => Promise.resolve(join(dir, "limpa")),
+    });
+    opened.push(other);
+    await other.open();
+    expect(await other.saveCleanCopy(created.value.snapshot)).toEqual({ ok: true, value: null });
+    const cancelled = service(undefined);
+    await cancelled.create("X");
+    expect(await cancelled.saveCleanCopy(created.value.snapshot)).toEqual({
+      ok: false,
+      error: { code: "cancelled" },
+    });
+    const reopened = await service(join(dir, "limpa.grafita")).open();
+    expect(reopened.ok).toBe(true);
+  });
 });

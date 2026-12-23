@@ -107,7 +107,7 @@ export const removeViewport = (sheet: Sheet, index: number): Command =>
 
 /** Views by kind order (plans, ceilings, sections, elevations), then by name. */
 export const sortedViews = (model: Model): readonly View[] => {
-  const order = { plan: 0, ceiling: 1, section: 2, elevation: 3 } as const;
+  const order = { plan: 0, ceiling: 1, section: 2, elevation: 3, joinery: 4 } as const;
   return [...model.views.values()].sort(
     (a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name),
   );

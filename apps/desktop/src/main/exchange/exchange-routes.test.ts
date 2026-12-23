@@ -10,6 +10,10 @@ const service: ExchangeService = {
   ),
   importImage: vi.fn(() => Promise.resolve(ok({ mime: "image/png" as const, data: "" }))),
   exportFile: vi.fn(() => Promise.resolve(ok(null))),
+  importSkp: vi.fn(() =>
+    Promise.resolve(ok({ groups: [], outline: [], height: 0, origin: { x: 0, y: 0, z: 0 } })),
+  ),
+  exportSkp: vi.fn(() => Promise.resolve(ok(null))),
 };
 
 /** Claims to be over the limit without allocating it. */
@@ -44,5 +48,22 @@ describe("exchange routes", () => {
     expect(route.payload.safeParse({ format: "pdf", data: new Huge(1) }).success).toBe(false);
     await route.handle({ format: "dxf", data: "x" });
     expect(service.exportFile).toHaveBeenCalledWith("dxf", "x");
+  });
+
+  it("validates SketchUp exports and takes no payload to import", async () => {
+    const route = routeOf(EXCHANGE_CHANNELS.exportSkp);
+    const group = { name: "Walls", color: [1, 2, 3], positions: [0, 0, 0, 1, 0, 0, 0, 1, 0] };
+    const good = { groups: [{ ...group, indices: [0, 1, 2] }] };
+    expect(route.payload.safeParse(good).success).toBe(true);
+    expect(route.payload.safeParse({ groups: [{ ...group, indices: [0, 1, 7] }] }).success).toBe(
+      false,
+    );
+    expect(route.payload.safeParse({ groups: [] }).success).toBe(false);
+    await route.handle(good);
+    expect(service.exportSkp).toHaveBeenCalled();
+    const read = routeOf(EXCHANGE_CHANNELS.importSkp);
+    expect(read.payload.safeParse("C:/x.skp").success).toBe(false);
+    await read.handle(undefined);
+    expect(service.importSkp).toHaveBeenCalled();
   });
 });
