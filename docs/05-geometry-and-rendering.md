@@ -59,7 +59,7 @@ Linhas ocultas em elevações: abordagem inicial por ordenação de profundidade
 - Estrutura de malha com topologia (half-edge) em `geometry`, implementação própria enxuta; operações: selecionar face, extrudar/empurrar, mover vértice/aresta, mesclar faces coplanares, dividir face por linha.
 - Booleanas entre sólidos via Manifold.
 - Resultado vira `GenericSolid` (ver [04](04-bim-data-model.md)). Objetos livres entram em quantitativos como volume/área genérico.
-- **Esta é a parte que nenhuma biblioteca entrega pronta**; é o maior esforço individual do MVP. Escopo do MVP: face plana + extrusão/push-pull + mover + grupos; o resto na V1.
+- **Esta é a parte que nenhuma biblioteca entrega pronta**; era o maior esforço individual do MVP e foi para a V1 (ADR-048). Escopo inicial: face plana + extrusão/push-pull + mover + grupos.
 
 ### Inferências e snaps [PROPOSTO]
 

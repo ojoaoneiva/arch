@@ -194,6 +194,10 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-048 - Push/pull (M2.8) vai para a V1 (Aceita)
+O M2 fechou sem o push/pull, o item mais caro e o único que exige uma malha editável própria. A ordem de corte do doc 13 já o previa como terceiro candidato.
+**Decisão do autor (2026-12-22):** o M2.8 (push/pull básico, grupos e componentes livres) sai do MVP e entra na V1 como M5.12, começando pelo mesmo mini-spike de malha. **Consequência:** o MVP modela com elementos BIM e mobiliário paramétrico, sem modelagem livre; o roadmap (doc 02) marca o item como V1.
+
 ### ADR-047 - Geometria do BIM básico: polygon-clipping e earcut, aberturas 3D sem booleanas (Proposta)
 O M2 precisava de união e diferença de polígonos (paredes, ambientes, mobiliário em planta) e de furar paredes no 3D. Os ports JS do Clipper2 encontrados são BSL-1.0 ou sem manutenção; o Manifold (WASM) exigiria `wasm-unsafe-eval` na CSP, que o doc 11 proíbe.
 **Decisão:** `polygon-clipping` 0.15.7 (MIT; robust-predicates Unlicense, splaytree MIT) para união, diferença e regiões fechadas; `earcut` 3.3.0 (ISC) para triangular; recorte por meio-plano e por faixa escrito em `geometry` (poucas linhas, testado). No 3D, a parede é extrudada por trechos: trechos sólidos inteiros e, em cada abertura, só o que fica abaixo do peitoril e acima da verga. Junções L, T e X resolvidas por nó (mitra limitada) e por recorte na face do hospedeiro (T), sem booleana.

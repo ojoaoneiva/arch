@@ -77,7 +77,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | Escadas (L, U) e rampas | V1 | M | Parâmetros | - |
 | Coberturas simples (uma/duas águas) | MVP | M | Geometria | - |
 | Coberturas complexas (múltiplas águas, mansarda) | V2 | A | Straight skeleton | Alto |
-| Modelagem livre (push/pull, grupos, componentes) em versão básica | MVP | A | Malha editável | **Alto** |
+| Modelagem livre (push/pull, grupos, componentes) em versão básica | V1 (ADR-048) | A | Malha editável | **Alto** |
 | Modelagem livre completa (siga-me, intersecção, suavização) | V1 / V2 | A | | |
 | Materiais (cor + textura), câmeras/cenas salvas, sombra simples | MVP | M | Three.js | - |
 | Componentes paramétricos personalizados (editor limitado) | V1 | A | Motor de parâmetros | |

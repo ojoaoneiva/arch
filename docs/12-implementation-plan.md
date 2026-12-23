@@ -75,7 +75,7 @@ M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depoi
 **Escopo e cortes [DECIDIDO]:**
 - **Nunca saem do MVP:** desenho, BIM básico, 3D, marcenaria e pranchas.
 - **Escadas e cobertura (M2.6)** vão para a V1.
-- **Push/pull básico (M2.8)** é cortado do MVP se não der tempo.
+- **Push/pull básico (M2.8)** foi para a V1 (ADR-048), como M5.12.
 - O autor ainda vai detalhar o MVP e a V1. Até lá, valem estas regras.
 
 O beta fechado com usuários externos (M4.10) acontece depois de 2026-12-31. A comercialização (M6: pagamento, licença, site, termos/LGPD, instalador assinado) depende de coisas externas (empresa ou CNPJ, contrato com o meio de pagamento, revisão jurídica, certificado de assinatura de código) e fica **desacoplada do prazo da V1** [DECIDIDO]. Em 2027-01-05 o produto fica completo; a venda começa quando o externo estiver pronto, e o autor já pode iniciá-lo.
@@ -156,7 +156,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [x] M2.7 Vista 3D (orbitar, estilos visuais, materiais, cenas)
   - Barra mínima, cubo de vistas, projeção e estilo, sol editável na cena, foto que duplica a vista ([08](08-ux-ui.md) 2.2). Estudo solar no MVP: o usuário define o norte; latitude vem da cidade do projeto (ADR-032)
   - Feito: orbitar, perspectiva e axonométrica, porcelana/sombreado/arame, vistas padrão, sol por mês e hora com sombras, seleção no 3D. Latitude digitada no painel Local (cidade fica para depois). **Ficam para o M3:** cenas salvas, materiais editáveis e a foto da vista
-- [ ] M2.8 (**não feito no bloco M2; aguarda decisão do autor**) (cortável se não der tempo, ADR-033) Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
+- ~~M2.8~~ **movido para a V1 como M5.12 (ADR-048).** Era: (cortável se não der tempo, ADR-033) Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
 - [x] M2.9 Fases (existente/demolir/novo)
   - Filtro de fases na área de trabalho (todas, demolição, proposta); demolir em tracejado de cor própria, sem preenchimento de corte
 - [x] M2.10 Biblioteca base v0 (esquadrias, louças, mobília mínima)
@@ -203,6 +203,7 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 - [ ] M5.9 Pacotes de conteúdo atualizáveis (com manifesto assinado)
 - [ ] M5.10 Comentários no projeto: marcador na vista, lista, ocultar; não saem em PDF nem na cópia limpa ([08](08-ux-ui.md) 2.2)
 - [ ] M5.11 Estrutura: fundação e coluna (treliça e contraventamento na V2)
+- [ ] M5.12 Push/pull básico, grupos e componentes livres (era o M2.8, ADR-048); começa pelo mini-spike de malha half-edge
 - **Aceite**: versão candidata a lançamento.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
