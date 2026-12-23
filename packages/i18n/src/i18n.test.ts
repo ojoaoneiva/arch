@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createI18n, formatArea, formatLength, formatNumber } from "./index.js";
 import ptBR from "./locales/pt-BR/common.json" with { type: "json" };
 import en from "./locales/en/common.json" with { type: "json" };
+import es from "./locales/es/common.json" with { type: "json" };
 
 function keys(catalog: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(catalog).flatMap(([key, value]) => {
@@ -12,12 +13,27 @@ function keys(catalog: Record<string, unknown>, prefix = ""): string[] {
   });
 }
 
+function placeholders(catalog: Record<string, unknown>): Record<string, string[]> {
+  return Object.fromEntries(
+    keys(catalog).map((key) => {
+      const value = key.split(".").reduce<unknown>((current, part) => {
+        if (typeof current !== "object" || current === null) return undefined;
+        return (current as Record<string, unknown>)[part];
+      }, catalog);
+      return [key, typeof value === "string" ? (value.match(/{{[^{}]+}}/g) ?? []).sort() : []];
+    }),
+  );
+}
+
 describe("i18n", () => {
-  it("loads pt-BR by default and switches to the bundled English catalog", async () => {
+  it("loads pt-BR by default and switches to the bundled English and Spanish catalogs", async () => {
     const i18n = createI18n();
     expect(i18n.t("command.undo")).toBe("Desfazer");
     await i18n.changeLanguage("en");
     expect(i18n.t("command.undo")).toBe("Undo");
+    await i18n.changeLanguage("es");
+    expect(i18n.t("command.undo")).toBe("Deshacer");
+    expect(i18n.t("app.locale")).toBe("es");
   });
 
   it("falls back to pt-BR for a missing key without affecting other instances", () => {
@@ -33,6 +49,11 @@ describe("i18n", () => {
 
   it("keeps the catalog keys in sync", () => {
     expect(keys(ptBR).sort()).toEqual(keys(en).sort());
+  });
+
+  it("keeps the Spanish catalog keys and placeholders in sync", () => {
+    expect(keys(es).sort()).toEqual(keys(ptBR).sort());
+    expect(placeholders(es)).toEqual(placeholders(en));
   });
 });
 
