@@ -11,6 +11,7 @@ import type {
   TypeId,
 } from "../ids.ts";
 import { PHASES } from "./model.ts";
+import { finishSchema, projectInfoSchema, PROJECT_MAX_FINISHES } from "../views/view-schemas.ts";
 import type { Millimeters } from "../units.ts";
 
 const uuid = z.uuid();
@@ -24,6 +25,8 @@ export const projectSchema = z.object({
     .min(-2 * Math.PI)
     .max(2 * Math.PI)
     .optional(),
+  info: projectInfoSchema.optional(),
+  finishes: z.array(finishSchema).max(PROJECT_MAX_FINISHES).readonly().optional(),
 });
 
 export const levelSchema = z.object({

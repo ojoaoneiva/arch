@@ -7,8 +7,11 @@ import type {
   LayerId,
   LevelId,
   ProjectId,
+  SheetId,
   TypeId,
+  ViewId,
 } from "../ids.ts";
+import type { Finish, ProjectInfo, Sheet, View } from "../views/views.ts";
 import type { Millimeters } from "../units.ts";
 
 export interface Project {
@@ -21,6 +24,10 @@ export interface Project {
    * has one north (doc 08); views never carry their own.
    */
   readonly north?: number | undefined;
+  /** Title block fields (M3.5); empty fields when absent. */
+  readonly info?: ProjectInfo | undefined;
+  /** The finishes rooms are coded with (M3.8). */
+  readonly finishes?: readonly Finish[] | undefined;
 }
 
 /** Latitude used when the project has none: Brasília, a national default. */
@@ -104,6 +111,9 @@ export interface Model {
   readonly blocks: ReadonlyMap<BlockId, BlockDefinition>;
   readonly assets: ReadonlyMap<AssetId, ImageAsset>;
   readonly types: ReadonlyMap<TypeId, ElementType>;
+  /** Saved views (M3.1): how to look at the model, never what it shows. */
+  readonly views: ReadonlyMap<ViewId, View>;
+  readonly sheets: ReadonlyMap<SheetId, Sheet>;
 }
 
 /** A new model; `types` seeds it with the project's standard types (the wall types). */
@@ -115,6 +125,8 @@ export const createModel = (project: Project, types: readonly ElementType[] = []
   blocks: new Map(),
   assets: new Map(),
   types: new Map(types.map((type) => [type.id, type] as const)),
+  views: new Map(),
+  sheets: new Map(),
 });
 
 /** Returns a new map with `key` set; the original is untouched. */

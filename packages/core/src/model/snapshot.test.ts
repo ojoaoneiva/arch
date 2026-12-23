@@ -25,7 +25,7 @@ describe("model snapshot", () => {
     });
     expect(!bad.ok && bad.error.code).toBe("invalid-snapshot");
     expect(!fromSnapshot(null).ok).toBe(true);
-    const future = fromSnapshot({ ...toSnapshot(emptyModel()), version: 5 });
+    const future = fromSnapshot({ ...toSnapshot(emptyModel()), version: 6 });
     expect(!future.ok && future.error.code).toBe("invalid-snapshot");
     const dangling = fromSnapshot({ ...toSnapshot(emptyModel()), elements: [box(uid(2), uid(9))] });
     expect(!dangling.ok && dangling.error.code).toBe("dangling-level");

@@ -48,6 +48,8 @@ export const toPlain = (model: Model): unknown => ({
   blocks: [...model.blocks.values()].sort((a, b) => a.id.localeCompare(b.id)),
   assets: [...model.assets.values()].sort((a, b) => a.id.localeCompare(b.id)),
   types: [...model.types.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  views: [...model.views.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  sheets: [...model.sheets.values()].sort((a, b) => a.id.localeCompare(b.id)),
 });
 
 /** Deterministic valid UUID for tests: uid(1) -> 00000000-0000-4000-8000-000000000001. */

@@ -25,7 +25,7 @@ import { newLevelCommand } from "./levels.ts";
 import { phasesOf } from "./phase-filter.ts";
 
 const snapshot: ModelSnapshot = {
-  version: 4,
+  version: 5,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
@@ -33,6 +33,8 @@ const snapshot: ModelSnapshot = {
   assets: [],
   types: STANDARD_TYPES.map((t) => ({ ...t })),
   elements: [],
+  views: [],
+  sheets: [],
 };
 
 const open = (onCommandError = vi.fn<(e: CommandError) => void>()) => {

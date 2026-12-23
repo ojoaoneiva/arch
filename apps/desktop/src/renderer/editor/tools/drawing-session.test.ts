@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 
 const empty: ModelSnapshot = {
-  version: 4,
+  version: 5,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
@@ -21,6 +21,8 @@ const empty: ModelSnapshot = {
   assets: [],
   types: [],
   elements: [],
+  views: [],
+  sheets: [],
 };
 
 /** Tiny tolerance: clicks land where they are, unless a test wants snapping. */

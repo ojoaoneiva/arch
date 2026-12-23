@@ -51,4 +51,6 @@ export const plain = (model: Model): unknown => ({
   project: model.project,
   levels: [...model.levels.values()],
   elements: [...model.elements.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  views: [...model.views.values()],
+  sheets: [...model.sheets.values()],
 });

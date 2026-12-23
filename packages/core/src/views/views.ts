@@ -1,0 +1,131 @@
+/**
+ * Saved views and sheets (M3, doc 04 "Vistas, camadas e pranchas", ADR-030/050). A view stores
+ * how to look at the model, never what it shows: the drawing is derived every time (rule 3).
+ * A sheet places views on paper at their scale, with the title block filled from the project.
+ */
+import type { AssetId, LevelId, SheetId, ViewId } from "../ids.ts";
+import type { Phase } from "../model/model.ts";
+import type { Vec2 } from "../vector.ts";
+
+/** Plan and ceiling look down at a level; section and elevation look across a line. */
+export const VIEW_KINDS = ["plan", "ceiling", "section", "elevation"] as const;
+export type ViewKind = (typeof VIEW_KINDS)[number];
+
+/**
+ * What a plan is for (M3.8): each template shows its own categories and annotations.
+ * `general` is the working plan; the others are the technical interior plans.
+ */
+export const PLAN_TEMPLATES = ["general", "base", "finishes", "electrical", "lighting"] as const;
+export type PlanTemplate = (typeof PLAN_TEMPLATES)[number];
+
+/** Graphic styles of the 2D views (M3.2). */
+export const VIEW_STYLES = ["technical", "executive"] as const;
+export type ViewStyle = (typeof VIEW_STYLES)[number];
+
+/** Categories a view can hide (M3.2); each element kind belongs to one (views package). */
+export const VIEW_CATEGORIES = [
+  "walls",
+  "openings",
+  "surfaces",
+  "rooms",
+  "furniture",
+  "electrical",
+  "lighting",
+  "annotations",
+  "drawing",
+] as const;
+export type ViewCategory = (typeof VIEW_CATEGORIES)[number];
+
+/** The line a section or elevation looks across: it looks to the left of a -> b. */
+export interface ViewLine {
+  readonly a: Vec2;
+  readonly b: Vec2;
+}
+
+export interface View {
+  readonly id: ViewId;
+  readonly name: string;
+  readonly kind: ViewKind;
+  /** The level a plan shows; for a section or elevation, the level its marker is drawn on. */
+  readonly levelId: LevelId;
+  readonly template: PlanTemplate;
+  readonly style: ViewStyle;
+  /** Scale denominator: 50 is 1:50. */
+  readonly scale: number;
+  /** Renovation phases shown; all when absent (M2.9). */
+  readonly phases?: readonly Phase[] | undefined;
+  readonly hidden: readonly ViewCategory[];
+  /** Section and elevation only. */
+  readonly line?: ViewLine | undefined;
+  /** How far a section or elevation sees beyond its line, in millimetres. */
+  readonly depth?: number | undefined;
+}
+
+export const STANDARD_SCALES = [10, 20, 25, 50, 75, 100, 125, 200, 250, 500] as const;
+export const DEFAULT_VIEW_SCALE = 50;
+export const DEFAULT_VIEW_DEPTH = 10_000;
+
+/** ISO 216 A series, landscape, in millimetres. */
+export const SHEET_SIZES = {
+  A0: { width: 1189, height: 841 },
+  A1: { width: 841, height: 594 },
+  A2: { width: 594, height: 420 },
+  A3: { width: 420, height: 297 },
+  A4: { width: 297, height: 210 },
+} as const;
+export type SheetSize = keyof typeof SHEET_SIZES;
+
+/** A view placed on a sheet: its centre on the paper, in paper millimetres. */
+export interface Viewport {
+  readonly view: ViewId;
+  readonly center: Vec2;
+}
+
+export interface Sheet {
+  readonly id: SheetId;
+  /** Sheet number in the set, as printed in the title block ("E01"). */
+  readonly number: string;
+  readonly name: string;
+  readonly size: SheetSize;
+  readonly viewports: readonly Viewport[];
+  /** Current revision ("R00"). */
+  readonly revision: string;
+  /** Issue date, ISO yyyy-mm-dd. */
+  readonly date: string;
+}
+
+/**
+ * Title block fields that belong to the project (M3.5, board "Carimbo padrão"). Sheet number,
+ * drawing titles, scale, date and revision come from the sheet and are never typed here.
+ */
+export interface ProjectInfo {
+  readonly stage: string;
+  readonly client: string;
+  readonly address: string;
+  readonly responsible: string;
+  readonly registration: string;
+  readonly designer: string;
+  readonly office: string;
+  readonly logo?: AssetId | undefined;
+}
+
+export const EMPTY_PROJECT_INFO: ProjectInfo = {
+  stage: "",
+  client: "",
+  address: "",
+  responsible: "",
+  registration: "",
+  designer: "",
+  office: "",
+};
+
+/** Finish surfaces a room can be coded with (M3.8, plan of finishes). */
+export const FINISH_KINDS = ["floor", "wall", "ceiling", "baseboard"] as const;
+export type FinishKind = (typeof FINISH_KINDS)[number];
+
+/** One finish of the project's list: the code shown in plans and its description. */
+export interface Finish {
+  readonly code: string;
+  readonly kind: FinishKind;
+  readonly name: string;
+}

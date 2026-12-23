@@ -40,6 +40,9 @@ export const MIGRATIONS: readonly string[] = [
   // v4 (M2): element types (wall types), seeded with the standard ones.
   `CREATE TABLE types (id TEXT PRIMARY KEY, data TEXT NOT NULL);
    ${seedTypes}`,
+  // v5 (M3): saved views and sheets.
+  `CREATE TABLE views (id TEXT PRIMARY KEY, data TEXT NOT NULL);
+   CREATE TABLE sheets (id TEXT PRIMARY KEY, data TEXT NOT NULL);`,
 ];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
