@@ -89,7 +89,7 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 |---|---|---|---|---|
 | Planta baixa, planta de forro (tipo de planta escolhido nas propriedades da vista) | MVP | M | Vistas | - |
 | Cortes e elevações derivados do modelo | MVP | A | Manifold slice/project | **Alto**: linhas ocultas |
-| Fases: existente / demolir / novo e vistas de demolição/construção | MVP | M | Modelo | - |
+| Fases: existente / demolir / novo (MVP); plantas de demolição/construção (V1, ADR-049) | MVP / V1 | M | Modelo | - |
 | Pranchas: carimbo, viewports com escala, múltiplas folhas | MVP | M | PDF | - |
 | Legendas, etiquetas (tags) de ambiente/porta, norte, escala gráfica | MVP | M | Anotações | - |
 | Legenda numerada de ambientes gerada do modelo | MVP | B | Ambientes | - |
@@ -159,5 +159,5 @@ Escopo MVP + V1 é grande para um desenvolvedor. Ordem sugerida de adiamento, do
 | Zoneamento municipal estruturado | Futuro | A | Dados | 5.570 municípios |
 | Colaboração em tempo real | Futuro | A | Modelo | |
 | Orçamento com bases de preço | V2 | M | | |
-| Renderização avançada (path tracing) | Futuro | A | | |
+| Renderização avançada: render fotorrealista (path tracing, luz física, reflexos) | V1 (ADR-049) | A | Vista 3D, materiais | Licença e CSP da biblioteca |
 | API/plug-ins | Futuro | A | | |

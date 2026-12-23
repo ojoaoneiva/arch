@@ -42,7 +42,8 @@ Modelo (paramétrico)
 1. Eixos que se encontram num ponto (tolerância 1 mm) formam um nó: as paredes são ordenadas por ângulo e cada par vizinho de faces se encontra num canto (mitra limitada a 6× a espessura). Uma ponta que encosta no meio de outra parede (T) é cortada na face do hospedeiro, que ganha uma lacuna nessa face.
 2. Aberturas são intervalos ao longo do eixo: em planta, a parede é desenhada por trechos sólidos (preenchimento de corte e linhas de camada) e o vão recebe o símbolo da porta ou janela.
 3. No 3D, cada trecho sólido é extrudado do contorno; em cada abertura, só a parte abaixo do peitoril e acima da verga (sem booleanas).
-4. Risco principal: junções entre paredes de tipos/camadas diferentes e paredes em arco. Validar no spike S2.
+4. Risco principal: junções entre paredes de tipos/camadas diferentes.
+5. Paredes em arco e aberturas de forma livre: V1 (M5.15, ADR-049).
 
 ### Vistas derivadas
 
