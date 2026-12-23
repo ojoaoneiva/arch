@@ -39,6 +39,7 @@ export * from "./bim/openings.ts";
 export * from "./bim/surfaces.ts";
 export * from "./bim/room.ts";
 export * from "./bim/furniture.ts";
+export * from "./bim/joinery.ts";
 export * from "./bim/bim-elements.ts";
 export * from "./bim/device.ts";
 export * from "./views/views.ts";

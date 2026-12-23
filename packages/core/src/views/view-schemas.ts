@@ -1,6 +1,6 @@
 /** Zod schemas of views, sheets and project info: they cross the file boundary (SEC-24). */
 import { z } from "zod";
-import type { AssetId, LevelId, SheetId, ViewId } from "../ids.ts";
+import type { AssetId, ElementId, LevelId, SheetId, ViewId } from "../ids.ts";
 import { PHASES } from "../model/model.ts";
 import { pointSchema } from "../elements/plan-geometry.ts";
 import {
@@ -38,6 +38,13 @@ export const viewSchema = z
     hidden: z.array(z.enum(VIEW_CATEGORIES)).max(VIEW_CATEGORIES.length).readonly(),
     line: z.object({ a: pointSchema, b: pointSchema }).optional(),
     depth: z.number().positive().max(1_000_000).optional(),
+    element: z
+      .uuid()
+      .transform((v) => v as ElementId)
+      .optional(),
+  })
+  .refine((v) => (v.kind === "joinery") === (v.element !== undefined), {
+    error: "a joinery detail needs its element, other views none",
   })
   .refine((v) => (v.kind === "section" || v.kind === "elevation") === (v.line !== undefined), {
     error: "a section or elevation needs a line, a plan none",
