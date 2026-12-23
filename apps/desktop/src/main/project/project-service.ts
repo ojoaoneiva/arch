@@ -62,6 +62,28 @@ export const loadOpened = (opened: OpenProject): Result<ProjectView, PlatformErr
   return ok(viewOf(opened, loaded.value));
 };
 
+interface CopyContext {
+  readonly workDir: string;
+  readonly dialogs: ProjectDialogs;
+  readonly current: OpenProject | undefined;
+}
+
+/** "Salvar cópia limpa" (SEC-05); never onto the open project itself, whose versions it keeps. */
+const cleanCopyOf = async (
+  { workDir, dialogs, current }: CopyContext,
+  snapshot: unknown,
+): Reply<null> => {
+  if (current === undefined) return err({ code: "no-project" });
+  const model = fromSnapshot(snapshot);
+  if (!model.ok) return err({ code: "invalid-request" });
+  const chosen = await dialogs.chooseSaveLocation(titleOf(current));
+  if (chosen === undefined) return err({ code: "cancelled" });
+  const destination = withExtension(chosen);
+  if (destination === current.projectPath()) return err({ code: "invalid-request" });
+  const saved = saveCleanCopy(workDir, model.value, destination);
+  return saved.ok ? ok(null) : err(toPlatformError(saved.error));
+};
+
 export const createProjectService = (workDir: string, dialogs: ProjectDialogs): ProjectService => {
   let current: OpenProject | undefined;
   const replace = (next: OpenProject): void => {
@@ -84,19 +106,6 @@ export const createProjectService = (workDir: string, dialogs: ProjectDialogs): 
     return saved.ok ? ok(viewOf(current, model.value)) : err(toPlatformError(saved.error));
   };
 
-  /** Never onto the open project itself: its versions would be lost. */
-  const cleanCopyOf = async (snapshot: unknown): Reply<null> => {
-    if (current === undefined) return err({ code: "no-project" });
-    const model = fromSnapshot(snapshot);
-    if (!model.ok) return err({ code: "invalid-request" });
-    const chosen = await dialogs.chooseSaveLocation(titleOf(current));
-    if (chosen === undefined) return err({ code: "cancelled" });
-    const destination = withExtension(chosen);
-    if (destination === current.projectPath()) return err({ code: "invalid-request" });
-    const saved = saveCleanCopy(workDir, model.value, destination);
-    return saved.ok ? ok(null) : err(toPlatformError(saved.error));
-  };
-
   return {
     create: (name) => {
       const model = createModel({ id: newProjectId(), name }, STANDARD_TYPES);
@@ -116,7 +125,7 @@ export const createProjectService = (workDir: string, dialogs: ProjectDialogs): 
     },
     save: (snapshot) => store(snapshot, "same"),
     saveAs: (snapshot) => store(snapshot, "ask"),
-    saveCleanCopy: cleanCopyOf,
+    saveCleanCopy: (snapshot) => cleanCopyOf({ workDir, dialogs, current }, snapshot),
     close: () => {
       current?.close();
       current = undefined;
