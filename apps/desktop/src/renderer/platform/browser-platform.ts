@@ -7,6 +7,7 @@ import {
   createModel,
   err,
   newProjectId,
+  STANDARD_TYPES,
   ok,
   toSnapshot,
   type ModelSnapshot,
@@ -41,7 +42,10 @@ export const browserPlatform = (): PlatformServices => {
     },
     project: {
       create: (name) => {
-        current = { title: null, snapshot: toSnapshot(createModel({ id: newProjectId(), name })) };
+        current = {
+          title: null,
+          snapshot: toSnapshot(createModel({ id: newProjectId(), name }, STANDARD_TYPES)),
+        };
         return Promise.resolve(ok(current));
       },
       open: () => Promise.resolve(current ? ok(current) : err({ code: "cancelled" })),

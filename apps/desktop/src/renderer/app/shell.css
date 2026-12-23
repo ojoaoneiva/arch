@@ -329,3 +329,99 @@ body {
   width: 280px;
   z-index: 2;
 }
+
+/* M2: plan, 3D or both side by side; each pane positions its own stacked canvases. */
+.app-workspace-views {
+  display: grid;
+  grid-template-columns: 1fr;
+  height: 100%;
+  width: 100%;
+}
+.app-workspace-views[data-mode="split"] {
+  gap: 1px;
+  grid-template-columns: 1fr 1fr;
+}
+.app-workspace-pane {
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+.app-view3d {
+  height: 100%;
+  position: relative;
+  width: 100%;
+}
+.app-view3d-canvas {
+  cursor: grab;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.app-view3d-bar {
+  align-items: center;
+  background: rgb(255 255 255 / 0.8);
+  border-radius: var(--ui-radius-glass);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: var(--ui-space-2);
+  left: var(--ui-space-2);
+  bottom: var(--ui-space-2);
+  max-width: calc(100% - 260px);
+  padding: 4px var(--ui-space-2);
+  position: absolute;
+  z-index: 2;
+}
+.app-field-inline {
+  align-items: center;
+  flex-direction: row;
+}
+.app-view-cube {
+  background: rgb(255 255 255 / 0.8);
+  border-radius: var(--ui-radius-glass);
+  bottom: var(--ui-space-2);
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(3, auto);
+  padding: 2px;
+  position: absolute;
+  right: var(--ui-space-2);
+}
+.app-view-cube .app-pill-button {
+  font: inherit;
+  font-size: 11px;
+  padding: 0 8px;
+  width: auto;
+}
+.app-pill-select {
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+}
+.app-properties-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  margin-bottom: var(--ui-space-3);
+}
+.app-panel-heading {
+  font-size: 12px;
+  font-weight: 600;
+  margin: var(--ui-space-3) 0 var(--ui-space-1);
+}
+.app-tree-row[data-current="true"] > .app-link-button {
+  font-weight: 600;
+}
+.app-pill-mode {
+  color: var(--ui-text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--ui-weight-semibold);
+  padding: 0 10px;
+  width: auto;
+}
+.app-pill-mode[aria-pressed="true"] {
+  background: rgb(20 28 30 / 0.08);
+  color: var(--ui-text);
+}

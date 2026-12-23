@@ -1,2 +1,6 @@
-/** Public API of @grafita/render3d. */
-export const PACKAGE_NAME = "@grafita/render3d";
+/** Public API of @grafita/render3d: the 3D view of derived solids (M2.7). */
+export * from "./scene/styles.ts";
+export * from "./scene/camera-math.ts";
+export * from "./scene/sun-light.ts";
+export * from "./scene/scene-objects.ts";
+export * from "./webgl/renderer3d.ts";

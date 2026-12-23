@@ -12,12 +12,13 @@ import { LINE_HINTS } from "./tools/draw-tools.ts";
 import { SELECT_HINT } from "./tools/select-tool.ts";
 
 const empty: ModelSnapshot = {
-  version: 3,
+  version: 4,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
   blocks: [],
   assets: [],
+  types: [],
   elements: [],
 };
 
@@ -91,7 +92,7 @@ describe("editor session", () => {
     session.pointerDown(vec2(0, 0), 5);
     session.pointerDown(vec2(1e9, 0), 5);
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: "invalid-props" }));
-    session.activateTool("wall");
+    session.activateTool("roof");
     expect(session.state().hintKey).toBe(UNAVAILABLE_HINT);
     session.pointerDown(vec2(0, 0), 5);
     session.pointerMove(vec2(0, 0), 5);
@@ -100,7 +101,7 @@ describe("editor session", () => {
   });
 
   it("rejects a hostile snapshot", () => {
-    const result = openEditor({ ...empty, version: 4 } as unknown as ModelSnapshot, {
+    const result = openEditor({ ...empty, version: 99 } as unknown as ModelSnapshot, {
       groundLevelName: "x",
       onCommandError: vi.fn(),
     });

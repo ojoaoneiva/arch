@@ -30,6 +30,7 @@ export const fixedPoints = (p: DrawingPrimitive): SnapPoint[] => {
     ];
   }
   if (p.kind === "text") return [{ kind: "endpoint", point: p.position }];
+  if (p.kind === "fill") return [];
   const center: SnapPoint = { kind: "center", point: p.center };
   if (isCircle(p)) return [center];
   return [

@@ -9,8 +9,13 @@ import {
   LWPolylineFlags,
   point2d,
   point3d,
+  HatchBoundaryPaths,
+  HatchPolylineBoundary,
+  HatchPredefinedPatterns,
+  pattern,
   TextHorizontalAlignment,
   Units,
+  vertex,
 } from "@tarikjabiri/dxf";
 
 type P = { readonly x: number; readonly y: number };
@@ -34,7 +39,9 @@ export type DxfShape =
       readonly rotation: number;
       /** Horizontal alignment at `position` (on the baseline); default left. */
       readonly align?: "left" | "center" | "right";
-    };
+    }
+  /** A solid fill; `shade` from 0 (black) to 1 (white). */
+  | { readonly kind: "fill"; readonly points: readonly P[]; readonly shade: number };
 
 export interface DxfItem {
   readonly shape: DxfShape;
@@ -82,6 +89,23 @@ const addText = (
   });
 };
 
+/** ACI colours 250 (dark) to 255 (light) are the greys. */
+const greyAci = (shade: number): number => 250 + Math.round(Math.min(1, Math.max(0, shade)) * 5);
+
+const addFill = (
+  dxf: DxfWriter,
+  shape: Extract<DxfShape, { kind: "fill" }>,
+  layerName: string,
+): void => {
+  const boundary = new HatchPolylineBoundary(shape.points.map((p) => vertex(p.x, p.y)));
+  const paths = new HatchBoundaryPaths();
+  paths.addPolylineBoundary(boundary);
+  dxf.addHatch(paths, pattern({ name: HatchPredefinedPatterns.SOLID }), {
+    layerName,
+    colorNumber: greyAci(shape.shade),
+  });
+};
+
 const addShape = (dxf: DxfWriter, shape: DxfShape, layerName: string): void => {
   const options = { layerName };
   switch (shape.kind) {
@@ -108,6 +132,9 @@ const addShape = (dxf: DxfWriter, shape: DxfShape, layerName: string): void => {
       return;
     case "text":
       addText(dxf, shape, layerName);
+      return;
+    case "fill":
+      addFill(dxf, shape, layerName);
   }
 };
 

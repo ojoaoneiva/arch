@@ -2,8 +2,17 @@
  * File schema and migrations (doc 04): `schemaVersion` is mandatory; each migration is vN -> vN+1.
  * A file newer than the app is refused, never touched.
  */
-import { err, ok, type Result } from "@grafita/core";
+import { err, ok, STANDARD_TYPES, type Result } from "@grafita/core";
 import { inTransaction, type Database } from "./sqlite.ts";
+
+/** SQL literal of our own constant data (never of user input): single quotes doubled. */
+const sqlText = (value: string): string => `'${value.replaceAll("'", "''")}'`;
+
+/** v4 seeds the standard types, so projects made before M2 get the same wall types. */
+const seedTypes = STANDARD_TYPES.map(
+  (type) =>
+    `INSERT INTO types (id, data) VALUES (${sqlText(type.id)}, ${sqlText(JSON.stringify(type))});`,
+).join("\n");
 
 /** Ordered migrations; index i migrates from version i to i + 1. */
 export const MIGRATIONS: readonly string[] = [
@@ -28,6 +37,9 @@ export const MIGRATIONS: readonly string[] = [
    CREATE TABLE blocks (id TEXT PRIMARY KEY, data TEXT NOT NULL);`,
   // v3 (M1.7): files kept inside the project (base images), as bytes.
   `CREATE TABLE assets (id TEXT PRIMARY KEY, mime TEXT NOT NULL, data BLOB NOT NULL);`,
+  // v4 (M2): element types (wall types), seeded with the standard ones.
+  `CREATE TABLE types (id TEXT PRIMARY KEY, data TEXT NOT NULL);
+   ${seedTypes}`,
 ];
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;

@@ -8,6 +8,7 @@ import {
   err,
   fromSnapshot,
   newProjectId,
+  STANDARD_TYPES,
   ok,
   toSnapshot,
   type Model,
@@ -84,7 +85,7 @@ export const createProjectService = (workDir: string, dialogs: ProjectDialogs): 
 
   return {
     create: (name) => {
-      const model = createModel({ id: newProjectId(), name });
+      const model = createModel({ id: newProjectId(), name }, STANDARD_TYPES);
       const created = createProject(workDir, model);
       if (!created.ok) return Promise.resolve(err(toPlatformError(created.error)));
       replace(created.value);

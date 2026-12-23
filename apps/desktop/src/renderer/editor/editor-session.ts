@@ -6,14 +6,21 @@
  * Every pointer position goes through the snap engine first, so tools receive snapped points;
  * typed values become points too (typed-input), so tools never deal with the keyboard.
  */
-import type { ElementId, LayerId, LevelId, Model, ProjectDocument, Vec2 } from "@grafita/core";
+import type {
+  ElementId,
+  LayerId,
+  LevelId,
+  Model,
+  Phase,
+  ProjectDocument,
+  Vec2,
+} from "@grafita/core";
 import {
   derivePlan,
   imagePlacements,
   type DrawingPrimitive,
   type ImagePlacement,
   type SnapKind,
-  type SnapOptions,
 } from "@grafita/views";
 import {
   keyboardActions,
@@ -23,6 +30,7 @@ import {
   type SessionActions,
 } from "./session-actions.ts";
 import { createNotifier } from "./session-notifier.ts";
+import { viewActions, type ViewActions } from "./view-actions.ts";
 import {
   createDriver,
   createWorkingStore,
@@ -35,6 +43,7 @@ import {
   type Working,
 } from "./session-working.ts";
 import type { ToolFactory } from "./tools/tool.ts";
+import type { BimDefaults } from "./tools/bim/bim-defaults.ts";
 
 export { UNAVAILABLE_HINT } from "./session-working.ts";
 
@@ -57,6 +66,10 @@ export interface EditorState {
   readonly currentLayer: LayerId | undefined;
   /** The tool waits for typed text: the workspace shows a text field. */
   readonly textEntry: boolean;
+  readonly levelId: LevelId;
+  readonly phases: ReadonlySet<Phase> | undefined;
+  readonly selection: ReadonlySet<ElementId>;
+  readonly defaults: BimDefaults;
 }
 
 export interface EditorSetup extends SessionSetup {
@@ -64,7 +77,7 @@ export interface EditorSetup extends SessionSetup {
   readonly defaultTool: string;
 }
 
-export interface EditorSession extends SessionActions, PanelActions {
+export interface EditorSession extends SessionActions, PanelActions, ViewActions {
   readonly document: ProjectDocument;
   /** The level the plan shows; imports land on it. */
   readonly levelId: LevelId;
@@ -77,7 +90,6 @@ export interface EditorSession extends SessionActions, PanelActions {
   readonly pointerMove: (point: Vec2, toleranceMm: number) => void;
   /** Enter with an empty bar: commits what the tool has in progress; false when idle. */
   readonly finish: () => boolean;
-  readonly setSnapOptions: (options: SnapOptions) => void;
   readonly undo: () => void;
   readonly redo: () => void;
 }
@@ -100,25 +112,34 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   model: document.model(),
   currentLayer: working.currentLayer,
   textEntry: working.step.textEntry === true,
+  levelId: working.levelId,
+  phases: working.phases,
+  selection: working.selection,
+  defaults: working.defaults,
 });
 
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
-const derived = (setup: EditorSetup): Pick<Working, "primitives" | "pickable" | "images"> => {
+const derived = (
+  setup: EditorSetup,
+  view: Pick<Working, "levelId" | "phases">,
+): Pick<Working, "primitives" | "pickable" | "images"> => {
   const model = setup.document.model();
-  const primitives = derivePlan(model, setup.levelId, setup.plans);
+  const primitives = derivePlan(model, view.levelId, setup.plans, { phases: view.phases });
   const pickable = primitives.filter((p) => !isLocked(model, p.source));
   return {
     primitives,
     pickable: pickable.length === primitives.length ? primitives : pickable,
-    images: imagePlacements(model, setup.levelId),
+    images: imagePlacements(model, view.levelId),
   };
 };
 
 export const createEditorSession = (setup: EditorSetup): EditorSession => {
   const { document } = setup;
   const notifier = createNotifier();
-  const derive = (): Pick<Working, "primitives" | "pickable" | "images"> => derived(setup);
-  const store = createWorkingStore({ ...initialWorking([]), ...derive() });
+  const store = createWorkingStore(initialWorking([], setup.levelId));
+  const derive = (): Pick<Working, "primitives" | "pickable" | "images"> =>
+    derived(setup, store.get());
+  store.set(derive());
   let state = stateOf(document, store.get());
   const driver = createDriver(setup, store, () => {
     state = stateOf(document, store.get());
@@ -137,7 +158,10 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
   activate(undefined);
   return {
     document,
-    levelId: setup.levelId,
+    get levelId() {
+      return store.get().levelId;
+    },
+    ...viewActions(driver, store, derive, document),
     state: () => state,
     subscribe: notifier.subscribe,
     activateTool: activate,
@@ -154,9 +178,6 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
       if (!driver.busy()) return false;
       driver.leaveSequence();
       return true;
-    },
-    setSnapOptions: (options) => {
-      store.set({ options });
     },
     ...historyActions(driver, store, document),
   };

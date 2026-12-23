@@ -90,6 +90,19 @@ describe("PDF", () => {
         },
         { shape: { kind: "polyline", points: [], closed: true }, pen: "hatch" },
         {
+          shape: {
+            kind: "fill",
+            points: [
+              { x: 0, y: 0 },
+              { x: 10, y: 0 },
+              { x: 10, y: 10 },
+            ],
+            shade: 0.4,
+          },
+          pen: "detail",
+        },
+        { shape: { kind: "fill", points: [{ x: 0, y: 0 }], shade: 0.4 }, pen: "detail" },
+        {
           shape: { kind: "text", position: { x: 0, y: 0 }, text: "A", height: 100, rotation: 0 },
           pen: "detail",
         },

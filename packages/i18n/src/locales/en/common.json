@@ -3,7 +3,8 @@
     "title": "Grafita",
     "untitledProject": "Untitled project",
     "windowTitle": "{{project}} · {{view}}",
-    "windowTitleSuffix": " — Grafita"
+    "windowTitleSuffix": " — Grafita",
+    "locale": "en"
   },
   "command": {
     "undo": "Undo",
@@ -20,7 +21,8 @@
     "exportPdf": "Export PDF…"
   },
   "units": {
-    "mm": "mm"
+    "mm": "mm",
+    "squareMetres": "{{value}} m²"
   },
   "toolbar": {
     "label": "Tools",
@@ -104,8 +106,10 @@
       "texts": "Text",
       "symbols": "Symbols",
       "views": "View",
-      "schedules": "Schedules"
-    }
+      "schedules": "Schedules",
+      "surfaces": "Slabs and floors"
+    },
+    "slab": "Slab"
   },
   "modify": {
     "label": "Modify",
@@ -140,10 +144,20 @@
     "north": "North",
     "scale": "Scale {{scale}}",
     "fit": "Fit",
-    "view3d": "3D",
     "plan": "Level plan",
     "commandBar": "Command bar",
-    "textEntry": "Text"
+    "textEntry": "Text",
+    "mode": {
+      "plan": "Plan",
+      "3d": "3D",
+      "split": "Split"
+    },
+    "phases": "Phases",
+    "phaseFilter": {
+      "all": "All phases",
+      "demolition": "Demolition",
+      "proposed": "Proposed"
+    }
   },
   "panel": {
     "label": "Side panel",
@@ -174,7 +188,13 @@
     "ungroup": "Ungroup",
     "createBlock": "Create block",
     "explode": "Explode",
-    "selected": "Selected: {{count}}"
+    "selected": "Selected: {{count}}",
+    "levelName": "Level {{n}}",
+    "addLevel": "New level",
+    "library": "Library",
+    "site": "Site",
+    "latitude": "Latitude (°)",
+    "north": "North (°)"
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -226,7 +246,18 @@
     "calibrateFirst": "Click the first point of a known length, on the image.",
     "calibrateNoImage": "Click on a base image.",
     "calibrateSecond": "Click the second point of the length.",
-    "calibrateDistance": "Type the real distance in mm and press Enter."
+    "calibrateDistance": "Type the real distance in mm and press Enter.",
+    "wallStart": "Click the start of the wall.",
+    "wallNext": "Click the next point. Esc ends.",
+    "openingPlace": "Click on a wall to place it.",
+    "openingSide": "Click the side it opens to.",
+    "openingNoWall": "Click on a wall.",
+    "surfaceStart": "Click the first corner, or inside a room and press Enter.",
+    "surfaceNext": "Click the next corner. Enter closes.",
+    "roomPlace": "Click inside an area closed by walls.",
+    "roomOpen": "This point is not inside closed walls.",
+    "furniturePlace": "Click to place.",
+    "furnitureTurn": "Click to orient. Esc cancels."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -237,5 +268,126 @@
     "imageImported": "Image placed. Type CAL to calibrate its scale.",
     "scale": "Scale 1:{{scale}}",
     "failedExport": "The file could not be created."
+  },
+  "rooms": {
+    "defaultName": "Room {{n}}"
+  },
+  "types": {
+    "wall": {
+      "masonry15": "Masonry 15 cm",
+      "masonry25": "Masonry 25 cm",
+      "drywall10": "Drywall 10 cm"
+    }
+  },
+  "properties": {
+    "wallType": "Wall type",
+    "height": "Height (mm)",
+    "baseOffset": "Base offset (mm)",
+    "alignment": "Alignment",
+    "width": "Width (mm)",
+    "sill": "Sill (mm)",
+    "operation": "Operation",
+    "side": "Side",
+    "hinge": "Hinge",
+    "leaves": "Leaves",
+    "thickness": "Thickness (mm)",
+    "offset": "Elevation (mm)",
+    "name": "Name",
+    "number": "Number",
+    "family": "Family",
+    "elevation": "Elevation (mm)",
+    "phase": "Phase",
+    "alignments": {
+      "center": "Centre line",
+      "left": "Left face",
+      "right": "Right face"
+    },
+    "doorOperations": {
+      "single": "Hinged",
+      "double": "Hinged, double",
+      "sliding": "Sliding",
+      "pivot": "Pivot",
+      "opening": "Open passage"
+    },
+    "windowOperations": {
+      "fixed": "Fixed",
+      "casement": "Casement",
+      "sliding": "Sliding",
+      "awning": "Awning",
+      "pivot": "Pivot"
+    },
+    "sides": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "hinges": {
+      "start": "Start",
+      "end": "End"
+    },
+    "phases": {
+      "existing": "Existing",
+      "demolished": "To demolish",
+      "new": "New"
+    }
+  },
+  "furniture": {
+    "sofa": "Sofa",
+    "armchair": "Armchair",
+    "chair": "Chair",
+    "dining-table": "Dining table",
+    "round-table": "Round table",
+    "bed": "Bed",
+    "wardrobe": "Wardrobe",
+    "desk": "Desk",
+    "toilet": "Toilet",
+    "washbasin": "Washbasin",
+    "shower": "Shower",
+    "kitchen-sink": "Kitchen sink",
+    "stove": "Stove",
+    "fridge": "Fridge",
+    "groups": {
+      "living": "Living",
+      "dining": "Dining",
+      "bedroom": "Bedroom",
+      "office": "Office",
+      "bathroom": "Bathroom",
+      "kitchen": "Kitchen"
+    },
+    "param": {
+      "width": "Width (mm)",
+      "seats": "Seats",
+      "seatWidth": "Seat width (mm)",
+      "depth": "Depth (mm)",
+      "length": "Length (mm)",
+      "nightstands": "Nightstands",
+      "chairsPerSide": "Chairs per side",
+      "endChairs": "Chairs at the ends",
+      "diameter": "Diameter (mm)",
+      "chairs": "Chairs",
+      "height": "Height (mm)"
+    }
+  },
+  "view3d": {
+    "label": "3D view",
+    "presets": "Standard views",
+    "preset": {
+      "top": "Top",
+      "front": "Front",
+      "right": "Right",
+      "back": "Back",
+      "left": "Left",
+      "iso": "Isometric"
+    },
+    "bar": "3D view options",
+    "projection": "Projection",
+    "perspective": "Perspective",
+    "axonometric": "Axonometric",
+    "style": "Style",
+    "porcelain": "Porcelain",
+    "shaded": "Shaded",
+    "wireframe": "Wireframe",
+    "sun": "Sun",
+    "month": "Month {{month}}",
+    "hour": "{{hour}} h"
   }
 }

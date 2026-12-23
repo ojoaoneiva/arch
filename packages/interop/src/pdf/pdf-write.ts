@@ -16,6 +16,9 @@ import {
   setStrokingRgbColor,
   StandardFonts,
   stroke,
+  closePath,
+  fill,
+  setFillingRgbColor,
   degrees,
   type PDFFont,
   type PDFOperator,
@@ -73,7 +76,26 @@ const pathOf = (shape: DxfShape): readonly Vec2[] => {
     case "arc":
       return arcPoints(shape.center, shape.radius, shape.startAngle, shape.sweep);
     case "text":
+    case "fill":
       return [];
+  }
+};
+
+/** Fills go under every line, lightest last so dark cuts are never hidden. */
+const drawFills = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
+  for (const { shape } of items) {
+    if (shape.kind !== "fill") continue;
+    const [first, ...rest] = shape.points.map((p) => applyAffine(m, p));
+    if (first === undefined || rest.length < 2) continue;
+    page.pushOperators(
+      pushGraphicsState(),
+      setFillingRgbColor(shape.shade, shape.shade, shape.shade),
+      moveTo(first.x, first.y),
+      ...rest.map((p) => lineTo(p.x, p.y)),
+      closePath(),
+      fill(),
+      popGraphicsState(),
+    );
   }
 };
 
@@ -155,6 +177,7 @@ export const writePdf = async (input: PdfInput): Promise<Uint8Array> => {
   const page = doc.addPage([layout.width * PT_PER_MM, layout.height * PT_PER_MM]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   await drawImages(doc, page, input, layout.matrix);
+  drawFills(page, input.items, layout.matrix);
   drawLines(page, input.items, layout.matrix);
   for (const item of input.items) drawText(page, font, item.shape, layout);
   const caption = encodable(font, input.caption(layout.scale));

@@ -1,0 +1,18 @@
+/** Every building kind of the core (M2), for the composition root to register in one go. */
+import type { ElementDefinition } from "../registry/registry.ts";
+import { furnitureDefinition } from "./furniture.ts";
+import { doorDefinition, windowDefinition } from "./openings.ts";
+import { roomDefinition } from "./room.ts";
+import { ceilingDefinition, floorDefinition, slabDefinition } from "./surfaces.ts";
+import { wallDefinition } from "./wall.ts";
+
+export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
+  wallDefinition,
+  doorDefinition,
+  windowDefinition,
+  slabDefinition,
+  floorDefinition,
+  ceilingDefinition,
+  roomDefinition,
+  furnitureDefinition,
+];

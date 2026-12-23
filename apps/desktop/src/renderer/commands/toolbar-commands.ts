@@ -26,6 +26,7 @@ const menu = (id: string, icon: IconRef, commands: readonly string[]): CommandMe
 
 const ENTRIES: readonly Entry[] = [
   ["wall", "building/wall", "WA"],
+  ["slab", "building/floor"],
   ["floor", "building/floor", "SB"],
   ["ceiling", "building/ceiling"],
   ["roof", "building/roof"],
@@ -103,7 +104,7 @@ export const TOOLBAR_COMMANDS: readonly AppCommand[] = ENTRIES.map(command);
 export const TOOLBAR_LAYOUT: BarLayout = [
   [
     "wall",
-    "floor",
+    menu("surfaces", "building/floor", ["slab", "floor"]),
     "ceiling",
     "roof",
     menu("stairs", "building/stair", ["stair", "ramp", "railing"]),

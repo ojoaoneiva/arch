@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { AssetId } from "@grafita/core";
+import { STANDARD_TYPES, type AssetId } from "@grafita/core";
 import { describe, expect, it } from "vitest";
 import { migrate, readSchemaVersion, CURRENT_SCHEMA_VERSION, MIGRATIONS } from "./migrations.ts";
 import { readModel } from "./model-io.ts";
@@ -173,6 +173,8 @@ describe("project store", () => {
     expect(migrate(db)).toEqual({ ok: true, value: CURRENT_SCHEMA_VERSION });
     const model = readModel(db);
     expect(model.ok && model.value.elements.size).toBe(1);
+    // v4 seeded the standard wall types into the old file.
+    expect(model.ok && model.value.types.size).toBe(STANDARD_TYPES.length);
     expect(model.ok && model.value.layers.size).toBe(0);
     db.close();
   });

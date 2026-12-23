@@ -5,10 +5,24 @@
  */
 import type { Model } from "@grafita/core";
 import type { DxfItem, DxfShape } from "@grafita/interop";
-import type { DrawingPrimitive, LineStyle } from "@grafita/views";
+import type { DrawingPrimitive, FillTone, LineStyle } from "@grafita/views";
 
 const FULL_TURN = 2 * Math.PI - 1e-9;
-export const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set(["preview", "guide", "frame"]);
+
+/** Grey of each fill tone on paper: cut walls dark, finishes and objects light. */
+export const FILL_SHADE: Readonly<Record<FillTone, number>> = {
+  cut: 0.35,
+  "cut-light": 0.7,
+  room: 0.97,
+  surface: 0.93,
+  object: 0.95,
+};
+export const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set([
+  "preview",
+  "guide",
+  "frame",
+  "axis",
+]);
 
 export const shapeOf = (p: DrawingPrimitive): DxfShape => {
   switch (p.kind) {
@@ -33,6 +47,8 @@ export const shapeOf = (p: DrawingPrimitive): DxfShape => {
         rotation: p.rotation,
         align: p.align,
       };
+    case "fill":
+      return { kind: "fill", points: p.ring, shade: FILL_SHADE[p.tone] };
   }
 };
 

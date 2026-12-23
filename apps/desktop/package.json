@@ -17,6 +17,7 @@
     "@grafita/i18n": "workspace:*",
     "@grafita/interop": "workspace:*",
     "@grafita/render2d": "workspace:*",
+    "@grafita/render3d": "workspace:*",
     "@grafita/store": "workspace:*",
     "@grafita/ui": "workspace:*",
     "@grafita/views": "workspace:*",

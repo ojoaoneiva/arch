@@ -43,6 +43,24 @@ describe("DXF", () => {
     expect(read.value.unitScale).toBe(1);
   });
 
+  it("writes fills as solid grey hatches", () => {
+    const text = writeDxf([
+      {
+        shape: {
+          kind: "fill",
+          points: [
+            { x: 0, y: 0 },
+            { x: 100, y: 0 },
+            { x: 100, y: 100 },
+          ],
+          shade: 0.4,
+        },
+      },
+    ]);
+    expect(text).toContain("HATCH");
+    expect(text).toContain("SOLID");
+  });
+
   it("places centred and right-aligned text by their alignment point", () => {
     const at = { x: 300, y: 40 };
     const text = writeDxf([

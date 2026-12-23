@@ -13,7 +13,12 @@ export interface CommandContext {
 
 export type CommandError =
   | { readonly code: "level-exists" | "level-not-found" | "level-in-use"; readonly id: string }
-  | { readonly code: "element-exists" | "element-not-found"; readonly id: string }
+  | {
+      readonly code: "element-exists" | "element-not-found" | "element-in-use";
+      readonly id: string;
+    }
+  | { readonly code: "invalid-reference"; readonly id: string }
+  | { readonly code: "type-not-found" | "type-in-use" | "type-kind-changed"; readonly id: string }
   | { readonly code: "layer-not-found" | "layer-in-use"; readonly id: string }
   | { readonly code: "block-not-found" | "block-in-use"; readonly id: string }
   | { readonly code: "asset-not-found"; readonly id: string }

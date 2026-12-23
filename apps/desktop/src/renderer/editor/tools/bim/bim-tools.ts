@@ -1,0 +1,24 @@
+/** The building tools (M2), keyed by interface command (rule 4: registered, no switch). */
+import type { ToolFactory } from "../tool.ts";
+import { createFurnitureTool } from "./furniture-tool.ts";
+import { createOpeningTool } from "./opening-tool.ts";
+import { createRoomTool } from "./room-tool.ts";
+import { createSurfaceTool } from "./surface-tool.ts";
+import { createWallTool } from "./wall-tool.ts";
+
+export interface BimToolNames {
+  /** "Room 3", translated. */
+  readonly room: (n: number) => string;
+}
+
+export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> =>
+  new Map<string, ToolFactory>([
+    ["wall", createWallTool],
+    ["door", () => createOpeningTool("door")],
+    ["window", () => createOpeningTool("window")],
+    ["slab", () => createSurfaceTool("slab")],
+    ["floor", () => createSurfaceTool("floor")],
+    ["ceiling", () => createSurfaceTool("ceiling")],
+    ["room", () => createRoomTool(names.room)],
+    ["furniture", createFurnitureTool],
+  ]);

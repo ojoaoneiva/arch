@@ -27,8 +27,10 @@ export const arcPoints = (arc: ArcPrimitive): readonly Vec2[] => {
 export type Segment = readonly [Vec2, Vec2];
 
 export const segmentsOf = (primitive: DrawingPrimitive): readonly Segment[] => {
+  if (primitive.kind === "text" || primitive.kind === "fill" || primitive.style === "axis") {
+    return [];
+  }
   if (primitive.kind === "line") return [[primitive.a, primitive.b]];
-  if (primitive.kind === "text") return [];
   const points = arcPoints(primitive);
   const segments: Segment[] = [];
   for (let i = 1; i < points.length; i += 1) {
@@ -39,7 +41,8 @@ export const segmentsOf = (primitive: DrawingPrimitive): readonly Segment[] => {
 
 /** Number of segments a primitive contributes (sizes GPU buffers without building them). */
 export const segmentCount = (primitive: DrawingPrimitive): number => {
+  if (primitive.kind === "text" || primitive.kind === "fill" || primitive.style === "axis")
+    return 0;
   if (primitive.kind === "line") return 1;
-  if (primitive.kind === "text") return 0;
   return Math.max(2, Math.ceil((primitive.sweep / (2 * Math.PI)) * CHORDS_PER_TURN));
 };

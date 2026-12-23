@@ -13,6 +13,7 @@ import {
   newLevelId,
   ok,
   PLAN_ELEMENT_DEFINITIONS,
+  BIM_ELEMENT_DEFINITIONS,
   type CommandContext,
   type CommandError,
   type LevelId,
@@ -20,20 +21,27 @@ import {
   type ModelSnapshot,
   type Result,
 } from "@grafita/core";
-import { PLAN_REPRESENTATIONS, createPlanRegistry } from "@grafita/views";
+import { bimPlans, PLAN_REPRESENTATIONS, createPlanRegistry } from "@grafita/views";
 import { createEditorSession, type EditorSession } from "./editor-session.ts";
 import { DEFAULT_TOOL, TOOLS } from "./tools/tool-registry.ts";
+import { bimTools } from "./tools/bim/bim-tools.ts";
 
 export interface EditorOptions {
   /** Name for the ground level when the project has none, already translated. */
   readonly groundLevelName: string;
   readonly onCommandError: (error: CommandError) => void;
+  /** Room areas on the plan, formatted for the interface language ("12,40 m²"). */
+  readonly formatArea?: (squareMetres: number) => string;
+  /** Default name of the n-th room, translated. */
+  readonly roomName?: (n: number) => string;
 }
 
 export type OpenEditorError = { readonly code: "invalid-project" };
 
-const definitions = createDefinitionRegistry(PLAN_ELEMENT_DEFINITIONS);
-const plans = createPlanRegistry(PLAN_REPRESENTATIONS);
+const definitions = createDefinitionRegistry([
+  ...PLAN_ELEMENT_DEFINITIONS,
+  ...BIM_ELEMENT_DEFINITIONS,
+]);
 
 const withGroundLevel = (
   model: Model,
@@ -59,12 +67,17 @@ export const openEditor = (
   if (!model.ok) return err({ code: "invalid-project" });
   const prepared = withGroundLevel(model.value, options.groundLevelName, context);
   if (!prepared.ok) return prepared;
+  const plans = createPlanRegistry([
+    ...PLAN_REPRESENTATIONS,
+    ...bimPlans(options.formatArea ?? ((m2) => m2.toFixed(2))),
+  ]);
   return ok(
     createEditorSession({
       document: createDocument(prepared.value.model, context),
       levelId: prepared.value.levelId,
+      definitions: definitions.value,
       plans,
-      tools: TOOLS,
+      tools: new Map([...TOOLS, ...bimTools({ room: options.roomName ?? String })]),
       defaultTool: DEFAULT_TOOL,
       onCommandError: options.onCommandError,
     }),

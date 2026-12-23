@@ -1,0 +1,185 @@
+/// <reference lib="dom" />
+/**
+ * The 3D view (M2.7): Three.js glue around derived solids. Perspective or axonometric
+ * (orthographic) projection, porcelain, shaded or wireframe style, a sun with shadows, standard
+ * views and picking. The camera is interface state, never model data (rule 1); saved views come
+ * with M3.
+ */
+import { Group, Raycaster, Vector2, type OrthographicCamera, type PerspectiveCamera } from "three";
+import type { ElementId, Vec3 } from "@grafita/core";
+import type { Solid } from "@grafita/views";
+import {
+  boundsOf,
+  fitDistance,
+  presetDirection,
+  sphereOf,
+  type Sphere,
+  type ViewPreset,
+} from "../scene/camera-math.ts";
+import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
+import { sunSetup } from "../scene/sun-light.ts";
+import type { Style3d } from "../scene/styles.ts";
+import { createStage, FOV, type Stage } from "./stage.ts";
+
+export type Projection = "perspective" | "orthographic";
+
+export interface View3dOptions {
+  readonly style: Style3d;
+  readonly projection: Projection;
+  /** Unit vector towards the sun; undefined for no sun (soft light only). */
+  readonly sun: Vec3 | undefined;
+  readonly north: number;
+}
+
+export interface Renderer3d {
+  /** Keep the same `solids` array while unchanged: the scene is rebuilt only when it changes. */
+  readonly update: (solids: readonly Solid[], options: View3dOptions) => void;
+  readonly resize: (width: number, height: number) => void;
+  readonly showPreset: (preset: ViewPreset) => void;
+  readonly pick: (x: number, y: number) => ElementId | undefined;
+  readonly dispose: () => void;
+}
+
+interface State {
+  camera: PerspectiveCamera | OrthographicCamera;
+  objects: Group;
+  solids: readonly Solid[] | undefined;
+  style: Style3d | undefined;
+  sphere: Sphere;
+  north: number;
+  width: number;
+  height: number;
+  framed: boolean;
+}
+
+const fitOrtho = (stage: Stage, state: State): void => {
+  const aspect = state.width / state.height;
+  const half = state.sphere.radius * 1.1;
+  Object.assign(stage.ortho, {
+    left: -half * aspect,
+    right: half * aspect,
+    top: half,
+    bottom: -half,
+  });
+  stage.ortho.updateProjectionMatrix();
+};
+
+const look = (stage: Stage, state: State, direction: Vec3): void => {
+  const { center } = state.sphere;
+  const distance = fitDistance(state.sphere, FOV, state.width / state.height) * 1.05;
+  state.camera.position.set(
+    center.x + direction.x * distance,
+    center.y + direction.y * distance,
+    center.z + direction.z * distance,
+  );
+  stage.controls.target.set(center.x, center.y, center.z);
+  fitOrtho(stage, state);
+  stage.controls.update();
+};
+
+const placeSun = (stage: Stage, state: State, direction: Vec3 | undefined): void => {
+  const { sun } = stage;
+  if (direction === undefined) {
+    sun.visible = false;
+    return;
+  }
+  const setup = sunSetup(direction, state.sphere);
+  sun.visible = setup.visible;
+  sun.position.set(setup.position.x, setup.position.y, setup.position.z);
+  sun.target.position.set(setup.target.x, setup.target.y, setup.target.z);
+  const h = setup.halfSize;
+  Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, far: setup.far });
+  sun.shadow.camera.updateProjectionMatrix();
+};
+
+/** The camera for `projection`, placed where the current one is. */
+const cameraFor = (stage: Stage, state: State, projection: Projection): State["camera"] => {
+  const next = projection === "perspective" ? stage.perspective : stage.ortho;
+  if (next !== state.camera) next.position.copy(state.camera.position);
+  return next;
+};
+
+/** New scene objects when the solids or the style changed. */
+const rebuilt = (state: State, solids: readonly Solid[], style: Style3d): Group | undefined =>
+  solids === state.solids && style === state.style ? undefined : buildSceneObjects(solids, style);
+
+const pickAt = (state: State, x: number, y: number): ElementId | undefined => {
+  const raycaster = new Raycaster();
+  const ndc = new Vector2((x / state.width) * 2 - 1, -(y / state.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, state.camera);
+  const meshes = state.objects.children.filter((o) => o.type === "Mesh");
+  return raycaster.intersectObjects(meshes, false)[0]?.object.userData["source"] as
+    ElementId | undefined;
+};
+
+const resizeTo = (stage: Stage, state: State, width: number, height: number): void => {
+  Object.assign(state, { width: Math.max(1, width), height: Math.max(1, height) });
+  stage.renderer.setPixelRatio(globalThis.devicePixelRatio);
+  stage.renderer.setSize(state.width, state.height, false);
+  Object.assign(stage.perspective, { aspect: state.width / state.height });
+  stage.perspective.updateProjectionMatrix();
+  fitOrtho(stage, state);
+};
+
+const initialState = (stage: Stage): State => ({
+  camera: stage.perspective,
+  objects: new Group(),
+  solids: undefined,
+  style: undefined,
+  sphere: sphereOf(undefined),
+  north: 0,
+  width: 1,
+  height: 1,
+  framed: false,
+});
+
+export const createRenderer3d = (canvas: HTMLCanvasElement): Renderer3d => {
+  const stage = createStage(canvas);
+  const state = initialState(stage);
+  const replace = (objects: Group, solids: readonly Solid[], style: Style3d): void => {
+    stage.scene.remove(state.objects);
+    disposeSceneObjects(state.objects);
+    stage.scene.add(objects);
+    Object.assign(state, { objects, solids, style, sphere: sphereOf(boundsOf(solids)) });
+  };
+  const project = (projection: Projection): void => {
+    const camera = cameraFor(stage, state, projection);
+    if (camera === state.camera) return;
+    state.camera = camera;
+    stage.controls.object = camera;
+    fitOrtho(stage, state);
+    stage.controls.update();
+  };
+  const draw = (): void => {
+    stage.renderer.render(stage.scene, state.camera);
+  };
+  stage.controls.addEventListener("change", draw);
+  return {
+    update: (solids, options) => {
+      const objects = rebuilt(state, solids, options.style);
+      if (objects !== undefined) replace(objects, solids, options.style);
+      state.north = options.north;
+      project(options.projection);
+      placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
+      if (!state.framed && solids.length > 0) {
+        state.framed = true;
+        look(stage, state, presetDirection("iso", state.north));
+      }
+      draw();
+    },
+    resize: (width, height) => {
+      resizeTo(stage, state, width, height);
+      draw();
+    },
+    showPreset: (preset) => {
+      look(stage, state, presetDirection(preset, state.north));
+      draw();
+    },
+    pick: (x, y) => pickAt(state, x, y),
+    dispose: () => {
+      stage.controls.dispose();
+      disposeSceneObjects(state.objects);
+      stage.renderer.dispose();
+    },
+  };
+};

@@ -1,7 +1,8 @@
 /**
  * Plain, versioned representation of the model for storage (doc 04).
  * `fromSnapshot` treats its input as hostile (SEC-24): everything is validated by schema.
- * Older layouts are migrated forward on read (v1 had no layers nor blocks, v2 no assets);
+ * Older layouts are migrated forward on read (v1 had no layers nor blocks, v2 no assets, v3 no
+ * types: it receives the standard ones);
  * never backwards.
  */
 import { z } from "zod";
@@ -14,10 +15,12 @@ import {
   layerSchema,
   levelSchema,
   projectSchema,
+  typeSchema,
 } from "./schemas.ts";
+import { STANDARD_TYPES } from "./standard-types.ts";
 
 /** Version of the model snapshot layout. Bump only with a migration. */
-export const SNAPSHOT_VERSION = 3;
+export const SNAPSHOT_VERSION = 4;
 
 /** Hard limits so a crafted file cannot exhaust memory. */
 export const SNAPSHOT_LIMITS = {
@@ -26,6 +29,7 @@ export const SNAPSHOT_LIMITS = {
   layers: 10_000,
   blocks: 10_000,
   assets: 1_000,
+  types: 10_000,
 } as const;
 
 const snapshotSchema = z.object({
@@ -35,6 +39,7 @@ const snapshotSchema = z.object({
   layers: z.array(layerSchema).max(SNAPSHOT_LIMITS.layers),
   blocks: z.array(blockSchema).max(SNAPSHOT_LIMITS.blocks),
   assets: z.array(assetSchema).max(SNAPSHOT_LIMITS.assets),
+  types: z.array(typeSchema).max(SNAPSHOT_LIMITS.types),
   elements: z.array(elementSchema).max(SNAPSHOT_LIMITS.elements),
 });
 
@@ -44,6 +49,7 @@ export type ModelSnapshot = z.input<typeof snapshotSchema>;
 const MIGRATIONS: Readonly<Record<number, (record: Record<string, unknown>) => object>> = {
   1: (record) => ({ ...record, version: 2, layers: [], blocks: [] }),
   2: (record) => ({ ...record, version: 3, assets: [] }),
+  3: (record) => ({ ...record, version: 4, types: STANDARD_TYPES }),
 };
 
 const migrate = (data: unknown): unknown => {
@@ -64,6 +70,7 @@ export const toSnapshot = (model: Model): ModelSnapshot => ({
   layers: [...model.layers.values()],
   blocks: [...model.blocks.values()].map((b) => ({ ...b, parts: b.parts.map((p) => ({ ...p })) })),
   assets: [...model.assets.values()],
+  types: [...model.types.values()].map((t) => ({ ...t, props: { ...t.props } })),
   elements: [...model.elements.values()].map((e) => ({ ...e, props: { ...e.props } })),
 });
 
@@ -101,11 +108,12 @@ export const fromSnapshot = (data: unknown): Result<Model, SnapshotError> => {
   const dangling = danglingReference(parsed.data);
   if (dangling !== undefined) return err(dangling);
   return ok({
-    project: parsed.data.project,
+    project: compact(parsed.data.project),
     levels: new Map(parsed.data.levels.map((l) => [l.id, l] as const)),
     layers: new Map(parsed.data.layers.map((l) => [l.id, l] as const)),
     blocks: new Map(parsed.data.blocks.map((b) => [b.id, b] as const)),
     assets: new Map(parsed.data.assets.map((a) => [a.id, a] as const)),
+    types: new Map(parsed.data.types.map((t) => [t.id, t] as const)),
     elements: new Map(parsed.data.elements.map((e) => [e.id, compact(e)] as const)),
   });
 };

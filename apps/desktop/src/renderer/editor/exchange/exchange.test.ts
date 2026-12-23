@@ -9,12 +9,13 @@ import { pdfImages, pdfItems } from "./export-pdf.ts";
 import { planImport } from "./import-drawing.ts";
 
 const empty: ModelSnapshot = {
-  version: 3,
+  version: 4,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
   blocks: [],
   assets: [],
+  types: [],
   elements: [],
 };
 

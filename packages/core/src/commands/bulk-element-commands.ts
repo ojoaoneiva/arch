@@ -9,6 +9,7 @@ import { err, ok } from "../result.ts";
 import { emptyChanges } from "./changes.ts";
 import type { Command } from "./command.ts";
 import { prepareElement } from "./element-commands.ts";
+import { findDependant } from "./relations.ts";
 
 export const addElements = (elements: readonly Element[]): Command => ({
   type: "element.add-many",
@@ -31,15 +32,15 @@ export const addElements = (elements: readonly Element[]): Command => ({
 
 export const removeElements = (ids: readonly ElementId[]): Command => ({
   type: "element.remove-many",
-  apply: (model) => {
+  apply: (model, context) => {
     const next = new Map(model.elements);
-    const removed: Element[] = [];
     for (const id of ids) {
-      const existing = next.get(id);
-      if (existing === undefined) return err({ code: "element-not-found", id });
-      removed.push(existing);
-      next.delete(id);
+      if (!next.delete(id)) return err({ code: "element-not-found", id });
     }
+    // Model order puts every host before what it hosts, so the inverse can add them back.
+    const removed = [...model.elements.values()].filter((element) => !next.has(element.id));
+    const dependant = findDependant(next.values(), context.registry, new Set(ids));
+    if (dependant !== undefined) return err({ code: "element-in-use", id: dependant.id });
     return ok({
       model: { ...model, elements: next },
       changes: { ...emptyChanges(), elements: { added: [], updated: [], removed: [...ids] } },
