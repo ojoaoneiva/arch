@@ -51,7 +51,7 @@ Para não parar a noite inteira:
 | Casca e interface | M0-B1 -> M0-B4 -> M0-B6 -> M0-B5 -> M0-B7 -> M0-B9 |
 | Desenho 2D | M0-B8 -> M1.1 -> M1.2 -> M1.3 -> M1.4 -> M1.5 |
 | Arquivos | M1.6 (DXF) -> M1.7 -> M1.8 -> M1.9 |
-| Vistas e documentação | M2.7 -> M3.1 -> M3.2 -> M3.4 -> M3.5 -> M3.6 -> M4.3 -> M4.4 |
+| Vistas e documentação | M2.7 -> M3.1 -> M3.2 -> M3.4 -> M3.5 -> M3.8 -> M3.9 -> M3.6 -> M4.3 -> M4.4 |
 
 M0-B1 vem antes de tudo. No M0 rodam no máximo 2 frentes; as demais abrem depois do esqueleto andante (M0-B8). A tabela é revista em cada ponto de controle.
 
@@ -167,13 +167,22 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M3.1 Vistas derivadas: planta, forro, corte, elevação
 - [ ] M3.2 Estilos gráficos (técnico, executivo) e visibilidade por categoria
   - Estilo, visibilidade, fase, modelo de vista, escala e nível de detalhe são editados nas propriedades da vista
-- [ ] M3.3 Plantas de demolição e construção (filtros de fase)
+- ~~M3.3 Plantas de demolição e construção~~ movido para a V1 como M5.14 (ADR-049); o filtro de fases do M2.9 continua
 - [ ] M3.4 Anotações associativas: cotas, etiquetas, símbolos, marcadores de corte/elevação
 - [ ] M3.5 Pranchas, carimbo com variáveis, viewports com escala
   - Carimbo pré-configurado; editar clicando na prancha ou no carimbo. Sem grade de prancha. Carimbo padrão e logo (PNG/JPEG) aqui; desenhar divisões no M5.6 (ADR-032)
+  - Campos e origem de cada um conforme o board "Carimbo padrão da prancha" do canvas de design (etapa, projeto, desenho, responsável técnico e registro, projetista, cliente, data e revisão, endereço, logo, prancha, escala); os automáticos não se digitam
 - [ ] M3.6 PDF vetorial de pranchas
 - ~~M3.7 Tabelas e quantitativos~~ movido para o M5.3, na V1 (ADR-038)
-- **Aceite**: gerar um conjunto de pranchas PDF de um projeto real.
+- [ ] M3.8 **Plantas técnicas de interiores** (ADR-049; boards E01, E02 e E03 da linha "9 · Pranchas técnicas" do canvas de design). Cada uma é um modelo de vista sobre o mesmo modelo, com sua legenda gerada:
+  - Revestimentos: revestimento por ambiente (piso, parede, forro, rodapé), paginação com início e sentido, código do ambiente, níveis, soleiras, linhas de rodapé e legenda com a área de cada revestimento (só soma de áreas; tabelas completas no M5.3)
+  - Planta baixa pós-reforma: tags de porta (código e dimensões) e janela (dimensões e peitoril), níveis, shafts, projeção de viga, cotas encadeadas e chamadas
+  - Forro: tipo de forro por ambiente (gesso, MDF, rebaixo), sanca, cortineiro, rodateto, exaustores, projeção de viga e pé-direito
+  - Elétrica: pontos (tomadas por altura e tensão, interruptores, quadro, ar-condicionado, dados, TV, campainha) com circuito e altura vindos das propriedades
+  - Luminotécnica: layout e cotas de locação numa planta só (spots, pendentes, trilhos, painéis, perfis, fitas de LED, arandelas, pontos de alimentação), com chamadas de especificação
+  - Exige elementos novos no `core` (revestimento de ambiente, ponto elétrico, luminária), registrados como `ElementDefinition`
+- [ ] M3.9 **Biblioteca de símbolos técnicos** como blocos com atributos (board "Símbolos técnicos"): o texto do símbolo (código, circuito, altura) vem do elemento; azul para 127 V e luz, vermelho para 220 V e anotações. Pode ser dividida com o Copilot (desenho dos símbolos), sem tarefas de formato de arquivo
+- **Aceite**: gerar um conjunto de pranchas PDF de um projeto real, incluindo as plantas técnicas do M3.8.
 
 ### M4 - MVP completo (reescopo ADR-029: marcenaria e templates são o núcleo)
 - [ ] M4.1 **Marcenaria paramétrica, base**: definição de módulo (caixa, divisórias, prateleiras, portas, gavetas) com parâmetros; o usuário edita valores e o 3D e a vista 2D regeneram (usa o motor de componentes do M2.3). **Começa por mini-spike**: 1 módulo com 5 parâmetros gerando 3D + planta + elevação coerentes; resultado em ADR
@@ -204,6 +213,9 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 - [ ] M5.10 Comentários no projeto: marcador na vista, lista, ocultar; não saem em PDF nem na cópia limpa ([08](08-ux-ui.md) 2.2)
 - [ ] M5.11 Estrutura: fundação e coluna (treliça e contraventamento na V2)
 - [ ] M5.12 Push/pull básico, grupos e componentes livres (era o M2.8, ADR-048); começa pelo mini-spike de malha half-edge
+- [ ] M5.13 Render fotorrealista (path tracing): luz física, reflexos e materiais PBR a partir de uma vista 3D, em segundo plano e cancelável (ADR-049; biblioteca a escolher, checar licença e CSP)
+- [ ] M5.14 Plantas de demolição e construção (era o M3.3, ADR-049), sobre as fases do M2.9
+- [ ] M5.15 Paredes em arco e aberturas de forma livre (arco, ogiva), em planta, corte e 3D (ADR-049; booleanas 3D só com ADR própria, ver ADR-047)
 - **Aceite**: versão candidata a lançamento.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
