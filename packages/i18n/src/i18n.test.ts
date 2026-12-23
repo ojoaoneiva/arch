@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createI18n, formatArea, formatLength, formatNumber } from "./index.js";
+import {
+  createI18n,
+  defaultLengthSystem,
+  formatArea,
+  formatDimension,
+  formatFeetInches,
+  formatLength,
+  formatNumber,
+} from "./index.js";
 import ptBR from "./locales/pt-BR/common.json" with { type: "json" };
 import en from "./locales/en/common.json" with { type: "json" };
 import es from "./locales/es/common.json" with { type: "json" };
@@ -54,6 +62,20 @@ describe("i18n", () => {
   it("keeps the Spanish catalog keys and placeholders in sync", () => {
     expect(keys(es).sort()).toEqual(keys(ptBR).sort());
     expect(placeholders(es)).toEqual(placeholders(en));
+  });
+});
+
+describe("drawn dimensions (M5B.15)", () => {
+  it("writes metres with the locale's decimal mark, or feet and inches", () => {
+    expect(formatDimension(4250, "pt-BR", "metric")).toBe("4,25");
+    expect(formatDimension(17000, "es", "metric")).toBe("17,00");
+    expect(formatDimension(4250, "en", "imperial")).toBe("13' 11 3/8\"");
+    expect(formatFeetInches(304.8)).toBe("1' 0\"");
+    expect(formatFeetInches(12.7)).toBe("0' 0 1/2\"");
+    expect(formatFeetInches(-25.4)).toBe("-0' 1\"");
+    expect(defaultLengthSystem("en")).toBe("imperial");
+    expect(defaultLengthSystem("en-GB")).toBe("imperial");
+    expect(defaultLengthSystem("pt-BR")).toBe("metric");
   });
 });
 

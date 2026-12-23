@@ -293,8 +293,6 @@
     "polylineNext": "Clique no próximo ponto. Enter ou Esc termina; clique no início para fechar.",
     "modifyPick": "Selecione os objetos primeiro, ou clique num objeto.",
     "rotateCenter": "Clique no centro da rotação.",
-    "rotateReference": "Clique na direção de referência.",
-    "rotateTarget": "Clique na nova direção.",
     "scaleReference": "Clique no ponto de referência.",
     "scaleTarget": "Clique onde o ponto de referência deve ficar.",
     "mirrorFirst": "Clique no primeiro ponto do eixo de espelho.",
@@ -351,7 +349,9 @@
     "terrainStart": "Clique no primeiro canto do lote",
     "terrainNext": "Clique no próximo canto; Enter ou o primeiro canto fecha o lote",
     "terrainSpot": "Clique dentro do lote para um ponto cotado",
-    "terrainHeight": "Digite a cota do ponto em metros e Enter"
+    "terrainHeight": "Digite a cota do ponto em metros e Enter",
+    "rotatePick": "Clique no elemento para girar em torno do centro dele, ou fora dele para escolher o centro.",
+    "rotateAngle": "Mova o cursor ou digite o ângulo. Clique para confirmar. Esc cancela."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",

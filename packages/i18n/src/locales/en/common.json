@@ -293,8 +293,6 @@
     "polylineNext": "Click the next point. Enter or Esc ends; click the start to close.",
     "modifyPick": "Select the objects first, or click an object.",
     "rotateCenter": "Click the center of rotation.",
-    "rotateReference": "Click the reference direction.",
-    "rotateTarget": "Click the new direction.",
     "scaleReference": "Click the reference point.",
     "scaleTarget": "Click where the reference point should go.",
     "mirrorFirst": "Click the first point of the mirror axis.",
@@ -351,7 +349,9 @@
     "terrainStart": "Click the first corner of the lot",
     "terrainNext": "Click the next corner; Enter or the first corner closes the lot",
     "terrainSpot": "Click inside the lot for a spot elevation",
-    "terrainHeight": "Type the spot height in metres and press Enter"
+    "terrainHeight": "Type the spot height in metres and press Enter",
+    "rotatePick": "Click the element to turn it around its centre, or elsewhere to pick the centre.",
+    "rotateAngle": "Move the cursor or type the angle. Click to confirm. Esc cancels."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
