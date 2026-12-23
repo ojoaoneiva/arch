@@ -19,6 +19,8 @@ import {
   type Element,
   type Model,
   type Phase,
+  type Vec2,
+  vec2,
 } from "@grafita/core";
 import {
   FURNITURE_FAMILIES,
@@ -92,7 +94,11 @@ const furnitureFields = (_model: Model, e: Element): Field[] => {
       labelKey: "properties.family",
       kind: "select",
       value: String(e.props["family"]),
-      options: FURNITURE_FAMILIES.map((f) => ({ value: f.id, label: `furniture.${f.id}` })),
+      options: FURNITURE_FAMILIES.map((f) => ({
+        value: f.id,
+        label: `furniture.${f.id}`,
+        group: `furniture.groups.${f.group}`,
+      })),
     },
     ...Object.entries(params).map(([key, value]) => ({
       key: `params.${key}`,
@@ -161,12 +167,50 @@ const deviceFields = (_model: Model, e: Element): Field[] => [
   textField(e, "note"),
 ];
 
+const pointField = (e: Element, end: "start" | "end", axis: "x" | "y"): Field => {
+  const point = e.props[end] as Vec2;
+  return {
+    key: `${end}.${axis}`,
+    labelKey: `properties.${end}${axis.toUpperCase()}`,
+    kind: "number",
+    value: Math.round(point[axis]),
+    path: [end, axis],
+  };
+};
+
+/** The wall's length; a new length moves its end along the wall (the start stays). */
+const lengthField = (e: Element): Field => {
+  const start = e.props["start"] as Vec2;
+  const end = e.props["end"] as Vec2;
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  return {
+    key: "length",
+    labelKey: "properties.length",
+    kind: "number",
+    value: Math.round(length),
+    update: (value) => {
+      const next = Number(value);
+      if (!(next > 0) || length === 0) return undefined;
+      const k = next / length;
+      return {
+        ...e.props,
+        end: vec2(start.x + (end.x - start.x) * k, start.y + (end.y - start.y) * k),
+      };
+    },
+  };
+};
+
 const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[]>> = {
   wall: (model, e) => [
     wallTypeField(model, e),
+    lengthField(e),
     numberField(e, "height"),
     numberField(e, "baseOffset"),
     selectField(e, "alignment", WALL_ALIGNMENTS, "properties.alignments"),
+    pointField(e, "start", "x"),
+    pointField(e, "start", "y"),
+    pointField(e, "end", "x"),
+    pointField(e, "end", "y"),
   ],
   door: (_model, e) => [
     numberField(e, "width"),

@@ -4,15 +4,15 @@
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
-import { createRenderer3d, type Renderer3d, type ViewPreset } from "@grafita/render3d";
+import { createRenderer3d, type Renderer3d } from "@grafita/render3d";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
+import { ViewCube } from "../layout/view-cube.tsx";
 
 const SOLIDS = createSolidRegistry(BIM_SOLIDS);
-const PRESETS: readonly ViewPreset[] = ["top", "front", "right", "back", "left", "iso"];
 
 export interface View3dCanvasProps {
   readonly session: EditorSession;
@@ -82,20 +82,11 @@ export const View3dCanvas = ({
         ref={canvas}
         role="img"
       />
-      <div aria-label={t("view3d.presets")} className="app-view-cube" role="group">
-        {PRESETS.map((preset) => (
-          <button
-            className="app-pill-button app-pill-text"
-            key={preset}
-            onClick={() => {
-              renderer.current?.showPreset(preset);
-            }}
-            type="button"
-          >
-            {t(`view3d.preset.${preset}`)}
-          </button>
-        ))}
-      </div>
+      <ViewCube
+        onPreset={(preset) => {
+          renderer.current?.showPreset(preset);
+        }}
+      />
     </div>
   );
 };

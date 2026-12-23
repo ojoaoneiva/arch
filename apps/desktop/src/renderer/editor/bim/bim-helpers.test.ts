@@ -39,7 +39,17 @@ const keys = (e: Element): string[] => elementFields(model, e).map((f) => f.key)
 
 describe("element fields", () => {
   it("lists the building properties of each kind", () => {
-    expect(keys(wall)).toEqual(["typeId", "height", "baseOffset", "alignment"]);
+    expect(keys(wall)).toEqual([
+      "typeId",
+      "length",
+      "height",
+      "baseOffset",
+      "alignment",
+      "start.x",
+      "start.y",
+      "end.x",
+      "end.y",
+    ]);
     expect(elementFields(model, wall)[0]?.options?.map((o) => o.label)).toContain(
       "types.wall.masonry15",
     );

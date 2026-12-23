@@ -29,8 +29,7 @@ test("draws a line with the LI shortcut, then undoes and redoes it", async () =>
   await plan(page).hover({ position: { x: 420, y: 330 } });
   await expect(plan(page)).toHaveAttribute("data-elements", "1");
   await saveScreenshot(page, "editor.png");
-  // The first Esc ends the chain, the second returns to Select (doc 08).
-  await page.keyboard.press("Escape");
+  // Esc ends the chain and returns to Selecionar (M5B).
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   await expect(plan(page)).toHaveAttribute("data-elements", "0");
@@ -45,10 +44,15 @@ test("selects the line and moves it as one undo step", async () => {
   await page.getByRole("button", { name: "Mover" }).click();
   await plan(page).click({ position: { x: 300, y: 200 } });
   await plan(page).click({ position: { x: 300, y: 320 } });
-  await page.keyboard.press("Escape");
-  // The moved line is no longer under the old point.
+  // Moved: Selecionar comes back by itself (M5B).
+  await expect(page.getByRole("button", { name: "Selecionar" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // The moved line is no longer under the old point (the click opens a window; Esc drops it).
   await plan(page).click({ position: { x: 300, y: 201 } });
   await expect(plan(page)).toHaveAttribute("data-selected", "0");
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   await plan(page).click({ position: { x: 300, y: 201 } });
   await expect(plan(page)).toHaveAttribute("data-selected", "1");

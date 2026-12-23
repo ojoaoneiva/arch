@@ -243,7 +243,11 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 Marco depois da V1 para corrigir o que ficou errado ou diferente do esperado e testar com uso real. Vem antes do M6 e não renumera os marcos seguintes. **O autor preenche os itens ao longo do uso**; cada item diz onde está o problema (tela, ferramenta ou vista), o que acontece e o que era esperado. Claude classifica cada item (defeito, diferença de comportamento ou pedido novo), escreve primeiro um teste que reproduz o problema e só então corrige. Pedido novo vira item do roadmap, não deste marco.
 
 **Correções** (o autor acrescenta)
-- [ ] _(vazio)_
+- [x] M5B.1 Paridade com o design (ADR-053, 2026-12-23): Esc e inserção terminada voltam ao Selecionar; cursor e contorno de hover no Selecionar; Esc fecha uma janela de seleção recém-aberta; a ferramenta abre Propriedades com os padrões editáveis e o cartão de tipo com busca; Propriedades em seções; parede com comprimento e início/fim; Navegador em árvore (Projeto | Camadas, busca, pastas com contagem, Nova vista e Prancha); controles da vista 2D (Enquadrar funcionando, 3D) e da vista 3D (fechar/expandir, projeção e estilo, sol e sombras, cubo com bússola)
+- [ ] M5B.2 Parede selecionada: alças nas pontas e cotas temporárias (prancha "Ferramenta Parede")
+- [ ] M5B.3 Vistas 3D salvas no Navegador, câmera e foto da vista 3D (com as cenas do M2.7)
+- [ ] M5B.4 Sol arrastável no arco e norte pelo anel da vista 3D
+- [ ] M5B.5 Renomear e menu "…" nas linhas do Navegador
 
 **Testes com o autor** (o que os testes automáticos não cobrem)
 - [ ] Abrir no SketchUp um .skp exportado; rodar o corpus SKP e DXF real (`pnpm verify:corpus`)

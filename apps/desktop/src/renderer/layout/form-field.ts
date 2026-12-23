@@ -1,0 +1,26 @@
+/** One field of a properties form and its options (shared by the form and the type card). */
+import type { Translate } from "../i18n/i18n-context.tsx";
+
+export interface FormOption {
+  readonly value: string;
+  readonly label: string;
+  readonly literal?: boolean;
+  readonly group?: string;
+}
+
+export interface FormField {
+  readonly key: string;
+  readonly labelKey: string;
+  readonly labelValues?: Readonly<Record<string, string>>;
+  readonly kind: "number" | "select" | "text";
+  readonly value: number | string;
+  readonly options?: readonly FormOption[];
+  readonly section?: string;
+  readonly sectionValues?: Readonly<Record<string, string>>;
+  readonly unit?: string;
+  readonly picker?: true;
+}
+
+/** An option's label: translated, unless it is a literal (a type name the user gave). */
+export const optionLabel = (t: Translate, option: FormOption): string =>
+  option.literal === true ? option.label : t(option.label);

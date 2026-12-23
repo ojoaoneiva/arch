@@ -286,7 +286,7 @@ Vale para todas as ferramentas que criam ou alteram objetos. O protótipo está 
 |---|---|
 | **Parede** | Clique no primeiro ponto; a parede estica até o cursor. Cada clique fixa um ponto e **já começa a parede seguinte, ligada à anterior**. **Esc** termina. Ao se encontrarem, as paredes **se unem sozinhas** (junção automática dos cantos) [PROPOSTO: nome "junção"; o autor disse "fillet"]. Lado, espessura e alinhamento **não** são escolhidos no gesto: ficam nas Propriedades. |
 | **Guia de 90°** | Quando o novo trecho fica perpendicular (ou alinhado) ao anterior, a guia fica **sólida e mais forte**, aparecem o símbolo de ângulo reto e o rótulo "90°". Fora disso, a guia é tracejada e o ângulo aparece num arco. O mesmo vale para os eixos na primeira parede. |
-| **Esquadrias e mobiliário** | Ao mover, mostram a posição prévia e as **distâncias até as paredes ou os cantos**. **Tab** inverte o lado (dobradiça da porta) ou gira o objeto 90°. **1º clique** fixa a posição. **2º clique** define a direção (sentido de abertura, direção do móvel) e confirma. A ferramenta continua ativa para inserir outro; **Esc** sai. |
+| **Esquadrias e mobiliário** | Ao mover, mostram a posição prévia e as **distâncias até as paredes ou os cantos**. **Tab** inverte o lado (dobradiça da porta) ou gira o objeto 90°. **1º clique** fixa a posição. **2º clique** define a direção (sentido de abertura, direção do móvel) e confirma. Depois de inserir, volta ao Selecionar (ADR-053); Enter repete a ferramenta. |
 | **Mover, copiar, girar** | Primeiro clique define o **ponto base** (ou o **centro**, no girar). Depois, o objeto acompanha o cursor com a posição original esmaecida, linha guia entre base e destino e campos de distância e ângulo (só ângulo no girar). Clique confirma; Esc cancela. Aplicável aos demais comandos do grupo Modificar [PROPOSTO]. |
 
 **Estilo das guias (refinado):** linhas finas; a guia de alinhamento atravessa toda a área de desenho, tracejada e fraca, e fica sólida quando trava (90° ou alinhado). O ângulo aparece como um setor preenchido bem leve no vértice, sem rótulo; o valor fica no campo. Pontos de apoio são pontos pequenos. Cotas temporárias têm traços curtos nas pontas e o texto acompanha a linha. Os campos junto ao cursor mostram **ícone** (comprimento, ângulo) em vez de texto, com o nome no tooltip.
@@ -297,7 +297,7 @@ Vale para todas as ferramentas que criam ou alteram objetos. O protótipo está 
 
 **Propriedades durante a ferramenta:** o painel já mostra as propriedades do que será criado (ex.: espessura, altura, alinhamento e tipo da parede), editáveis antes e depois de criar.
 
-**Esc termina a sequência** (parede, cota em cadeia, polilinha) e mantém o que foi criado; um segundo Esc sai da ferramenta. **Enter** confirma o valor digitado e segue para o próximo ponto. [DECIDIDO] [ABERTO] Ordem de prioridade das guias quando várias coincidem (ortogonal, alinhamento com pontos existentes, grade).
+**Esc termina a sequência** (parede, cota em cadeia, polilinha), mantém o que foi criado **e volta ao Selecionar**; uma inserção terminada (porta, janela, móvel, mover...) também volta ao Selecionar (ADR-053, substitui "um segundo Esc sai da ferramenta"). **Enter** confirma o valor digitado e segue para o próximo ponto. [DECIDIDO] [ABERTO] Ordem de prioridade das guias quando várias coincidem (ortogonal, alinhamento com pontos existentes, grade).
 
 ### Atalhos de teclado [DECIDIDO o padrão; PROPOSTO a tabela]
 

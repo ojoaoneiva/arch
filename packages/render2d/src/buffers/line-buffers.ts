@@ -14,6 +14,8 @@ export type Rgb = readonly [number, number, number];
 export interface DrawingTheme {
   readonly line: Rgb;
   readonly selected: Rgb;
+  /** What Selecionar would pick under the cursor (M5B). */
+  readonly hover: Rgb;
   readonly preview: Rgb;
   /** What a renovation removes (M2.9). */
   readonly demolished: Rgb;
@@ -28,6 +30,7 @@ export interface DrawingTheme {
 export const DEFAULT_DRAWING_THEME: DrawingTheme = {
   line: [0.11, 0.137, 0.133],
   selected: [0.227, 0.435, 0.69],
+  hover: [0.47, 0.64, 0.86],
   preview: [0.624, 0.165, 0.18],
   demolished: [0.82, 0.58, 0.12],
   beyond: [0.45, 0.47, 0.46],
@@ -46,6 +49,12 @@ const STYLE_COLOR: Partial<Record<DrawingPrimitive["style"], keyof DrawingTheme>
 export const styleColor = (theme: DrawingTheme, style: DrawingPrimitive["style"]): Rgb =>
   theme[STYLE_COLOR[style] ?? "line"];
 
+/**
+ * Preview primitives with this source are the element under the cursor, drawn in the hover
+ * colour; the rest of the preview is a tool's rubber band.
+ */
+export const HOVER_SOURCE = "hover" as ElementId;
+
 export interface LineBuffers {
   readonly positions: Float32Array;
   readonly colors: Float32Array;
@@ -60,7 +69,7 @@ export interface BufferInput {
 }
 
 const colorOf = (input: BufferInput, primitive: DrawingPrimitive, isPreview: boolean): Rgb => {
-  if (isPreview) return input.theme.preview;
+  if (isPreview) return primitive.source === HOVER_SOURCE ? input.theme.hover : input.theme.preview;
   if (input.selected.has(primitive.source)) return input.theme.selected;
   return styleColor(input.theme, primitive.style);
 };

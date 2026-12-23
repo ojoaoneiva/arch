@@ -20,17 +20,25 @@ const plan = (page: Page): Locator => page.getByRole("img", { name: "Planta do p
 
 test("places a cabinet, edits it, details it on a sheet and exports the PDF", async () => {
   const page = running.page;
-  await page.getByRole("radio", { name: "Navegador" }).click();
-  await page.getByRole("button", { name: "Balcão de cozinha" }).click();
+  await page.getByRole("button", { name: "Marcenaria" }).click();
+  await page
+    .getByRole("menu", { name: "Marcenaria" })
+    .getByRole("menuitem", { name: "Armário" })
+    .click();
+  // The tool opens Properties on what it will place: the preset card is a searchable list.
+  await page.getByRole("button", { name: /Balcão de cozinha/ }).click();
+  await page.getByRole("option", { name: "Balcão de cozinha" }).click();
   await expect(page.getByText("Clique no canto traseiro esquerdo do móvel.")).toBeVisible();
   await plan(page).click({ position: { x: 500, y: 300 } });
   await plan(page).click({ position: { x: 500, y: 450 } });
-  await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
+  // Placed: Selecionar comes back by itself.
+  await expect(page.getByRole("button", { name: "Selecionar" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   await plan(page).click({ position: { x: 420, y: 320 } });
   await expect(plan(page)).toHaveAttribute("data-selected", "1");
-  await page.getByRole("radio", { name: "Propriedades" }).click();
   const width = page.getByLabel("Largura total");
   await expect(width).toHaveValue("1850");
   await width.fill("2000");

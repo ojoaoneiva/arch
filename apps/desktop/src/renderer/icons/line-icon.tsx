@@ -1,19 +1,43 @@
-/** Small monochrome glyphs drawn in the text colour (tab close, fit view), as on the board. */
+/**
+ * Small monochrome glyphs drawn in the text colour (tab close, fit view, the navigator tree and
+ * the 3D view controls), traced from the design boards.
+ */
 import type { JSX } from "react";
 
 const PATHS = {
   close: "M6 6l12 12M18 6L6 18",
   fit: "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5",
   caret: "M1 2.5l3 3 3-3",
+  chevron: "M9 6l6 6-6 6",
+  down: "M6 9l6 6 6-6",
+  collapse: "M7 4l5 5 5-5 M7 20l5-5 5 5",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4",
+  filter: "M4 5h16l-6 7v6l-4 2v-8z",
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  folderOpen: "M3 18V7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V10 M3 18l2.4-7.2h16.5L19 18.2z",
+  plan: "M4 4h16v16H4z M4 11h8 M12 4v7 M12 15h8 M12 11v9",
+  section: "M3 20h18 M6 20V5h12v15 M6 11h12 M9 5v6 M15 11v9",
+  joinery: "M4 4h16v16H4z M12 4v16 M4 12h8",
+  sheet: "M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",
+  level: "M3 17h18 M6 12h12 M9 7h6",
+  plus: "M12 5v14 M5 12h14",
+  expand:
+    "M4 4l5.5 5.5 M9.5 5v4.5H5 M20 4l-5.5 5.5 M14.5 5v4.5H19 M4 20l5.5-5.5 M5 14.5h4.5V19 M20 20l-5.5-5.5 M19 14.5h-4.5V19",
+  projection: "M12 13V4 M10 6l2-2 2 2 M12 13l-7 5 M5 15.2V18h2.8 M12 13l7 5 M19 15.2V18h-2.8",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M18.7 5.3l-1.4 1.4 M6.7 17.3l-1.4 1.4",
+  check: "M5 12.5l4.5 4.5L19 7.5",
 } as const;
 
+export type LineIconName = keyof typeof PATHS;
+
 export interface LineIconProps {
-  readonly name: keyof typeof PATHS;
+  readonly name: LineIconName;
   readonly size: number;
-  readonly strokeWidth: number;
+  /** 1.6 when absent. */
+  readonly strokeWidth?: number;
 }
 
-export const LineIcon = ({ name, size, strokeWidth }: LineIconProps): JSX.Element => (
+export const LineIcon = ({ name, size, strokeWidth = 1.6 }: LineIconProps): JSX.Element => (
   <svg
     aria-hidden="true"
     className="app-line-icon"

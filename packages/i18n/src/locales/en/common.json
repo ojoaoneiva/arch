@@ -189,7 +189,7 @@
     "label": "Workspace",
     "idle": "Pick a tool in the toolbar.",
     "north": "North",
-    "scale": "Scale {{scale}}",
+    "scale": "{{scale}}",
     "fit": "Fit",
     "plan": "Level plan",
     "commandBar": "Command bar",
@@ -200,6 +200,7 @@
       "split": "Split"
     },
     "phases": "Phases",
+    "open3d": "View in 3D",
     "phaseFilter": {
       "all": "All phases",
       "demolition": "Demolition",
@@ -250,7 +251,13 @@
     "sheet": "Sheet",
     "titleBlock": "Title block",
     "finishes": "Finishes",
-    "joinery": "Joinery"
+    "joinery": "Joinery",
+    "sections": "Sections",
+    "elevations": "Elevations",
+    "details": "Details",
+    "filterEmpty": "Hide empty folders",
+    "collapseAll": "Collapse all",
+    "projectData": "Project data"
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -358,21 +365,21 @@
   },
   "properties": {
     "wallType": "Wall type",
-    "height": "Height (mm)",
-    "baseOffset": "Base offset (mm)",
+    "height": "Height",
+    "baseOffset": "Base offset",
     "alignment": "Alignment",
-    "width": "Width (mm)",
-    "sill": "Sill (mm)",
+    "width": "Width",
+    "sill": "Sill",
     "operation": "Operation",
     "side": "Side",
     "hinge": "Hinge",
     "leaves": "Leaves",
-    "thickness": "Thickness (mm)",
-    "offset": "Elevation (mm)",
+    "thickness": "Thickness",
+    "offset": "Elevation",
     "name": "Name",
     "number": "Number",
     "family": "Family",
-    "elevation": "Elevation (mm)",
+    "elevation": "Elevation",
     "phase": "Phase",
     "alignments": {
       "center": "Centre line",
@@ -436,13 +443,44 @@
       "ceiling": "Ceiling (code)",
       "baseboard": "Skirting (code)"
     },
-    "floorLevel": "Floor level (mm)",
-    "ceilingHeight": "Ceiling height (mm)",
+    "floorLevel": "Floor level",
+    "ceilingHeight": "Ceiling height",
     "ceilingFinish": "Ceiling",
     "symbol": "Symbol",
     "circuit": "Circuit",
     "voltage": "Voltage",
-    "note": "Specification"
+    "note": "Specification",
+    "section": {
+      "general": "General",
+      "geometry": "Geometry",
+      "constraints": "Constraints",
+      "dimensions": "Dimensions",
+      "opening": "Opening",
+      "position": "Position",
+      "identification": "Identification",
+      "levels": "Levels",
+      "installation": "Installation",
+      "material": "Material",
+      "construction": "Construction",
+      "modules": "Modules",
+      "module": "Module {{n}}",
+      "finishes": "Finishes",
+      "phase": "Phase",
+      "organization": "Organisation"
+    },
+    "preset": "Joinery preset",
+    "typeCount": "{{shown}} of {{total}}",
+    "inserting": "New element",
+    "selectedOne": "1 element selected",
+    "selectedMany": "{{count}} elements selected",
+    "several": "Several elements",
+    "element": "Element",
+    "viewIdle": "Active view · nothing selected",
+    "length": "Length",
+    "startX": "Start X",
+    "startY": "Start Y",
+    "endX": "End X",
+    "endY": "End Y"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -468,17 +506,17 @@
       "kitchen": "Kitchen"
     },
     "param": {
-      "width": "Width (mm)",
+      "width": "Width",
       "seats": "Seats",
-      "seatWidth": "Seat width (mm)",
-      "depth": "Depth (mm)",
-      "length": "Length (mm)",
+      "seatWidth": "Seat width",
+      "depth": "Depth",
+      "length": "Length",
       "nightstands": "Nightstands",
       "chairsPerSide": "Chairs per side",
       "endChairs": "Chairs at the ends",
-      "diameter": "Diameter (mm)",
+      "diameter": "Diameter",
       "chairs": "Chairs",
-      "height": "Height (mm)"
+      "height": "Height"
     }
   },
   "view3d": {
@@ -500,9 +538,26 @@
     "porcelain": "Porcelain",
     "shaded": "Shaded",
     "wireframe": "Wireframe",
-    "sun": "Sun",
-    "month": "Month {{month}}",
-    "hour": "{{hour}} h"
+    "sun": "Sun and shadows",
+    "month": "Sun month: {{month}}",
+    "hour": "Sun hour: {{hour}}",
+    "close": "Close 3D view",
+    "expand": "Expand or reduce",
+    "styleMenu": "Projection and style",
+    "shadows": "Shadows",
+    "sunCaption": "Sun at {{hour}} · drag to change the hour",
+    "from": {
+      "north": "Look from the north",
+      "south": "Look from the south",
+      "east": "Look from the east",
+      "west": "Look from the west"
+    },
+    "point": {
+      "north": "N",
+      "south": "S",
+      "east": "E",
+      "west": "W"
+    }
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

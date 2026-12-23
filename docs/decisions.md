@@ -194,6 +194,26 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-053 - Paridade com o design: Esc e inserção voltam ao Selecionar; Propriedades da ferramenta; Navegador em árvore; controles das vistas (Aceita)
+**Contexto:** revisão do autor em 2026-12-23 comparando o app com as pranchas do canvas de design ("Propriedades dos principais elementos", "Seletor dentro de Propriedades", "Navegador do projeto", "Vista 3D", "Vista 3D · sol", "Ferramenta Parede"). **Decisão (M5B):**
+- **Esc e fim de inserção:** Esc termina o que está em andamento **e já volta ao Selecionar** (antes: um segundo Esc). Uma ferramenta que termina uma inserção (porta, janela, móvel, armário, ambiente, mover etc.) também volta ao Selecionar. Ficam ativas até Esc só as cadeias (parede, linha, polilinha, cota em cadeia) e as ferramentas de repetição (aparar, estender).
+- **Selecionar:** o cursor é a seta; sobre um objeto vira a mão e o objeto ganha um contorno azul claro (hover). As outras ferramentas usam a cruz.
+- **Propriedades da ferramenta:** ao escolher uma ferramenta que insere elemento, o painel abre sozinho em Propriedades com o título do elemento e "Novo elemento", e os campos do que será criado são os padrões da ferramenta, editáveis antes de clicar. Tipo, família, símbolo e modelo de armário aparecem como **cartão de tipo** que abre uma lista com busca e grupos. A **biblioteca** (mobiliário e marcenaria) sai do Navegador e passa a ser esse cartão.
+- **Propriedades do selecionado:** cabeçalho com o nome do elemento e "1 elemento selecionado"; campos em seções com título (Geometria, Restrições, Dimensões, Abertura, Posição, Fase, Organização...), rótulos pequenos, dois números por linha, unidade dentro do campo; listas de até três opções viram controle segmentado. A parede ganha comprimento e início/fim em X e Y. O filtro de fases sai da barra flutuante e vai para as Propriedades da planta (nada selecionado).
+- **Navegador:** Projeto | Camadas; busca, "Ocultar pastas vazias" e "Recolher tudo"; árvore com contagem por pasta: Pavimentos, Vistas 2D (Plantas, Cortes, Elevações, Detalhes), Marcenaria (armários e seus módulos) e Pranchas; rodapé "Nova vista ▾" e "Prancha". Local, carimbo e revestimentos ficam em "Dados do projeto", recolhido, abaixo da árvore.
+- **Vista 2D:** controles flutuantes no canto superior direito: Enquadrar (agora funciona) e "3D" (abre o 3D ao lado); legenda "N 1:50".
+- **Vista 3D:** grupos de vidro no canto superior esquerdo: fechar e expandir/reduzir; menu "Projeção e estilo" (Axonométrica, Perspectiva; Porcelana, Sombreado, Aramado) e "Sol e sombras", que mostra a hora (06:00 a 18:00), o mês e a chave de sombras. Cubo de vistas com bússola no canto superior direito: faces Topo, Frente, Direita, pontos N/S/L/O e o centro para a isométrica.
+
+**Fica para depois (pontos em aberto, reversíveis):**
+- Alças nas pontas e cotas temporárias da parede selecionada.
+- Pasta "Vistas 3D", câmeras salvas e o botão de foto da vista 3D (dependem das cenas salvas do M2.7).
+- Arrastar o sol no arco e girar o norte pelo anel (hoje: barra de hora e campo Norte em Dados do projeto).
+- Renomear na árvore e menu "…" por linha.
+
+**Consequências:**
+- Substitui em [08](08-ux-ui.md) seção 2.2 a regra "um segundo Esc sai da ferramenta"; complementa a ADR-030 (edição por propriedades).
+- Itens registrados no M5B do [12](12-implementation-plan.md).
+
 ### ADR-052 - SketchUp pelo OpenSKP em worker; objeto 3D importado como anexo de malha; instalador de teste (Aceita)
 **Decisão (2026-12-23, M4.11, M4.8, M4.10):**
 - **Adaptador:** `openskp` 1.11.0 fixado (MIT; earcut ISC, fflate MIT, flatbuffers Apache-2.0) só em `@grafita/interop/skp-io`, usado só pelo worker do main (mesmo executor do DXF: 1,5 GB e 60 s). Ler: até 64 MiB; a cena do OpenSKP (metros, Y para cima) vira milímetros com Z para cima, um grupo por material, no máximo 500 mil triângulos e 1 milhão de vértices. Gravar: formato 2021+, um grupo e um material por categoria (cores do estilo sombreado), cada triângulo uma face com arestas suaves, em polegadas. A resposta do worker é validada por Zod no main e de novo no renderer; o renderer não carrega o OpenSKP.

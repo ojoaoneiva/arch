@@ -35,6 +35,8 @@ export interface ToolStep {
   readonly anchor?: Vec2 | undefined;
   /** The tool waits for a line of text (the text tool): the interface shows a text field. */
   readonly textEntry?: boolean;
+  /** Selecionar: the element a click would pick, outlined under the cursor (M5B). */
+  readonly hover?: ElementId | undefined;
 }
 
 export interface Tool {
@@ -47,6 +49,11 @@ export interface Tool {
   readonly typed?: (context: ToolContext, value: number) => ToolStep | undefined;
   /** The text typed in the field opened by `textEntry`. */
   readonly text?: (context: ToolContext, value: string) => ToolStep;
+  /**
+   * The tool stays on after a finished edit (trim, extend: one pick after another). Others hand
+   * back to Selecionar once what they insert is in (M5B): a step with a command and no anchor.
+   */
+  readonly repeats?: true;
 }
 
 export type ToolFactory = () => Tool;

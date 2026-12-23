@@ -1,0 +1,245 @@
+/*
+ * M5B: the Navigator as on the design board "Navegador do projeto": Projeto | Camadas, a search
+ * row, the tree with folder counts, and the foot with Nova vista and Prancha.
+ */
+.app-navigator {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.app-navigator > .ui-segmented-root {
+  background: #eceeee;
+  border-radius: 9px;
+  display: flex;
+  gap: 2px;
+  margin: 8px 12px 0;
+  padding: 3px;
+}
+.app-navigator > .ui-segmented-root .ui-segmented {
+  border-radius: 7px;
+  color: var(--ui-text-muted);
+  flex: 1;
+  font-size: 12px;
+  font-weight: var(--ui-weight-medium);
+  height: 24px;
+}
+.app-navigator > .ui-segmented-root .ui-segmented[data-state="on"] {
+  background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgb(20 28 30 / 0.12);
+  color: var(--ui-text);
+}
+.app-nav {
+  flex: 1;
+  padding: 0 6px;
+}
+.app-nav-tools {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  padding: 10px 6px 6px;
+}
+.app-nav-search {
+  align-items: center;
+  background: var(--ui-surface);
+  border: 1px solid #e6e9e8;
+  border-radius: 8px;
+  color: #8a9190;
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.app-nav-search input {
+  background: none;
+  border: 0;
+  color: var(--ui-text);
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  min-width: 0;
+  outline: none;
+}
+.app-nav-tool {
+  align-items: center;
+  background: var(--ui-surface);
+  border: 1px solid #e6e9e8;
+  border-radius: 8px;
+  color: #5d6463;
+  display: flex;
+  flex: none;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+.app-nav-tool[aria-pressed="true"] {
+  background: #e3e7e6;
+  color: var(--ui-text);
+}
+.app-nav-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app-nav-tree .app-nav-tree {
+  border-left: 1px solid #e3e6e5;
+  margin-left: 12px;
+  padding-left: 4px;
+}
+.app-nav > .app-nav-tree > .app-nav-item[data-folder="true"] + .app-nav-item {
+  border-top: 1px solid #eceeed;
+}
+.app-nav-row {
+  align-items: center;
+  border-radius: 6px;
+  display: flex;
+  min-height: 26px;
+}
+.app-nav-row:hover {
+  background: #eef0ef;
+}
+.app-nav-row[data-current="true"] {
+  background: #e6e9e8;
+  font-weight: var(--ui-weight-semibold);
+}
+.app-nav-twist {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: #8a9190;
+  display: flex;
+  flex: none;
+  height: 20px;
+  justify-content: center;
+  padding: 0;
+  width: 18px;
+}
+.app-nav-open {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--ui-text);
+  display: flex;
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 6px 4px 2px;
+  text-align: left;
+}
+.app-nav-item[data-folder="true"] > .app-nav-row .app-nav-open {
+  font-weight: var(--ui-weight-semibold);
+}
+.app-nav-open > .app-line-icon {
+  color: #5d6463;
+  flex: none;
+}
+.app-nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-nav-count {
+  background: #eceeee;
+  border-radius: 8px;
+  color: #6b7271;
+  font-size: 10px;
+  font-weight: var(--ui-weight-medium);
+  min-width: 16px;
+  padding: 1px 5px;
+  text-align: center;
+}
+.app-nav-detail {
+  color: #8a9190;
+  font-size: 10.5px;
+  font-weight: normal;
+}
+.app-nav-add {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 5px;
+  color: #5d6463;
+  display: flex;
+  height: 20px;
+  justify-content: center;
+  margin-right: 4px;
+  width: 20px;
+}
+.app-nav-add:hover {
+  background: #dfe3e2;
+}
+.app-nav-data {
+  border-top: 1px solid #eceeed;
+  margin: 8px 12px 0;
+  padding: 8px 0;
+}
+.app-nav-data > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: var(--ui-weight-semibold);
+}
+.app-nav-footer {
+  background: var(--ui-chrome);
+  border-top: 1px solid #e3e6e5;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  position: sticky;
+}
+.app-nav-primary,
+.app-nav-secondary {
+  align-items: center;
+  border-radius: 8px;
+  display: flex;
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--ui-weight-semibold);
+  gap: 6px;
+  height: 32px;
+  justify-content: center;
+}
+.app-nav-primary {
+  background: #2f3433;
+  border: 0;
+  color: #fff;
+  flex: 1.15;
+}
+.app-nav-secondary {
+  background: var(--ui-surface);
+  border: 1px solid #d7dcdb;
+  color: var(--ui-text);
+  flex: 1;
+}
+.app-nav-menu {
+  background: var(--ui-surface);
+  border: 1px solid #e3e6e5;
+  border-radius: 10px;
+  bottom: 50px;
+  box-shadow: 0 8px 24px rgb(20 28 30 / 0.14);
+  left: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  position: absolute;
+  z-index: 5;
+}
+.app-nav-menu-item {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  display: block;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px;
+  text-align: left;
+  width: 100%;
+}
+.app-nav-menu-item:hover {
+  background: #eef0ef;
+}

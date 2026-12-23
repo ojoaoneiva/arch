@@ -16,9 +16,11 @@ import { useTextLayer } from "./use-text-layer.ts";
 export interface PlanCanvasProps {
   readonly session: EditorSession;
   readonly onRendererError: (message: string) => void;
+  /** Counts the clicks on Enquadrar: each new value frames the whole drawing. */
+  readonly fit?: number;
 }
 
-export const PlanCanvas = ({ session, onRendererError }: PlanCanvasProps): JSX.Element => {
+export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProps): JSX.Element => {
   const t = useTranslate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLCanvasElement>(null);
@@ -30,12 +32,16 @@ export const PlanCanvas = ({ session, onRendererError }: PlanCanvasProps): JSX.E
   const model = useEditorValue(session, (state) => state.model, session.document.model());
   useImageLayer(imageRef, { images: scene.images, assets: model.assets, view });
   const handlers = useCanvasPointer(session, view, setView);
+  const cursor = useEditorValue(session, (state) => state.cursor, "default");
   // Opening a view or sheet frames it whole (paper millimetres differ from plan millimetres).
   const target = useEditorValue(session, (state) => state.target, session.state().target);
   useEffect(() => {
     if (target.kind === "level") return;
     setView((current) => fitView(current, session.state().scene.primitives));
   }, [target, session, setView]);
+  useEffect(() => {
+    if (fit > 0) setView((current) => fitView(current, session.state().scene.primitives));
+  }, [fit, session, setView]);
   return (
     <>
       <canvas aria-hidden="true" className="app-image-canvas" ref={imageRef} />
@@ -45,6 +51,7 @@ export const PlanCanvas = ({ session, onRendererError }: PlanCanvasProps): JSX.E
         className="app-plan-canvas"
         data-elements={scene.primitives.length}
         data-mm-per-pixel={view.mmPerPixel}
+        data-cursor={cursor}
         data-selected={scene.selected.size}
         ref={canvasRef}
         {...handlers}

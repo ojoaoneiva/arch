@@ -3,6 +3,8 @@
  * furniture family being placed. Interface state, kept by the session (rule 1).
  */
 import {
+  DEFAULT_DOOR,
+  DEFAULT_WINDOW,
   DEFAULT_WALL_HEIGHT,
   WALL_TYPE_MASONRY_15,
   type TypeId,
@@ -19,7 +21,16 @@ export interface BimDefaults {
   /** Symbol of the next electrical point and luminaire (M3.8). */
   readonly electricalSymbol: string;
   readonly lightingSymbol: string;
+  /** Size and kind of the next door and window, set in Properties before placing (M5B). */
+  readonly door: DoorDefaults;
+  readonly window: WindowDefaults;
 }
+
+export type DoorDefaults = Pick<typeof DEFAULT_DOOR, "width" | "height" | "operation">;
+export type WindowDefaults = Pick<
+  typeof DEFAULT_WINDOW,
+  "width" | "height" | "sill" | "operation" | "leaves"
+>;
 
 export const INITIAL_DEFAULTS: BimDefaults = {
   wallTypeId: WALL_TYPE_MASONRY_15,
@@ -29,4 +40,16 @@ export const INITIAL_DEFAULTS: BimDefaults = {
   joinery: "kitchen-base",
   electricalSymbol: "outlet-mid",
   lightingSymbol: "spot-round",
+  door: {
+    width: DEFAULT_DOOR.width,
+    height: DEFAULT_DOOR.height,
+    operation: DEFAULT_DOOR.operation,
+  },
+  window: {
+    width: DEFAULT_WINDOW.width,
+    height: DEFAULT_WINDOW.height,
+    sill: DEFAULT_WINDOW.sill,
+    operation: DEFAULT_WINDOW.operation,
+    leaves: DEFAULT_WINDOW.leaves,
+  },
 };

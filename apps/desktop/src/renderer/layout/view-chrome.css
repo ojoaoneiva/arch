@@ -1,0 +1,237 @@
+/*
+ * M5B: floating controls of the views, as on the design boards "Direção A6 · F2", "Vista 3D"
+ * and "Vista 3D · sol": glass groups, the plan's frame + 3D top right, the 3D view's groups top
+ * left with the projection and style menu, the sun's hour along the bottom, the view cube.
+ */
+.app-glass {
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  align-items: center;
+  backdrop-filter: blur(18px) saturate(1.8);
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 14px;
+  box-shadow:
+    0 10px 28px rgb(20 28 30 / 0.14),
+    0 1px 0 rgb(255 255 255 / 0.95) inset,
+    0 0 0 0.5px rgb(20 28 30 / 0.1);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+.app-workspace-controls {
+  display: flex;
+  gap: 8px;
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  z-index: 2;
+}
+.app-pill-button[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.95);
+  box-shadow: 0 1px 3px rgb(20 28 30 / 0.2);
+  color: var(--ui-text);
+}
+.app-pill-mode {
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--ui-weight-semibold);
+  padding: 0 12px;
+  width: auto;
+}
+.app-north-letter {
+  color: var(--ui-text);
+  font-weight: var(--ui-weight-semibold);
+}
+.app-view3d-bar {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  left: 14px;
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+}
+.app-menu {
+  background: var(--ui-surface);
+  border: 1px solid #e3e6e5;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgb(20 28 30 / 0.16);
+  left: 64px;
+  min-width: 180px;
+  padding: 4px;
+  position: absolute;
+  top: 46px;
+}
+.app-menu-heading {
+  color: #8a9190;
+  font-size: 11px;
+  margin: 6px 8px 4px;
+}
+.app-menu-divider {
+  border: 0;
+  border-top: 1px solid #eceeed;
+  margin: 4px 6px;
+}
+.app-menu-item {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ui-text);
+  display: flex;
+  font: inherit;
+  font-size: 12px;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  text-align: left;
+  width: 100%;
+}
+.app-menu-item:hover,
+.app-menu-item[aria-checked="true"] {
+  background: #eef0ef;
+}
+.app-menu-check {
+  display: inline-flex;
+  width: 14px;
+}
+.app-sun-bar {
+  align-items: center;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+.app-sun-caption {
+  color: #5d6463;
+  text-shadow:
+    0 0 6px #fff,
+    0 0 2px #fff;
+  font-size: 11.5px;
+  margin: 0;
+}
+.app-sun-track {
+  color: #5d6463;
+  font-size: 11px;
+  gap: 10px;
+  padding: 8px 14px;
+}
+.app-sun-track input[type="range"] {
+  accent-color: #e8951f;
+  width: 280px;
+}
+.app-sun-track input.app-sun-month {
+  width: 90px;
+}
+.app-sun-shadows {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+.app-view-cube {
+  height: 104px;
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  width: 104px;
+  z-index: 2;
+}
+.app-view-cube::before {
+  border: 7px solid rgb(225 229 228 / 0.85);
+  border-radius: 50%;
+  content: "";
+  inset: 6px;
+  position: absolute;
+}
+.app-cube-point {
+  background: none;
+  border: 0;
+  color: #6b7271;
+  font: inherit;
+  font-size: 10px;
+  font-weight: var(--ui-weight-semibold);
+  padding: 2px;
+  position: absolute;
+}
+.app-cube-point[data-point="north"] {
+  color: var(--ui-text);
+  right: 0;
+  top: 8px;
+}
+.app-cube-point[data-point="west"] {
+  left: 0;
+  top: 8px;
+}
+.app-cube-point[data-point="south"] {
+  bottom: 8px;
+  left: 0;
+}
+.app-cube-point[data-point="east"] {
+  bottom: 8px;
+  right: 0;
+}
+.app-cube {
+  height: 56px;
+  left: 24px;
+  position: absolute;
+  top: 24px;
+  width: 56px;
+}
+.app-cube-face {
+  background: #fafbfb;
+  border: 1px solid #d7dcdb;
+  color: #5d6463;
+  font: inherit;
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  padding: 0;
+  position: absolute;
+  text-transform: uppercase;
+}
+.app-cube-face:hover {
+  background: #e9eef6;
+}
+.app-cube-face[data-face="top"] {
+  height: 28px;
+  left: 14px;
+  top: 0;
+  transform: rotate(-30deg) skewX(30deg) scaleY(0.86);
+  width: 28px;
+}
+.app-cube-face[data-face="front"] {
+  height: 28px;
+  left: 2px;
+  top: 22px;
+  transform: skewY(30deg) scaleX(0.86);
+  width: 26px;
+}
+.app-cube-face[data-face="right"] {
+  height: 28px;
+  left: 28px;
+  top: 22px;
+  transform: skewY(-30deg) scaleX(0.86);
+  width: 26px;
+}
+.app-cube-home {
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  height: 10px;
+  left: 23px;
+  padding: 0;
+  position: absolute;
+  top: 23px;
+  width: 10px;
+}
+.app-cube-home:hover {
+  background: rgb(120 163 219 / 0.5);
+}
+/* Side by side, the hint drops below the controls of both views. */
+.app-workspace:has(.app-workspace-views[data-mode="split"]) .app-workspace-hint {
+  top: 58px;
+}

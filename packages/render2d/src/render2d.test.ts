@@ -2,7 +2,7 @@ import { vec2, type ElementId } from "@grafita/core";
 import type { LinePrimitive } from "@grafita/views";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DRAWING_THEME, toLineBuffers } from "./buffers/line-buffers.ts";
+import { DEFAULT_DRAWING_THEME, HOVER_SOURCE, toLineBuffers } from "./buffers/line-buffers.ts";
 import { chooseOrigin, REBASE_DISTANCE_MM } from "./buffers/origin.ts";
 import {
   panBy,
@@ -66,7 +66,7 @@ describe("line buffers", () => {
     const buffers = toLineBuffers({
       primitives: [line(1, 10_000_000), line(2, 10_000_050)],
       selected: new Set([`id-2` as ElementId]),
-      preview: [line(3, 10_000_100)],
+      preview: [line(3, 10_000_100), { ...line(4, 10_000_150), source: HOVER_SOURCE }],
       origin: vec2(10_000_000, 0),
       theme: DEFAULT_DRAWING_THEME,
     });
@@ -78,6 +78,7 @@ describe("line buffers", () => {
     expect(rgb(0)).toEqual(hex(DEFAULT_DRAWING_THEME.line));
     expect(rgb(1)).toEqual(hex(DEFAULT_DRAWING_THEME.selected));
     expect(rgb(2)).toEqual(hex(DEFAULT_DRAWING_THEME.preview));
+    expect(rgb(3)).toEqual(hex(DEFAULT_DRAWING_THEME.hover));
   });
 });
 

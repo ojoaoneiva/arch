@@ -1,7 +1,7 @@
 /**
  * Connects the command bar to the editor: commands activate tools (or flip toggles, or erase),
- * values go to the tool, Enter ends a sequence or repeats the last tool, Esc ends a sequence
- * and, when there is none, returns to Selecionar (doc 08 §2.2).
+ * values go to the tool, Enter ends a sequence or repeats the last tool, and Esc ends what is in
+ * progress and returns to Selecionar at once (doc 08 §2.2, M5B).
  */
 import { useMemo } from "react";
 import type { AppCommand, CommandRegistry } from "../commands/command-registry.ts";
@@ -41,7 +41,8 @@ export const useEditorKeyboard = (registry: CommandRegistry, keyboard: EditorKey
         if (session?.finish() !== true) tool.repeat();
       },
       cancel: () => {
-        if (session?.escape() !== true) tool.rest();
+        session?.escape();
+        tool.rest();
       },
     }),
     [session, tool, toggles],

@@ -78,6 +78,7 @@ const editTool = (
       : { ...hintOnly(hintKey), command, selection: new Set() };
   },
   pointerMove: () => hintOnly(hintKey),
+  repeats: true,
 });
 
 export const createTrimTool = (): Tool =>
