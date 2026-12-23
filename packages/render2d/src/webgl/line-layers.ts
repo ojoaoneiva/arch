@@ -47,8 +47,16 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
   const previewLayer = new BufferGeometry();
   const fillLayer = new BufferGeometry();
   const fillMaterial = new MeshBasicMaterial({ vertexColors: true });
-  scene.add(new Mesh(fillLayer, fillMaterial));
-  scene.add(new LineSegments(drawingLayer, material), new LineSegments(previewLayer, material));
+  // The buffers are replaced on every change, but three.js keeps the bounding sphere it computed
+  // the first time: frustum culling would then hide the drawing once the camera moves away from
+  // it (opening a sheet, framing a view). A 2D plan is cheap to draw whole, so culling is off.
+  const objects = [
+    new Mesh(fillLayer, fillMaterial),
+    new LineSegments(drawingLayer, material),
+    new LineSegments(previewLayer, material),
+  ];
+  for (const object of objects) object.frustumCulled = false;
+  scene.add(...objects);
   let last: { readonly drawing: DrawingScene; readonly origin: Vec2 } | undefined;
   return {
     update: (drawing, origin) => {

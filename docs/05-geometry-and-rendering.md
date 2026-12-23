@@ -55,6 +55,8 @@ Modelo (paramétrico)
 
 Linhas ocultas em elevações: abordagem inicial por ordenação de profundidade de faces projetadas + bordas por elemento; refinar se necessário. Alternativa: técnica baseada em buffer de profundidade. Decidir no spike S2.
 
+**Como ficou no M3 (ADR-050) [DECIDIDO]:** o corte usa um referencial da linha: `u` vai de a para b, a vista olha para a esquerda (`d = (-u.y, u.x)`), e cada ponto 3D vira (s, z) com profundidade t. Cada triângulo dos sólidos que cruza t = 0 dá um segmento; os segmentos de um mesmo elemento se encadeiam em anéis com preenchimento de corte. As arestas de feição (faces com normais a mais de 1°, ou bordas) entre t = 0 e a profundidade da vista são amostradas a cada 10 mm; uma amostra fica oculta se um triângulo mais próximo a cobre (folga de 2 mm) ou se cai dentro de um anel de corte. É aproximado, mas estável e testado; a técnica por buffer de profundidade fica como plano B se o desempenho pedir.
+
 ### Modelagem livre (push/pull) [PROPOSTO]
 
 - Estrutura de malha com topologia (half-edge) em `geometry`, implementação própria enxuta; operações: selecionar face, extrudar/empurrar, mover vértice/aresta, mesclar faces coplanares, dividir face por linha.

@@ -1,6 +1,12 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { STANDARD_TYPES, type AssetId } from "@grafita/core";
+import {
+  STANDARD_TYPES,
+  type AssetId,
+  type LevelId,
+  type SheetId,
+  type ViewId,
+} from "@grafita/core";
 import { describe, expect, it } from "vitest";
 import { migrate, readSchemaVersion, CURRENT_SCHEMA_VERSION, MIGRATIONS } from "./migrations.ts";
 import { readModel } from "./model-io.ts";
@@ -25,6 +31,42 @@ describe("project store", () => {
     const model = sampleModel(50);
     const project = must(createProject(join(dir, "work"), model));
     const file = join(dir, "casa.grafita");
+    must(project.save(file));
+    project.close();
+    const reopened = must(openProject(file, join(dir, "work")));
+    expect(plain(must(reopened.load()))).toEqual(plain(model));
+    reopened.close();
+  });
+
+  it("keeps saved views and sheets (schema v5)", () => {
+    const dir = tempDir();
+    const base = sampleModel(1);
+    const view = {
+      id: "00000000-0000-4000-8000-0000000000b1" as ViewId,
+      name: "Planta",
+      kind: "plan" as const,
+      levelId: [...base.levels.keys()][0] as LevelId,
+      template: "general" as const,
+      style: "technical" as const,
+      scale: 50,
+      hidden: [],
+    };
+    const sheet = {
+      id: "00000000-0000-4000-8000-0000000000b2" as SheetId,
+      number: "01",
+      name: "Planta",
+      size: "A3" as const,
+      viewports: [{ view: view.id, center: { x: 200, y: 150 } }],
+      revision: "R00",
+      date: "",
+    };
+    const model = {
+      ...base,
+      views: new Map([[view.id, view]]),
+      sheets: new Map([[sheet.id, sheet]]),
+    };
+    const project = must(createProject(join(dir, "work"), model));
+    const file = join(dir, "vistas.grafita");
     must(project.save(file));
     project.close();
     const reopened = must(openProject(file, join(dir, "work")));

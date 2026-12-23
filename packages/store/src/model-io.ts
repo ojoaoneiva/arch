@@ -15,7 +15,7 @@ export const writeModel = (db: Database, model: Model): void => {
   inTransaction(db, () => {
     db.exec(
       "DELETE FROM elements; DELETE FROM levels; DELETE FROM layers; DELETE FROM blocks; " +
-        "DELETE FROM assets; DELETE FROM types;",
+        "DELETE FROM assets; DELETE FROM types; DELETE FROM views; DELETE FROM sheets;",
     );
     db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('project', ?)").run(
       JSON.stringify(snapshot.project),
@@ -32,6 +32,10 @@ export const writeModel = (db: Database, model: Model): void => {
     }
     const insertType = db.prepare("INSERT INTO types (id, data) VALUES (?, ?)");
     for (const type of snapshot.types) insertType.run(type.id, JSON.stringify(type));
+    const insertView = db.prepare("INSERT INTO views (id, data) VALUES (?, ?)");
+    for (const view of snapshot.views) insertView.run(view.id, JSON.stringify(view));
+    const insertSheet = db.prepare("INSERT INTO sheets (id, data) VALUES (?, ?)");
+    for (const sheet of snapshot.sheets) insertSheet.run(sheet.id, JSON.stringify(sheet));
     const insertElement = db.prepare(
       "INSERT INTO elements (id, kind, level_id, data) VALUES (?, ?, ?, ?)",
     );
@@ -77,7 +81,9 @@ export const readModel = (db: Database): Result<Model, ReadError> => {
   const blocks = parseRows(db.prepare("SELECT data FROM blocks").all());
   const assets = readAssets(db.prepare("SELECT id, mime, data FROM assets").all());
   const types = parseRows(db.prepare("SELECT data FROM types").all());
-  const tables = [levels, elements, layers, blocks, assets, types];
+  const views = parseRows(db.prepare("SELECT data FROM views").all());
+  const sheets = parseRows(db.prepare("SELECT data FROM sheets").all());
+  const tables = [levels, elements, layers, blocks, assets, types, views, sheets];
   if (typeof projectRow?.value !== "string" || tables.some((rows) => rows === undefined)) {
     return err({ code: "corrupt-json" });
   }
@@ -87,5 +93,16 @@ export const readModel = (db: Database): Result<Model, ReadError> => {
   } catch {
     return err({ code: "corrupt-json" });
   }
-  return fromSnapshot({ version: 4, project, levels, elements, layers, blocks, assets, types });
+  return fromSnapshot({
+    version: 5,
+    project,
+    levels,
+    elements,
+    layers,
+    blocks,
+    assets,
+    types,
+    views,
+    sheets,
+  });
 };

@@ -19,12 +19,12 @@ import {
   type ImagePlacement,
   snapPoint,
   type DrawingPrimitive,
-  type PlanRegistry,
   type SnapKind,
   type SnapOptions,
 } from "@grafita/views";
 import { hintOnly, NO_PREVIEW, type Tool, type ToolContext, type ToolStep } from "./tools/tool.ts";
 import { INITIAL_DEFAULTS, type BimDefaults } from "./tools/bim/bim-defaults.ts";
+import { LEVEL_TARGET, type ViewSetup, type ViewTarget } from "./view-target.ts";
 
 export const UNAVAILABLE_HINT = "hint.unavailable";
 
@@ -34,13 +34,12 @@ export const noTool: Tool = {
   pointerMove: () => hintOnly(UNAVAILABLE_HINT),
 };
 
-export interface SessionSetup {
+export interface SessionSetup extends ViewSetup {
   readonly document: ProjectDocument;
   /** The level shown first; the session can move to another (M2.1). */
   readonly levelId: LevelId;
   /** Element definitions, to find what depends on what (a door on its wall). */
   readonly definitions: DefinitionRegistry;
-  readonly plans: PlanRegistry;
   readonly onCommandError: (error: CommandError) => void;
 }
 
@@ -67,6 +66,8 @@ export interface Working {
   /** Renovation phases shown (M2.9); undefined shows every phase. */
   readonly phases: ReadonlySet<Phase> | undefined;
   readonly defaults: BimDefaults;
+  /** What is shown (M3): the level plan, a saved view or a sheet. */
+  readonly target: ViewTarget;
 }
 
 /** The session's mutable state lives here, replaced as a whole on every change. */
@@ -105,6 +106,7 @@ export const initialWorking = (
   levelId,
   phases: undefined,
   defaults: INITIAL_DEFAULTS,
+  target: LEVEL_TARGET,
 });
 
 /** Whether an element sits on a locked layer (then it cannot be picked or selected). */

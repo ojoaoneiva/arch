@@ -21,7 +21,15 @@ import {
   type ModelSnapshot,
   type Result,
 } from "@grafita/core";
-import { bimPlans, PLAN_REPRESENTATIONS, createPlanRegistry } from "@grafita/views";
+import {
+  BIM_SOLIDS,
+  bimPlans,
+  createPlanRegistry,
+  createSolidRegistry,
+  PLAIN_FORMAT,
+  PLAN_REPRESENTATIONS,
+  type ViewFormat,
+} from "@grafita/views";
 import { createEditorSession, type EditorSession } from "./editor-session.ts";
 import { DEFAULT_TOOL, TOOLS } from "./tools/tool-registry.ts";
 import { bimTools } from "./tools/bim/bim-tools.ts";
@@ -34,6 +42,10 @@ export interface EditorOptions {
   readonly formatArea?: (squareMetres: number) => string;
   /** Default name of the n-th room, translated. */
   readonly roomName?: (n: number) => string;
+  /** Numbers, dates and words drawn in views and sheets, in the interface language (M3). */
+  readonly viewFormat?: ViewFormat;
+  /** Names of new views, translated (M3). */
+  readonly translate?: (key: string, values?: Readonly<Record<string, string>>) => string;
 }
 
 export type OpenEditorError = { readonly code: "invalid-project" };
@@ -42,6 +54,8 @@ const definitions = createDefinitionRegistry([
   ...PLAN_ELEMENT_DEFINITIONS,
   ...BIM_ELEMENT_DEFINITIONS,
 ]);
+
+const solids = createSolidRegistry(BIM_SOLIDS);
 
 const withGroundLevel = (
   model: Model,
@@ -67,17 +81,24 @@ export const openEditor = (
   if (!model.ok) return err({ code: "invalid-project" });
   const prepared = withGroundLevel(model.value, options.groundLevelName, context);
   if (!prepared.ok) return prepared;
-  const plans = createPlanRegistry([
-    ...PLAN_REPRESENTATIONS,
-    ...bimPlans(options.formatArea ?? ((m2) => m2.toFixed(2))),
-  ]);
+  const area = options.formatArea ?? options.viewFormat?.area ?? ((m2) => m2.toFixed(2));
+  const plans = createPlanRegistry([...PLAN_REPRESENTATIONS, ...bimPlans(area)]);
   return ok(
     createEditorSession({
       document: createDocument(prepared.value.model, context),
       levelId: prepared.value.levelId,
       definitions: definitions.value,
       plans,
-      tools: new Map([...TOOLS, ...bimTools({ room: options.roomName ?? String })]),
+      solids,
+      format: options.viewFormat ?? PLAIN_FORMAT,
+      tools: new Map([
+        ...TOOLS,
+        ...bimTools({
+          room: options.roomName ?? String,
+          translate:
+            options.translate ?? ((key, values) => [key, ...Object.values(values ?? {})].join(" ")),
+        }),
+      ]),
       defaultTool: DEFAULT_TOOL,
       onCommandError: options.onCommandError,
     }),

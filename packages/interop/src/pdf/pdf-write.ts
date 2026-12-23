@@ -26,15 +26,20 @@ import {
 } from "pdf-lib";
 import { applyAffine, compose, type Affine2, type ImageMime, type Vec2 } from "@grafita/core";
 import type { DxfShape } from "../dxf/dxf-write.ts";
-import { extentOf, layoutFor, PT_PER_MM, shapesPoints, type PdfLayout } from "./pdf-layout.ts";
+import { extentOf, layoutFor, PT_PER_MM, shapesPoints } from "./pdf-layout.ts";
 
 /** Pen width per kind of line, in paper millimetres. */
 export const PEN_MM = { detail: 0.25, dimension: 0.18, hatch: 0.13 } as const;
 export type Pen = keyof typeof PEN_MM;
 
+/** Red, green and blue from 0 to 1. */
+export type PdfColor = readonly [number, number, number];
+
 export interface PdfItem {
   readonly shape: DxfShape;
   readonly pen: Pen;
+  /** Ink of lines, texts and fills (M3: blue and red annotations); grey by pen when absent. */
+  readonly color?: PdfColor | undefined;
 }
 
 export interface PdfImage {
@@ -81,15 +86,16 @@ const pathOf = (shape: DxfShape): readonly Vec2[] => {
   }
 };
 
-/** Fills go under every line, lightest last so dark cuts are never hidden. */
-const drawFills = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
-  for (const { shape } of items) {
+/** Fills go under every line, in the order given (the caller sorts them). */
+export const drawFills = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
+  for (const { shape, color } of items) {
     if (shape.kind !== "fill") continue;
     const [first, ...rest] = shape.points.map((p) => applyAffine(m, p));
     if (first === undefined || rest.length < 2) continue;
+    const [r, g, b] = color ?? [shape.shade, shape.shade, shape.shade];
     page.pushOperators(
       pushGraphicsState(),
-      setFillingRgbColor(shape.shade, shape.shade, shape.shade),
+      setFillingRgbColor(r, g, b),
       moveTo(first.x, first.y),
       ...rest.map((p) => lineTo(p.x, p.y)),
       closePath(),
@@ -105,17 +111,28 @@ const strokeOps = (path: readonly Vec2[], m: Affine2): PDFOperator[] => {
   return [moveTo(first.x, first.y), ...rest.map((p) => lineTo(p.x, p.y)), stroke()];
 };
 
-const drawLines = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
-  for (const pen of Object.keys(PEN_MM) as Pen[]) {
-    const shade = pen === "hatch" ? GRAY : 0;
-    const ops = items
-      .filter((item) => item.pen === pen)
-      .flatMap((item) => strokeOps(pathOf(item.shape), m));
+const inkOf = (item: PdfItem): PdfColor => {
+  const shade = item.pen === "hatch" ? GRAY : 0;
+  return item.color ?? [shade, shade, shade];
+};
+
+/** Strokes grouped by pen and ink, one graphics state per group. */
+export const drawLines = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
+  const groups = new Map<string, { pen: Pen; ink: PdfColor; items: PdfItem[] }>();
+  for (const item of items) {
+    const ink = inkOf(item);
+    const key = `${item.pen}:${ink.join(",")}`;
+    const group = groups.get(key) ?? { pen: item.pen, ink, items: [] };
+    group.items.push(item);
+    groups.set(key, group);
+  }
+  for (const { pen, ink, items: list } of groups.values()) {
+    const ops = list.flatMap((item) => strokeOps(pathOf(item.shape), m));
     if (ops.length === 0) continue;
     page.pushOperators(
       pushGraphicsState(),
       setLineWidth(PEN_MM[pen] * PT_PER_MM),
-      setStrokingRgbColor(shade, shade, shade),
+      setStrokingRgbColor(...ink),
       ...ops,
       popGraphicsState(),
     );
@@ -123,18 +140,20 @@ const drawLines = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void =
 };
 
 /** Characters the standard font cannot encode become "?". */
-const encodable = (font: PDFFont, text: string): string => {
+export const encodable = (font: PDFFont, text: string): string => {
   const known = new Set(font.getCharacterSet());
   return Array.from(text, (c) => (known.has(c.codePointAt(0) ?? 0) ? c : "?")).join("");
 };
 
 const ALIGN_SHIFT = { left: 0, center: 0.5, right: 1 } as const;
 
-const drawText = (page: PDFPage, font: PDFFont, shape: DxfShape, layout: PdfLayout): void => {
+/** A text item; `m` maps drawing mm to points with no rotation (m.a is the scale). */
+export const drawText = (page: PDFPage, font: PDFFont, item: PdfItem, m: Affine2): void => {
+  const { shape } = item;
   if (shape.kind !== "text") return;
-  const size = (shape.height * layout.matrix.a) / CAP_HEIGHT;
+  const size = (shape.height * m.a) / CAP_HEIGHT;
   const text = encodable(font, shape.text);
-  const at = applyAffine(layout.matrix, shape.position);
+  const at = applyAffine(m, shape.position);
   const shift = font.widthOfTextAtSize(text, size) * ALIGN_SHIFT[shape.align ?? "left"];
   page.drawText(text, {
     x: at.x - shift * Math.cos(shape.rotation),
@@ -142,7 +161,7 @@ const drawText = (page: PDFPage, font: PDFFont, shape: DxfShape, layout: PdfLayo
     size,
     font,
     rotate: degrees((shape.rotation * 180) / Math.PI),
-    color: rgb(0, 0, 0),
+    color: rgb(...(item.color ?? [0, 0, 0])),
   });
 };
 
@@ -179,7 +198,7 @@ export const writePdf = async (input: PdfInput): Promise<Uint8Array> => {
   await drawImages(doc, page, input, layout.matrix);
   drawFills(page, input.items, layout.matrix);
   drawLines(page, input.items, layout.matrix);
-  for (const item of input.items) drawText(page, font, item.shape, layout);
+  for (const item of input.items) drawText(page, font, item, layout.matrix);
   const caption = encodable(font, input.caption(layout.scale));
   const size = 9;
   page.drawText(caption, {

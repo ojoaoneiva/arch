@@ -8,10 +8,22 @@ import type { ElementId, Vec2 } from "@grafita/core";
  * `preview` and `guide` are interface-only (tool previews, temporary dimensions); `frame` is
  * the outline of a base image, drawn to pick and snap it but left out of DXF and PDF. `axis` is
  * never drawn: a wall's centre line, there only to be picked and snapped to. `demolished` marks
- * what a renovation removes (M2.9).
+ * what a renovation removes (M2.9). M3: `beyond` is what a section or elevation sees past its
+ * line (thin); `note` is red annotation (tags, callouts, 220 V); `electrical` is blue (127 V,
+ * lighting).
  */
 export type LineStyle =
-  "detail" | "dimension" | "hatch" | "frame" | "preview" | "guide" | "axis" | "demolished";
+  | "detail"
+  | "dimension"
+  | "hatch"
+  | "frame"
+  | "preview"
+  | "guide"
+  | "axis"
+  | "demolished"
+  | "beyond"
+  | "note"
+  | "electrical";
 
 export interface LinePrimitive {
   readonly kind: "line";
@@ -50,8 +62,11 @@ export interface TextPrimitive {
 /**
  * Fill tones of the plan (M2): what is cut by the plan's cutting plane is dark ("cut"); light
  * tones mark finishes, rooms and objects seen from above. Renderers choose the colours.
+ * M3: `paper` masks what lies under a tag or symbol; `electrical` and `note` fill symbols in
+ * blue and red; `ceiling` marks a lowered ceiling (sanca, rebaixo).
  */
-export type FillTone = "cut" | "cut-light" | "room" | "surface" | "object";
+export type FillTone =
+  "cut" | "cut-light" | "room" | "surface" | "object" | "paper" | "electrical" | "note" | "ceiling";
 
 /** A filled area with no stroke: outlines are drawn as separate lines. */
 export interface FillPrimitive {

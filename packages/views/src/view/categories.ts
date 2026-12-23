@@ -1,0 +1,55 @@
+/**
+ * Which category each element kind belongs to (M3.2) and what each view hides by default.
+ * Templates of technical plans (M3.8) hide what does not belong to them: the plan of finishes
+ * shows no furniture, the electrical plan no luminaires, and so on.
+ */
+import {
+  DEVICE,
+  type Element,
+  type PlanTemplate,
+  type View,
+  type ViewCategory,
+} from "@grafita/core";
+
+const BY_KIND: Readonly<Record<string, ViewCategory>> = {
+  wall: "walls",
+  door: "openings",
+  window: "openings",
+  slab: "surfaces",
+  floor: "surfaces",
+  ceiling: "surfaces",
+  room: "rooms",
+  furniture: "furniture",
+  "block-insert": "furniture",
+  text: "annotations",
+  dimension: "annotations",
+  hatch: "drawing",
+  "detail-line": "drawing",
+  polyline: "drawing",
+  circle: "drawing",
+  arc: "drawing",
+  image: "drawing",
+};
+
+export const categoryOf = (element: Element): ViewCategory => {
+  if (element.kind === DEVICE)
+    return element.props["system"] === "lighting" ? "lighting" : "electrical";
+  return BY_KIND[element.kind] ?? "drawing";
+};
+
+const TEMPLATE_HIDDEN: Readonly<Record<PlanTemplate, readonly ViewCategory[]>> = {
+  general: [],
+  base: ["electrical", "lighting"],
+  finishes: ["furniture", "electrical", "lighting"],
+  electrical: ["furniture", "lighting", "surfaces"],
+  lighting: ["furniture", "electrical", "surfaces"],
+};
+
+/** The ceiling plan looks up: no furniture, no floor points (M3.8, board E02). */
+const CEILING_HIDDEN: readonly ViewCategory[] = ["furniture", "electrical", "lighting", "rooms"];
+
+/** Categories the view leaves out: its template's and the ones the user hid. */
+export const hiddenCategories = (view: View): ReadonlySet<ViewCategory> => {
+  const base = view.kind === "ceiling" ? CEILING_HIDDEN : TEMPLATE_HIDDEN[view.template];
+  return new Set([...base, ...view.hidden]);
+};

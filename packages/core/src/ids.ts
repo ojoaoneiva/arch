@@ -10,6 +10,8 @@ export type GroupId = Brand<string, "GroupId">;
 export type BlockId = Brand<string, "BlockId">;
 export type AssetId = Brand<string, "AssetId">;
 export type TypeId = Brand<string, "TypeId">;
+export type ViewId = Brand<string, "ViewId">;
+export type SheetId = Brand<string, "SheetId">;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,3 +27,5 @@ export const newGroupId = (): GroupId => newUuid() as GroupId;
 export const newBlockId = (): BlockId => newUuid() as BlockId;
 export const newAssetId = (): AssetId => newUuid() as AssetId;
 export const newTypeId = (): TypeId => newUuid() as TypeId;
+export const newViewId = (): ViewId => newUuid() as ViewId;
+export const newSheetId = (): SheetId => newUuid() as SheetId;

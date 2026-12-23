@@ -4,16 +4,18 @@
  * the hint line; failures other than "cancelled" also go to the local log.
  */
 import type { PlatformError, PlatformServices, Result } from "@grafita/core";
-import { writeDxf, writePdf } from "@grafita/interop";
+import { writeDxf, writePdf, writeSheetsPdf } from "@grafita/interop";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { dxfItems } from "../editor/exchange/export-drawing.ts";
 import { pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
+import { pdfSheets } from "../editor/exchange/export-sheets.ts";
 import { planImport } from "../editor/exchange/import-drawing.ts";
 import { placeImage } from "../editor/exchange/place-image.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
-export type ExchangeAction = "importDxf" | "importImage" | "exportDxf" | "exportPdf";
+export type ExchangeAction =
+  "importDxf" | "importImage" | "exportDxf" | "exportPdf" | "exportSheets";
 
 const NOTICE_MS = 6000;
 
@@ -98,15 +100,21 @@ const exportDxf = ({ platform, session, settle, setNotice, t }: ActionContext): 
   });
 };
 
-const exportPdf = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
-  const { scene, model } = session.state();
-  const caption = (scale: number): string => t("exchange.scale", { scale: String(scale) });
+const exportPdf = (context: ActionContext): void => {
+  const { scene, model } = context.session.state();
+  const caption = (scale: number): string => context.t("exchange.scale", { scale: String(scale) });
   const input = {
     items: pdfItems(scene.primitives),
     images: pdfImages(model, scene.images),
     caption,
   };
-  void writePdf(input).then(
+  savePdf(context, () => writePdf(input));
+};
+
+/** Writes the bytes from `write` to a PDF file the user picks; a failure is shown. */
+const savePdf = (context: ActionContext, write: () => Promise<Uint8Array>): void => {
+  const { platform, settle, setNotice, t } = context;
+  void write().then(
     (bytes) => {
       settle(platform.exchange.exportFile("pdf", bytes), () => {
         setNotice(t("exchange.exported"));
@@ -118,11 +126,22 @@ const exportPdf = ({ platform, session, settle, setNotice, t }: ActionContext): 
   );
 };
 
+/** The project's sheet set as one PDF, a page per sheet (M3.6). */
+const exportSheets = (context: ActionContext): void => {
+  const layouts = context.session.sheetLayouts();
+  if (layouts.length === 0) {
+    context.setNotice(context.t("exchange.noSheets"));
+    return;
+  }
+  savePdf(context, () => writeSheetsPdf(pdfSheets(layouts)));
+};
+
 const RUNNERS: Readonly<Record<ExchangeAction, (context: ActionContext) => void>> = {
   importDxf,
   importImage,
   exportDxf,
   exportPdf,
+  exportSheets,
 };
 
 export const useExchange = (
@@ -141,6 +160,7 @@ export const useExchange = (
       importImage: run("importImage"),
       exportDxf: run("exportDxf"),
       exportPdf: run("exportPdf"),
+      exportSheets: run("exportSheets"),
     };
   }, [platform, session, settle, setNotice, t]);
   return { actions, notice };

@@ -17,6 +17,12 @@ export interface DrawingTheme {
   readonly preview: Rgb;
   /** What a renovation removes (M2.9). */
   readonly demolished: Rgb;
+  /** What a section or elevation sees beyond its line (M3.1). */
+  readonly beyond: Rgb;
+  /** Red annotation: tags, callouts, 220 V points (M3.4, M3.8). */
+  readonly note: Rgb;
+  /** Blue: 127 V points and lighting (M3.8). */
+  readonly electrical: Rgb;
 }
 
 export const DEFAULT_DRAWING_THEME: DrawingTheme = {
@@ -24,7 +30,21 @@ export const DEFAULT_DRAWING_THEME: DrawingTheme = {
   selected: [0.227, 0.435, 0.69],
   preview: [0.624, 0.165, 0.18],
   demolished: [0.82, 0.58, 0.12],
+  beyond: [0.45, 0.47, 0.46],
+  note: [0.75, 0.15, 0.11],
+  electrical: [0.11, 0.31, 0.72],
 };
+
+const STYLE_COLOR: Partial<Record<DrawingPrimitive["style"], keyof DrawingTheme>> = {
+  demolished: "demolished",
+  beyond: "beyond",
+  note: "note",
+  electrical: "electrical",
+};
+
+/** The colour a style is drawn in, before selection and preview. */
+export const styleColor = (theme: DrawingTheme, style: DrawingPrimitive["style"]): Rgb =>
+  theme[STYLE_COLOR[style] ?? "line"];
 
 export interface LineBuffers {
   readonly positions: Float32Array;
@@ -42,7 +62,7 @@ export interface BufferInput {
 const colorOf = (input: BufferInput, primitive: DrawingPrimitive, isPreview: boolean): Rgb => {
   if (isPreview) return input.theme.preview;
   if (input.selected.has(primitive.source)) return input.theme.selected;
-  return primitive.style === "demolished" ? input.theme.demolished : input.theme.line;
+  return styleColor(input.theme, primitive.style);
 };
 
 export const toLineBuffers = (input: BufferInput): LineBuffers => {

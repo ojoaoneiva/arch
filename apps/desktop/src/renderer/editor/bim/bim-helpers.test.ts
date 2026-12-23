@@ -46,7 +46,11 @@ describe("element fields", () => {
     expect(keys(element("door", { ...DEFAULT_DOOR }))).toContain("hinge");
     expect(keys(element("window", { ...DEFAULT_WINDOW }))).toContain("sill");
     expect(keys(element("floor", { thickness: 20, offset: 0 }))).toEqual(["thickness", "offset"]);
-    expect(keys(element("room", { name: "Sala", number: 3 }))).toEqual(["name", "number"]);
+    expect(keys(element("room", { name: "Sala", number: 3 })).slice(0, 2)).toEqual([
+      "name",
+      "number",
+    ]);
+    expect(keys(element("room", { name: "Sala", number: 3 }))).toContain("finishes.floor");
     expect(elementFields(model, element("room", { name: "Sala", number: 3 }))[1]?.value).toBe("");
     expect(keys(element("line", {}))).toEqual([]);
   });

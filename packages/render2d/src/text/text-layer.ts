@@ -6,7 +6,7 @@
  */
 import type { ElementId } from "@grafita/core";
 import type { DrawingPrimitive, TextPrimitive } from "@grafita/views";
-import type { DrawingTheme, Rgb } from "../buffers/line-buffers.ts";
+import { styleColor, type DrawingTheme, type Rgb } from "../buffers/line-buffers.ts";
 import { worldToScreen, type Viewport } from "../viewport/viewport.ts";
 
 export const MIN_TEXT_PIXELS = 3;
@@ -67,7 +67,7 @@ export const drawTexts = (
     drawn += 1;
   };
   for (const p of texts(scene.primitives)) {
-    draw(p, scene.selected.has(p.source) ? theme.selected : theme.line);
+    draw(p, scene.selected.has(p.source) ? theme.selected : styleColor(theme, p.style));
   }
   for (const p of texts(scene.preview)) draw(p, theme.preview);
   return drawn;

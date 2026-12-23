@@ -194,6 +194,15 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-050 - Vistas e pranchas no modelo; cortes por fatia dos sólidos; PDF de pranchas sem dependência nova (Aceita)
+**Decisão (2026-12-23, M3):**
+- Vistas salvas e pranchas são mapas próprios do modelo (`views`, `sheets`), não elementos: não têm nível nem geometria, e a prancha aponta para vistas. Instantâneo versão 5 e arquivo com schema 5 (tabelas `views` e `sheets`, migração testada). Dados do carimbo e lista de revestimentos ficam no projeto. Apagar uma vista a retira das pranchas; um nível com vistas não pode ser apagado.
+- Corte e elevação fatiam os sólidos do registro 3D (os mesmos da vista 3D): triângulos que cruzam o plano viram anéis de corte; arestas de feição além do plano são amostradas a cada 10 mm e escondidas quando um triângulo mais próximo as cobre (grade de 500 mm para acelerar). Sem Manifold, sem WASM (mantém a ADR-047).
+- A prancha é desenhada em milímetros de papel; cada vista entra escalada pela sua escala, e os textos das vistas são escritos para 1:50 e escalados. O PDF de pranchas usa o pdf-lib que já existe (M1.8), uma página por prancha, Helvetica WinAnsi (cobre o português), tintas azul e vermelha.
+- O editor mostra o nível, uma vista ou uma prancha; ferramentas de desenho só valem onde há coordenadas de planta (nível, planta e forro). Cortes, elevações e pranchas são só leitura na tela.
+
+**Consequências:** `core` ganha o elemento `device` e campos de revestimento no ambiente; o render2d deixa de recortar pelo campo de visão (frustum culling), que escondia o desenho quando a câmera se afastava da origem. Atualiza [04](04-bim-data-model.md), [05](05-geometry-and-rendering.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
 ### ADR-049 - Pranchas técnicas no M3; render fotorrealista, arcos e demolição/construção na V1 (Aceita)
 **Decisão do autor (2026-12-22):**
 - O M3 ganha as plantas técnicas de interiores (revestimentos, planta baixa pós-reforma, forro, elétrica e luminotécnica com layout e cotas numa só) e a biblioteca de símbolos técnicos (M3.8 e M3.9), desenhadas antes no canvas de design. A implementação começa quando o autor pedir.

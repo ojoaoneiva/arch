@@ -12,7 +12,7 @@ import { LINE_HINTS } from "./tools/draw-tools.ts";
 import { SELECT_HINT } from "./tools/select-tool.ts";
 
 const empty: ModelSnapshot = {
-  version: 4,
+  version: 5,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
@@ -20,6 +20,8 @@ const empty: ModelSnapshot = {
   assets: [],
   types: [],
   elements: [],
+  views: [],
+  sheets: [],
 };
 
 const open = (snapshot = empty, onCommandError = vi.fn<(e: CommandError) => void>()) => {

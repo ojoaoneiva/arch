@@ -5,6 +5,7 @@ import { doorPlan, windowPlan } from "./opening-plan.ts";
 import { createRoomPlan } from "./room-plan.ts";
 import { ceilingPlan, floorPlan, slabPlan } from "./surface-plan.ts";
 import { wallPlan } from "./wall-plan.ts";
+import { devicePlan } from "../technical/device-plan.ts";
 
 export const bimPlans = (
   formatArea: (squareMetres: number) => string,
@@ -17,4 +18,5 @@ export const bimPlans = (
   ceilingPlan,
   createRoomPlan(formatArea),
   furniturePlan,
+  devicePlan,
 ];

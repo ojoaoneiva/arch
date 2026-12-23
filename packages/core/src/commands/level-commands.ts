@@ -6,6 +6,7 @@ import { err, ok } from "../result.ts";
 import type { Millimeters } from "../units.ts";
 import { levelChange } from "./changes.ts";
 import type { Command } from "./command.ts";
+import { levelHasViews } from "./view-commands.ts";
 
 export const addLevel = (level: Level): Command => ({
   type: "level.add",
@@ -31,6 +32,7 @@ export const removeLevel = (id: LevelId): Command => ({
     for (const element of model.elements.values()) {
       if (element.levelId === id) return err({ code: "level-in-use", id });
     }
+    if (levelHasViews(model, id)) return err({ code: "level-in-use", id });
     return ok({
       model: { ...model, levels: withoutEntry(model.levels, id) },
       changes: levelChange("removed", id),

@@ -1,0 +1,102 @@
+/**
+ * The drawing of a saved view (M3.1, M3.2, M3.8): plans and ceilings from the plan
+ * representations, filtered by category and phase, with the annotations of their template;
+ * sections and elevations from the 3D solids. Texts are written for 1:50 and scaled to the
+ * view's scale, so they keep their size on paper.
+ */
+import { ROOM, DEVICE, type DeviceProps, type Element, type Model, type View } from "@grafita/core";
+import type { DrawingPrimitive } from "../primitives/primitives.ts";
+import { derivePlan } from "../plan/derive-plan.ts";
+import type { PlanRegistry } from "../plan/plan-registry.ts";
+import type { SolidRegistry } from "../solids/solids.ts";
+import { deviceLabelPoint } from "../technical/device-plan.ts";
+import { categoryOf, hiddenCategories } from "./categories.ts";
+import { viewMarkers } from "./markers.ts";
+import { ceilingRoomPrimitives } from "./plan-ceiling.ts";
+import { roomFinishPrimitives } from "./plan-finishes.ts";
+import { floorLevelPrimitives, openingTagPrimitives } from "./plan-tags.ts";
+import { deriveSection } from "./section-view.ts";
+import { levelMarks } from "./level-marks.ts";
+import { BASE_SCALE, type ViewFormat } from "./view-format.ts";
+
+export interface ViewRegistries {
+  readonly plans: PlanRegistry;
+  readonly solids: SolidRegistry;
+}
+
+const onLevel = (model: Model, view: View, kind: string): Element[] =>
+  [...model.elements.values()].filter((e) => e.levelId === view.levelId && e.kind === kind);
+
+const deviceNotes = (model: Model, view: View): DrawingPrimitive[] =>
+  onLevel(model, view, DEVICE).flatMap((device) => {
+    const p = device.props as unknown as DeviceProps;
+    if (p.system !== "lighting" || p.note === "") return [];
+    const at = deviceLabelPoint(p);
+    return [
+      {
+        kind: "text",
+        source: device.id,
+        position: { x: at.x, y: at.y - 100 },
+        text: p.note,
+        height: 55,
+        rotation: 0,
+        align: "center",
+        style: "note",
+      } as const,
+    ];
+  });
+
+/** What the view's template adds on top of the elements. */
+const templateOverlays = (model: Model, view: View, format: ViewFormat): DrawingPrimitive[] => {
+  const rooms = onLevel(model, view, ROOM);
+  if (view.kind === "ceiling")
+    return rooms.flatMap((room) => ceilingRoomPrimitives(model, room, format));
+  switch (view.template) {
+    case "base":
+      return [
+        ...openingTagPrimitives(model, view.levelId, format),
+        ...rooms.flatMap((r) => floorLevelPrimitives(r, format)),
+      ];
+    case "finishes":
+      return rooms.flatMap((r) => [
+        ...roomFinishPrimitives(model, r),
+        ...floorLevelPrimitives(r, format),
+      ]);
+    case "lighting":
+      return deviceNotes(model, view);
+    case "general":
+    case "electrical":
+      return [];
+  }
+};
+
+const scaledTexts = (
+  primitives: readonly DrawingPrimitive[],
+  scale: number,
+): readonly DrawingPrimitive[] => {
+  if (scale === BASE_SCALE) return primitives;
+  const k = scale / BASE_SCALE;
+  return primitives.map((p) => (p.kind === "text" ? { ...p, height: p.height * k } : p));
+};
+
+export const deriveView = (
+  model: Model,
+  view: View,
+  registries: ViewRegistries,
+  format: ViewFormat,
+): readonly DrawingPrimitive[] => {
+  if (view.kind === "section" || view.kind === "elevation") {
+    const drawn = deriveSection(model, view, registries.solids);
+    return scaledTexts([...drawn, ...levelMarks(model, drawn, format)], view.scale);
+  }
+  const hidden = hiddenCategories(view);
+  const phases = view.phases === undefined ? undefined : new Set(view.phases);
+  const elements = derivePlan(model, view.levelId, registries.plans, {
+    phases,
+    include: (element) => !hidden.has(categoryOf(element)),
+  });
+  return scaledTexts(
+    [...elements, ...templateOverlays(model, view, format), ...viewMarkers(model, view.levelId)],
+    view.scale,
+  );
+};

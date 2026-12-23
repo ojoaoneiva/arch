@@ -13,6 +13,7 @@ import type { Toggles } from "./use-toggles.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { LayersContainer, SelectionContainer } from "./use-drawing-panels.tsx";
 import { BuildingNavigator, BuildingProperties } from "./building-panels.tsx";
+import { ShownProperties } from "./view-panels.tsx";
 
 export interface EditorSidebarProps {
   readonly registry: CommandRegistry;
@@ -20,24 +21,14 @@ export interface EditorSidebarProps {
   readonly toggles: Toggles;
   readonly session: EditorSession | undefined;
   readonly levels: readonly NavigatorItem[];
-  readonly plans: readonly NavigatorItem[];
   readonly errors: PanelErrorProps;
 }
 
-type NavigatorProps = Pick<
-  EditorSidebarProps,
-  "registry" | "tool" | "session" | "levels" | "plans"
->;
+type NavigatorProps = Pick<EditorSidebarProps, "registry" | "tool" | "session" | "levels">;
 
-const SidebarNavigator = ({
-  registry,
-  tool,
-  session,
-  levels,
-  plans,
-}: NavigatorProps): JSX.Element =>
+const SidebarNavigator = ({ registry, tool, session, levels }: NavigatorProps): JSX.Element =>
   session === undefined ? (
-    <NavigatorPanel levels={levels} plans={plans} />
+    <NavigatorPanel groups={[{ id: "levels", titleKey: "panel.levels", items: levels }]} />
   ) : (
     <>
       <BuildingNavigator
@@ -45,7 +36,6 @@ const SidebarNavigator = ({
           const furniture = registry.get("furniture");
           if (furniture !== undefined) tool.activate(furniture);
         }}
-        plans={plans}
         session={session}
       />
       <LayersContainer session={session} />
@@ -58,6 +48,7 @@ const SidebarProperties = ({ session }: Pick<EditorSidebarProps, "session">): JS
     <p className="app-empty">{t("panel.nothingSelected")}</p>
   ) : (
     <>
+      <ShownProperties session={session} />
       <BuildingProperties session={session} />
       <SelectionContainer session={session} />
     </>
@@ -70,7 +61,6 @@ export const EditorSidebar = ({
   toggles,
   session,
   levels,
-  plans,
   errors,
 }: EditorSidebarProps): JSX.Element => {
   const [tab, setTab] = useState<PanelTab>("properties");
@@ -89,13 +79,7 @@ export const EditorSidebar = ({
       <PanelBoundary {...errors} name="side-panel">
         <SidePanel
           navigator={
-            <SidebarNavigator
-              levels={levels}
-              plans={plans}
-              registry={registry}
-              session={session}
-              tool={tool}
-            />
+            <SidebarNavigator levels={levels} registry={registry} session={session} tool={tool} />
           }
           onTabChange={setTab}
           properties={<SidebarProperties session={session} />}

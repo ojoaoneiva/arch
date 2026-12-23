@@ -18,7 +18,8 @@
     "importDxf": "Importar DXF…",
     "exportDxf": "Exportar DXF…",
     "importImage": "Importar imagem de base…",
-    "exportPdf": "Exportar PDF…"
+    "exportPdf": "Exportar PDF…",
+    "exportSheets": "Exportar pranchas (PDF)…"
   },
   "units": {
     "mm": "mm",
@@ -107,9 +108,12 @@
       "symbols": "Símbolos",
       "views": "Vista",
       "schedules": "Tabelas",
-      "surfaces": "Lajes e pisos"
+      "surfaces": "Lajes e pisos",
+      "installations": "Instalações"
     },
-    "slab": "Laje"
+    "slab": "Laje",
+    "outlet": "Ponto elétrico",
+    "luminaire": "Luminária"
   },
   "modify": {
     "label": "Modificar",
@@ -136,7 +140,46 @@
     "label": "Vistas abertas",
     "groundPlan": "Planta · Térreo",
     "close": "Fechar {{view}}",
-    "groundLevel": "Térreo"
+    "groundLevel": "Térreo",
+    "new": {
+      "general": "Planta baixa",
+      "base": "Planta de base",
+      "finishes": "Planta de revestimentos",
+      "electrical": "Planta elétrica",
+      "lighting": "Planta luminotécnica",
+      "ceiling": "Planta de forro",
+      "section": "Corte {{mark}}",
+      "elevation": "Vista {{mark}}"
+    },
+    "kind": {
+      "plan": "Planta",
+      "ceiling": "Forro",
+      "section": "Corte",
+      "elevation": "Elevação"
+    },
+    "template": {
+      "general": "Geral",
+      "base": "Base (aberturas e níveis)",
+      "finishes": "Revestimentos",
+      "electrical": "Elétrica",
+      "lighting": "Luminotécnica"
+    },
+    "style": {
+      "technical": "Técnico",
+      "executive": "Executivo"
+    },
+    "category": {
+      "walls": "Paredes",
+      "openings": "Aberturas",
+      "surfaces": "Lajes e pisos",
+      "rooms": "Ambientes",
+      "furniture": "Mobiliário",
+      "electrical": "Elétrica",
+      "lighting": "Iluminação",
+      "annotations": "Anotações",
+      "drawing": "Desenho 2D"
+    },
+    "levelPlan": "Planta · {{level}}"
   },
   "workspace": {
     "label": "Área de trabalho",
@@ -194,7 +237,15 @@
     "library": "Biblioteca",
     "site": "Local",
     "latitude": "Latitude (°)",
-    "north": "Norte (°)"
+    "north": "Norte (°)",
+    "views": "Vistas",
+    "addView": "Nova vista",
+    "addSheet": "Nova prancha",
+    "deleteView": "Excluir vista",
+    "deleteSheet": "Excluir prancha",
+    "sheet": "Prancha",
+    "titleBlock": "Carimbo",
+    "finishes": "Revestimentos"
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
@@ -257,7 +308,12 @@
     "roomPlace": "Clique dentro de uma área fechada por paredes.",
     "roomOpen": "Este ponto não está dentro de paredes fechadas.",
     "furniturePlace": "Clique para posicionar.",
-    "furnitureTurn": "Clique para orientar. Esc cancela."
+    "furnitureTurn": "Clique para orientar. Esc cancela.",
+    "devicePlace": "Clique para colocar o ponto. Tomadas e interruptores encostam na parede mais próxima.",
+    "luminairePlace": "Clique para colocar a luminária.",
+    "deviceWall": "Este símbolo vai na parede: aproxime o cursor de uma parede.",
+    "sectionStart": "Clique no início da linha de corte.",
+    "sectionEnd": "Clique no fim da linha. A vista olha para a esquerda do traço."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -267,7 +323,8 @@
     "tooLarge": "O arquivo é grande demais.",
     "imageImported": "Imagem colocada. Digite CAL para calibrar a escala.",
     "scale": "Escala 1:{{scale}}",
-    "failedExport": "Não foi possível gerar o arquivo."
+    "failedExport": "Não foi possível gerar o arquivo.",
+    "noSheets": "O projeto ainda não tem pranchas."
   },
   "rooms": {
     "defaultName": "Ambiente {{n}}"
@@ -328,7 +385,44 @@
       "existing": "Existente",
       "demolished": "A demolir",
       "new": "Nova"
-    }
+    },
+    "shown": "Visível",
+    "hidden": "Oculta",
+    "view": {
+      "name": "Nome",
+      "scale": "Escala",
+      "template": "Modelo",
+      "style": "Estilo",
+      "depth": "Profundidade (mm)"
+    },
+    "sheet": {
+      "number": "Número",
+      "name": "Nome",
+      "revision": "Revisão",
+      "date": "Data (aaaa-mm-dd)",
+      "size": "Formato",
+      "viewport": "Vista",
+      "remove": "(retirar da prancha)",
+      "x": "Centro x (mm)",
+      "y": "Centro y (mm)",
+      "add": "Colocar vista",
+      "choose": "Escolha…"
+    },
+    "finishName": "Descrição",
+    "addFinish": "Novo revestimento",
+    "finishes": {
+      "floor": "Piso (código)",
+      "wall": "Parede (código)",
+      "ceiling": "Forro (código)",
+      "baseboard": "Rodapé (código)"
+    },
+    "floorLevel": "Nível do piso (mm)",
+    "ceilingHeight": "Pé-direito (mm)",
+    "ceilingFinish": "Forro",
+    "symbol": "Símbolo",
+    "circuit": "Circuito",
+    "voltage": "Tensão",
+    "note": "Especificação"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -389,5 +483,71 @@
     "sun": "Sol",
     "month": "Mês {{month}}",
     "hour": "{{hour}} h"
+  },
+  "symbol": {
+    "outlet-low": "Tomada baixa (30 cm)",
+    "outlet-mid": "Tomada média (110 cm)",
+    "outlet-high": "Tomada alta (200 cm)",
+    "outlet-floor": "Tomada de piso",
+    "outlet-ceiling": "Ponto no teto",
+    "switch-1": "Interruptor simples",
+    "switch-2": "Interruptor duplo",
+    "switch-3": "Interruptor triplo",
+    "switch-three-way": "Interruptor paralelo",
+    "switch-four-way": "Interruptor intermediário",
+    "panel": "Quadro de distribuição",
+    "ac": "Ponto de ar-condicionado",
+    "data": "Ponto de dados",
+    "tv": "Ponto de TV",
+    "bell": "Campainha",
+    "hdmi": "Ponto HDMI",
+    "spot-square": "Spot embutido quadrado",
+    "spot-round": "Spot embutido redondo",
+    "pendant": "Pendente",
+    "panel-light": "Painel de LED",
+    "sconce": "Arandela",
+    "supply": "Ponto de luz",
+    "track": "Trilho eletrificado",
+    "led-strip": "Fita de LED",
+    "profile": "Perfil de LED"
+  },
+  "ceiling": {
+    "gypsum": "Forro de gesso",
+    "wood": "Forro de madeira",
+    "drop": "Rebaixo",
+    "exposed": "Laje aparente",
+    "height": "PD"
+  },
+  "legend": {
+    "electrical": "Legenda elétrica",
+    "lighting": "Legenda luminotécnica",
+    "finishes": "Quadro de revestimentos"
+  },
+  "finish": {
+    "floor": "Piso",
+    "wall": "Parede",
+    "ceiling": "Forro",
+    "baseboard": "Rodapé"
+  },
+  "titleBlock": {
+    "stage": "Etapa",
+    "project": "Projeto",
+    "drawing": "Conteúdo",
+    "responsible": "Responsável técnico",
+    "registration": "Registro (CAU)",
+    "designer": "Desenho",
+    "office": "Escritório",
+    "client": "Cliente",
+    "date": "Data / revisão",
+    "address": "Endereço",
+    "sheet": "Prancha",
+    "scale": "Escala"
+  },
+  "sheet": {
+    "and": "e",
+    "scaleIndicated": "Indicadas"
+  },
+  "sheets": {
+    "defaultName": "Prancha"
   }
 }

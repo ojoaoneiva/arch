@@ -7,7 +7,7 @@ import { planImport } from "./import-drawing.ts";
 import { MM_PER_IMAGE_PIXEL, placeImage } from "./place-image.ts";
 
 const empty: ModelSnapshot = {
-  version: 4,
+  version: 5,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },
   levels: [],
   layers: [],
@@ -15,6 +15,8 @@ const empty: ModelSnapshot = {
   assets: [],
   types: [],
   elements: [],
+  views: [],
+  sheets: [],
 };
 
 /** PNG signature and IHDR header of a 2 × 1 picture, as base64. */

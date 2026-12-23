@@ -41,7 +41,9 @@ export const setPhases = (entries: readonly PhaseEntry[]): Command => ({
 export const setElementsPhase = (ids: readonly ElementId[], phase: Phase | undefined): Command =>
   setPhases(ids.map((id) => ({ id, phase })));
 
-export type ProjectPatch = Partial<Pick<Project, "name" | "latitude" | "north">>;
+export type ProjectPatch = Partial<
+  Pick<Project, "name" | "latitude" | "north" | "info" | "finishes">
+>;
 
 export const updateProject = (patch: ProjectPatch): Command => ({
   type: "project.update",

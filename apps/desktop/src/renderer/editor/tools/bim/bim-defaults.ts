@@ -14,6 +14,9 @@ export interface BimDefaults {
   readonly wallHeight: number;
   readonly wallAlignment: WallAlignment;
   readonly family: string;
+  /** Symbol of the next electrical point and luminaire (M3.8). */
+  readonly electricalSymbol: string;
+  readonly lightingSymbol: string;
 }
 
 export const INITIAL_DEFAULTS: BimDefaults = {
@@ -21,4 +24,6 @@ export const INITIAL_DEFAULTS: BimDefaults = {
   wallHeight: DEFAULT_WALL_HEIGHT,
   wallAlignment: "center",
   family: "sofa",
+  electricalSymbol: "outlet-mid",
+  lightingSymbol: "spot-round",
 };

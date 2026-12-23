@@ -7,26 +7,43 @@ import type { ElementDefinition } from "../registry/registry.ts";
 import { applyAffine } from "../transform2.ts";
 import type { Vec2 } from "../vector.ts";
 import { pointSchema } from "../elements/plan-geometry.ts";
+import { plainText } from "../views/view-schemas.ts";
 
 export const ROOM = "room";
 export const ROOM_NAME_MAX = 100;
+
+export const CEILING_FINISHES = ["gypsum", "wood", "drop", "exposed"] as const;
+
+/** Finish codes of the room (M3.8): each refers to the project's list of finishes. */
+export interface RoomFinishes {
+  readonly floor?: string | undefined;
+  readonly wall?: string | undefined;
+  readonly ceiling?: string | undefined;
+  readonly baseboard?: string | undefined;
+}
 
 export interface RoomProps {
   readonly seed: Vec2;
   readonly name: string;
   readonly number: string;
+  readonly finishes?: RoomFinishes | undefined;
+  /** Finished floor level relative to the level, in millimetres (shown as -0,02). */
+  readonly floorLevel?: number | undefined;
+  /** Ceiling height above the finished floor (pé-direito), in millimetres. */
+  readonly ceilingHeight?: number | undefined;
+  readonly ceilingFinish?: (typeof CEILING_FINISHES)[number] | undefined;
 }
 
-const plainText = (max: number) =>
-  z
-    .string()
-    .max(max)
-    .refine((s) => !Array.from(s).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127));
+const code = plainText(10).optional();
 
 export const roomSchema = z.object({
   seed: pointSchema,
   name: plainText(ROOM_NAME_MAX).pipe(z.string().min(1)),
   number: plainText(20),
+  finishes: z.object({ floor: code, wall: code, ceiling: code, baseboard: code }).optional(),
+  floorLevel: z.number().min(-100_000).max(100_000).optional(),
+  ceilingHeight: z.number().positive().max(100_000).optional(),
+  ceilingFinish: z.enum(CEILING_FINISHES).optional(),
 });
 
 export const roomDefinition: ElementDefinition = {

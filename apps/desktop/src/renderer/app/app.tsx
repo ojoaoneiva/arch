@@ -21,8 +21,9 @@ import { useEditorProject } from "./use-editor-project.ts";
 import { useExchange } from "./use-exchange.ts";
 import { useSessionSync } from "./use-session-sync.ts";
 import { useToggles } from "./use-toggles.ts";
+import { useShownTitle } from "./use-shown-title.ts";
 
-const GROUND_PLAN = "ground-plan";
+const SHOWN = "shown";
 const noop = (): void => undefined;
 
 const rendererErrors =
@@ -42,25 +43,22 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
   useEditShortcuts(project.actions);
   const commandText = useEditorKeyboard(registry, { session, tool, toggles });
   useSessionSync(session, tool.id, toggles.on);
-  const views = useMemo(() => [{ id: GROUND_PLAN, title: t("views.groundPlan") }], [t]);
+  const title = useShownTitle(session, t);
+  const views = useMemo(() => [{ id: SHOWN, title }], [title]);
   const levels = [...(session?.document.model().levels.values() ?? [])];
   const errors = panelErrorProps(t, platform);
   const onRendererError = rendererErrors(platform);
 
   return (
     <div className="app-shell">
-      <EditorTitleBar
-        exchange={exchange.actions}
-        project={project}
-        viewTitle={t("views.groundPlan")}
-      />
+      <EditorTitleBar exchange={exchange.actions} project={project} viewTitle={title} />
       <Toolbar
         activeTool={tool.id}
         layout={TOOLBAR_LAYOUT}
         onActivate={tool.activate}
         registry={registry}
       />
-      <ViewTabs activeId={GROUND_PLAN} onClose={noop} onSelect={noop} tabs={views} />
+      <ViewTabs activeId={SHOWN} onClose={noop} onSelect={noop} tabs={views} />
       <PanelBoundary {...errors} name="workspace">
         <EditorWorkspace
           commandText={commandText}
@@ -72,7 +70,6 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
       <EditorSidebar
         errors={errors}
         levels={levels.map((level) => ({ id: level.id, title: level.name }))}
-        plans={views}
         registry={registry}
         session={session}
         toggles={toggles}
