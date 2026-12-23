@@ -119,6 +119,28 @@ describe("project tree", () => {
     };
     expect(tree(details)[1]?.children?.map((f) => f.id)).toContain("details");
   });
+
+  it("lists the comments by their first line, only when there are any", () => {
+    const model = withContent();
+    expect(tree(model).map((n) => n.id)).not.toContain("comments");
+    const note: Element = {
+      id: newElementId(),
+      kind: "comment",
+      levelId: level.id,
+      props: { text: "Conferir vão\nsegunda linha" },
+    };
+    const odd: Element = { ...note, id: newElementId(), levelId: newLevelId(), props: {} };
+    const withNotes = {
+      ...model,
+      elements: new Map([...model.elements, [note.id, note], [odd.id, odd]]),
+    };
+    expect(row(tree(withNotes), 4, 0)).toMatchObject({
+      label: "Conferir vão",
+      detail: "Térreo",
+      open: { kind: "element", id: note.id },
+    });
+    expect(row(tree(withNotes), 4, 1)).toMatchObject({ label: "", detail: "" });
+  });
 });
 
 describe("tree search and folders", () => {

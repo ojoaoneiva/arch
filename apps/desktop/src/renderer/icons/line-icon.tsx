@@ -19,6 +19,7 @@ const PATHS = {
   section: "M3 20h18 M6 20V5h12v15 M6 11h12 M9 5v6 M15 11v9",
   joinery: "M4 4h16v16H4z M12 4v16 M4 12h8",
   sheet: "M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",
+  comment: "M4 5h16v11H10l-4 4v-4H4z M8 9h8 M8 12h5",
   level: "M3 17h18 M6 12h12 M9 7h6",
   plus: "M12 5v14 M5 12h14",
   expand:
