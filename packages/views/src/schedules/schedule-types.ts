@@ -12,6 +12,7 @@ export const SCHEDULE_IDS = [
   "finishSchedule",
   "quantities",
   "lotSheet",
+  "projectCheck",
 ] as const;
 export type ScheduleId = (typeof SCHEDULE_IDS)[number];
 

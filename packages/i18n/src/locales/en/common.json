@@ -119,7 +119,8 @@
     "luminaire": "Luminaire",
     "comment": "Comment",
     "grid-axis": "Grid axis",
-    "level-mark": "Level mark"
+    "level-mark": "Level mark",
+    "projectCheck": "Project check"
   },
   "modify": {
     "label": "Modify",
@@ -775,7 +776,10 @@
       "name": "Description",
       "quantity": "Quantity",
       "unit": "Unit",
-      "item": "Item"
+      "item": "Item",
+      "severity": "Severity",
+      "rule": "Issue",
+      "element": "Element"
     },
     "item": {
       "wallLength": "Walls: length",
@@ -795,6 +799,22 @@
       "highest": "Highest point",
       "heightDifference": "Height difference",
       "devices": "Electrical points and luminaires"
+    }
+  },
+  "check": {
+    "severity": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "rule": {
+      "roomOpen": "Room not closed by walls",
+      "roomNumberRepeated": "Room number repeated on the level",
+      "openingOutsideWall": "Opening runs past its wall",
+      "openingsOverlap": "Openings overlap in the wall",
+      "stairComfort": "Stair outside Blondel's rule (2 risers + tread between 63 and 65 cm)",
+      "stairRise": "Stair does not reach the level above",
+      "rampSlope": "Ramp steeper than 8.33 %",
+      "spotOutsideLot": "Spot elevation outside the lot (left out of the surface)"
     }
   }
 }
