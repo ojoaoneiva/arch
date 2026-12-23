@@ -12,6 +12,7 @@ import {
   type Command,
   type LevelId,
   type Model,
+  type Phase,
   type PlanTemplate,
   type Sheet,
   type View,
@@ -22,7 +23,11 @@ import { nextViewportCenter } from "@grafita/views";
 
 type Translate = (key: string, values?: Readonly<Record<string, string>>) => string;
 
-/** What the "add view" menu offers: a plan by template, or the ceiling plan. */
+/**
+ * What the "add view" menu offers: a plan by template, the ceiling plan, or the renovation
+ * plans (M5.14): "demolir" shows what exists and what goes (dashed), "construir" what exists
+ * and what is new. Both are general plans filtered by phase (M2.9), so they follow the model.
+ */
 export const ADD_VIEW_OPTIONS = [
   "general",
   "base",
@@ -30,11 +35,29 @@ export const ADD_VIEW_OPTIONS = [
   "electrical",
   "lighting",
   "ceiling",
+  "demolition",
+  "construction",
 ] as const;
 export type AddViewOption = (typeof ADD_VIEW_OPTIONS)[number];
 
 export const isAddViewOption = (value: string): value is AddViewOption =>
   (ADD_VIEW_OPTIONS as readonly string[]).includes(value);
+
+const TEMPLATE_OF: Readonly<Record<AddViewOption, PlanTemplate>> = {
+  general: "general",
+  base: "base",
+  finishes: "finishes",
+  electrical: "electrical",
+  lighting: "lighting",
+  ceiling: "general",
+  demolition: "general",
+  construction: "general",
+};
+
+const RENOVATION_PHASES: Partial<Record<AddViewOption, readonly Phase[]>> = {
+  demolition: ["existing", "demolished"],
+  construction: ["existing", "new"],
+};
 
 const levelName = (model: Model, levelId: LevelId): string => model.levels.get(levelId)?.name ?? "";
 
@@ -54,8 +77,10 @@ export const newPlanView = (
   t: Translate,
 ): View => {
   const name = `${t(`views.new.${option}`)} · ${levelName(model, levelId)}`;
-  const template: PlanTemplate = option === "ceiling" ? "general" : option;
-  return { ...base(levelId, name), kind: option === "ceiling" ? "ceiling" : "plan", template };
+  const phases = RENOVATION_PHASES[option];
+  const template = TEMPLATE_OF[option];
+  const kind = option === "ceiling" ? "ceiling" : "plan";
+  return { ...base(levelId, name), kind, template, ...(phases === undefined ? {} : { phases }) };
 };
 
 /** Sections are lettered (Corte A, B...), elevations numbered (Vista 1, 2...). */

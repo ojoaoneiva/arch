@@ -20,7 +20,7 @@ export const PLAN_TEMPLATES = ["general", "base", "finishes", "electrical", "lig
 export type PlanTemplate = (typeof PLAN_TEMPLATES)[number];
 
 /** Graphic styles of the 2D views (M3.2). */
-export const VIEW_STYLES = ["technical", "executive"] as const;
+export const VIEW_STYLES = ["technical", "executive", "humanized", "presentation"] as const;
 export type ViewStyle = (typeof VIEW_STYLES)[number];
 
 /** Categories a view can hide (M3.2); each element kind belongs to one (views package). */

@@ -155,7 +155,9 @@
       "lighting": "Lighting plan",
       "ceiling": "Ceiling plan",
       "section": "Section {{mark}}",
-      "elevation": "Elevation {{mark}}"
+      "elevation": "Elevation {{mark}}",
+      "demolition": "Demolition plan",
+      "construction": "Construction plan"
     },
     "kind": {
       "plan": "Plan",
@@ -173,7 +175,9 @@
     },
     "style": {
       "technical": "Technical",
-      "executive": "Executive"
+      "executive": "Executive",
+      "humanized": "Humanized",
+      "presentation": "Presentation"
     },
     "category": {
       "walls": "Walls",

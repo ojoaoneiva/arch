@@ -16,12 +16,14 @@ import {
 import type { ElementId, Vec2 } from "@grafita/core";
 import type { DrawingPrimitive } from "@grafita/views";
 import { toLineBuffers, type BufferInput, type DrawingTheme } from "../buffers/line-buffers.ts";
-import { DEFAULT_FILL_THEME, toFillBuffers } from "../buffers/fill-buffers.ts";
+import { DEFAULT_FILL_THEME, toFillBuffers, type FillTheme } from "../buffers/fill-buffers.ts";
 
 export interface DrawingScene {
   readonly primitives: readonly DrawingPrimitive[];
   readonly selected: ReadonlySet<ElementId>;
   readonly preview: readonly DrawingPrimitive[];
+  /** The fill colours of the view's style (M5.5); the default theme when absent. */
+  readonly fills?: FillTheme | undefined;
 }
 
 export interface LineLayers {
@@ -40,6 +42,12 @@ const setBuffers = (
 const upload = (geometry: BufferGeometry, input: BufferInput): void => {
   setBuffers(geometry, toLineBuffers(input));
 };
+
+/** Whether the lines or fills of the drawing differ from the last upload. */
+const drawingChanged = (drawing: DrawingScene, before: DrawingScene | undefined): boolean =>
+  drawing.primitives !== before?.primitives ||
+  drawing.selected !== before.selected ||
+  drawing.fills !== before.fills;
 
 export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers => {
   const material = new LineBasicMaterial({ vertexColors: true });
@@ -62,14 +70,10 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
     update: (drawing, origin) => {
       const moved = origin !== last?.origin;
       const before = last?.drawing;
-      if (
-        moved ||
-        drawing.primitives !== before?.primitives ||
-        drawing.selected !== before.selected
-      ) {
+      if (moved || drawingChanged(drawing, before)) {
         upload(drawingLayer, { ...drawing, preview: [], origin, theme });
         const { primitives, selected } = drawing;
-        const fills = DEFAULT_FILL_THEME;
+        const fills = drawing.fills ?? DEFAULT_FILL_THEME;
         setBuffers(
           fillLayer,
           toFillBuffers({ primitives, selected, origin, fills, selection: theme.selected }),

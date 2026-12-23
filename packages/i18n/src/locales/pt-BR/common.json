@@ -155,7 +155,9 @@
       "lighting": "Planta luminotécnica",
       "ceiling": "Planta de forro",
       "section": "Corte {{mark}}",
-      "elevation": "Vista {{mark}}"
+      "elevation": "Vista {{mark}}",
+      "demolition": "Planta de demolir",
+      "construction": "Planta de construir"
     },
     "kind": {
       "plan": "Planta",
@@ -173,7 +175,9 @@
     },
     "style": {
       "technical": "Técnico",
-      "executive": "Executivo"
+      "executive": "Executivo",
+      "humanized": "Humanizado",
+      "presentation": "Apresentação"
     },
     "category": {
       "walls": "Paredes",

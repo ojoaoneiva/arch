@@ -3,7 +3,7 @@
  * line-buffers.ts for why). Fills sit under the lines; a selected fill takes a tint of the
  * selection colour.
  */
-import type { ElementId, Vec2 } from "@grafita/core";
+import type { ElementId, Vec2, ViewStyle } from "@grafita/core";
 import {
   fillTriangles,
   type DrawingPrimitive,
@@ -24,6 +24,32 @@ export const DEFAULT_FILL_THEME: FillTheme = {
   electrical: [0.11, 0.31, 0.72],
   note: [0.75, 0.15, 0.11],
   ceiling: [0.98, 0.95, 0.78],
+};
+
+/**
+ * The fills of each view style (M5.5). Technical and executive drawings keep the grey cut;
+ * humanized plans warm the rooms (a light wood floor), green the outer surfaces and darken the
+ * cut; presentation plans cut the walls in solid black (poché) over pale rooms. Lines keep the
+ * drawing theme, so dimensions and notes read the same in every style.
+ */
+export const FILL_THEMES: Readonly<Record<ViewStyle, FillTheme>> = {
+  technical: DEFAULT_FILL_THEME,
+  executive: DEFAULT_FILL_THEME,
+  humanized: {
+    ...DEFAULT_FILL_THEME,
+    cut: [0.3, 0.29, 0.27],
+    room: [0.93, 0.87, 0.77],
+    surface: [0.8, 0.88, 0.76],
+    object: [0.97, 0.95, 0.91],
+  },
+  presentation: {
+    ...DEFAULT_FILL_THEME,
+    cut: [0.07, 0.07, 0.07],
+    "cut-light": [0.35, 0.35, 0.35],
+    room: [0.99, 0.98, 0.96],
+    surface: [0.95, 0.95, 0.94],
+    object: [1, 1, 1],
+  },
 };
 
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
