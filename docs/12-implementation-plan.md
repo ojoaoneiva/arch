@@ -193,18 +193,29 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - **Pendentes do M2.7 que vieram para o M3 e não entraram:** cenas salvas, materiais editáveis e a foto da vista 3D. Proposta: M4.
 
 ### M4 - MVP completo (reescopo ADR-029: marcenaria e templates são o núcleo)
-- [ ] M4.1 **Marcenaria paramétrica, base**: definição de módulo (caixa, divisórias, prateleiras, portas, gavetas) com parâmetros; o usuário edita valores e o 3D e a vista 2D regeneram (usa o motor de componentes do M2.3). **Começa por mini-spike**: 1 módulo com 5 parâmetros gerando 3D + planta + elevação coerentes; resultado em ADR
-- [ ] M4.2 **Marcenaria modular**: composição de módulos (armário = módulos lado a lado/empilhados), regras de encaixe e ajuste de largura, materiais e espessuras
-- [ ] M4.3 **Detalhamento automático de marcenaria**: vistas internas cotadas em cadeia, chamadas, bolhas de detalhe, isométrica, a partir do módulo
-- [ ] M4.4 **Templates de vista e de prancha**: filtros de visibilidade, estilo, escala, carimbo com variáveis; template de prancha de marcenaria (ver [07](07-domain.md))
-- [ ] M4.5 Biblioteca base v1 (mobiliário e materiais; módulos de marcenaria prontos)
+- [x] M4.1 **Marcenaria paramétrica, base**: definição de módulo (caixa, divisórias, prateleiras, portas, gavetas) com parâmetros; o usuário edita valores e o 3D e a vista 2D regeneram (usa o motor de componentes do M2.3). **Começa por mini-spike**: 1 módulo com 5 parâmetros gerando 3D + planta + elevação coerentes; resultado em ADR
+  - Feito (ADR-051): elemento `joinery` com módulos; chapas geradas no pacote de vistas alimentam planta, 3D e plano de corte
+- [x] M4.2 **Marcenaria modular**: composição de módulos (armário = módulos lado a lado/empilhados), regras de encaixe e ajuste de largura, materiais e espessuras
+  - Feito: até 30 módulos lado a lado, largura total redistribuída na proporção, aéreos pela altura do piso. Empilhar módulos dentro do mesmo elemento fica para depois
+- [x] M4.3 **Detalhamento automático de marcenaria**: vistas internas cotadas em cadeia, chamadas, bolhas de detalhe, isométrica, a partir do módulo
+  - Feito: vista frontal e interna cotadas em cadeia, planta, corte lateral, isométrica, nota de material e plano de corte. Chamadas e bolhas de detalhe ficam para depois
+- [x] M4.4 **Templates de vista e de prancha**: filtros de visibilidade, estilo, escala, carimbo com variáveis; template de prancha de marcenaria (ver [07](07-domain.md))
+  - Feito: "Detalhar marcenaria" cria a vista e a prancha (A3 a A1, 1:20 ou 1:25, centrada acima do carimbo). Os modelos de vista do M3 cobrem filtros, estilo e escala; modelos de prancha editáveis pelo usuário ficam para depois
+- [x] M4.5 Biblioteca base v1 (mobiliário e materiais; módulos de marcenaria prontos)
+  - Feito: seis módulos de marcenaria e cinco materiais na biblioteca. Mais módulos e um catálogo maior de materiais vão para o Copilot
 - [ ] M4.6 Polimento de UX, atalhos, onboarding, templates iniciais de projeto
+  - Não feito neste bloco: onboarding e templates iniciais de projeto (proposta: onboarding com o Copilot, templates com Claude)
 - [ ] M4.7 Desempenho (metas do [05](05-geometry-and-rendering.md)) e estabilidade
-- [ ] M4.8 "Salvar cópia limpa", metadados de exportação (SEC-05/06)
-- [ ] M4.9 Auditoria de i18n (nenhum texto fixo) e de acessibilidade
+  - Não feito neste bloco: falta medir com projeto grande e com marcenaria e objetos importados
+- [x] M4.8 "Salvar cópia limpa", metadados de exportação (SEC-05/06)
+  - Feito (ADR-052): cópia sem versões e sem anexos sem uso; PDF, DXF e SKP já saem sem autor, máquina ou caminho
+- [x] M4.9 Auditoria de i18n (nenhum texto fixo) e de acessibilidade
+  - Feito: teste que confere toda chave literal e de catálogo nos dois idiomas; E2E que confere nome acessível em todos os botões. Leitor de tela e contraste ficam para a revisão do autor
 - [ ] M4.10 Instalador de teste (não assinado) e **beta fechado** com arquitetos e marceneiros reais
-- [ ] M4.11 **SketchUp: importar e exportar** (ADR-037/040; OpenSKP em worker isolado, atrás de adaptador, versão fixada, limite de tamanho, corpus de arquivos reais)
-- **Aceite**: um testador externo conclui um projeto sem ajuda, incluindo um móvel parametrizado que gera 3D e prancha de marcenaria.
+  - Instalador feito (`pnpm --filter @grafita/desktop package`, NSIS, Fuses aplicadas); o beta fechado é com o autor
+- [x] M4.11 **SketchUp: importar e exportar** (ADR-037/040; OpenSKP em worker isolado, atrás de adaptador, versão fixada, limite de tamanho, corpus de arquivos reais)
+  - Feito (ADR-052); o teste com o corpus real e a abertura no SketchUp ficam com o autor
+- **Aceite**: um testador externo conclui um projeto sem ajuda, incluindo um móvel parametrizado que gera 3D e prancha de marcenaria. **Coberto em E2E** (`joinery.e2e.ts`: biblioteca, edição, prancha, PDF); o teste com um testador externo é o beta fechado.
 
 Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do terreno (V2/V1).
 

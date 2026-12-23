@@ -46,6 +46,8 @@ Princípios:
 - **Revisões**: pertencem ao projeto, não só às pranchas. [ABERTO] relação com as versões nomeadas abaixo.
 - **Implementado no M3 (ADR-050) [DECIDIDO]:** vistas (`View`: tipo planta, forro, corte ou elevação; modelo, estilo, escala, fases, categorias ocultas; linha e profundidade nos cortes) e pranchas (`Sheet`: número, nome, formato A0 a A4, revisão, data, vistas com o centro em mm de papel) são mapas do modelo, gravados nas tabelas `views` e `sheets` (schema 5). Os dados do carimbo (`ProjectInfo`) e a lista de revestimentos (`Finish`: código, tipo, descrição) ficam no projeto. Pontos elétricos e luminárias são o elemento `device` (sistema, símbolo, posição, rotação, altura, circuito, tensão, especificação).
 
+- **Implementado no M4 (ADR-051, ADR-052) [DECIDIDO]:** marcenaria é o elemento `joinery` (posição, rotação, espelho, altura do piso, altura, profundidade, chapa, fundo, rodapé, altura de gaveta, material e a lista de módulos com largura, prateleiras, gavetas, portas e folhas); as chapas, a planta, o 3D e o plano de corte são derivados. A vista de detalhamento é o tipo `joinery`, que aponta para o elemento (`element`). Objetos importados do SketchUp são o elemento `object3d` (nome, anexo, posição, rotação, espelho, altura do piso, contorno e altura); os triângulos ficam num anexo `model/vnd.grafita.mesh` (formato binário "GMS1", validado na leitura). Sem migração: os dois são valores novos em campos que já existiam.
+
 ## Comandos, desfazer e versões [DECIDIDO a abordagem]
 
 ```ts
@@ -92,7 +94,7 @@ Dados dos elementos ficam em JSON validado por Zod dentro de colunas; índices p
 2. **Falha ou queda de energia**: na próxima abertura o app oferece **recuperar** a cópia de trabalho. Autosave é "de graça".
 3. **Salvar**: copia a cópia de trabalho para o arquivo do projeto de forma **atômica** (escreve em temporário e renomeia) e mantém **backups rotativos** (ex.: `projeto.grafita.bak1..3`).
 4. **Fechar sem salvar**: descarta a cópia de trabalho, como no Revit.
-5. **Salvar cópia limpa**: exporta sem histórico de versões, miniatura e metadados (ver [11](11-security-and-privacy.md), SEC-05).
+5. **Salvar cópia limpa**: exporta sem histórico de versões, miniatura e metadados (ver [11](11-security-and-privacy.md), SEC-05). Implementado no M4.8 (ADR-052): arquivo novo só com o modelo atual, sem versões e sem anexos que nada usa, compactado; nunca por cima do projeto aberto.
 
 ### Regras
 

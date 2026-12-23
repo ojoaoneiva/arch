@@ -93,7 +93,9 @@ O usuário informa área do lote, zona, taxa de ocupação (TO), coeficiente de 
 - Legislação federal e muitas leis/decretos são públicos: link para a fonte oficial.
 - Montagem do conteúdo: pesquisa manual e curada, com data de revisão, feita como parte do trabalho de conteúdo (não é código). Lista inicial de normas a pesquisar [VERIFICAR]: acessibilidade (NBR 9050), desempenho de edificações (NBR 15575), saídas de emergência (NBR 9077), representação de projetos (NBR 6492), elaboração de projetos de edificações (NBR 13532).
 
-## Marcenaria paramétrica (V1) [PROPOSTO]
+## Marcenaria paramétrica (MVP, ADR-029) [DECIDIDO no M4, ADR-051]
+
+**Implementado no M4 (2026-12-23):** armário como trecho de módulos (elemento `joinery`), com chapas, planta, 3D, plano de corte e prancha de detalhamento gerados dos parâmetros; seis módulos prontos e cinco materiais na biblioteca. Ficam para depois: caixas de gaveta e ferragens no plano de corte, fita de borda, bolhas de detalhe e chamadas, módulos empilhados num só elemento. O texto abaixo é a definição original.
 
 Versão simples, conforme definido: o usuário informa dimensões gerais, quantidade de módulos/vãos, portas (abrir/correr), prateleiras, gavetas, rodapé, espessura de chapa; o app gera:
 

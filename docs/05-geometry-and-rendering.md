@@ -13,6 +13,8 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Seleção rápida em 3D | three-mesh-bvh | MIT | |
 | Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
 | Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |
+| SketchUp (ler e gravar) | openskp 1.11.0 (+ earcut 3: ISC; fflate 0.8: MIT; flatbuffers 25: Apache-2.0) | MIT (verificado 2026-12-23) | Só no worker do main, versão fixada; ADR-052 |
+| Instalador de teste (só desenvolvimento) | electron-builder 26.18.0 | MIT (verificado 2026-12-23) | NSIS sem assinatura; Fuses no afterPack; ADR-052 |
 | PDF vetorial | pdf-lib 1.17.1 (+ @pdf-lib/standard-fonts, @pdf-lib/upng: MIT; pako: MIT e Zlib; tslib: 0BSD) | MIT (verificado 2026-12-22) | Alimentado pela lista de primitivas 2D; sem metadados; ADR-046 |
 | Leitura de PDF (base) | pdf.js | Apache-2.0 | V1 |
 | Planilhas | exceljs | MIT | Quantitativos |

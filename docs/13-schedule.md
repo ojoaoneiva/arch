@@ -24,7 +24,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | 2026-12-22 (falta a interface do M1.9 e o corpus DXF) | -1 dia |
 | M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-23 | 2026-12-28 | 2026-12-22 (M2.8 movido para a V1, ADR-048) | -1 dia |
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-24 | 2026-12-29 | 2026-12-23 (cenas, materiais e foto do 3D pendentes; ver doc 12) | -1 dia |
-| **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-26** | **2026-12-31** | | |
+| **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-26** | **2026-12-31** | 2026-12-23 (M4.6 e M4.7 pendentes; beta e arquivos reais com o autor) | -3 dias |
 | **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-29** | **2027-01-05** | | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
 | V2 | IA com normas (depois do lançamento) | — | — | | |
@@ -38,6 +38,8 @@ Usando o M1 como unidade (1 M1 = 4 h 30 min e 7% de cota), as metas sobem um dia
 **Recalibração no fim do M2 (2026-12-22):** o M2 fechou num bloco só, no mesmo dia, um dia antes da meta, sem o M2.8 (push/pull). Ficou fora também o que o doc 12 já mandava para depois: M2.6 (V1), cenas salvas, materiais editáveis e a foto da vista (M3). O tamanho do bloco ficou dentro do previsto (1,5 a 2 M1): **o autor confirma o tempo e a cota gastos** ao revisar o PR; até lá vale a previsão de 10% a 14%.
 
 **Recalibração no fim do M3 (2026-12-23):** o M3 fechou num bloco só, um dia antes da meta. Ficaram de fora a paginação de revestimentos, sanca e similares, cotas presas às paredes, arrastar vistas na prancha e o logo no carimbo, além das cenas, materiais e foto do 3D que vinham do M2.7 (lista no doc 12). Proposta: tudo isso entra no M4, que cresce cerca de meio M1. As metas do MVP (2026-12-26) e da V1 (2026-12-29) não mudam; **o autor confirma o tempo e a cota gastos** ao revisar o PR.
+
+**Recalibração no fim do M4 (2026-12-23):** o núcleo do MVP (marcenaria, detalhamento, prancha de marcenaria, SketchUp, cópia limpa, auditorias e instalador) fechou num bloco só, três dias antes da meta do MVP (2026-12-26). Ficam pendentes o M4.6 (onboarding e templates de projeto), o M4.7 (medir desempenho) e o beta fechado do M4.10, além dos pontos em aberto do M3. Proposta: um bloco curto de fecho do M4 com esses itens (onboarding com o Copilot) antes do M5. **Nova meta do MVP: 2026-12-24**; a meta da V1 sobe para **2026-12-28**. Os limites não mudam; **o autor confirma o tempo e a cota gastos** ao revisar o PR.
 
 Nada muda nas metas do M3, do MVP e da V1: elas já assumiam o M2 em 2026-12-23 e ele chegou antes. Se a cota real do M2 tiver passado de 14%, Claude passa ao Copilot a UI e o catálogo do M3 e do M4 (regra abaixo). **Decidido pelo autor:** o M2.8 vai para a V1 (ADR-048), como M5.12; a V1 ganha cerca de meio M1.
 
@@ -224,20 +226,20 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 | N28 | 2026-12-29 | V | Cl | M3.8 Plantas técnicas de interiores | 2026-12-23 (paginação, sanca e outros ficam para depois) | -6 dias |
 | N28 | 2026-12-29 | A | Cl | M3.9 Biblioteca de símbolos técnicos | 2026-12-23 (feita por Claude; refinamento com o Copilot) | -6 dias |
 | N28 | 2026-12-29 | V | Cl | M3.4 Anotações associativas | 2026-12-23 (cotas presas às paredes no M4) | -6 dias |
-| N28 | 2026-12-29 | A | Cl | M4.11 SketchUp importar | | |
+| N28 | 2026-12-29 | A | Cl | M4.11 SketchUp importar | 2026-12-23 (corpus real com o autor) | -6 dias |
 | D29 | 2026-12-29 | V | Cl | M3.5 Pranchas e carimbo | 2026-12-23 | -6 dias |
 | D29 | 2026-12-29 | V | Cl | M3.6 PDF vetorial de pranchas — **fim do M3** | 2026-12-23 | -6 dias |
-| D29 | 2026-12-29 | N | Cl | M4.1 Marcenaria paramétrica base | | |
-| N29 | 2026-12-30 | N | Cl | M4.2 Marcenaria modular | | |
-| N29 | 2026-12-30 | A | Cl | M4.11 SketchUp exportar | | |
-| D30 | 2026-12-30 | V | Cl | M4.3 Detalhamento automático de marcenaria | | |
-| D30 | 2026-12-30 | V | Cl | M4.4 Templates de vista e prancha | | |
-| D30 | 2026-12-30 | A | Co | M4.5 Biblioteca v1 | | |
-| N30 | 2026-12-31 | N | Cl | M4.7 Desempenho e estabilidade | | |
-| N30 | 2026-12-31 | A | Cl | M4.8 Cópia limpa e metadados | | |
-| N30 | 2026-12-31 | C | Co | M4.9 Auditoria de i18n e acessibilidade | | |
-| D31 | 2026-12-31 | C | Cl | M4.6 Polimento, onboarding, templates de projeto | | |
-| D31 | 2026-12-31 | C | Co | M4.10 Instalador de teste — **MVP** | | |
+| D29 | 2026-12-29 | N | Cl | M4.1 Marcenaria paramétrica base | 2026-12-23 | -6 dias |
+| N29 | 2026-12-30 | N | Cl | M4.2 Marcenaria modular | 2026-12-23 | -7 dias |
+| N29 | 2026-12-30 | A | Cl | M4.11 SketchUp exportar | 2026-12-23 (abrir no SketchUp com o autor) | -7 dias |
+| D30 | 2026-12-30 | V | Cl | M4.3 Detalhamento automático de marcenaria | 2026-12-23 (sem chamadas e bolhas) | -7 dias |
+| D30 | 2026-12-30 | V | Cl | M4.4 Templates de vista e prancha | 2026-12-23 (prancha de marcenaria) | -7 dias |
+| D30 | 2026-12-30 | A | Co | M4.5 Biblioteca v1 | 2026-12-23 (feita por Claude; ampliação com o Copilot) | -7 dias |
+| N30 | 2026-12-31 | N | Cl | M4.7 Desempenho e estabilidade | pendente | |
+| N30 | 2026-12-31 | A | Cl | M4.8 Cópia limpa e metadados | 2026-12-23 | -8 dias |
+| N30 | 2026-12-31 | C | Co | M4.9 Auditoria de i18n e acessibilidade | 2026-12-23 (feita por Claude, automática) | -8 dias |
+| D31 | 2026-12-31 | C | Cl | M4.6 Polimento, onboarding, templates de projeto | pendente | |
+| D31 | 2026-12-31 | C | Co | M4.10 Instalador de teste — **MVP** | 2026-12-23 (instalador; beta com o autor) | -8 dias |
 
 ### V1
 
