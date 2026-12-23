@@ -4,7 +4,10 @@
  * tested without React; the panel only renders the fields.
  */
 import {
+  CEILING_FINISHES,
   DOOR_OPERATIONS,
+  FINISH_KINDS,
+  VOLTAGES,
   HINGES,
   OPENING_SIDES,
   PHASES,
@@ -17,7 +20,12 @@ import {
   type Model,
   type Phase,
 } from "@grafita/core";
-import { FURNITURE_FAMILIES, furnitureFamily, resolveParams } from "@grafita/views";
+import {
+  FURNITURE_FAMILIES,
+  furnitureFamily,
+  resolveParams,
+  TECHNICAL_SYMBOLS,
+} from "@grafita/views";
 
 export interface FieldOption {
   readonly value: string;
@@ -110,6 +118,62 @@ const furnitureFields = (_model: Model, e: Element): Field[] => {
   ];
 };
 
+/** A number that may be absent from props: the fallback is shown until it is set. */
+const optionalNumber = (e: Element, key: string, fallback: number): Field => ({
+  key,
+  labelKey: `properties.${key}`,
+  kind: "number",
+  value: typeof e.props[key] === "number" ? e.props[key] : fallback,
+});
+
+const finishCodeFields = (e: Element): Field[] => {
+  const codes = (e.props["finishes"] ?? {}) as Readonly<Record<string, unknown>>;
+  return FINISH_KINDS.map((kind) => {
+    const code = codes[kind];
+    return {
+      key: `finishes.${kind}`,
+      labelKey: `properties.finishes.${kind}`,
+      kind: "text" as const,
+      value: typeof code === "string" ? code : "",
+      path: ["finishes", kind],
+    };
+  });
+};
+
+const roomFields = (_model: Model, e: Element): Field[] => [
+  textField(e, "name"),
+  textField(e, "number"),
+  optionalNumber(e, "floorLevel", 0),
+  optionalNumber(e, "ceilingHeight", 2600),
+  {
+    ...selectField(e, "ceilingFinish", CEILING_FINISHES, "ceiling"),
+    value: typeof e.props["ceilingFinish"] === "string" ? e.props["ceilingFinish"] : "gypsum",
+  },
+  ...finishCodeFields(e),
+];
+
+const deviceFields = (_model: Model, e: Element): Field[] => [
+  {
+    key: "symbol",
+    labelKey: "properties.symbol",
+    kind: "select",
+    value: String(e.props["symbol"]),
+    options: TECHNICAL_SYMBOLS.filter((symbol) => symbol.system === e.props["system"]).map(
+      (symbol) => ({ value: symbol.id, label: `symbol.${symbol.id}` }),
+    ),
+  },
+  numberField(e, "height"),
+  textField(e, "circuit"),
+  {
+    key: "voltage",
+    labelKey: "properties.voltage",
+    kind: "select",
+    value: typeof e.props["voltage"] === "number" ? e.props["voltage"] : VOLTAGES[0],
+    options: VOLTAGES.map((v) => ({ value: String(v), label: `${String(v)} V`, literal: true })),
+  },
+  textField(e, "note"),
+];
+
 const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[]>> = {
   wall: (model, e) => [
     wallTypeField(model, e),
@@ -134,8 +198,9 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   slab: surfaceFields,
   floor: surfaceFields,
   ceiling: surfaceFields,
-  room: (_model, e) => [textField(e, "name"), textField(e, "number")],
+  room: roomFields,
   furniture: furnitureFields,
+  device: deviceFields,
 };
 
 /** The fields of one element; none for kinds without building properties. */
@@ -143,7 +208,8 @@ export const elementFields = (model: Model, element: Element): readonly Field[] 
   FIELDS[element.kind]?.(model, element) ?? [];
 
 const parsed = (field: Field, raw: string): number | string | undefined => {
-  if (field.kind !== "number") return raw;
+  if (field.kind === "text" || (field.kind === "select" && typeof field.value === "string"))
+    return raw;
   const value = Number(raw.replace(",", "."));
   return Number.isFinite(value) ? value : undefined;
 };

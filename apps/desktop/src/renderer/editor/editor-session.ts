@@ -16,9 +16,8 @@ import type {
   Vec2,
 } from "@grafita/core";
 import {
-  derivePlan,
-  imagePlacements,
   type DrawingPrimitive,
+  type SheetLayout,
   type ImagePlacement,
   type SnapKind,
 } from "@grafita/views";
@@ -40,10 +39,21 @@ import {
   normalizeSelection,
   snapper,
   type SessionSetup,
+  type Driver,
   type Working,
+  type WorkingStore,
 } from "./session-working.ts";
 import type { ToolFactory } from "./tools/tool.ts";
 import type { BimDefaults } from "./tools/bim/bim-defaults.ts";
+import {
+  drawable,
+  levelOfTarget,
+  resolveTarget,
+  sheetLayouts,
+  shownImages,
+  shownPrimitives,
+  type ViewTarget,
+} from "./view-target.ts";
 
 export { UNAVAILABLE_HINT } from "./session-working.ts";
 
@@ -70,6 +80,10 @@ export interface EditorState {
   readonly phases: ReadonlySet<Phase> | undefined;
   readonly selection: ReadonlySet<ElementId>;
   readonly defaults: BimDefaults;
+  /** What is shown: the level plan, a saved view or a sheet (M3). */
+  readonly target: ViewTarget;
+  /** Tools may draw on what is shown (the level plan or a plan view). */
+  readonly drawable: boolean;
 }
 
 export interface EditorSetup extends SessionSetup {
@@ -78,6 +92,10 @@ export interface EditorSetup extends SessionSetup {
 }
 
 export interface EditorSession extends SessionActions, PanelActions, ViewActions {
+  /** Shows a level plan, a saved view or a sheet; the selection is cleared (M3). */
+  readonly openView: (target: ViewTarget) => void;
+  /** Every sheet laid out on paper, in number order (M3.6). */
+  readonly sheetLayouts: () => readonly SheetLayout[];
   readonly document: ProjectDocument;
   /** The level the plan shows; imports land on it. */
   readonly levelId: LevelId;
@@ -116,22 +134,53 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   phases: working.phases,
   selection: working.selection,
   defaults: working.defaults,
+  target: resolveTarget(document.model(), working.target),
+  drawable: drawable(document.model(), working.target),
 });
 
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
 const derived = (
   setup: EditorSetup,
-  view: Pick<Working, "levelId" | "phases">,
+  view: Pick<Working, "levelId" | "phases" | "target">,
 ): Pick<Working, "primitives" | "pickable" | "images"> => {
   const model = setup.document.model();
-  const primitives = derivePlan(model, view.levelId, setup.plans, { phases: view.phases });
+  const primitives = shownPrimitives(model, view, setup);
+  if (!drawable(model, view.target)) return { primitives, pickable: [], images: [] };
   const pickable = primitives.filter((p) => !isLocked(model, p.source));
   return {
     primitives,
     pickable: pickable.length === primitives.length ? primitives : pickable,
-    images: imagePlacements(model, view.levelId),
+    images: shownImages(model, view),
   };
 };
+
+const openTarget = (model: Model, store: WorkingStore, target: ViewTarget): void => {
+  const resolved = resolveTarget(model, target);
+  store.set({
+    target: resolved,
+    levelId: levelOfTarget(model, resolved, store.get().levelId),
+    selection: new Set(),
+  });
+};
+
+/** Tools other than the default one need plan coordinates: none on sections and sheets. */
+const activator =
+  (setup: EditorSetup, driver: Driver, store: WorkingStore) =>
+  (id: string | undefined): void => {
+    if (driver.busy()) driver.leaveSequence();
+    const free = drawable(setup.document.model(), store.get().target);
+    const factory = setup.tools.get(free ? (id ?? setup.defaultTool) : setup.defaultTool);
+    store.set({ tool: factory === undefined ? noTool : factory() });
+    driver.apply(store.get().tool.start(driver.context()));
+  };
+
+const opener =
+  (setup: EditorSetup, driver: Driver, store: WorkingStore, after: () => void) =>
+  (target: ViewTarget): void => {
+    if (driver.busy()) driver.leaveSequence();
+    openTarget(setup.document.model(), store, target);
+    after();
+  };
 
 export const createEditorSession = (setup: EditorSetup): EditorSession => {
   const { document } = setup;
@@ -146,12 +195,7 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     notifier.notify();
   });
   const snap = snapper(store);
-  const activate = (id: string | undefined): void => {
-    if (driver.busy()) driver.leaveSequence();
-    const factory = setup.tools.get(id ?? setup.defaultTool);
-    store.set({ tool: factory === undefined ? noTool : factory() });
-    driver.apply(store.get().tool.start(driver.context()));
-  };
+  const activate = activator(setup, driver, store);
   document.subscribe(({ model }) => {
     store.set({ ...derive(), selection: normalizeSelection(model, store.get().selection) });
   });
@@ -162,6 +206,11 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
       return store.get().levelId;
     },
     ...viewActions(driver, store, derive, document),
+    sheetLayouts: () => sheetLayouts(document.model(), setup),
+    openView: opener(setup, driver, store, () => {
+      store.set(derive());
+      activate(undefined);
+    }),
     state: () => state,
     subscribe: notifier.subscribe,
     activateTool: activate,

@@ -18,6 +18,19 @@ const WALL_DEFAULTS: Readonly<Record<string, (value: string) => Partial<BimDefau
   alignment: (value) => ({ wallAlignment: value as WallAlignment }),
 };
 
+/** A new device symbol becomes the next one of its system; a wall edit, the next wall. */
+const defaultsAfter = (
+  element: Element,
+  key: string,
+  value: string,
+): Partial<BimDefaults> | undefined => {
+  if (element.kind === "wall") return WALL_DEFAULTS[key]?.(value);
+  if (element.kind !== "device" || key !== "symbol") return undefined;
+  return element.props["system"] === "lighting"
+    ? { lightingSymbol: value }
+    : { electricalSymbol: value };
+};
+
 /** `fields` are those of the single selected element (empty for a multiple selection). */
 export const propertyChange = (
   elements: readonly Element[],
@@ -32,6 +45,6 @@ export const propertyChange = (
     return { command: undefined, defaults: undefined };
   return {
     command: fieldCommand(single, field, value),
-    defaults: single.kind === "wall" ? WALL_DEFAULTS[key]?.(value) : undefined,
+    defaults: defaultsAfter(single, key, value),
   };
 };

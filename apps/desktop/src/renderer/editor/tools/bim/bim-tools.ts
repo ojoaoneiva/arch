@@ -1,6 +1,8 @@
 /** The building tools (M2), keyed by interface command (rule 4: registered, no switch). */
 import type { ToolFactory } from "../tool.ts";
+import { createDeviceTool } from "./device-tool.ts";
 import { createFurnitureTool } from "./furniture-tool.ts";
+import { createSectionTool } from "./section-tool.ts";
 import { createOpeningTool } from "./opening-tool.ts";
 import { createRoomTool } from "./room-tool.ts";
 import { createSurfaceTool } from "./surface-tool.ts";
@@ -9,6 +11,8 @@ import { createWallTool } from "./wall-tool.ts";
 export interface BimToolNames {
   /** "Room 3", translated. */
   readonly room: (n: number) => string;
+  /** Names of new sections and elevations ("Corte A"), translated. */
+  readonly translate: (key: string, values?: Readonly<Record<string, string>>) => string;
 }
 
 export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> =>
@@ -21,4 +25,8 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["ceiling", () => createSurfaceTool("ceiling")],
     ["room", () => createRoomTool(names.room)],
     ["furniture", createFurnitureTool],
+    ["outlet", () => createDeviceTool("electrical")],
+    ["luminaire", () => createDeviceTool("lighting")],
+    ["section", () => createSectionTool("section", names.translate)],
+    ["elevation", () => createSectionTool("elevation", names.translate)],
   ]);
