@@ -4,6 +4,7 @@
  * through system dialogs and only reports a display title (SEC-18).
  */
 import type { ImageMime } from "../model/model.ts";
+import type { MeshGroup } from "../mesh/mesh-asset.ts";
 import type { ModelSnapshot } from "../model/snapshot.ts";
 import type { Result } from "../result.ts";
 
@@ -70,8 +71,16 @@ export interface ProjectHistory {
   readonly recover: (id: string) => Promise<Result<ProjectView, PlatformError>>;
 }
 
-/** Formats the interface can export (M1.6, M1.8); the bytes are built in the renderer. */
-export type ExportFormat = "dxf" | "pdf";
+/**
+ * Formats the interface can export (M1.6, M1.8, M4.11). DXF and PDF bytes are built in the
+ * renderer; SketchUp files are written by the platform from a MeshExport.
+ */
+export type ExportFormat = "dxf" | "pdf" | "skp";
+
+/** The model's 3D as named triangle groups, for the SketchUp export (M4.11). */
+export interface MeshExport {
+  readonly groups: readonly (MeshGroup & { readonly name: string })[];
+}
 
 /** An image picked as a base (M1.7): checked for type and size, not yet decoded; base64. */
 export interface ImageFile {
@@ -87,6 +96,9 @@ export interface ExchangeFiles {
   /** A DXF drawing parsed into plain bodies (interop's ImportedDrawing, validated there). */
   readonly importDxf: () => Promise<Result<unknown, PlatformError>>;
   readonly importImage: () => Promise<Result<ImageFile, PlatformError>>;
+  /** A SketchUp model as triangle groups (interop's SkpImport, validated there). */
+  readonly importSkp: () => Promise<Result<unknown, PlatformError>>;
+  readonly exportSkp: (model: MeshExport) => Promise<Result<null, PlatformError>>;
   readonly exportFile: (
     format: ExportFormat,
     data: string | Uint8Array,

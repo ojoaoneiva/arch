@@ -79,7 +79,7 @@ export const ASSET_MAX_BASE64 = Math.ceil((32 * 1024 * 1024 * 4) / 3) + 4;
 
 export const assetSchema = z.object({
   id: z.uuid().transform((v) => v as AssetId),
-  mime: z.enum(["image/png", "image/jpeg"]),
+  mime: z.enum(["image/png", "image/jpeg", "model/vnd.grafita.mesh"]),
   data: z
     .string()
     .min(4)
