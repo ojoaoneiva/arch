@@ -4,7 +4,8 @@
     "untitledProject": "Projeto sem título",
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
-    "locale": "pt-BR"
+    "locale": "pt-BR",
+    "language": "Idioma da interface"
   },
   "command": {
     "undo": "Desfazer",
@@ -816,5 +817,9 @@
       "rampSlope": "Rampa com inclinação acima de 8,33 %",
       "spotOutsideLot": "Ponto cotado fora do lote (ignorado na superfície)"
     }
+  },
+  "language": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English"
   }
 }

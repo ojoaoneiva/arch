@@ -1,6 +1,7 @@
 /** Title bar bound to the open project: File menu, save, undo/redo state and the window title. */
 import type { JSX } from "react";
 import { FileMenu } from "../layout/file-menu.tsx";
+import { LanguageSelect } from "../layout/language-select.tsx";
 import { TitleBar } from "../layout/title-bar.tsx";
 import type { EditorProject } from "./use-editor-project.ts";
 import { useEditorValue } from "./use-editor-value.ts";
@@ -28,6 +29,7 @@ export const EditorTitleBar = ({
       onSave={actions.save}
       onUndo={actions.undo}
       projectTitle={project.title}
+      trailing={<LanguageSelect />}
       viewTitle={viewTitle}
     />
   );

@@ -4,7 +4,8 @@
     "untitledProject": "Untitled project",
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
-    "locale": "en"
+    "locale": "en",
+    "language": "Interface language"
   },
   "command": {
     "undo": "Undo",
@@ -816,5 +817,9 @@
       "rampSlope": "Ramp steeper than 8.33 %",
       "spotOutsideLot": "Spot elevation outside the lot (left out of the surface)"
     }
+  },
+  "language": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English"
   }
 }

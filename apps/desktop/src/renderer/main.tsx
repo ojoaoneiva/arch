@@ -1,9 +1,10 @@
 /** Renderer composition root: platform, language and the editor shell. */
-import { createI18n } from "@grafita/i18n";
-import { StrictMode } from "react";
+import { createI18n, LANGUAGES, type Language } from "@grafita/i18n";
+import { StrictMode, useMemo, useState, type JSX } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/app.tsx";
 import { TranslateProvider, type Translate } from "./i18n/i18n-context.tsx";
+import { LanguageProvider, storedLanguage, storeLanguage } from "./i18n/language-context.tsx";
 import { browserPlatform } from "./platform/browser-platform.ts";
 import { electronPlatform } from "./platform/electron-platform.ts";
 // Inter (OFL-1.1) is bundled: the interface looks the same on every machine, with no network.
@@ -18,16 +19,41 @@ import "./layout/navigator.css";
 import "./layout/view-chrome.css";
 
 const platform = electronPlatform() ?? browserPlatform();
-const i18n = createI18n({ language: "pt-BR" });
-const translate: Translate = (key, values) => i18n.t(key, values ?? {});
+const storage = typeof window === "undefined" ? undefined : window.localStorage;
+const i18n = createI18n({ language: storedLanguage(storage) });
+
+/** Holds the language: a change makes a new translate function, so every text renders again. */
+const Root = (): JSX.Element => {
+  const [language, setLanguage] = useState<Language>(storedLanguage(storage));
+  const translate = useMemo<Translate>(
+    () => (key, values) => i18n.t(key, { ...values, lng: language }),
+    [language],
+  );
+  const choice = useMemo(
+    () => ({
+      language,
+      languages: LANGUAGES,
+      change: (next: Language) => {
+        storeLanguage(storage, next);
+        setLanguage(next);
+      },
+    }),
+    [language],
+  );
+  return (
+    <LanguageProvider choice={choice}>
+      <TranslateProvider translate={translate}>
+        <App platform={platform} />
+      </TranslateProvider>
+    </LanguageProvider>
+  );
+};
 
 const root = document.getElementById("root");
 if (root !== null) {
   createRoot(root).render(
     <StrictMode>
-      <TranslateProvider translate={translate}>
-        <App platform={platform} />
-      </TranslateProvider>
+      <Root />
     </StrictMode>,
   );
   document.documentElement.dataset["ready"] = "true";
