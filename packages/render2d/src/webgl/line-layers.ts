@@ -49,11 +49,34 @@ const drawingChanged = (drawing: DrawingScene, before: DrawingScene | undefined)
   drawing.selected !== before.selected ||
   drawing.fills !== before.fills;
 
+interface PreviewLayers {
+  readonly lines: BufferGeometry;
+  readonly fills: BufferGeometry;
+}
+
+/** The tool preview: its lines and, under them, the body of what is drawn (M5B.10). */
+const uploadPreview = (
+  layers: PreviewLayers,
+  drawing: DrawingScene,
+  origin: Vec2,
+  theme: DrawingTheme,
+): void => {
+  const { selected, preview } = drawing;
+  upload(layers.lines, { primitives: [], selected, preview, origin, theme });
+  const fills = drawing.fills ?? DEFAULT_FILL_THEME;
+  setBuffers(
+    layers.fills,
+    toFillBuffers({ primitives: preview, selected, origin, fills, selection: theme.selected }),
+  );
+};
+
 export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers => {
   const material = new LineBasicMaterial({ vertexColors: true });
   const drawingLayer = new BufferGeometry();
   const previewLayer = new BufferGeometry();
   const fillLayer = new BufferGeometry();
+  // The body of what a tool is drawing (a wall from its first click, M5B.10), over the drawing.
+  const previewFillLayer = new BufferGeometry();
   const fillMaterial = new MeshBasicMaterial({ vertexColors: true });
   // The buffers are replaced on every change, but three.js keeps the bounding sphere it computed
   // the first time: frustum culling would then hide the drawing once the camera moves away from
@@ -61,6 +84,7 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
   const objects = [
     new Mesh(fillLayer, fillMaterial),
     new LineSegments(drawingLayer, material),
+    new Mesh(previewFillLayer, fillMaterial),
     new LineSegments(previewLayer, material),
   ];
   for (const object of objects) object.frustumCulled = false;
@@ -80,8 +104,7 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
         );
       }
       if (moved || drawing.preview !== before?.preview) {
-        const { selected, preview } = drawing;
-        upload(previewLayer, { primitives: [], selected, preview, origin, theme });
+        uploadPreview({ lines: previewLayer, fills: previewFillLayer }, drawing, origin, theme);
       }
       last = { drawing, origin };
     },
@@ -89,6 +112,7 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
       drawingLayer.dispose();
       previewLayer.dispose();
       fillLayer.dispose();
+      previewFillLayer.dispose();
       material.dispose();
       fillMaterial.dispose();
     },

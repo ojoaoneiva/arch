@@ -64,6 +64,38 @@ describe("snap", () => {
     );
   });
 
+  it("aligns with drawn points and pulls the last wall of a U to the first (M5B.14)", () => {
+    // An L: (0,0)-(0,3000)-(4000,3000). Drawing down from (4000,3000) then back left at y=0,
+    // the end lines up with x=0 where the first wall started.
+    const drawn = [line(0, 0, 0, 3000), line(0, 3000, 4000, 3000), line(4000, 3000, 4000, 0)];
+    const end = snapPoint(drawn, vec2(30, 6), 10, { anchor: vec2(4000, 0), options: on });
+    expect(end.point.y).toBe(0);
+    const pulled = snapPoint(drawn.slice(0, 2), vec2(8, 5200), 10, free);
+    expect(pulled.point).toEqual(vec2(0, 5200));
+    expect(pulled.guides).toHaveLength(1);
+    // Moving away lets go.
+    expect(snapPoint(drawn.slice(0, 2), vec2(40, 5200), 10, free).point).toEqual(vec2(40, 5200));
+    // The horizontal lock and the x alignment together.
+    const both = snapPoint([line(0, 0, 0, 3000)], vec2(9, 2900), 10, {
+      anchor: vec2(4000, 3000),
+      options: on,
+    });
+    expect(both.point).toEqual(vec2(0, 3000));
+  });
+
+  it("pulls onto a wall node from twice the tolerance (M5B.14)", () => {
+    const axis: DrawingPrimitive = { ...line(0, 0, 3000, 0), style: "axis" };
+    expect(snapPoint([axis], vec2(15, 12), 10, free)).toMatchObject({
+      kind: "endpoint",
+      point: vec2(0, 0),
+    });
+  });
+
+  it("locks to the axis within a few degrees on a long line (M5B.14)", () => {
+    const long = snapPoint([], vec2(6000, 200), 10, { anchor: vec2(0, 0), options: on });
+    expect(long.point).toEqual(vec2(6000, 0));
+  });
+
   it("leaves the cursor alone with everything off", () => {
     const off = { anchor: vec2(0, 0), options: { objects: false, ortho: false } };
     expect(snapPoint([line(0, 0, 100, 0)], vec2(1, 1), 5, off).point).toEqual(vec2(1, 1));
