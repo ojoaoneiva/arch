@@ -1,6 +1,6 @@
 /**
  * The project tree of the Navigator (design board "Navegador do projeto", M5B): levels, 2D views
- * by kind, cabinet runs with their modules and sheets, each folder with its count. Pure: it reads
+ * by kind, cabinet runs with their modules, sheets and comments (M5.10), each folder with its count. Pure: it reads
  * the model and says what a row opens; the container turns that into session calls.
  */
 import type { Element, ElementId, LevelId, Model, SheetId, View, ViewId } from "@grafita/core";
@@ -9,7 +9,7 @@ import type { ViewTarget } from "../view-target.ts";
 import { elevationMetres, sortedLevels } from "./levels.ts";
 import { sortedSheets, sortedViews } from "./saved-views.ts";
 
-export type TreeIcon = "folder" | "level" | "plan" | "section" | "joinery" | "sheet";
+export type TreeIcon = "folder" | "level" | "plan" | "section" | "joinery" | "sheet" | "comment";
 
 /** What a row opens: a level plan, a view or sheet, or an element to select. */
 export type TreeOpen =
@@ -136,12 +136,31 @@ const sheets = (c: TreeContext): TreeNode =>
     })),
   );
 
+const commentText = (e: Element): string =>
+  typeof e.props["text"] === "string" ? (e.props["text"].split("\n")[0] ?? "") : "";
+
+/** The working notes, each selecting its comment on its level; only when there are any. */
+const comments = (c: TreeContext): readonly TreeNode[] => {
+  const rows = [...c.model.elements.values()]
+    .filter((e) => e.kind === "comment")
+    .map((e) => ({
+      id: e.id,
+      label: commentText(e),
+      icon: "comment" as const,
+      detail: c.model.levels.get(e.levelId)?.name ?? "",
+      current: c.selection.has(e.id),
+      open: { kind: "element", id: e.id, levelId: e.levelId } as const,
+    }));
+  return rows.length === 0 ? [] : [folder("comments", c.t("views.category.comments"), rows)];
+};
+
 /** The whole tree, in the order of the design board. */
 export const projectTree = (c: TreeContext): readonly TreeNode[] => [
   levels(c),
   views2d(c),
   joinery(c),
   sheets(c),
+  ...comments(c),
 ];
 
 const plain = (text: string): string =>

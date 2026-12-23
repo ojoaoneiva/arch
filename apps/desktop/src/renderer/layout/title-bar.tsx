@@ -14,6 +14,8 @@ export interface TitleBarProps {
   readonly onSave: () => void;
   readonly onUndo: () => void;
   readonly onRedo: () => void;
+  /** Before the native window buttons: the language picker. */
+  readonly trailing?: ReactNode;
 }
 
 export const TitleBar = (props: TitleBarProps): JSX.Element => {
@@ -44,6 +46,7 @@ export const TitleBar = (props: TitleBarProps): JSX.Element => {
         {t("app.windowTitle", { project: props.projectTitle, view: props.viewTitle })}
         <span className="app-window-title-app">{t("app.windowTitleSuffix")}</span>
       </h1>
+      <div className="app-title-right">{props.trailing}</div>
     </header>
   );
 };

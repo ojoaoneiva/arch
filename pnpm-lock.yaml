@@ -150,6 +150,9 @@ importers:
       '@grafita/core':
         specifier: workspace:*
         version: link:../core
+      delaunator:
+        specifier: 5.1.0
+        version: 5.1.0
       earcut:
         specifier: 3.3.0
         version: 3.3.0
@@ -174,6 +177,9 @@ importers:
       dxf-parser:
         specifier: 1.1.2
         version: 1.1.2
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       openskp:
         specifier: 1.11.0
         version: 1.11.0
@@ -2491,6 +2497,9 @@ packages:
   define-properties@1.2.1:
     resolution: {integrity: sha512-8QmQKqEASLd5nx0U1B1okLElbUuuttJ/AnYmRXbbbGDWh6uS208EjD4Xqq/I9wK7u0v6O08XhTWnt5XtEbR6Dg==}
     engines: {node: '>= 0.4'}
+
+  delaunator@5.1.0:
+    resolution: {integrity: sha512-AGrQ4QSgssa1NGmWmLPqN5NY2KajF5MqxetNEO+o0n3ZwZZeTmt7bBnvzHWrmkZFxGgr4HdyFgelzgi06otLuQ==}
 
   delayed-stream@1.0.0:
     resolution: {integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==}
@@ -6474,6 +6483,10 @@ snapshots:
       has-property-descriptors: 1.0.2
       object-keys: 1.1.1
     optional: true
+
+  delaunator@5.1.0:
+    dependencies:
+      robust-predicates: 3.0.3
 
   delayed-stream@1.0.0: {}
 

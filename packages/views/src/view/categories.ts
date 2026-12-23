@@ -15,6 +15,12 @@ const BY_KIND: Readonly<Record<string, ViewCategory>> = {
   wall: "walls",
   door: "openings",
   window: "openings",
+  opening: "openings",
+  column: "walls",
+  foundation: "walls",
+  stair: "surfaces",
+  ramp: "surfaces",
+  terrain: "surfaces",
   slab: "surfaces",
   floor: "surfaces",
   ceiling: "surfaces",
@@ -31,6 +37,9 @@ const BY_KIND: Readonly<Record<string, ViewCategory>> = {
   circle: "drawing",
   arc: "drawing",
   image: "drawing",
+  "grid-axis": "annotations",
+  "level-mark": "annotations",
+  comment: "comments",
 };
 
 export const categoryOf = (element: Element): ViewCategory => {
@@ -53,5 +62,6 @@ const CEILING_HIDDEN: readonly ViewCategory[] = ["furniture", "electrical", "lig
 /** Categories the view leaves out: its template's and the ones the user hid. */
 export const hiddenCategories = (view: View): ReadonlySet<ViewCategory> => {
   const base = view.kind === "ceiling" ? CEILING_HIDDEN : TEMPLATE_HIDDEN[view.template];
-  return new Set([...base, ...view.hidden]);
+  // Comments are working notes: never in saved views, sheets or PDFs (M5.10).
+  return new Set<ViewCategory>([...base, ...view.hidden, "comments"]);
 };

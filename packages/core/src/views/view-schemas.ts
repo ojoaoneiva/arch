@@ -9,6 +9,7 @@ import {
   SHEET_SIZES,
   VIEW_CATEGORIES,
   VIEW_KINDS,
+  SHEET_MAX_REVISIONS,
   VIEW_STYLES,
   type SheetSize,
 } from "./views.ts";
@@ -72,6 +73,17 @@ export const sheetSchema = z.object({
     .readonly(),
   revision: plainText(20),
   date: z.union([z.literal(""), z.iso.date()]),
+  revisions: z
+    .array(
+      z.object({
+        code: plainText(20),
+        date: z.union([z.literal(""), z.iso.date()]),
+        description: plainText(200),
+      }),
+    )
+    .max(SHEET_MAX_REVISIONS)
+    .readonly()
+    .optional(),
 });
 
 export const projectInfoSchema = z.object({

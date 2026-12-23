@@ -7,7 +7,9 @@
  */
 import {
   DEFAULT_DOOR,
+  DEFAULT_WALL_OPENING,
   DEFAULT_WINDOW,
+  WALL_OPENING,
   newElementId,
   type Element,
   type LevelId,
@@ -20,6 +22,7 @@ import type { BimDefaults } from "../tools/bim/bim-defaults.ts";
 import { elementFields } from "./element-fields.ts";
 import type { Field } from "./field.ts";
 import { laidOut } from "./field-layout.ts";
+import { PLACED } from "../tools/bim/placed-specs.ts";
 
 export interface ToolPanel {
   readonly titleKey: string;
@@ -36,6 +39,8 @@ interface ToolSpec {
   readonly titleKey?: (d: BimDefaults) => string;
   /** Fields not taken from the element (the joinery preset). */
   readonly fields?: (d: BimDefaults) => readonly Field[];
+  /** Every field of the element is a default (the V1 tools). */
+  readonly allKeys?: true;
 }
 
 const asNumber = (value: string): number | undefined => {
@@ -93,7 +98,34 @@ const device = (system: "electrical" | "lighting"): ToolSpec => ({
   },
 });
 
+/** A V1 tool (M5): its element's fields, kept per tool in `defaults.placed`. */
+const placedSpec = (
+  toolId: string,
+  kind: string,
+  base: Readonly<Record<string, unknown>>,
+): ToolSpec => ({
+  kind,
+  props: (d) => ({ ...base, ...d.placed[toolId] }),
+  keys: [],
+  allKeys: true,
+  change: (d, key, value) => {
+    const number = Number(value.replace(",", "."));
+    const parsed = typeof base[key] === "number" ? number : value;
+    if (typeof parsed === "number" && !Number.isFinite(parsed)) return undefined;
+    return { placed: { ...d.placed, [toolId]: { ...d.placed[toolId], [key]: parsed } } };
+  },
+});
+
+const PLACED_TOOLS: Readonly<Record<string, ToolSpec>> = Object.fromEntries([
+  ...Object.entries(PLACED).map(([id, spec]): [string, ToolSpec] => [
+    id,
+    placedSpec(id, spec.kind, spec.props),
+  ]),
+  ["opening", placedSpec("opening", WALL_OPENING, DEFAULT_WALL_OPENING)] as [string, ToolSpec],
+]);
+
 const TOOLS: Readonly<Record<string, ToolSpec>> = {
+  ...PLACED_TOOLS,
   wall: {
     kind: "wall",
     props: (d) => ({
@@ -156,10 +188,10 @@ export const toolPanel = (
   if (spec === undefined || toolId === undefined) return undefined;
   const own = spec.fields?.(defaults) ?? [];
   const taken =
-    spec.keys.length === 0
+    spec.keys.length === 0 && spec.allKeys !== true
       ? []
-      : elementFields(model, prototype(spec, defaults, levelId)).filter((f) =>
-          spec.keys.includes(f.key),
+      : elementFields(model, prototype(spec, defaults, levelId)).filter(
+          (f) => spec.allKeys === true || spec.keys.includes(f.key),
         );
   return {
     titleKey: spec.titleKey?.(defaults) ?? `toolbar.${toolId}`,

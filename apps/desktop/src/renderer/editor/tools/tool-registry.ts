@@ -30,6 +30,12 @@ import {
 import { createPolylineTool } from "./polyline-tool.ts";
 import { createSelectTool } from "./select-tool.ts";
 import type { ToolFactory } from "./tool.ts";
+import {
+  createCommentTool,
+  createGridAxisTool,
+  createLevelMarkTool,
+  createRegionTool,
+} from "./marker-tools.ts";
 
 export const DEFAULT_TOOL = "select";
 
@@ -58,4 +64,8 @@ export const TOOLS: ReadonlyMap<string, ToolFactory> = new Map([
   ["dimensionChain", createChainDimensionTool],
   ["dimensionAuto", createAutoDimensionTool],
   ["hatch", () => createHatchTool(findHatchBoundary)],
+  ["region", () => createRegionTool(findHatchBoundary)],
+  ["gridAxis", createGridAxisTool],
+  ["levelPlan", createLevelMarkTool],
+  ["comments", createCommentTool],
 ]);

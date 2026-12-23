@@ -10,7 +10,7 @@ export const EXPORT_MAX_BYTES = 256 * 1024 * 1024;
 
 const noPayload = z.undefined();
 const exportPayload = z.object({
-  format: z.enum(["dxf", "pdf"]),
+  format: z.enum(["dxf", "pdf", "csv", "xlsx"]),
   data: z.union([
     z.string().max(EXPORT_MAX_BYTES),
     z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= EXPORT_MAX_BYTES),

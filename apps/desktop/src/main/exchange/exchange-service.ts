@@ -66,6 +66,8 @@ const EXTENSIONS: Readonly<Record<ExportFormat, string>> = {
   dxf: ".dxf",
   pdf: ".pdf",
   skp: ".skp",
+  csv: ".csv",
+  xlsx: ".xlsx",
 };
 
 /** The worker's answer: `{ ok, value }` or `{ ok: false, error }`, or anything when broken. */

@@ -214,6 +214,24 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Substitui em [08](08-ux-ui.md) seção 2.2 a regra "um segundo Esc sai da ferramenta"; complementa a ADR-030 (edição por propriedades).
 - Itens registrados no M5B do [12](12-implementation-plan.md).
 
+### ADR-054 - V1 (M5): elementos novos, terreno por TIN, tabelas no diálogo com CSV/XLSX, comentários fora das entregas (Aceita; o autor revisa no PR)
+**Contexto:** bloco do M5 em 2026-12-23, num PR só (ADR-044). **Decisão:**
+- **Elementos novos no `core`**, registrados como `ElementDefinition` (regra 4): pilar e coluna (`column`: retangular ou circular, material), fundação (`foundation`: sapata com topo e espessura), escada (`stair`: reta, L ou U, com virada à esquerda ou à direita e espelhada pelo transform), rampa (`ramp`), vão (`opening`, hospedado na parede como porta e janela), eixo (`grid-axis`, numerado sozinho), cota de nível em planta (`level-mark`), comentário (`comment`) e terreno (`terrain`). Região é a hachura de padrão `solid`. Fase/demolição continua nas Propriedades (M2.9), sem ferramenta própria.
+- **Terreno (ADR-028):** o modelo guarda só o medido: limite do lote, recuo e pontos cotados. Superfície, curvas e malha são derivadas: triangulação de Delaunay com **delaunator 5.1.0 (ISC)**; os cantos do lote recebem a cota por média ponderada pelo inverso da distância; curvas por "marching triangles", limitadas a 100 mil segmentos. Curvas de nível importadas de DXF ficam para depois.
+- **Tabelas (M5.3):** calculadas do modelo ao abrir, nunca guardadas; abrem num diálogo e salvam CSV (ponto e vírgula onde a vírgula é decimal, BOM UTF-8) ou XLSX (pasta mínima zipada com **fflate 0.8.4, MIT**). Texto que a planilha executaria como fórmula sai neutralizado. A exportação usa o canal `exchange:export-file` existente, com `csv` e `xlsx` no enum validado pelo Zod; caminho só pelo diálogo; nenhum canal novo.
+- **Verificação do projeto (M5.7)** entra no menu Tabelas e usa o mesmo diálogo: regras próprias (ambiente aberto ou repetido, abertura fora da parede ou sobreposta, escada fora da regra de Blondel ou sem vencer o nível de cima, rampa acima de 8,33 % [VERIFICAR NBR 9050], ponto fora do lote).
+- **Comentários (M5.10):** só aparecem na planta de trabalho; vistas salvas, pranchas e PDF os escondem sempre, e a cópia limpa os remove. Listados no Navegador.
+- **Demolir e construir (M5.14):** opções de "Nova vista" que criam plantas gerais filtradas por fase; sem dado novo no arquivo.
+- **Estilos (M5.5):** `humanized` e `presentation` entram em `VIEW_STYLES`; o estilo da vista aberta escolhe os preenchimentos da planta. O PDF continua com os preenchimentos técnicos.
+- **Revisões (M5.6):** lista opcional na prancha (até 50), emitida pelas Propriedades com o próximo código (R00 → R01); as cinco últimas saem numa tabela sobre o carimbo.
+- **Idioma (M5.8):** seletor na barra de título, guardado no armazenamento local da janela (nunca sai da máquina). O catálogo ES vem do PR #32 do Copilot.
+
+**Fica para depois (pontos em aberto, reversíveis):** PDF como base e editor de carimbo avançado (M5.6), pacotes de conteúdo assinados (M5.9), push/pull e grupos (M5.12), render fotorrealista (M5.13), paredes em arco e aberturas livres (M5.15), componente personalizado e cobertura (M5.2), curvas de nível importadas de DXF, corte/aterro, estilos no PDF, textos desenhados da planta que só trocam de idioma ao reabrir o projeto, escadas e rampas em corte com guarda-corpo.
+
+**Consequências:**
+- Arquivos antigos abrem sem migração: os campos novos são opcionais e os enums só crescem. Arquivos com os elementos novos não abrem em versões anteriores.
+- Atualiza [05](05-geometry-and-rendering.md) (licenças), [12](12-implementation-plan.md) e [13](13-schedule.md).
+
 ### ADR-052 - SketchUp pelo OpenSKP em worker; objeto 3D importado como anexo de malha; instalador de teste (Aceita)
 **Decisão (2026-12-23, M4.11, M4.8, M4.10):**
 - **Adaptador:** `openskp` 1.11.0 fixado (MIT; earcut ISC, fflate MIT, flatbuffers Apache-2.0) só em `@grafita/interop/skp-io`, usado só pelo worker do main (mesmo executor do DXF: 1,5 GB e 60 s). Ler: até 64 MiB; a cena do OpenSKP (metros, Y para cima) vira milímetros com Z para cima, um grupo por material, no máximo 500 mil triângulos e 1 milhão de vértices. Gravar: formato 2021+, um grupo e um material por categoria (cores do estilo sombreado), cada triângulo uma face com arestas suaves, em polegadas. A resposta do worker é validada por Zod no main e de novo no renderer; o renderer não carrega o OpenSKP.

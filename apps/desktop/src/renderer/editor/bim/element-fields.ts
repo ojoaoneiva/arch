@@ -30,38 +30,10 @@ import {
 } from "@grafita/views";
 import type { Field, FieldOption } from "./field.ts";
 import { joineryFields } from "./joinery-fields.ts";
+import { numberField, selectField, textField } from "./field-builders.ts";
+import { M5_FIELDS } from "./m5-fields.ts";
 
 export type { Field, FieldOption } from "./field.ts";
-
-const numberField = (element: Element, key: string, labelKey = `properties.${key}`): Field => ({
-  key,
-  labelKey,
-  kind: "number",
-  value: Number(element.props[key]),
-});
-
-const selectField = (
-  element: Element,
-  key: string,
-  values: readonly string[],
-  prefix: string,
-): Field => ({
-  key,
-  labelKey: `properties.${key}`,
-  kind: "select",
-  value: String(element.props[key]),
-  options: values.map((value) => ({ value, label: `${prefix}.${value}` })),
-});
-
-const textField = (element: Element, key: string): Field => {
-  const value = element.props[key];
-  return {
-    key,
-    labelKey: `properties.${key}`,
-    kind: "text",
-    value: typeof value === "string" ? value : "",
-  };
-};
 
 const wallTypeField = (model: Model, element: Element): Field => ({
   key: "typeId",
@@ -234,6 +206,7 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   object3d: (_model, e) => [textField(e, "name"), numberField(e, "elevation")],
   device: deviceFields,
   joinery: joineryFields,
+  ...M5_FIELDS,
 };
 
 /** The fields of one element; none for kinds without building properties. */

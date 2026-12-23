@@ -4,7 +4,8 @@
     "untitledProject": "Untitled project",
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
-    "locale": "en"
+    "locale": "en",
+    "language": "Interface language"
   },
   "command": {
     "undo": "Undo",
@@ -39,8 +40,8 @@
     "railing": "Railing",
     "pillar": "Pillar",
     "beam": "Beam",
-    "foundation": "Foundation (V1)",
-    "column": "Column (V1)",
+    "foundation": "Foundation",
+    "column": "Column",
     "truss": "Truss (V2)",
     "bracing": "Bracing (V2)",
     "door": "Door",
@@ -116,7 +117,11 @@
     },
     "slab": "Slab",
     "outlet": "Electrical point",
-    "luminaire": "Luminaire"
+    "luminaire": "Luminaire",
+    "comment": "Comment",
+    "grid-axis": "Grid axis",
+    "level-mark": "Level mark",
+    "projectCheck": "Project check"
   },
   "modify": {
     "label": "Modify",
@@ -152,7 +157,9 @@
       "lighting": "Lighting plan",
       "ceiling": "Ceiling plan",
       "section": "Section {{mark}}",
-      "elevation": "Elevation {{mark}}"
+      "elevation": "Elevation {{mark}}",
+      "demolition": "Demolition plan",
+      "construction": "Construction plan"
     },
     "kind": {
       "plan": "Plan",
@@ -170,7 +177,9 @@
     },
     "style": {
       "technical": "Technical",
-      "executive": "Executive"
+      "executive": "Executive",
+      "humanized": "Humanized",
+      "presentation": "Presentation"
     },
     "category": {
       "walls": "Walls",
@@ -181,7 +190,8 @@
       "electrical": "Electrical",
       "lighting": "Lighting",
       "annotations": "Annotations",
-      "drawing": "2D drawing"
+      "drawing": "2D drawing",
+      "comments": "Comments"
     },
     "levelPlan": "Plan · {{level}}"
   },
@@ -327,7 +337,21 @@
     "sectionStart": "Click the start of the section line.",
     "sectionEnd": "Click the end of the line. The view looks to the left of it.",
     "joineryPlace": "Click the back left corner of the unit.",
-    "joineryTurn": "Click where the front of the unit faces."
+    "joineryTurn": "Click where the front of the unit faces.",
+    "placePoint": "Click where to place it.",
+    "stairStart": "Click the start of the stair (middle of the first step).",
+    "stairDirection": "Click the direction it climbs.",
+    "rampStart": "Click the foot of the ramp.",
+    "rampEnd": "Click the top of the ramp.",
+    "axisStart": "Click the start of the axis.",
+    "axisEnd": "Click the end of the axis.",
+    "levelMark": "Click where to mark the level.",
+    "comment": "Click where to leave the comment.",
+    "commentType": "Type the comment and press Enter. Esc cancels.",
+    "terrainStart": "Click the first corner of the lot",
+    "terrainNext": "Click the next corner; Enter or the first corner closes the lot",
+    "terrainSpot": "Click inside the lot for a spot elevation",
+    "terrainHeight": "Type the spot height in metres and press Enter"
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -414,7 +438,7 @@
       "new": "New"
     },
     "shown": "Shown",
-    "hidden": "Hidden",
+    "hidden": "On the plan",
     "view": {
       "name": "Name",
       "scale": "Scale",
@@ -433,7 +457,8 @@
       "x": "Centre x (mm)",
       "y": "Centre y (mm)",
       "add": "Place view",
-      "choose": "Choose…"
+      "choose": "Choose…",
+      "issueRevision": "Issue revision (what changed)"
     },
     "finishName": "Description",
     "addFinish": "New finish",
@@ -480,7 +505,43 @@
     "startX": "Start X",
     "startY": "Start Y",
     "endX": "End X",
-    "endY": "End Y"
+    "endY": "End Y",
+    "depth": "Depth",
+    "material": "Material",
+    "shape": "Shape",
+    "top": "Top",
+    "turn": "Turn",
+    "risers": "Risers",
+    "riserHeight": "Riser height",
+    "tread": "Tread",
+    "rise": "Rise",
+    "columnShapes": {
+      "rectangle": "Rectangular",
+      "circle": "Round"
+    },
+    "structureMaterials": {
+      "concrete": "Concrete",
+      "steel": "Steel",
+      "wood": "Wood"
+    },
+    "stairShapes": {
+      "straight": "Straight",
+      "l": "L-shaped",
+      "u": "U-shaped"
+    },
+    "turns": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "label": "Label",
+    "level": "Level (mm)",
+    "text": "Text",
+    "commentHidden": {
+      "false": "Shown",
+      "true": "Hidden"
+    },
+    "interval": "Contour interval",
+    "setback": "Setback"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -616,7 +677,10 @@
     "date": "Date / revision",
     "address": "Address",
     "sheet": "Sheet",
-    "scale": "Scale"
+    "scale": "Scale",
+    "revision": "Rev.",
+    "revisionDate": "Date",
+    "revisionDescription": "Description"
   },
   "sheet": {
     "and": "and",
@@ -692,5 +756,74 @@
     "mdf-grey": "Grey MDF",
     "mdf-black": "Black MDF",
     "plywood": "Plywood"
+  },
+  "plan": {
+    "stairUp": "UP"
+  },
+  "schedule": {
+    "empty": "Nothing to list yet",
+    "close": "Close schedule",
+    "exportCsv": "Export CSV",
+    "exportXlsx": "Export XLSX",
+    "total": "Total",
+    "column": {
+      "level": "Level",
+      "number": "No.",
+      "room": "Room",
+      "area": "Area (m²)",
+      "perimeter": "Perimeter (m)",
+      "kind": "Type",
+      "width": "Width (mm)",
+      "height": "Height (mm)",
+      "sill": "Sill (mm)",
+      "count": "Count",
+      "code": "Code",
+      "name": "Description",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "item": "Item",
+      "severity": "Severity",
+      "rule": "Issue",
+      "element": "Element"
+    },
+    "item": {
+      "wallLength": "Walls: length",
+      "wallArea": "Walls: face area (openings not deducted)",
+      "wallVolume": "Walls: volume",
+      "slabArea": "Slabs: area",
+      "floorArea": "Floors: area",
+      "ceilingArea": "Ceilings: area",
+      "columnVolume": "Columns: volume",
+      "foundationVolume": "Footings: volume",
+      "lotArea": "Lot area",
+      "lotPerimeter": "Lot perimeter",
+      "buildableArea": "Area inside the setbacks",
+      "builtArea": "Built area (ground-level slabs)",
+      "occupation": "Site coverage",
+      "lowest": "Lowest point",
+      "highest": "Highest point",
+      "heightDifference": "Height difference",
+      "devices": "Electrical points and luminaires"
+    }
+  },
+  "check": {
+    "severity": {
+      "error": "Error",
+      "warning": "Warning"
+    },
+    "rule": {
+      "roomOpen": "Room not closed by walls",
+      "roomNumberRepeated": "Room number repeated on the level",
+      "openingOutsideWall": "Opening runs past its wall",
+      "openingsOverlap": "Openings overlap in the wall",
+      "stairComfort": "Stair outside Blondel's rule (2 risers + tread between 63 and 65 cm)",
+      "stairRise": "Stair does not reach the level above",
+      "rampSlope": "Ramp steeper than 8.33 %",
+      "spotOutsideLot": "Spot elevation outside the lot (left out of the surface)"
+    }
+  },
+  "language": {
+    "pt-BR": "Português (Brasil)",
+    "en": "English"
   }
 }

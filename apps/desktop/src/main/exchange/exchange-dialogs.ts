@@ -12,6 +12,8 @@ const EXPORT_FILTERS: Readonly<Record<ExportFormat, FileFilter[]>> = {
   dxf: [{ name: "DXF", extensions: ["dxf"] }],
   pdf: [{ name: "PDF", extensions: ["pdf"] }],
   skp: [{ name: "SketchUp", extensions: ["skp"] }],
+  csv: [{ name: "CSV", extensions: ["csv"] }],
+  xlsx: [{ name: "Excel", extensions: ["xlsx"] }],
 };
 
 export const exchangeDialogs = (window: () => BrowserWindow | undefined): ExchangeDialogs => ({

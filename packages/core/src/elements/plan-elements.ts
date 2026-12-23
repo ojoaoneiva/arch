@@ -4,6 +4,7 @@ import type { Command } from "../commands/command.ts";
 import { newElementId, type ElementId, type LevelId } from "../ids.ts";
 import type { ElementDefinition } from "../registry/registry.ts";
 import { dimensionDefinition, hatchDefinition, textDefinition } from "./annotation-elements.ts";
+import { commentDefinition, gridAxisDefinition, levelMarkDefinition } from "./markers.ts";
 import { blockInsertDefinition } from "./block-insert.ts";
 import { imageDefinition } from "./image-element.ts";
 import { arcDefinition, circleDefinition } from "./circle-arc.ts";
@@ -20,6 +21,9 @@ export const PLAN_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   textDefinition,
   dimensionDefinition,
   hatchDefinition,
+  gridAxisDefinition,
+  levelMarkDefinition,
+  commentDefinition,
 ];
 
 /** Adds a plan element of any registered kind; the registry validates `props` on apply. */

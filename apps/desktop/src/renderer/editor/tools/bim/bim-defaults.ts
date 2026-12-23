@@ -24,6 +24,8 @@ export interface BimDefaults {
   /** Size and kind of the next door and window, set in Properties before placing (M5B). */
   readonly door: DoorDefaults;
   readonly window: WindowDefaults;
+  /** What Properties set for the next element of the V1 tools, by tool id (M5). */
+  readonly placed: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }
 
 export type DoorDefaults = Pick<typeof DEFAULT_DOOR, "width" | "height" | "operation">;
@@ -52,4 +54,5 @@ export const INITIAL_DEFAULTS: BimDefaults = {
     operation: DEFAULT_WINDOW.operation,
     leaves: DEFAULT_WINDOW.leaves,
   },
+  placed: {},
 };

@@ -98,6 +98,7 @@ const ENTRIES: readonly Entry[] = [
   ["finishSchedule", "draw/finish-schedule"],
   ["quantities", "draw/schedules"],
   ["lotSheet", "draw/lot-sheet"],
+  ["projectCheck", "draw/schedules"],
 ];
 
 export const TOOLBAR_COMMANDS: readonly AppCommand[] = ENTRIES.map(command);
@@ -181,6 +182,7 @@ export const TOOLBAR_LAYOUT: BarLayout = [
       "finishSchedule",
       "quantities",
       "lotSheet",
+      "projectCheck",
     ]),
   ],
 ];

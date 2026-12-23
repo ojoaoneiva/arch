@@ -17,6 +17,7 @@ import { DEVICE_HINTS } from "../tools/bim/device-tool.ts";
 import { SECTION_HINTS } from "../tools/bim/section-tool.ts";
 import { UNAVAILABLE_HINT } from "../editor-session.ts";
 import { LEVEL_TARGET } from "../view-target.ts";
+import { FILL_THEMES } from "@grafita/render2d";
 import { addViewport, newPlanView, newSheet, removeViewport, sortedViews } from "./saved-views.ts";
 
 const snapshot: ModelSnapshot = {
@@ -135,6 +136,23 @@ describe("documentation in the editor (M3)", () => {
     expect(session.state().target).toEqual(LEVEL_TARGET);
     session.openView({ kind: "view", id: view.id });
     expect(session.state().target).toEqual(LEVEL_TARGET);
+  });
+
+  it("filters renovation plans by phase and fills each view by its style", () => {
+    const session = open();
+    drawWall(session);
+    const model = session.document.model();
+    const demolition = newPlanView(model, session.levelId, "demolition", t);
+    expect(demolition).toMatchObject({ template: "general", phases: ["existing", "demolished"] });
+    const construction = newPlanView(model, session.levelId, "construction", t);
+    expect(construction.phases).toEqual(["existing", "new"]);
+    expect(newPlanView(model, session.levelId, "general", t).phases).toBeUndefined();
+    const levelFills = session.state().scene.fills;
+    const shown = { ...construction, style: "presentation" as const };
+    expect(session.execute(putView(shown))).toBe(true);
+    session.openView({ kind: "view", id: shown.id });
+    expect(session.state().scene.fills).toBe(FILL_THEMES.presentation);
+    expect(levelFills).toBe(FILL_THEMES.technical);
   });
 
   it("lays out sheets and turns them into coloured PDF pages", () => {
