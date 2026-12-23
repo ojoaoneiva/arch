@@ -60,7 +60,8 @@ export const dimensionSchema = z.object({
   textHeight: lengthSchema,
 });
 
-export type HatchPattern = "lines" | "cross";
+/** `solid`: a filled region (região, M5.2) with no lines. */
+export type HatchPattern = "lines" | "cross" | "solid";
 
 export interface HatchProps {
   readonly boundary: readonly Vec2[];
@@ -71,7 +72,7 @@ export interface HatchProps {
 
 export const hatchSchema = z.object({
   boundary: z.array(pointSchema).min(3).max(HATCH_MAX_POINTS),
-  pattern: z.enum(["lines", "cross"]),
+  pattern: z.enum(["lines", "cross", "solid"]),
   angle: angleSchema,
   spacing: lengthSchema.min(1),
 });

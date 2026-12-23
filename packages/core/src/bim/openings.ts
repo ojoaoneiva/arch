@@ -15,6 +15,8 @@ import { COORDINATE_LIMIT_MM } from "../elements/plan-geometry.ts";
 
 export const DOOR = "door";
 export const WINDOW = "window";
+/** A plain opening in a wall (vão, M5.2): a gap with no frame, from its sill up. */
+export const WALL_OPENING = "opening";
 
 export const DOOR_OPERATIONS = ["single", "double", "sliding", "pivot", "opening"] as const;
 export const WINDOW_OPERATIONS = ["fixed", "casement", "sliding", "awning", "pivot"] as const;
@@ -59,6 +61,11 @@ const openingShape = {
   hinge: z.enum(HINGES),
 };
 
+/** A vão: no leaves; `sill` lifts it above the wall base (a pass-through). */
+export interface WallOpeningProps extends OpeningProps {
+  readonly sill: number;
+}
+
 export const doorSchema = z.object({ ...openingShape, operation: z.enum(DOOR_OPERATIONS) });
 
 export const windowSchema = z.object({
@@ -66,6 +73,11 @@ export const windowSchema = z.object({
   operation: z.enum(WINDOW_OPERATIONS),
   sill: z.number().min(0).max(WALL_MAX_HEIGHT),
   leaves: z.int().min(1).max(OPENING_MAX_LEAVES),
+});
+
+export const wallOpeningSchema = z.object({
+  ...openingShape,
+  sill: z.number().min(0).max(WALL_MAX_HEIGHT),
 });
 
 const SIDE_MIRROR: Readonly<Record<OpeningSide, OpeningSide>> = { left: "right", right: "left" };
@@ -97,6 +109,13 @@ export const windowDefinition: ElementDefinition = {
   references: hostedBy,
 };
 
+export const wallOpeningDefinition: ElementDefinition = {
+  kind: WALL_OPENING,
+  schema: wallOpeningSchema,
+  transform: transformOpening,
+  references: hostedBy,
+};
+
 /** Doc 07 defaults: an 80 × 210 door and a 120 × 120 window with a 1.00 m sill. */
 export const DEFAULT_DOOR: Omit<DoorProps, "hostId" | "position"> = {
   width: 800,
@@ -115,3 +134,14 @@ export const DEFAULT_WINDOW: Omit<WindowProps, "hostId" | "position"> = {
   operation: "sliding",
   leaves: 2,
 };
+
+export const DEFAULT_WALL_OPENING: Omit<WallOpeningProps, "hostId" | "position"> = {
+  width: 900,
+  height: 2100,
+  sill: 0,
+  side: "left",
+  hinge: "start",
+};
+
+/** Kinds hosted by a wall, which leave a gap in it. */
+export const HOSTED_KINDS: ReadonlySet<string> = new Set([DOOR, WINDOW, WALL_OPENING]);

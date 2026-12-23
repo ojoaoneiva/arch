@@ -34,6 +34,7 @@ export const VIEW_CATEGORIES = [
   "lighting",
   "annotations",
   "drawing",
+  "comments",
 ] as const;
 export type ViewCategory = (typeof VIEW_CATEGORIES)[number];
 
