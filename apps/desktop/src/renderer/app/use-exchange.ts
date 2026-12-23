@@ -30,6 +30,8 @@ const NOTICE_MS = 6000;
 
 export interface Exchange {
   readonly actions: Readonly<Record<ExchangeAction, () => void>>;
+  /** Saves a photo of the 3D view (M5B.19) where the user picks. */
+  readonly exportPhoto: (png: Uint8Array) => void;
   /** Outcome of the last import or export, already translated; undefined once it timed out. */
   readonly notice: string | undefined;
 }
@@ -208,5 +210,13 @@ export const useExchange = (
       exportSkp: run("exportSkp"),
     };
   }, [platform, session, settle, setNotice, t]);
-  return { actions, notice };
+  const exportPhoto = useCallback(
+    (png: Uint8Array) => {
+      settle(platform.exchange.exportFile("png", png), () => {
+        setNotice(t("exchange.exported"));
+      });
+    },
+    [platform, settle, setNotice, t],
+  );
+  return { actions, exportPhoto, notice };
 };

@@ -618,7 +618,8 @@
       "south": "S",
       "east": "L",
       "west": "O"
-    }
+    },
+    "photo": "Fotografar vista"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

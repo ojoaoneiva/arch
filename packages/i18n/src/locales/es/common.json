@@ -618,7 +618,8 @@
       "south": "S",
       "east": "E",
       "west": "O"
-    }
+    },
+    "photo": "Fotografiar la vista"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

@@ -618,7 +618,8 @@
       "south": "S",
       "east": "E",
       "west": "W"
-    }
+    },
+    "photo": "Photograph the view"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

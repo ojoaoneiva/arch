@@ -23,6 +23,8 @@ export interface EditorWorkspaceProps {
   readonly notice?: string | undefined;
   /** i18n key of the active tool's name; none for Selecionar. */
   readonly toolLabelKey?: string | undefined;
+  /** Saves a photo of the 3D view. */
+  readonly onPhoto?: (png: Uint8Array) => void;
 }
 
 interface ViewsProps {
@@ -30,6 +32,7 @@ interface ViewsProps {
   readonly mode: WorkspaceMode;
   readonly onMode: (mode: WorkspaceMode) => void;
   readonly onRendererError: (message: string) => void;
+  readonly onPhoto?: ((png: Uint8Array) => void) | undefined;
 }
 
 const PlanPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.Element => {
@@ -48,11 +51,19 @@ const PlanPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.E
   );
 };
 
-const View3dPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.Element => {
+const View3dPane = (props: ViewsProps): JSX.Element => {
+  const { session, mode, onMode } = props;
   const [settings, setSettings] = useState<View3dSettings>(INITIAL_VIEW3D);
+  const [photo, setPhoto] = useState(0);
   return (
     <div className="app-workspace-pane">
-      <View3dCanvas onRendererError={onRendererError} session={session} settings={settings} />
+      <View3dCanvas
+        onPhoto={props.onPhoto}
+        onRendererError={props.onRendererError}
+        photo={photo}
+        session={session}
+        settings={settings}
+      />
       <View3dBar
         full={mode === "3d"}
         onChange={(patch) => {
@@ -63,6 +74,9 @@ const View3dPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX
         }}
         onExpand={() => {
           onMode(mode === "3d" ? "split" : "3d");
+        }}
+        onPhoto={() => {
+          setPhoto((n) => n + 1);
         }}
         settings={settings}
       />
@@ -83,6 +97,7 @@ export const EditorWorkspace = ({
   commandText,
   notice,
   toolLabelKey,
+  onPhoto,
 }: EditorWorkspaceProps): JSX.Element => {
   const t = useTranslate();
   const hintKey = useEditorValue(session, (state) => state.hintKey, "workspace.idle");
@@ -96,7 +111,13 @@ export const EditorWorkspace = ({
       scale={mode === "3d" ? undefined : "1:50"}
     >
       {session === undefined ? null : (
-        <Views mode={mode} onMode={setMode} onRendererError={onRendererError} session={session} />
+        <Views
+          mode={mode}
+          onMode={setMode}
+          onPhoto={onPhoto}
+          onRendererError={onRendererError}
+          session={session}
+        />
       )}
       {session === undefined || !textEntry ? null : (
         <TextEntry

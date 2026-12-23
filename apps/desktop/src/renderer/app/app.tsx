@@ -77,6 +77,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
         <EditorWorkspace
           commandText={commandText}
           notice={exchange.notice}
+          onPhoto={exchange.exportPhoto}
           onRendererError={onRendererError}
           session={session}
           toolLabelKey={tool.id === RESTING_TOOL ? undefined : tool.command?.labelKey}

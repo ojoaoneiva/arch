@@ -46,6 +46,10 @@ describe("exchange routes", () => {
     expect(route.payload.safeParse({ format: "csv", data: "a;b\r\n" }).success).toBe(true);
     expect(route.payload.safeParse({ format: "xlsx", data: new Uint8Array(4) }).success).toBe(true);
     expect(route.payload.safeParse({ format: "skp", data: "x" }).success).toBe(false);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
+    expect(route.payload.safeParse({ format: "png", data: png }).success).toBe(true);
+    expect(route.payload.safeParse({ format: "png", data: "x" }).success).toBe(false);
+    expect(route.payload.safeParse({ format: "png", data: new Uint8Array(9) }).success).toBe(false);
     expect(route.payload.safeParse({ format: "exe", data: "x" }).success).toBe(false);
     expect(route.payload.safeParse({ format: "dxf", data: 42 }).success).toBe(false);
     expect(route.payload.safeParse({ format: "pdf", data: new Huge(1) }).success).toBe(false);

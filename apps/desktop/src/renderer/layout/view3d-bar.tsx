@@ -1,7 +1,8 @@
 /**
- * The chrome of the 3D view (design boards "Vista 3D", "Vista 3D · sol"): glass groups top left
- * (close and expand; projection and style menu, sun), and the sun's hour, month and shadows
- * along the bottom while the sun button is on. Presentational: settings come from the container.
+ * The chrome of the 3D view (design boards "Vista 3D", "Vista 3D · sol", M5B.19): one glass bar
+ * top left, close and expand | projection and style menu, sun | photograph the view, and the
+ * sun's hour, month and shadows along the bottom while the sun button is on. Presentational:
+ * settings come from the container.
  */
 import { useState, type JSX } from "react";
 import type { Projection, Style3d, View3dSettings } from "../editor/bim/view3d-options.ts";
@@ -15,6 +16,8 @@ export interface View3dBarProps {
   readonly full: boolean;
   readonly onClose: () => void;
   readonly onExpand: () => void;
+  /** Saves a picture of the view as it is drawn. */
+  readonly onPhoto: () => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -167,8 +170,7 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
             onClick={props.onExpand}
             pressed={props.full}
           />
-        </div>
-        <div className="app-glass">
+          <span aria-hidden className="app-glass-divider" />
           <GlassButton
             expanded={menu}
             icon="projection"
@@ -185,6 +187,8 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
             }}
             pressed={sunOpen}
           />
+          <span aria-hidden className="app-glass-divider" />
+          <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
         </div>
         {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
       </div>

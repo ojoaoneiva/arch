@@ -18,6 +18,7 @@ import {
   type ViewPreset,
 } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
+import { cubeMatrix } from "../scene/cube-turn.ts";
 import { sunSetup } from "../scene/sun-light.ts";
 import type { Style3d } from "../scene/styles.ts";
 import { createStage, FOV, type Stage } from "./stage.ts";
@@ -38,6 +39,8 @@ export interface Renderer3d {
   readonly resize: (width: number, height: number) => void;
   readonly showPreset: (preset: ViewPreset) => void;
   readonly pick: (x: number, y: number) => ElementId | undefined;
+  /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
+  readonly photo: () => Uint8Array;
   readonly dispose: () => void;
 }
 
@@ -146,6 +149,12 @@ const resizeTo = (stage: Stage, state: State, width: number, height: number): vo
   fitOrtho(stage, state);
 };
 
+/** Bytes of a base64 data URL. */
+export const pngBytes = (dataUrl: string): Uint8Array => {
+  const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+};
+
 const initialState = (stage: Stage): State => ({
   camera: stage.perspective,
   objects: new Group(),
@@ -180,12 +189,19 @@ const project = (stage: Stage, state: State, projection: Projection): void => {
   stage.controls.update();
 };
 
-export const createRenderer3d = (canvas: HTMLCanvasElement): Renderer3d => {
+/** Called after every frame with the view cube's CSS matrix (M5B.19), see cubeMatrix. */
+export type CubeTurnListener = (matrix: readonly number[]) => void;
+
+export const createRenderer3d = (
+  canvas: HTMLCanvasElement,
+  onTurn?: CubeTurnListener,
+): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
   const draw = (): void => {
     fitDepth(stage, state);
     stage.renderer.render(stage.scene, state.camera);
+    onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
   };
   stage.controls.addEventListener("change", draw);
   return {
@@ -210,6 +226,10 @@ export const createRenderer3d = (canvas: HTMLCanvasElement): Renderer3d => {
       draw();
     },
     pick: (x, y) => pickAt(state, x, y),
+    photo: () => {
+      draw();
+      return pngBytes(stage.renderer.domElement.toDataURL("image/png"));
+    },
     dispose: () => {
       stage.controls.dispose();
       disposeSceneObjects(state.objects);

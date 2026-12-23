@@ -9,13 +9,19 @@ import type { ExchangeService } from "./exchange-service.ts";
 export const EXPORT_MAX_BYTES = 256 * 1024 * 1024;
 
 const noPayload = z.undefined();
-const exportPayload = z.object({
-  format: z.enum(["dxf", "pdf", "csv", "xlsx"]),
-  data: z.union([
-    z.string().max(EXPORT_MAX_BYTES),
-    z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= EXPORT_MAX_BYTES),
-  ]),
-});
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+/** A photo of the 3D view (M5B.19) is PNG bytes, nothing else. */
+const isPng = (data: string | Uint8Array): boolean =>
+  typeof data !== "string" && PNG_SIGNATURE.every((byte, i) => data[i] === byte);
+const exportPayload = z
+  .object({
+    format: z.enum(["dxf", "pdf", "csv", "xlsx", "png"]),
+    data: z.union([
+      z.string().max(EXPORT_MAX_BYTES),
+      z.instanceof(Uint8Array).refine((bytes) => bytes.byteLength <= EXPORT_MAX_BYTES),
+    ]),
+  })
+  .refine(({ format, data }) => format !== "png" || isPng(data));
 
 export const exchangeRoutes = (service: ExchangeService): readonly IpcRoute<z.ZodType>[] => [
   route({ channel: EXCHANGE_CHANNELS.importDxf, payload: noPayload, handle: service.importDxf }),

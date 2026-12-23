@@ -1,6 +1,6 @@
 /**
  * The 3D view of the model (M2.7): solids derived from the model, drawn by render3d. A click
- * selects the element under the cursor; the small cube of views jumps to standard views.
+ * selects the element under the cursor; the small cube of views jumps to standard views and turns with the camera (M5B.19).
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
@@ -10,7 +10,7 @@ import { useEditorValue } from "../app/use-editor-value.ts";
 import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
-import { ViewCube } from "../layout/view-cube.tsx";
+import { cubeTransform, ViewCube } from "../layout/view-cube.tsx";
 
 const SOLIDS = createSolidRegistry(BIM_SOLIDS);
 
@@ -18,10 +18,14 @@ export interface View3dCanvasProps {
   readonly session: EditorSession;
   readonly settings: View3dSettings;
   readonly onRendererError: (message: string) => void;
+  /** Raised by one to take a photo of the view (M5B.19), handed to `onPhoto`. */
+  readonly photo?: number;
+  readonly onPhoto?: ((png: Uint8Array) => void) | undefined;
 }
 
 const useRenderer3d = (
   canvas: React.RefObject<HTMLCanvasElement | null>,
+  cube: React.RefObject<HTMLDivElement | null>,
   onError: (message: string) => void,
 ): React.RefObject<Renderer3d | undefined> => {
   const renderer = useRef<Renderer3d | undefined>(undefined);
@@ -31,7 +35,10 @@ const useRenderer3d = (
     const element = canvas.current;
     if (element === null) return undefined;
     try {
-      renderer.current = createRenderer3d(element);
+      renderer.current = createRenderer3d(element, (matrix) => {
+        // CSSOM, not a style attribute: allowed by the CSP (no inline styles in markup).
+        cube.current?.style.setProperty("transform", cubeTransform(matrix));
+      });
     } catch (error) {
       reportError.current(error instanceof Error ? error.message : "webgl unavailable");
     }
@@ -45,18 +52,37 @@ const useRenderer3d = (
       renderer.current?.dispose();
       renderer.current = undefined;
     };
-  }, [canvas]);
+  }, [canvas, cube]);
   return renderer;
+};
+
+/** Takes a photo whenever `photo` goes up (not on the first render). */
+const usePhoto = (
+  renderer: React.RefObject<Renderer3d | undefined>,
+  photo: number,
+  onPhoto: ((png: Uint8Array) => void) | undefined,
+): void => {
+  const taken = useRef(photo);
+  useEffect(() => {
+    if (photo === taken.current) return;
+    taken.current = photo;
+    const png = renderer.current?.photo();
+    if (png !== undefined) onPhoto?.(png);
+  }, [renderer, photo, onPhoto]);
 };
 
 export const View3dCanvas = ({
   session,
   settings,
   onRendererError,
+  photo = 0,
+  onPhoto,
 }: View3dCanvasProps): JSX.Element => {
   const t = useTranslate();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const renderer = useRenderer3d(canvas, onRendererError);
+  const cube = useRef<HTMLDivElement>(null);
+  const renderer = useRenderer3d(canvas, cube, onRendererError);
+  usePhoto(renderer, photo, onPhoto);
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const solids = useMemo(() => deriveSolids(model, SOLIDS, { phases }), [model, phases]);
@@ -83,6 +109,7 @@ export const View3dCanvas = ({
         role="img"
       />
       <ViewCube
+        turnRef={cube}
         onPreset={(preset) => {
           renderer.current?.showPreset(preset);
         }}
