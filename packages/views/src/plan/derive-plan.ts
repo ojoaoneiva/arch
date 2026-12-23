@@ -26,6 +26,8 @@ export const isOnVisibleLayer = (model: Model, element: Element): boolean =>
 export interface PlanFilter {
   /** Renovation phases to show (M2.9); elements without a phase are new. All when absent. */
   readonly phases?: ReadonlySet<Phase> | undefined;
+  /** Elements a saved view shows (M3.2: categories); all when absent. */
+  readonly include?: ((element: Element) => boolean) | undefined;
 }
 
 /** What a renovation removes is drawn in the demolition style, without its fills. */
@@ -41,10 +43,11 @@ export const derivePlan = (
   filter: PlanFilter = {},
 ): readonly DrawingPrimitive[] => {
   const scope = scopeAt(model, registry, 0);
-  const { phases } = filter;
+  const { phases, include } = filter;
   return [...model.elements.values()]
     .filter((element) => element.levelId === levelId && isOnVisibleLayer(model, element))
     .filter((element) => phases === undefined || phases.has(element.phase ?? "new"))
+    .filter((element) => include === undefined || include(element))
     .flatMap((element) => {
       const drawn = registry.draw(element, scope);
       return element.phase === "demolished" ? asDemolished(drawn) : drawn;

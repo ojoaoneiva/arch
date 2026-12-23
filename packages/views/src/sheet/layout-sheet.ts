@@ -1,0 +1,152 @@
+/**
+ * A sheet as paper primitives (M3.5): the frame, every viewport's view at its scale centred on
+ * the viewport, the title under each view, the legends of technical plans and the title block.
+ * The same list feeds the screen and the PDF (M3.6).
+ *
+ * Geometry note: a view point p (model mm) goes to paper as center + (p - c) / scale, where c is
+ * the centre of the view's drawn extent: one uniform scaling and a translation.
+ */
+import {
+  compose,
+  scaling,
+  SHEET_SIZES,
+  translation,
+  type ElementId,
+  type Model,
+  type Sheet,
+  type View,
+  type ViewId,
+} from "@grafita/core";
+import type { DrawingPrimitive } from "../primitives/primitives.ts";
+import { transformPrimitive } from "../primitives/transform-primitive.ts";
+import { deriveView, type ViewRegistries } from "../view/derive-view.ts";
+import type { ViewFormat } from "../view/view-format.ts";
+import { legendOf, LEGEND_WIDTH } from "./legends.ts";
+import { boundsOf, paperLine, paperRect, paperText, type Rect } from "./paper.ts";
+import { titleBlock, TITLE_BLOCK, type TitleValues } from "./title-block.ts";
+
+export const SHEET_MARGINS = { left: 20, right: 7, top: 7, bottom: 7 } as const;
+
+export interface PlacedViewport {
+  readonly view: ViewId;
+  /** Where the view's drawing landed, in paper mm. */
+  readonly rect: Rect;
+}
+
+export interface SheetLayout {
+  readonly width: number;
+  readonly height: number;
+  readonly primitives: readonly DrawingPrimitive[];
+  readonly viewports: readonly PlacedViewport[];
+}
+
+const viewTitle = (view: View, index: number, rect: Rect): DrawingPrimitive[] => {
+  const source = view.id as unknown as ElementId;
+  const c = { x: rect.x + 5, y: rect.y - 9 };
+  return [
+    {
+      kind: "arc",
+      source,
+      center: c,
+      radius: 4,
+      startAngle: 0,
+      sweep: 2 * Math.PI,
+      style: "detail",
+    },
+    paperText(source)({ x: c.x, y: c.y - 1.2 }, String(index), 3, { align: "center" }),
+    paperText(source)({ x: c.x + 7, y: c.y + 0.4 }, view.name, 3.5, { style: "note" }),
+    paperLine(source, { x: c.x + 7, y: c.y - 1.4 }, { x: c.x + 60, y: c.y - 1.4 }),
+    paperText(source)({ x: c.x + 7, y: c.y - 5.5 }, `1 : ${String(view.scale)}`, 2.3),
+  ];
+};
+
+interface SheetContext {
+  readonly model: Model;
+  readonly reg: ViewRegistries;
+  readonly format: ViewFormat;
+}
+
+interface Placed {
+  readonly primitives: readonly DrawingPrimitive[];
+  readonly rect: Rect;
+}
+
+const placed = (ctx: SheetContext, view: View, center: { x: number; y: number }): Placed => {
+  const drawn = deriveView(ctx.model, view, ctx.reg, ctx.format);
+  const extent = boundsOf(drawn) ?? { x: 0, y: 0, w: 0, h: 0 };
+  const c = { x: extent.x + extent.w / 2, y: extent.y + extent.h / 2 };
+  const m = compose(
+    compose(translation({ x: -c.x, y: -c.y }), scaling({ x: 0, y: 0 }, 1 / view.scale)),
+    translation(center),
+  );
+  const rect = {
+    x: center.x - extent.w / view.scale / 2,
+    y: center.y - extent.h / view.scale / 2,
+    w: extent.w / view.scale,
+    h: extent.h / view.scale,
+  };
+  return {
+    primitives: drawn.map((p) => ({
+      ...transformPrimitive(p, m),
+      source: view.id as unknown as ElementId,
+    })),
+    rect,
+  };
+};
+
+const titleValues = (views: readonly View[], format: ViewFormat): TitleValues => {
+  const scales = [...new Set(views.map((v) => v.scale))];
+  return {
+    drawing: views.map((v) => v.name).join(format.text("sheet.and")),
+    scale: scales.length === 1 ? `1:${String(scales[0])}` : format.text("sheet.scaleIndicated"),
+    format,
+  };
+};
+
+export const layoutSheet = (
+  model: Model,
+  sheet: Sheet,
+  reg: ViewRegistries,
+  format: ViewFormat,
+): SheetLayout => {
+  const { width, height } = SHEET_SIZES[sheet.size];
+  const source = sheet.id as unknown as ElementId;
+  const inner = {
+    x: SHEET_MARGINS.left,
+    y: SHEET_MARGINS.bottom,
+    w: width - SHEET_MARGINS.left - SHEET_MARGINS.right,
+    h: height - SHEET_MARGINS.top - SHEET_MARGINS.bottom,
+  };
+  const out: DrawingPrimitive[] = [...paperRect(source, inner)];
+  const viewports: PlacedViewport[] = [];
+  const views: View[] = [];
+  let legendX = inner.x + 3;
+  sheet.viewports.forEach((viewport, i) => {
+    const view = model.views.get(viewport.view);
+    if (view === undefined) return;
+    views.push(view);
+    const drawn = placed({ model, reg, format }, view, viewport.center);
+    out.push(...drawn.primitives, ...viewTitle(view, i + 1, drawn.rect));
+    viewports.push({ view: view.id, rect: drawn.rect });
+    const legend = legendOf(model, view, format);
+    if (legend === undefined) return;
+    const m = translation({ x: legendX, y: inner.y + 3 + legend.height });
+    out.push(...legend.primitives.map((p) => transformPrimitive(p, m)));
+    legendX += LEGEND_WIDTH + 4;
+  });
+  out.push(
+    ...titleBlock(model, sheet, titleValues(views, format), {
+      x: inner.x + inner.w,
+      y: inner.y,
+    }),
+  );
+  return { width, height, primitives: out, viewports };
+};
+
+/** Where a new viewport goes: the free middle of the sheet, right of the ones already there. */
+export const nextViewportCenter = (sheet: Sheet): { x: number; y: number } => {
+  const { width, height } = SHEET_SIZES[sheet.size];
+  const slots = sheet.viewports.length + 1;
+  const usable = width - SHEET_MARGINS.left - SHEET_MARGINS.right - TITLE_BLOCK.width / 2;
+  return { x: SHEET_MARGINS.left + (usable * (slots - 0.5)) / slots, y: height * 0.58 };
+};

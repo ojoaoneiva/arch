@@ -20,6 +20,10 @@ export const DEFAULT_FILL_THEME: FillTheme = {
   room: [0.97, 0.97, 0.96],
   surface: [0.93, 0.94, 0.93],
   object: [0.95, 0.95, 0.95],
+  paper: [1, 1, 1],
+  electrical: [0.11, 0.31, 0.72],
+  note: [0.75, 0.15, 0.11],
+  ceiling: [0.98, 0.95, 0.78],
 };
 
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
@@ -40,9 +44,13 @@ export interface FillInput {
 const ORDER: Readonly<Record<FillTone, number>> = {
   room: 0,
   surface: 1,
-  object: 2,
-  "cut-light": 3,
-  cut: 4,
+  ceiling: 2,
+  object: 3,
+  "cut-light": 4,
+  cut: 5,
+  paper: 6,
+  electrical: 7,
+  note: 7,
 };
 
 export const toFillBuffers = (input: FillInput): LineBuffers => {

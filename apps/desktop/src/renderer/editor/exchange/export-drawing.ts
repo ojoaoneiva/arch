@@ -16,6 +16,10 @@ export const FILL_SHADE: Readonly<Record<FillTone, number>> = {
   room: 0.97,
   surface: 0.93,
   object: 0.95,
+  paper: 1,
+  electrical: 0.4,
+  note: 0.4,
+  ceiling: 0.92,
 };
 export const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set([
   "preview",
