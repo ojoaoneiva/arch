@@ -256,6 +256,23 @@ Marco depois da V1 para corrigir o que ficou errado ou diferente do esperado e t
 - [ ] M5B.3 Vistas 3D salvas no Navegador, câmera e foto da vista 3D (com as cenas do M2.7)
 - [ ] M5B.4 Sol arrastável no arco e norte pelo anel da vista 3D
 - [ ] M5B.5 Renomear e menu "…" nas linhas do Navegador
+- [ ] M5B.6 Vista 3D: as faces da parede tremem (dois planos no mesmo lugar); a parede deve ficar lisa
+- [ ] M5B.7 Cursor do Selecionar: sempre a seta, como no ícone (sem a mão sobre o elemento)
+- [ ] M5B.8 Projeto modelo no menu Arquivo: abre o projeto base do design (pranchas "Planta baixa · desenho vetorial no padrão", "Planta baixa · padrão de desenho (default)", "Corte · referência principal", "Fachadas · referência principal", "3D padrão e 3D com plano de corte · referência" e "3D com plano de corte móvel · protótipo"). O que não sair igual é defeito do programa e é corrigido: cores e hachuras, esquadrias com espessura, batente, moldura e painéis na planta, nomes e áreas dos ambientes
+- [ ] M5B.9 Ambientes: dividir um ambiente com uma linha oculta (com botão para mostrar essas linhas); arrastar o texto do ambiente dentro dele; dois cliques no texto editam o nome
+- [ ] M5B.10 Parede: aparece com a espessura desde o primeiro clique (hoje só o eixo aparece até o segundo clique)
+- [ ] M5B.11 Girar: o clique no elemento já põe o centro no centro dele; mover o cursor gira até o segundo clique, ou digitar o ângulo
+- [ ] M5B.12 Esquadria: a barra de espaço alterna os quatro lados (dobradiça e sentido)
+- [ ] M5B.13 Cotas de referência ao inserir paredes, esquadrias e mobiliário e ao mover, como na seção "7 · Ferramentas: como desenhar, inserir e modificar"; revisar a seção inteira (parede, parede selecionada, porta, mobiliário, mover, girar, cota)
+- [ ] M5B.14 Guias e ímã: o fim da parede alinhado (ou quase) com o início de outra mostra a guia e puxa o ponto até ela, e solta quando o cursor se afasta; o mesmo nos nós das paredes; a esquadria é puxada para a parede a 10 cm dela
+- [ ] M5B.15 Cotas gerais do desenho em metros (em inglês, na unidade equivalente: pés e polegadas)
+- [ ] M5B.16 Símbolos: ícone do design; ao clicar, as Propriedades mostram a lista de símbolos em blocos (elétrica, revestimento...), como no mobiliário
+- [ ] M5B.17 Propriedades de todos os elementos conforme "Propriedades · principais elementos do MVP" e "Parede com camadas e configurador de esquadrias"; dropdown de tipo (mobiliário, esquadria) conforme "Seletor expansível · estados e variações"
+- [ ] M5B.18 Câmera e mouse: zoom e arrastar na vista 2D e na 3D
+- [ ] M5B.19 Controles das vistas 2D e 3D numa barra só, como em "3 · Navegador, templates e vista 3D"; o cubo com norte, sul... gira junto com o modelo 3D
+- [ ] M5B.20 Abas de vistas e pranchas lado a lado conforme abre, que fecham e mudam de ordem ("6 · Janelas e vistas")
+- [ ] M5B.21 Escada, rampa e guarda-corpo como ferramentas; materiais
+- [ ] M5B.22 Idioma espanhol na interface
 
 **Testes com o autor** (o que os testes automáticos não cobrem)
 - [ ] Abrir no SketchUp um .skp exportado; rodar o corpus SKP e DXF real (`pnpm verify:corpus`)
