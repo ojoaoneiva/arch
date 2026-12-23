@@ -24,6 +24,7 @@ import {
 import {
   BIM_SOLIDS,
   bimPlans,
+  createMarkerPlans,
   createPlanRegistry,
   createSolidRegistry,
   PLAIN_FORMAT,
@@ -82,7 +83,16 @@ export const openEditor = (
   const prepared = withGroundLevel(model.value, options.groundLevelName, context);
   if (!prepared.ok) return prepared;
   const area = options.formatArea ?? options.viewFormat?.area ?? ((m2) => m2.toFixed(2));
-  const plans = createPlanRegistry([...PLAN_REPRESENTATIONS, ...bimPlans(area)]);
+  const format = options.viewFormat ?? PLAIN_FORMAT;
+  const labels = {
+    up: format.text("plan.stairUp"),
+    slope: (percent: number) => `i = ${format.decimal(percent, 1)}%`,
+  };
+  const plans = createPlanRegistry([
+    ...PLAN_REPRESENTATIONS,
+    ...bimPlans(area, labels),
+    ...createMarkerPlans((mm) => `${mm >= 0 ? "+" : "-"}${format.decimal(Math.abs(mm) / 1000, 2)}`),
+  ]);
   return ok(
     createEditorSession({
       document: createDocument(prepared.value.model, context),
@@ -90,7 +100,7 @@ export const openEditor = (
       definitions: definitions.value,
       plans,
       solids,
-      format: options.viewFormat ?? PLAIN_FORMAT,
+      format,
       tools: new Map([
         ...TOOLS,
         ...bimTools({

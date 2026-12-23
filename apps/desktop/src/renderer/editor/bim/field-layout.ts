@@ -40,6 +40,13 @@ const SECTIONS: Readonly<Record<string, string>> = {
   drawerHeight: "construction",
   modules: "modules",
   phase: "phase",
+  shape: "geometry",
+  turn: "geometry",
+  risers: "geometry",
+  riserHeight: "geometry",
+  tread: "geometry",
+  rise: "geometry",
+  top: "constraints",
 };
 
 /** Kinds whose height is a size (doors, furniture) rather than the wall's geometry. */
@@ -70,6 +77,10 @@ const MILLIMETRES: ReadonlySet<string> = new Set([
   "seatWidth",
   "x",
   "y",
+  "top",
+  "riserHeight",
+  "tread",
+  "rise",
 ]);
 
 const lastPart = (key: string): string => key.split(".").at(-1) ?? key;

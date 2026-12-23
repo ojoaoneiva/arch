@@ -116,7 +116,10 @@
     },
     "slab": "Slab",
     "outlet": "Electrical point",
-    "luminaire": "Luminaire"
+    "luminaire": "Luminaire",
+    "comment": "Comment",
+    "grid-axis": "Grid axis",
+    "level-mark": "Level mark"
   },
   "modify": {
     "label": "Modify",
@@ -181,7 +184,8 @@
       "electrical": "Electrical",
       "lighting": "Lighting",
       "annotations": "Annotations",
-      "drawing": "2D drawing"
+      "drawing": "2D drawing",
+      "comments": "Comments"
     },
     "levelPlan": "Plan · {{level}}"
   },
@@ -327,7 +331,17 @@
     "sectionStart": "Click the start of the section line.",
     "sectionEnd": "Click the end of the line. The view looks to the left of it.",
     "joineryPlace": "Click the back left corner of the unit.",
-    "joineryTurn": "Click where the front of the unit faces."
+    "joineryTurn": "Click where the front of the unit faces.",
+    "placePoint": "Click where to place it.",
+    "stairStart": "Click the start of the stair (middle of the first step).",
+    "stairDirection": "Click the direction it climbs.",
+    "rampStart": "Click the foot of the ramp.",
+    "rampEnd": "Click the top of the ramp.",
+    "axisStart": "Click the start of the axis.",
+    "axisEnd": "Click the end of the axis.",
+    "levelMark": "Click where to mark the level.",
+    "comment": "Click where to leave the comment.",
+    "commentType": "Type the comment and press Enter. Esc cancels."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -414,7 +428,7 @@
       "new": "New"
     },
     "shown": "Shown",
-    "hidden": "Hidden",
+    "hidden": "On the plan",
     "view": {
       "name": "Name",
       "scale": "Scale",
@@ -480,7 +494,41 @@
     "startX": "Start X",
     "startY": "Start Y",
     "endX": "End X",
-    "endY": "End Y"
+    "endY": "End Y",
+    "depth": "Depth",
+    "material": "Material",
+    "shape": "Shape",
+    "top": "Top",
+    "turn": "Turn",
+    "risers": "Risers",
+    "riserHeight": "Riser height",
+    "tread": "Tread",
+    "rise": "Rise",
+    "columnShapes": {
+      "rectangle": "Rectangular",
+      "circle": "Round"
+    },
+    "structureMaterials": {
+      "concrete": "Concrete",
+      "steel": "Steel",
+      "wood": "Wood"
+    },
+    "stairShapes": {
+      "straight": "Straight",
+      "l": "L-shaped",
+      "u": "U-shaped"
+    },
+    "turns": {
+      "left": "Left",
+      "right": "Right"
+    },
+    "label": "Label",
+    "level": "Level (mm)",
+    "text": "Text",
+    "commentHidden": {
+      "false": "Shown",
+      "true": "Hidden"
+    }
   },
   "furniture": {
     "sofa": "Sofa",
@@ -692,5 +740,8 @@
     "mdf-grey": "Grey MDF",
     "mdf-black": "Black MDF",
     "plywood": "Plywood"
+  },
+  "plan": {
+    "stairUp": "UP"
   }
 }

@@ -116,7 +116,10 @@
     },
     "slab": "Laje",
     "outlet": "Ponto elétrico",
-    "luminaire": "Luminária"
+    "luminaire": "Luminária",
+    "comment": "Comentário",
+    "grid-axis": "Eixo",
+    "level-mark": "Cota de nível"
   },
   "modify": {
     "label": "Modificar",
@@ -181,7 +184,8 @@
       "electrical": "Elétrica",
       "lighting": "Iluminação",
       "annotations": "Anotações",
-      "drawing": "Desenho 2D"
+      "drawing": "Desenho 2D",
+      "comments": "Comentários"
     },
     "levelPlan": "Planta · {{level}}"
   },
@@ -327,7 +331,17 @@
     "sectionStart": "Clique no início da linha de corte.",
     "sectionEnd": "Clique no fim da linha. A vista olha para a esquerda do traço.",
     "joineryPlace": "Clique no canto traseiro esquerdo do móvel.",
-    "joineryTurn": "Clique para onde a frente do móvel aponta."
+    "joineryTurn": "Clique para onde a frente do móvel aponta.",
+    "placePoint": "Clique onde colocar.",
+    "stairStart": "Clique no início da escada (meio do primeiro degrau).",
+    "stairDirection": "Clique na direção em que ela sobe.",
+    "rampStart": "Clique no pé da rampa.",
+    "rampEnd": "Clique no alto da rampa.",
+    "axisStart": "Clique no início do eixo.",
+    "axisEnd": "Clique no fim do eixo.",
+    "levelMark": "Clique onde marcar o nível.",
+    "comment": "Clique onde deixar o comentário.",
+    "commentType": "Digite o comentário e tecle Enter. Esc cancela."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -414,7 +428,7 @@
       "new": "Nova"
     },
     "shown": "Visível",
-    "hidden": "Oculta",
+    "hidden": "Na planta",
     "view": {
       "name": "Nome",
       "scale": "Escala",
@@ -480,7 +494,41 @@
     "startX": "Início X",
     "startY": "Início Y",
     "endX": "Fim X",
-    "endY": "Fim Y"
+    "endY": "Fim Y",
+    "depth": "Profundidade",
+    "material": "Material",
+    "shape": "Forma",
+    "top": "Topo",
+    "turn": "Giro",
+    "risers": "Espelhos",
+    "riserHeight": "Altura do espelho",
+    "tread": "Piso",
+    "rise": "Desnível",
+    "columnShapes": {
+      "rectangle": "Retangular",
+      "circle": "Circular"
+    },
+    "structureMaterials": {
+      "concrete": "Concreto",
+      "steel": "Aço",
+      "wood": "Madeira"
+    },
+    "stairShapes": {
+      "straight": "Reta",
+      "l": "Em L",
+      "u": "Em U"
+    },
+    "turns": {
+      "left": "Esquerda",
+      "right": "Direita"
+    },
+    "label": "Rótulo",
+    "level": "Nível (mm)",
+    "text": "Texto",
+    "commentHidden": {
+      "false": "Visível",
+      "true": "Oculto"
+    }
   },
   "furniture": {
     "sofa": "Sofá",
@@ -692,5 +740,8 @@
     "mdf-grey": "MDF cinza",
     "mdf-black": "MDF preto",
     "plywood": "Compensado"
+  },
+  "plan": {
+    "stairUp": "SOBE"
   }
 }
