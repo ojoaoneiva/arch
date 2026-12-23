@@ -222,20 +222,28 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do terreno (V2/V1).
 
 ### M5 - V1 (completar os ícones que faltam)
-- [ ] M5.1 Terreno: limite do lote, ficha do terreno e superfície topográfica por curvas de nível (ADR-028; escolher biblioteca de triangulação e checar licença)
-- [ ] M5.2 Ferramentas que ficaram fora do MVP: Vão, Eixo, Rampa, Escadas L/U, Componente personalizado, Fase/demolição, Região, Cota de nível
-- [ ] M5.3 Tabelas e quantitativos + exportação CSV/XLSX (ADR-038)
+- [x] M5.1 Terreno: limite do lote, ficha do terreno e superfície topográfica por curvas de nível (ADR-028; escolher biblioteca de triangulação e checar licença)
+  - Feito (ADR-054): lote, recuo e pontos cotados; TIN com delaunator (ISC), curvas e superfície 3D; ficha do terreno no menu Tabelas. **Fica de fora:** curvas importadas de DXF e corte/aterro
+- [x] M5.2 Ferramentas que ficaram fora do MVP: Vão, Eixo, Rampa, Escadas L/U, Componente personalizado, Fase/demolição, Região, Cota de nível
+  - Feito: vão, eixo, rampa, escadas reta/L/U, região e cota de nível em planta; fase/demolição segue nas Propriedades (M2.9). **Fica de fora:** componente personalizado e cobertura; escada e rampa em corte com guarda-corpo
+- [x] M5.3 Tabelas e quantitativos + exportação CSV/XLSX (ADR-038)
+  - Feito (ADR-054): quadro de áreas, esquadrias, acabamentos, quantitativos e ficha do terreno, num diálogo com CSV e XLSX
 - ~~M5.4 Exportar e importar SketchUp~~ movido para o M4.11 (ADR-037)
-- [ ] M5.5 Estilos humanizado e apresentação
+- [x] M5.5 Estilos humanizado e apresentação
+  - Feito (básico): o estilo da vista escolhe os preenchimentos da planta. **Fica de fora:** estilos no PDF, texturas e sombras
 - [ ] M5.6 PDF como base; editor de carimbo avançado; revisões de prancha
-- [ ] M5.7 Verificação de inconsistências; relatórios de projeto
+  - Feito: revisões de prancha (lista, emissão pelas Propriedades, tabela sobre o carimbo). **Falta:** PDF como base e editor de carimbo avançado
+- [x] M5.7 Verificação de inconsistências; relatórios de projeto
+  - Feito: Verificação do projeto no menu Tabelas, exportável como as tabelas (os relatórios são as próprias tabelas)
 - [ ] M5.8 Idiomas adicionais (EN, ES)
+  - Feito: seletor de idioma e catálogo EN completo. **Falta:** mergear o catálogo ES (PR #32 do Copilot) e completar as chaves novas do M5
 - [ ] M5.9 Pacotes de conteúdo atualizáveis (com manifesto assinado)
-- [ ] M5.10 Comentários no projeto: marcador na vista, lista, ocultar; não saem em PDF nem na cópia limpa ([08](08-ux-ui.md) 2.2)
-- [ ] M5.11 Estrutura: fundação e coluna (treliça e contraventamento na V2)
+- [x] M5.10 Comentários no projeto: marcador na vista, lista, ocultar; não saem em PDF nem na cópia limpa ([08](08-ux-ui.md) 2.2)
+- [x] M5.11 Estrutura: fundação e coluna (treliça e contraventamento na V2)
+  - Feito: pilar, coluna e sapata em planta, 3D e quantitativos. **Fica de fora:** viga
 - [ ] M5.12 Push/pull básico, grupos e componentes livres (era o M2.8, ADR-048); começa pelo mini-spike de malha half-edge
 - [ ] M5.13 Render fotorrealista (path tracing): luz física, reflexos e materiais PBR a partir de uma vista 3D, em segundo plano e cancelável (ADR-049; biblioteca a escolher, checar licença e CSP)
-- [ ] M5.14 Plantas de demolição e construção (era o M3.3, ADR-049), sobre as fases do M2.9
+- [x] M5.14 Plantas de demolição e construção (era o M3.3, ADR-049), sobre as fases do M2.9
 - [ ] M5.15 Paredes em arco e aberturas de forma livre (arco, ogiva), em planta, corte e 3D (ADR-049; booleanas 3D só com ADR própria, ver ADR-047)
 - **Aceite**: versão candidata a lançamento.
 
