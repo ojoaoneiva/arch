@@ -112,7 +112,8 @@
       "views": "Vista",
       "schedules": "Tabelas",
       "surfaces": "Lajes e pisos",
-      "installations": "Instalações"
+      "installations": "Instalações",
+      "rooms": "Ambiente"
     },
     "slab": "Laje",
     "outlet": "Ponto elétrico",
@@ -121,7 +122,8 @@
     "grid-axis": "Eixo",
     "level-mark": "Cota de nível",
     "projectCheck": "Verificação do projeto",
-    "symbols": "Símbolos"
+    "symbols": "Símbolos",
+    "roomSeparator": "Separador de ambientes"
   },
   "modify": {
     "label": "Modificar",
@@ -142,7 +144,8 @@
     "comments": "Comentários",
     "extend": "Estender",
     "delete": "Apagar",
-    "calibrate": "Calibrar imagem"
+    "calibrate": "Calibrar imagem",
+    "separators": "Linhas ocultas"
   },
   "views": {
     "label": "Vistas abertas",
@@ -352,7 +355,12 @@
     "terrainHeight": "Digite a cota do ponto em metros e Enter",
     "rotatePick": "Clique no elemento para girar em torno do centro dele, ou fora dele para escolher o centro.",
     "rotateAngle": "Mova o cursor ou digite o ângulo. Clique para confirmar. Esc cancela.",
-    "symbolPlace": "Escolha o símbolo em Propriedades e clique para colocá-lo."
+    "symbolPlace": "Escolha o símbolo em Propriedades e clique para colocá-lo.",
+    "separatorStart": "Clique numa face de parede para começar a linha que divide o ambiente.",
+    "separatorEnd": "Clique na face oposta. A linha fica oculta; Linhas ocultas a mostra.",
+    "roomLabelMove": "Leve o nome para outro ponto do ambiente e clique. Esc cancela.",
+    "roomLabelOutside": "O nome fica dentro do ambiente.",
+    "roomRename": "Digite o novo nome do ambiente e Enter."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",

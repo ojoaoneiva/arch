@@ -29,7 +29,7 @@ const ran = (keys: string): string | undefined => {
 describe("command registry", () => {
   it("groups the toolbar and the Modify column like the approved layout", () => {
     expect(TOOLBAR_LAYOUT.map((group) => group.length)).toEqual([6, 3, 2, 2, 4, 2, 4, 5]);
-    expect(MODIFY_LAYOUT.map((section) => section.length)).toEqual([1, 10, 1, 2, 1]);
+    expect(MODIFY_LAYOUT.map((section) => section.length)).toEqual([1, 10, 1, 2, 2]);
   });
 
   it("places every command exactly once, and only known commands", () => {

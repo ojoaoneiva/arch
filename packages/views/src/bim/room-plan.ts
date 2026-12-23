@@ -1,8 +1,15 @@
 /**
- * The room in plan (M2.5): a light fill of its region, its name and its area at the seed. The
+ * The room in plan (M2.5): a light fill of its region, its name and its area at its label point
+ * (the seed until the label is moved, M5B.9). The
  * area text is formatted by the caller (decimal comma in pt-BR), so views stay free of i18n.
  */
-import { ROOM, type Element, type RoomProps } from "@grafita/core";
+import {
+  ROOM,
+  ROOM_SEPARATOR,
+  type Element,
+  type RoomProps,
+  type RoomSeparatorProps,
+} from "@grafita/core";
 import { area } from "@grafita/geometry";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
@@ -19,11 +26,12 @@ export const createRoomPlan = (
   draw: (element: Element, scope) => {
     const room = element.props as unknown as RoomProps;
     const region = roomRegion(scope.model, element);
+    const at = room.label ?? room.seed;
     const label = room.number === "" ? room.name : `${room.number} ${room.name}`;
     const text = (y: number, value: string, height: number): DrawingPrimitive => ({
       kind: "text",
       source: element.id,
-      position: { x: room.seed.x, y: room.seed.y + y },
+      position: { x: at.x, y: at.y + y },
       text: value,
       height,
       rotation: 0,
@@ -42,3 +50,12 @@ export const createRoomPlan = (
     return [fill, ...out, text(-AREA_HEIGHT * 1.6, formatArea(area(region) / 1e6), AREA_HEIGHT)];
   },
 });
+
+/** A room separator (M5B.9): a faint dashed line, drawn only while separators are shown. */
+export const roomSeparatorPlan: PlanRepresentation = {
+  kind: ROOM_SEPARATOR,
+  draw: (element: Element) => {
+    const { start, end } = element.props as unknown as RoomSeparatorProps;
+    return [{ kind: "line", source: element.id, a: start, b: end, style: "guide" }];
+  },
+};

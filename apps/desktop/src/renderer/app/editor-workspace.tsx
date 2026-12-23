@@ -102,6 +102,7 @@ export const EditorWorkspace = ({
   const t = useTranslate();
   const hintKey = useEditorValue(session, (state) => state.hintKey, "workspace.idle");
   const textEntry = useEditorValue(session, (state) => state.textEntry, false);
+  const textValue = useEditorValue(session, (state) => state.textValue, "");
   const [mode, setMode] = useState<WorkspaceMode>("plan");
   return (
     <Workspace
@@ -121,6 +122,7 @@ export const EditorWorkspace = ({
       )}
       {session === undefined || !textEntry ? null : (
         <TextEntry
+          initial={textValue}
           onCancel={() => {
             session.escape();
           }}

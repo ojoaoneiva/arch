@@ -80,6 +80,8 @@ export interface EditorState {
   readonly currentLayer: LayerId | undefined;
   /** The tool waits for typed text: the workspace shows a text field. */
   readonly textEntry: boolean;
+  /** What the text field starts with. */
+  readonly textValue: string;
   readonly levelId: LevelId;
   readonly phases: ReadonlySet<Phase> | undefined;
   readonly selection: ReadonlySet<ElementId>;
@@ -135,6 +137,7 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   model: document.model(),
   currentLayer: working.currentLayer,
   textEntry: working.step.textEntry === true,
+  textValue: working.step.textValue ?? "",
   levelId: working.levelId,
   phases: working.phases,
   selection: working.selection,
@@ -161,7 +164,7 @@ const previewOf = (working: Working): readonly DrawingPrimitive[] => {
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
 const derived = (
   setup: EditorSetup,
-  view: Pick<Working, "levelId" | "phases" | "target">,
+  view: Pick<Working, "levelId" | "phases" | "target" | "separators">,
 ): Pick<Working, "primitives" | "pickable" | "images"> => {
   const model = setup.document.model();
   const primitives = shownPrimitives(model, view, setup);

@@ -112,7 +112,8 @@
       "views": "View",
       "schedules": "Schedules",
       "surfaces": "Slabs and floors",
-      "installations": "Installations"
+      "installations": "Installations",
+      "rooms": "Room"
     },
     "slab": "Slab",
     "outlet": "Electrical point",
@@ -121,7 +122,8 @@
     "grid-axis": "Grid axis",
     "level-mark": "Level mark",
     "projectCheck": "Project check",
-    "symbols": "Symbols"
+    "symbols": "Symbols",
+    "roomSeparator": "Room separator"
   },
   "modify": {
     "label": "Modify",
@@ -142,7 +144,8 @@
     "comments": "Comments",
     "extend": "Extend",
     "delete": "Delete",
-    "calibrate": "Calibrate image"
+    "calibrate": "Calibrate image",
+    "separators": "Hidden lines"
   },
   "views": {
     "label": "Open views",
@@ -352,7 +355,12 @@
     "terrainHeight": "Type the spot height in metres and press Enter",
     "rotatePick": "Click the element to turn it around its centre, or elsewhere to pick the centre.",
     "rotateAngle": "Move the cursor or type the angle. Click to confirm. Esc cancels.",
-    "symbolPlace": "Pick the symbol in Properties and click to place it."
+    "symbolPlace": "Pick the symbol in Properties and click to place it.",
+    "separatorStart": "Click a wall face to start the line that splits the room.",
+    "separatorEnd": "Click the opposite face. The line hides; Hidden lines shows it.",
+    "roomLabelMove": "Take the name to another point of the room and click. Esc cancels.",
+    "roomLabelOutside": "The name stays inside the room.",
+    "roomRename": "Type the room's new name and press Enter."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",

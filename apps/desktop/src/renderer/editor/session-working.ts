@@ -65,6 +65,8 @@ export interface Working {
   readonly levelId: LevelId;
   /** Renovation phases shown (M2.9); undefined shows every phase. */
   readonly phases: ReadonlySet<Phase> | undefined;
+  /** Room separators drawn on the plan ("Linhas ocultas", M5B.9). */
+  readonly separators: boolean;
   readonly defaults: BimDefaults;
   /** What is shown (M3): the level plan, a saved view or a sheet. */
   readonly target: ViewTarget;
@@ -109,6 +111,7 @@ export const initialWorking = (
   currentLayer: undefined,
   levelId,
   phases: undefined,
+  separators: false,
   defaults: INITIAL_DEFAULTS,
   target: LEVEL_TARGET,
   finished: 0,

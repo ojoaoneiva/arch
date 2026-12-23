@@ -112,7 +112,8 @@
       "views": "Vistas",
       "schedules": "Cuadros",
       "surfaces": "Superficies",
-      "installations": "Instalac."
+      "installations": "Instalac.",
+      "rooms": "Ambiente"
     },
     "slab": "Losa",
     "outlet": "Toma",
@@ -121,7 +122,8 @@
     "grid-axis": "Eje guía",
     "level-mark": "Cota de nivel",
     "projectCheck": "Revisión del proyecto",
-    "symbols": "Símbolos"
+    "symbols": "Símbolos",
+    "roomSeparator": "Separador de ambientes"
   },
   "modify": {
     "label": "Modificar",
@@ -142,7 +144,8 @@
     "comments": "Comentarios",
     "extend": "Alargar",
     "delete": "Eliminar",
-    "calibrate": "Calibrar imagen"
+    "calibrate": "Calibrar imagen",
+    "separators": "Líneas ocultas"
   },
   "views": {
     "label": "Vistas abiertas",
@@ -352,7 +355,12 @@
     "terrainHeight": "Escribe la cota en metros y presiona Enter.",
     "rotatePick": "Haz clic en el elemento para girarlo sobre su centro, o fuera de él para elegir el centro.",
     "rotateAngle": "Mueve el cursor o escribe el ángulo. Haz clic para confirmar. Esc cancela.",
-    "symbolPlace": "Elija el símbolo en Propiedades y haga clic para colocarlo."
+    "symbolPlace": "Elija el símbolo en Propiedades y haga clic para colocarlo.",
+    "separatorStart": "Haga clic en una cara de muro para empezar la línea que divide el ambiente.",
+    "separatorEnd": "Haga clic en la cara opuesta. La línea queda oculta; Líneas ocultas la muestra.",
+    "roomLabelMove": "Lleve el nombre a otro punto del ambiente y haga clic. Esc cancela.",
+    "roomLabelOutside": "El nombre queda dentro del ambiente.",
+    "roomRename": "Escriba el nuevo nombre del ambiente y Enter."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",

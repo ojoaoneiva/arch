@@ -8,7 +8,7 @@ import {
   createStairPlan,
   type CirculationLabels,
 } from "../circulation/circulation-model.ts";
-import { createRoomPlan } from "./room-plan.ts";
+import { createRoomPlan, roomSeparatorPlan } from "./room-plan.ts";
 import { ceilingPlan, floorPlan, slabPlan } from "./surface-plan.ts";
 import { wallPlan } from "./wall-plan.ts";
 import { devicePlan } from "../technical/device-plan.ts";
@@ -31,6 +31,7 @@ export const bimPlans = (
   floorPlan,
   ceilingPlan,
   createRoomPlan(formatArea),
+  roomSeparatorPlan,
   furniturePlan,
   devicePlan,
   joineryPlan,

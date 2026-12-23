@@ -27,6 +27,7 @@ const TOGGLES: readonly Entry[] = [
   ["snap", "modify/snap"],
   ["ortho", "modify/ortho"],
   ["comments", "modify/comments"],
+  ["separators", "building/room"],
 ];
 
 /**
@@ -53,5 +54,5 @@ export const MODIFY_LAYOUT: BarLayout = [
   ["move", "rotate", "copy", "scale", "mirror", "offset", "array", "trim", "corners", "booleans"],
   ["measure"],
   ["snap", "ortho"],
-  ["comments"],
+  ["comments", "separators"],
 ];

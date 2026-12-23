@@ -5,11 +5,13 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 export interface TextEntryProps {
   readonly onSubmit: (text: string) => void;
   readonly onCancel: () => void;
+  /** What the field starts with (a room's name to edit). */
+  readonly initial?: string;
 }
 
-export const TextEntry = ({ onSubmit, onCancel }: TextEntryProps): JSX.Element => {
+export const TextEntry = ({ onSubmit, onCancel, initial = "" }: TextEntryProps): JSX.Element => {
   const t = useTranslate();
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initial);
   return (
     <input
       aria-label={t("workspace.textEntry")}
