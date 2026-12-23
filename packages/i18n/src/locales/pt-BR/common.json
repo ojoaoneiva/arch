@@ -19,7 +19,9 @@
     "exportDxf": "Exportar DXF…",
     "importImage": "Importar imagem de base…",
     "exportPdf": "Exportar PDF…",
-    "exportSheets": "Exportar pranchas (PDF)…"
+    "exportSheets": "Exportar pranchas (PDF)…",
+    "importSkp": "Importar SketchUp (.skp)",
+    "exportSkp": "Exportar SketchUp (.skp)"
   },
   "units": {
     "mm": "mm",
@@ -328,7 +330,19 @@
     "imageImported": "Imagem colocada. Digite CAL para calibrar a escala.",
     "scale": "Escala 1:{{scale}}",
     "failedExport": "Não foi possível gerar o arquivo.",
-    "noSheets": "O projeto ainda não tem pranchas."
+    "noSheets": "O projeto ainda não tem pranchas.",
+    "skpObject": "Objeto importado",
+    "skpImported": "Modelo do SketchUp importado como objeto 3D.",
+    "skpNothing": "Não há 3D para exportar, ou o modelo passa do limite.",
+    "skpGroup": {
+      "wall": "Paredes",
+      "slab": "Lajes",
+      "floor": "Pisos",
+      "ceiling": "Forros",
+      "glass": "Vidros",
+      "frame": "Esquadrias",
+      "furniture": "Mobiliário"
+    }
   },
   "rooms": {
     "defaultName": "Ambiente {{n}}"

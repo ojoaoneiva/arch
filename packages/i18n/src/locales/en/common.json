@@ -19,7 +19,9 @@
     "exportDxf": "Export DXF…",
     "importImage": "Import base image…",
     "exportPdf": "Export PDF…",
-    "exportSheets": "Export sheets (PDF)…"
+    "exportSheets": "Export sheets (PDF)…",
+    "importSkp": "Import SketchUp (.skp)",
+    "exportSkp": "Export SketchUp (.skp)"
   },
   "units": {
     "mm": "mm",
@@ -328,7 +330,19 @@
     "imageImported": "Image placed. Type CAL to calibrate its scale.",
     "scale": "Scale 1:{{scale}}",
     "failedExport": "The file could not be created.",
-    "noSheets": "The project has no sheets yet."
+    "noSheets": "The project has no sheets yet.",
+    "skpObject": "Imported object",
+    "skpImported": "SketchUp model imported as a 3D object.",
+    "skpNothing": "There is no 3D to export, or the model is over the limit.",
+    "skpGroup": {
+      "wall": "Walls",
+      "slab": "Slabs",
+      "floor": "Floors",
+      "ceiling": "Ceilings",
+      "glass": "Glass",
+      "frame": "Frames",
+      "furniture": "Furniture"
+    }
   },
   "rooms": {
     "defaultName": "Room {{n}}"

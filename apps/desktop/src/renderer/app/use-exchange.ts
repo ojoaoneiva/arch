@@ -12,10 +12,18 @@ import { pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
 import { pdfSheets } from "../editor/exchange/export-sheets.ts";
 import { planImport } from "../editor/exchange/import-drawing.ts";
 import { placeImage } from "../editor/exchange/place-image.ts";
+import { skpExport } from "../editor/exchange/export-skp.ts";
+import { placeSkp } from "../editor/exchange/import-skp.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
 export type ExchangeAction =
-  "importDxf" | "importImage" | "exportDxf" | "exportPdf" | "exportSheets";
+  | "importDxf"
+  | "importImage"
+  | "importSkp"
+  | "exportDxf"
+  | "exportPdf"
+  | "exportSheets"
+  | "exportSkp";
 
 const NOTICE_MS = 6000;
 
@@ -93,6 +101,29 @@ const importImage = ({ platform, session, settle, setNotice, t }: ActionContext)
   });
 };
 
+/** A SketchUp model becomes one imported 3D object (M4.11). */
+const importSkp = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  settle(platform.exchange.importSkp(), (raw) => {
+    const command = placeSkp(session.levelId, raw, t("exchange.skpObject"));
+    const placed = command !== undefined && session.execute(command);
+    setNotice(t(placed ? "exchange.skpImported" : "exchange.failed"));
+  });
+};
+
+/** The model's 3D, grouped by category, written by the platform as a .skp. */
+const exportSkp = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  const model = skpExport(session.document.model(), (material) =>
+    t(`exchange.skpGroup.${material}`),
+  );
+  if (model === undefined) {
+    setNotice(t("exchange.skpNothing"));
+    return;
+  }
+  settle(platform.exchange.exportSkp(model), () => {
+    setNotice(t("exchange.exported"));
+  });
+};
+
 const exportDxf = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
   const items = dxfItems(session.document.model(), session.state().scene.primitives);
   settle(platform.exchange.exportFile("dxf", writeDxf(items)), () => {
@@ -139,9 +170,11 @@ const exportSheets = (context: ActionContext): void => {
 const RUNNERS: Readonly<Record<ExchangeAction, (context: ActionContext) => void>> = {
   importDxf,
   importImage,
+  importSkp,
   exportDxf,
   exportPdf,
   exportSheets,
+  exportSkp,
 };
 
 export const useExchange = (
@@ -158,9 +191,11 @@ export const useExchange = (
     return {
       importDxf: run("importDxf"),
       importImage: run("importImage"),
+      importSkp: run("importSkp"),
       exportDxf: run("exportDxf"),
       exportPdf: run("exportPdf"),
       exportSheets: run("exportSheets"),
+      exportSkp: run("exportSkp"),
     };
   }, [platform, session, settle, setNotice, t]);
   return { actions, notice };

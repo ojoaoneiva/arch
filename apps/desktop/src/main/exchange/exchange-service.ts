@@ -3,7 +3,8 @@
  * (SEC-18) and never reach the renderer. Imported files are hostile input (SEC-21): their size
  * is checked before reading, DXF text is parsed in a worker thread and its reply is validated
  * with the interop schema; images are only checked for signature, file size and declared
- * picture size here (the sandboxed renderer decodes them).
+ * picture size here (the sandboxed renderer decodes them). SketchUp files are read and written
+ * by OpenSKP in a worker thread too (M4.11), and its replies are validated the same way.
  */
 import {
   err,
@@ -11,6 +12,7 @@ import {
   type ExportFormat,
   type ImageFile,
   type ImageMime,
+  type MeshExport,
   type PlatformError,
   type Result,
 } from "@grafita/core";
@@ -18,7 +20,10 @@ import {
   DXF_LIMITS,
   imageSize,
   importedDrawingSchema,
+  SKP_MAX_BYTES,
+  skpImportSchema,
   type ImportedDrawing,
+  type SkpImport,
 } from "@grafita/interop";
 
 type Reply<T> = Promise<Result<T, PlatformError>>;
@@ -26,8 +31,15 @@ type Reply<T> = Promise<Result<T, PlatformError>>;
 /** Largest base image accepted (M1.7). */
 export const IMAGE_MAX_BYTES = 32 * 1024 * 1024;
 
+export type ImportKind = "dxf" | "image" | "skp";
+
+/** What the SketchUp worker is asked to do. */
+export type SkpJob =
+  | { readonly op: "read"; readonly bytes: Uint8Array }
+  | { readonly op: "write"; readonly model: MeshExport };
+
 export interface ExchangeDialogs {
-  readonly chooseImport: (kind: "dxf" | "image") => Promise<string | undefined>;
+  readonly chooseImport: (kind: ImportKind) => Promise<string | undefined>;
   readonly chooseExport: (format: ExportFormat) => Promise<string | undefined>;
 }
 
@@ -38,15 +50,37 @@ export interface ExchangeIo {
   readonly write: (path: string, data: string | Uint8Array) => Promise<void>;
   /** Parses DXF bytes away from the main thread; undefined when it failed or timed out. */
   readonly parseDxf: (bytes: Uint8Array) => Promise<unknown>;
+  /** Runs one SketchUp job in its worker; undefined when it failed or timed out. */
+  readonly runSkp: (job: SkpJob) => Promise<unknown>;
 }
 
 export interface ExchangeService {
   readonly importDxf: () => Reply<ImportedDrawing>;
   readonly importImage: () => Reply<ImageFile>;
+  readonly importSkp: () => Reply<SkpImport>;
+  readonly exportSkp: (model: MeshExport) => Reply<null>;
   readonly exportFile: (format: ExportFormat, data: string | Uint8Array) => Reply<null>;
 }
 
-const EXTENSIONS: Readonly<Record<ExportFormat, string>> = { dxf: ".dxf", pdf: ".pdf" };
+const EXTENSIONS: Readonly<Record<ExportFormat, string>> = {
+  dxf: ".dxf",
+  pdf: ".pdf",
+  skp: ".skp",
+};
+
+/** The worker's answer: `{ ok, value }` or `{ ok: false, error }`, or anything when broken. */
+type Answer = { readonly ok?: unknown; readonly value?: unknown; readonly error?: unknown };
+
+const answerOf = (reply: unknown): Answer =>
+  typeof reply === "object" && reply !== null ? reply : {};
+
+const skpImportOf = (reply: unknown): Result<SkpImport, PlatformError> => {
+  const answer = answerOf(reply);
+  if (answer.ok !== true)
+    return err({ code: answer.error === "too-large" ? "file-too-large" : "corrupt-file" });
+  const parsed = skpImportSchema.safeParse(answer.value);
+  return parsed.success ? ok(parsed.data) : err({ code: "corrupt-file" });
+};
 
 const withExtension = (path: string, format: ExportFormat): string =>
   path.toLowerCase().endsWith(EXTENSIONS[format]) ? path : `${path}${EXTENSIONS[format]}`;
@@ -67,7 +101,7 @@ export const createExchangeService = (
   io: ExchangeIo,
 ): ExchangeService => {
   /** Picks a file and reads it whole, refusing it beforehand when it is over `limit`. */
-  const pick = async (kind: "dxf" | "image", limit: number): Reply<Uint8Array> => {
+  const pick = async (kind: ImportKind, limit: number): Reply<Uint8Array> => {
     const path = await dialogs.chooseImport(kind);
     if (path === undefined) return err({ code: "cancelled" });
     if ((await io.sizeOf(path)) > limit) return err({ code: "file-too-large" });
@@ -89,6 +123,20 @@ export const createExchangeService = (
       // A header declaring a picture over the limits is refused before anything decodes it.
       if (imageSize(bytes.value) === undefined) return err({ code: "file-too-large" });
       return ok({ mime, data: Buffer.from(bytes.value).toString("base64") });
+    },
+    importSkp: async () => {
+      const bytes = await pick("skp", SKP_MAX_BYTES);
+      if (!bytes.ok) return bytes;
+      return skpImportOf(await io.runSkp({ op: "read", bytes: bytes.value }));
+    },
+    exportSkp: async (model) => {
+      const path = await dialogs.chooseExport("skp");
+      if (path === undefined) return err({ code: "cancelled" });
+      const answer = answerOf(await io.runSkp({ op: "write", model }));
+      if (answer.ok !== true || !(answer.value instanceof Uint8Array))
+        return err({ code: "unexpected" });
+      await io.write(withExtension(path, "skp"), answer.value);
+      return ok(null);
     },
     exportFile: async (format, data) => {
       const path = await dialogs.chooseExport(format);

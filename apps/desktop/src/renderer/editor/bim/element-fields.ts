@@ -187,6 +187,7 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   ceiling: surfaceFields,
   room: roomFields,
   furniture: furnitureFields,
+  object3d: (_model, e) => [textField(e, "name"), numberField(e, "elevation")],
   device: deviceFields,
   joinery: joineryFields,
 };

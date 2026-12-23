@@ -23,6 +23,7 @@ const setup = (file: Uint8Array, picked: string | null = "C:/in/file") => {
       const read = readDxf(new TextDecoder().decode(bytes));
       return Promise.resolve(read.ok ? read.value : undefined);
     },
+    runSkp: () => Promise.resolve(undefined),
   };
   const dialogs = {
     chooseImport: () => Promise.resolve(picked ?? undefined),
@@ -61,6 +62,7 @@ describe("exchange service", () => {
         read: () => Promise.reject(new Error("must not read")),
         write: big.write,
         parseDxf: () => Promise.resolve(undefined),
+        runSkp: () => Promise.resolve(undefined),
       },
     );
     expect(await huge.importImage()).toEqual({ ok: false, error: { code: "file-too-large" } });

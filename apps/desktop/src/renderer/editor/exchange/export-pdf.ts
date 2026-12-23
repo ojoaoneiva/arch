@@ -2,7 +2,7 @@
  * The drawn plan as PDF input (M1.8): the same shapes as the DXF export, each with the pen of
  * its line style, plus the base images with their bytes from the project's assets.
  */
-import type { Model } from "@grafita/core";
+import { MESH_MIME, type Model } from "@grafita/core";
 import type { Pen, PdfImage, PdfItem } from "@grafita/interop";
 import type { DrawingPrimitive, ImagePlacement, LineStyle } from "@grafita/views";
 import { INTERFACE_ONLY, shapeOf } from "./export-drawing.ts";
@@ -18,7 +18,8 @@ export const pdfItems = (primitives: readonly DrawingPrimitive[]): PdfItem[] =>
 export const pdfImages = (model: Model, images: readonly ImagePlacement[]): PdfImage[] =>
   images.flatMap((image) => {
     const asset = model.assets.get(image.assetId);
-    return asset === undefined
+    // Only pictures go to the PDF: an image element pointing at a mesh asset is skipped.
+    return asset === undefined || asset.mime === MESH_MIME
       ? []
       : [{ mime: asset.mime, data: asset.data, matrix: image.matrix }];
   });

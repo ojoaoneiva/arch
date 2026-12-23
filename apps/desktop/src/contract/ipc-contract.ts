@@ -15,6 +15,8 @@ export const IPC_CHANNELS = {
 export const EXCHANGE_CHANNELS = {
   importDxf: "exchange:import-dxf",
   importImage: "exchange:import-image",
+  importSkp: "exchange:import-skp",
+  exportSkp: "exchange:export-skp",
   exportFile: "exchange:export-file",
 } as const satisfies Record<keyof ExchangeFiles, string>;
 
