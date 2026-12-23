@@ -44,6 +44,7 @@ import {
   type WorkingStore,
 } from "./session-working.ts";
 import type { ToolFactory } from "./tools/tool.ts";
+import { canvasCursor, hoverOutline, type CanvasCursor } from "./hover.ts";
 import type { BimDefaults } from "./tools/bim/bim-defaults.ts";
 import {
   drawable,
@@ -84,6 +85,9 @@ export interface EditorState {
   readonly target: ViewTarget;
   /** Tools may draw on what is shown (the level plan or a plan view). */
   readonly drawable: boolean;
+  /** Moves each time a tool finishes an insertion (then Selecionar comes back). */
+  readonly finished: number;
+  readonly cursor: CanvasCursor;
 }
 
 export interface EditorSetup extends SessionSetup {
@@ -117,10 +121,7 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
     primitives: working.primitives,
     images: working.images,
     selected: working.selection,
-    preview:
-      working.guides.length === 0
-        ? working.step.preview
-        : [...working.step.preview, ...working.guides],
+    preview: previewOf(working),
   },
   hintKey: working.step.hintKey,
   snapKind: working.snapKind,
@@ -136,7 +137,16 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   defaults: working.defaults,
   target: resolveTarget(document.model(), working.target),
   drawable: drawable(document.model(), working.target),
+  finished: working.finished,
+  cursor: canvasCursor(working.toolId, working.step.hover),
 });
+
+/** The tool's rubber band, the snap guides and the outline of what Selecionar would pick. */
+const previewOf = (working: Working): readonly DrawingPrimitive[] => {
+  const hover = hoverOutline(working.primitives, working.step.hover);
+  if (working.guides.length === 0 && hover.length === 0) return working.step.preview;
+  return [...hover, ...working.step.preview, ...working.guides];
+};
 
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
 const derived = (
@@ -169,8 +179,9 @@ const activator =
   (id: string | undefined): void => {
     if (driver.busy()) driver.leaveSequence();
     const free = drawable(setup.document.model(), store.get().target);
-    const factory = setup.tools.get(free ? (id ?? setup.defaultTool) : setup.defaultTool);
-    store.set({ tool: factory === undefined ? noTool : factory() });
+    const toolId = free ? (id ?? setup.defaultTool) : setup.defaultTool;
+    const factory = setup.tools.get(toolId);
+    store.set({ tool: factory === undefined ? noTool : factory(), toolId });
     driver.apply(store.get().tool.start(driver.context()));
   };
 

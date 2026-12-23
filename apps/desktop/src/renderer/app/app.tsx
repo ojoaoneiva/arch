@@ -14,12 +14,12 @@ import { EditorSidebar } from "./editor-sidebar.tsx";
 import { EditorTitleBar } from "./editor-title-bar.tsx";
 import { EditorWorkspace } from "./editor-workspace.tsx";
 import { panelErrorProps } from "./panel-error-props.ts";
-import { useActiveTool } from "./use-active-tool.ts";
+import { RESTING_TOOL, useActiveTool } from "./use-active-tool.ts";
 import { useEditShortcuts } from "./use-edit-shortcuts.ts";
 import { useEditorKeyboard } from "./use-editor-keyboard.ts";
 import { useEditorProject } from "./use-editor-project.ts";
 import { useExchange } from "./use-exchange.ts";
-import { useSessionSync } from "./use-session-sync.ts";
+import { useRestWhenFinished, useSessionSync } from "./use-session-sync.ts";
 import { useToggles } from "./use-toggles.ts";
 import { useShownTitle } from "./use-shown-title.ts";
 
@@ -43,6 +43,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
   useEditShortcuts(project.actions);
   const commandText = useEditorKeyboard(registry, { session, tool, toggles });
   useSessionSync(session, tool.id, toggles.on);
+  useRestWhenFinished(session, tool.rest);
   const title = useShownTitle(session, t);
   const views = useMemo(() => [{ id: SHOWN, title }], [title]);
   const levels = [...(session?.document.model().levels.values() ?? [])];
@@ -65,6 +66,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
           notice={exchange.notice}
           onRendererError={onRendererError}
           session={session}
+          toolLabelKey={tool.id === RESTING_TOOL ? undefined : tool.command?.labelKey}
         />
       </PanelBoundary>
       <EditorSidebar

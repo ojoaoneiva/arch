@@ -95,11 +95,17 @@ export const createSelectTool = (): Tool => {
       corner = point;
       return {
         ...hintOnly(WINDOW_HINT),
+        // A window of no size yet: it marks the tool busy, so Esc drops it before any move.
+        preview: previewPath([point, point]),
         selection: context.additive ? context.selection : new Set(),
       };
     },
-    pointerMove: (_context, point) => {
-      if (corner === undefined) return hintOnly(SELECT_HINT);
+    pointerMove: (context, point) => {
+      if (corner === undefined)
+        return {
+          ...hintOnly(SELECT_HINT),
+          hover: pickElement(context.primitives, point, context.toleranceMm),
+        };
       const { min, max } = boxOf(corner, point);
       const outline = previewPath([min, vec2(max.x, min.y), max, vec2(min.x, max.y)], true);
       const style = point.x < corner.x ? "guide" : "preview";

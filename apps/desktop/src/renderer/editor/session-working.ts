@@ -68,6 +68,10 @@ export interface Working {
   readonly defaults: BimDefaults;
   /** What is shown (M3): the level plan, a saved view or a sheet. */
   readonly target: ViewTarget;
+  /** Counts finished insertions: the interface returns to Selecionar when it moves (M5B). */
+  readonly finished: number;
+  /** Command id of the active tool (the canvas cursor depends on it). */
+  readonly toolId: string | undefined;
 }
 
 /** The session's mutable state lives here, replaced as a whole on every change. */
@@ -107,6 +111,8 @@ export const initialWorking = (
   phases: undefined,
   defaults: INITIAL_DEFAULTS,
   target: LEVEL_TARGET,
+  finished: 0,
+  toolId: undefined,
 });
 
 /** Whether an element sits on a locked layer (then it cannot be picked or selected). */
@@ -125,6 +131,10 @@ export const normalizeSelection = (
       (id) => model.elements.has(id) && !isLocked(model, id),
     ),
   );
+
+/** A finished insertion: the tool does not chain from a point and does not repeat. */
+const endsTool = (tool: Tool, step: ToolStep): boolean =>
+  tool.repeats !== true && step.anchor === undefined && step.textEntry !== true;
 
 export interface Driver {
   readonly context: () => ToolContext;
@@ -157,6 +167,7 @@ export const createDriver = (
       const layer = store.get().currentLayer;
       const result = document.execute(layer === undefined ? command : onLayer(command, layer));
       if (!result.ok) setup.onCommandError(result.error);
+      else if (endsTool(store.get().tool, kept)) store.set({ finished: store.get().finished + 1 });
     }
     if (selection !== undefined) {
       store.set({ selection: normalizeSelection(document.model(), selection) });
