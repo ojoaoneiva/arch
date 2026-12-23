@@ -42,7 +42,10 @@ test("switches the side panel and activates tools by click and shortcut", async 
     "false",
   );
   await page.keyboard.type("LI");
-  await expect(page.getByRole("button", { name: "Linha" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Linha", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByRole("button", { name: "Orto" }).click();
   await expect(page.getByRole("button", { name: "Orto" })).toHaveAttribute("aria-pressed", "true");
 });
