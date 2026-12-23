@@ -3,9 +3,10 @@ import { useState, type JSX } from "react";
 import type { EditAction } from "../commands/edit-shortcuts.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 
-type FileAction = Extract<EditAction, "new" | "open" | "save" | "saveAs">;
+type FileAction = Extract<EditAction, "new" | "open" | "openModel" | "save" | "saveAs">;
 
-const ITEMS: readonly FileAction[] = ["new", "open", "save", "saveAs"];
+/** "Projeto modelo" (M5B.8) opens the design's base project as a new, unsaved project. */
+const ITEMS: readonly FileAction[] = ["new", "open", "openModel", "save", "saveAs"];
 
 export interface FileMenuProps {
   readonly actions: Readonly<Record<FileAction, () => void>>;

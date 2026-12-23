@@ -5,7 +5,8 @@
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
     "locale": "en",
-    "language": "Interface language"
+    "language": "Interface language",
+    "modelProject": "Typical floor plan (2 units per floor)"
   },
   "command": {
     "undo": "Undo",
@@ -23,7 +24,8 @@
     "exportSheets": "Export sheets (PDF)…",
     "importSkp": "Import SketchUp (.skp)",
     "exportSkp": "Export SketchUp (.skp)",
-    "saveCleanCopy": "Save clean copy…"
+    "saveCleanCopy": "Save clean copy…",
+    "openModel": "Model project"
   },
   "units": {
     "mm": "mm",
@@ -395,7 +397,10 @@
     "wall": {
       "masonry15": "Masonry 15 cm",
       "masonry25": "Masonry 25 cm",
-      "drywall10": "Drywall 10 cm"
+      "drywall10": "Drywall 10 cm",
+      "masonry30": "Masonry 30 cm",
+      "masonry22": "Masonry 22 cm",
+      "masonry13": "Masonry 13 cm"
     }
   },
   "properties": {

@@ -5,7 +5,8 @@
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
     "locale": "pt-BR",
-    "language": "Idioma da interface"
+    "language": "Idioma da interface",
+    "modelProject": "Planta baixa – tipo (2 aptos por andar)"
   },
   "command": {
     "undo": "Desfazer",
@@ -23,7 +24,8 @@
     "exportSheets": "Exportar pranchas (PDF)…",
     "importSkp": "Importar SketchUp (.skp)",
     "exportSkp": "Exportar SketchUp (.skp)",
-    "saveCleanCopy": "Salvar cópia limpa…"
+    "saveCleanCopy": "Salvar cópia limpa…",
+    "openModel": "Projeto modelo"
   },
   "units": {
     "mm": "mm",
@@ -395,7 +397,10 @@
     "wall": {
       "masonry15": "Alvenaria 15 cm",
       "masonry25": "Alvenaria 25 cm",
-      "drywall10": "Drywall 10 cm"
+      "drywall10": "Drywall 10 cm",
+      "masonry30": "Alvenaria 30 cm",
+      "masonry22": "Alvenaria 22 cm",
+      "masonry13": "Alvenaria 13 cm"
     }
   },
   "properties": {

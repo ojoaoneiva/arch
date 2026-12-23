@@ -4,7 +4,8 @@
  * history). Failures other than "cancelled" go to the local log.
  */
 import type { PlatformServices, ProjectFiles, ProjectView } from "@grafita/core";
-import { toSnapshot } from "@grafita/core";
+import { ok, toSnapshot } from "@grafita/core";
+import { modelProject } from "../editor/model-project/model-project.ts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditAction } from "../commands/edit-shortcuts.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -35,14 +36,24 @@ interface Loaders {
 const editActions = (
   files: ProjectFiles,
   { load, store }: Loaders,
-  untitled: string,
+  names: { readonly untitled: string; readonly model: string },
   session: EditorSession | undefined,
 ): EditActions => ({
   new: () => {
-    load(files.create(untitled));
+    load(files.create(names.untitled));
   },
   open: () => {
     load(files.open());
+  },
+  openModel: () => {
+    // A new project from the platform (no file yet), holding the model project's content.
+    load(
+      files
+        .create(names.model)
+        .then((reply) =>
+          reply.ok ? ok({ ...reply.value, snapshot: modelProject(names.model) }) : reply,
+        ),
+    );
   },
   save: () => {
     store(files.save);
@@ -91,13 +102,14 @@ export const useEditorProject = (platform: PlatformServices, t: Translate): Edit
   );
 
   const untitled = t("app.untitledProject");
+  const model = t("app.modelProject");
   useEffect(() => {
     load(platform.project.create(untitled));
   }, [platform, load, untitled]);
 
   const actions = useMemo(
-    () => editActions(platform.project, { load, store }, untitled, project?.session),
-    [platform, load, store, untitled, project],
+    () => editActions(platform.project, { load, store }, { untitled, model }, project?.session),
+    [platform, load, store, untitled, model, project],
   );
 
   return { session: project?.session, title: project?.title ?? "", actions };

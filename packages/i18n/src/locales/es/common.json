@@ -5,7 +5,8 @@
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
     "locale": "es",
-    "language": "Idioma de la interfaz"
+    "language": "Idioma de la interfaz",
+    "modelProject": "Planta tipo (2 departamentos por piso)"
   },
   "command": {
     "undo": "Deshacer",
@@ -23,7 +24,8 @@
     "exportSheets": "Exportar láminas (PDF)…",
     "importSkp": "Importar SketchUp (.skp)",
     "exportSkp": "Exportar SketchUp (.skp)",
-    "saveCleanCopy": "Guardar copia limpia…"
+    "saveCleanCopy": "Guardar copia limpia…",
+    "openModel": "Proyecto modelo"
   },
   "units": {
     "mm": "mm",
@@ -395,7 +397,10 @@
     "wall": {
       "masonry15": "Mampostería 15 cm",
       "masonry25": "Mampostería 25 cm",
-      "drywall10": "Tabique de yeso 10 cm"
+      "drywall10": "Tabique de yeso 10 cm",
+      "masonry30": "Mampostería 30 cm",
+      "masonry22": "Mampostería 22 cm",
+      "masonry13": "Mampostería 13 cm"
     }
   },
   "properties": {
