@@ -1,6 +1,5 @@
 /**
- * Containers of the documentation panels (M3): saved views and sheets in the navigator, the
- * properties of the open view or sheet, and the project data printed in title blocks. They read
+ * Containers of the documentation panels (M3): the properties of the open view or sheet, and the project data printed in title blocks. They read
  * the session and turn edits into commands (rule 2); presentation stays in layout/.
  */
 import {
@@ -9,91 +8,18 @@ import {
   removeSheet,
   removeView,
   updateProject,
-  type Model,
   type SheetId,
   type ViewId,
 } from "@grafita/core";
 import type { JSX } from "react";
 import { finishChange, finishFields } from "../editor/bim/finish-fields.ts";
-import {
-  ADD_VIEW_OPTIONS,
-  isAddViewOption,
-  newPlanView,
-  newSheet,
-  sortedSheets,
-  sortedViews,
-} from "../editor/bim/saved-views.ts";
 import { infoChange, infoFields, sheetChange, sheetFields } from "../editor/bim/sheet-fields.ts";
 import { viewChange, viewFields } from "../editor/bim/view-fields.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
-import type { ViewTarget } from "../editor/view-target.ts";
-import { useTranslate, type Translate } from "../i18n/i18n-context.tsx";
 import { FormSection } from "../layout/form-section.tsx";
-import type { NavigatorGroup } from "../layout/navigator-panel.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 
 type Props = { readonly session: EditorSession };
-
-const openViewId = (target: ViewTarget): ViewId | undefined =>
-  target.kind === "view" ? target.id : undefined;
-
-const viewsGroup = (session: EditorSession, model: Model, t: Translate): NavigatorGroup => {
-  const { target, levelId } = session.state();
-  return {
-    id: "views",
-    titleKey: "panel.views",
-    items: sortedViews(model).map((v) => ({
-      id: v.id,
-      title: v.name,
-      detail: t(`views.kind.${v.kind}`),
-    })),
-    active: openViewId(target),
-    onSelect: (id) => {
-      session.openView({ kind: "view", id: id as ViewId });
-    },
-    add: {
-      labelKey: "panel.addView",
-      options: ADD_VIEW_OPTIONS.map((o) => ({ value: o, labelKey: `views.new.${o}` })),
-      onAdd: (option) => {
-        if (!isAddViewOption(option)) return;
-        const view = newPlanView(model, levelId, option, t);
-        if (session.execute(putView(view))) session.openView({ kind: "view", id: view.id });
-      },
-    },
-  };
-};
-
-const sheetsGroup = (session: EditorSession, model: Model, t: Translate): NavigatorGroup => {
-  const { target } = session.state();
-  return {
-    id: "sheets",
-    titleKey: "panel.sheets",
-    items: sortedSheets(model).map((s) => ({
-      id: s.id,
-      title: `${s.number} · ${s.name}`,
-      detail: s.size,
-    })),
-    active: target.kind === "sheet" ? target.id : undefined,
-    onSelect: (id) => {
-      session.openView({ kind: "sheet", id: id as SheetId });
-    },
-    add: {
-      labelKey: "panel.addSheet",
-      onAdd: () => {
-        const sheet = newSheet(model, openViewId(target), t);
-        if (session.execute(putSheet(sheet))) session.openView({ kind: "sheet", id: sheet.id });
-      },
-    },
-  };
-};
-
-/** The navigator groups of saved views and sheets. */
-export const useViewGroups = (session: EditorSession): readonly NavigatorGroup[] => {
-  const t = useTranslate();
-  const model = useEditorValue(session, (s) => s.model, session.state().model);
-  useEditorValue(session, (s) => s.target, session.state().target);
-  return [viewsGroup(session, model, t), sheetsGroup(session, model, t)];
-};
 
 const ViewProperties = ({ session, id }: Props & { readonly id: ViewId }): JSX.Element | null => {
   const view = session.state().model.views.get(id);

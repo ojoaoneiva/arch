@@ -1,45 +1,22 @@
 /**
  * Containers of the building panels (M2): properties of the selected building element and its
- * phase, levels, the furniture library and the site. They read the session and turn edits into
+ * phase, and the project data (site, title block, finishes). They read the session and turn edits into
  * commands (rule 2); presentation stays in layout/.
  */
-import {
-  DEFAULT_LATITUDE,
-  updateProject,
-  type Element,
-  type LevelId,
-  type Model,
-} from "@grafita/core";
-import { FURNITURE_FAMILIES, JOINERY_PRESETS } from "@grafita/views";
+import { DEFAULT_LATITUDE, updateProject, type Element, type Model } from "@grafita/core";
 import type { JSX } from "react";
 import { commonPhase, elementFields, PHASE_OPTIONS } from "../editor/bim/element-fields.ts";
+import { laidOut } from "../editor/bim/field-layout.ts";
 import { detailJoinery } from "../editor/bim/joinery-sheet.ts";
 import { propertyChange } from "../editor/bim/property-change.ts";
-import { elevationMetres, newLevelCommand, sortedLevels } from "../editor/bim/levels.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
-import { LibraryPanel } from "../layout/library-panel.tsx";
-import { NavigatorPanel, type NavigatorGroup } from "../layout/navigator-panel.tsx";
 import { ProjectSettings } from "../layout/project-settings.tsx";
 import { PropertiesForm, type FormField } from "../layout/properties-form.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
-import { ProjectDataPanel, useViewGroups } from "./view-panels.tsx";
-import { formatNumber } from "@grafita/i18n";
-
-/** Level elevations in metres with a sign: +2,92. */
-const ELEVATION = {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  signDisplay: "always",
-} as const;
+import { ProjectDataPanel } from "./view-panels.tsx";
 
 type Props = { readonly session: EditorSession };
-
-const JOINERY_LIBRARY_KEYS = {
-  title: "panel.joinery",
-  group: "joinery.groups",
-  item: "joinery.preset",
-} as const;
 
 /** "Detalhar marcenaria": the detail view and its sheet, then the sheet opens (M4.4). */
 const DetailJoinery = ({ session, run }: Props & { readonly run: Element }): JSX.Element => {
@@ -77,7 +54,7 @@ export const BuildingProperties = ({ session }: Props): JSX.Element | null => {
   return (
     <>
       <PropertiesForm
-        fields={[...fields, phase]}
+        fields={laidOut(single?.kind ?? "", [...fields, phase])}
         onChange={(key, value) => {
           const change = propertyChange(elements, fields, key, value);
           if (change.command === undefined || !session.execute(change.command)) return;
@@ -112,78 +89,15 @@ const SiteSettings = ({ session, model }: Props & { readonly model: Model }): JS
   );
 };
 
-export interface BuildingNavigatorProps extends Props {
-  /** Starts the furniture tool (through the toolbar state, so its button lights up). */
-  readonly onPlaceFurniture: () => void;
-  /** Starts the joinery tool with the preset chosen in the library. */
-  readonly onPlaceJoinery: () => void;
-}
-
-const levelsGroup = (
-  session: EditorSession,
-  levels: NavigatorGroup["items"],
-  t: (key: string, values?: Readonly<Record<string, string>>) => string,
-): NavigatorGroup => {
-  const { model, levelId, target } = session.state();
-  return {
-    id: "levels",
-    titleKey: "panel.levels",
-    items: levels,
-    active: target.kind === "level" ? levelId : undefined,
-    onSelect: (id) => {
-      session.setLevel(id as LevelId);
-    },
-    add: {
-      labelKey: "panel.addLevel",
-      onAdd: () => {
-        const { command, level } = newLevelCommand(model, (n) =>
-          t("panel.levelName", { n: String(n) }),
-        );
-        if (session.execute(command)) session.setLevel(level.id);
-      },
-    },
-  };
-};
-
-export const BuildingNavigator = ({
-  session,
-  onPlaceFurniture,
-  onPlaceJoinery,
-}: BuildingNavigatorProps): JSX.Element => {
+/** Site, title block and finishes, folded under the tree ("Dados do projeto"). */
+export const ProjectData = ({ session }: Props): JSX.Element => {
   const t = useTranslate();
   const model = useEditorValue(session, (s) => s.model, session.state().model);
-  useEditorValue(session, (s) => s.levelId, session.state().levelId);
-  useEditorValue(session, (s) => s.target, session.state().target);
-  const viewGroups = useViewGroups(session);
-  const defaults = useEditorValue(session, (s) => s.defaults, session.state().defaults);
-  const metres = (value: number): string => formatNumber(value, t("app.locale"), ELEVATION);
-  const levels = sortedLevels(model).map((level) => ({
-    id: level.id,
-    title: level.name,
-    detail: metres(elevationMetres(level)),
-  }));
   return (
-    <>
-      <NavigatorPanel groups={[levelsGroup(session, levels, t), ...viewGroups]} />
-      <LibraryPanel
-        active={defaults.family}
-        items={FURNITURE_FAMILIES.map((f) => ({ id: f.id, group: f.group }))}
-        onPlace={(id) => {
-          session.setDefaults({ family: id });
-          onPlaceFurniture();
-        }}
-      />
-      <LibraryPanel
-        active={defaults.joinery}
-        items={JOINERY_PRESETS.map((p) => ({ id: p.id, group: p.group }))}
-        keys={JOINERY_LIBRARY_KEYS}
-        onPlace={(id) => {
-          session.setDefaults({ joinery: id });
-          onPlaceJoinery();
-        }}
-      />
+    <details className="app-nav-data">
+      <summary>{t("panel.projectData")}</summary>
       <SiteSettings model={model} session={session} />
       <ProjectDataPanel session={session} />
-    </>
+    </details>
   );
 };
