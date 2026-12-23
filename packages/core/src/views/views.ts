@@ -4,7 +4,7 @@
  * A sheet places views on paper at their scale, with the title block filled from the project.
  */
 import type { AssetId, LevelId, SheetId, ViewId } from "../ids.ts";
-import type { Phase } from "../model/model.ts";
+import type { Phase } from "../model/phases.ts";
 import type { Vec2 } from "../vector.ts";
 
 /** Plan and ceiling look down at a level; section and elevation look across a line. */
