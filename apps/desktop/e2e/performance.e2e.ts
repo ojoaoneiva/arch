@@ -13,12 +13,13 @@ const FRAME_BUDGET_MS = 20;
 /** A grid of short lines over the area the plan opens on (about 14 × 9 m). */
 const writeProject = (file: string, workDir: string): void => {
   const snapshot: ModelSnapshot = {
-    version: 3,
+    version: 4,
     project: { id: "00000000-0000-4000-8000-0000000000bb", name: "Desempenho" },
     levels: [{ id: LEVEL, name: "Térreo", elevation: 0 }],
     layers: [],
     blocks: [],
     assets: [],
+    types: [],
     elements: Array.from({ length: SEGMENTS }, (_, i) => {
       const x = -4000 + (i % 250) * 56;
       const y = -2500 + Math.floor(i / 250) * 45;

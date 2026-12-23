@@ -1,6 +1,16 @@
 /** Zod schemas: single source for validating model data that crosses a boundary (file, IPC). */
 import { z } from "zod";
-import type { AssetId, BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
+import type {
+  AssetId,
+  BlockId,
+  ElementId,
+  GroupId,
+  LayerId,
+  LevelId,
+  ProjectId,
+  TypeId,
+} from "../ids.ts";
+import { PHASES } from "./model.ts";
 import type { Millimeters } from "../units.ts";
 
 const uuid = z.uuid();
@@ -8,6 +18,12 @@ const uuid = z.uuid();
 export const projectSchema = z.object({
   id: uuid.transform((v) => v as ProjectId),
   name: z.string().min(1).max(200),
+  latitude: z.number().min(-90).max(90).optional(),
+  north: z
+    .number()
+    .min(-2 * Math.PI)
+    .max(2 * Math.PI)
+    .optional(),
 });
 
 export const levelSchema = z.object({
@@ -27,6 +43,14 @@ export const elementSchema = z.object({
   props: z.record(z.string(), z.unknown()),
   layerId: uuid.transform((v) => v as LayerId).optional(),
   groupId: uuid.transform((v) => v as GroupId).optional(),
+  phase: z.enum(PHASES).optional(),
+});
+
+export const typeSchema = z.object({
+  id: uuid.transform((v) => v as TypeId),
+  kind: z.string().min(1).max(100),
+  name: z.string().min(1).max(100),
+  props: z.record(z.string(), z.unknown()),
 });
 
 export const layerSchema = z.object({

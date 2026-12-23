@@ -1,11 +1,30 @@
 /** The BIM model: the single source of truth (CLAUDE.md rule 1). Immutable values only. */
-import type { AssetId, BlockId, ElementId, GroupId, LayerId, LevelId, ProjectId } from "../ids.ts";
+import type {
+  AssetId,
+  BlockId,
+  ElementId,
+  GroupId,
+  LayerId,
+  LevelId,
+  ProjectId,
+  TypeId,
+} from "../ids.ts";
 import type { Millimeters } from "../units.ts";
 
 export interface Project {
   readonly id: ProjectId;
   readonly name: string;
+  /** Site latitude in degrees (south negative), for the sun study (M2.7). */
+  readonly latitude?: number | undefined;
+  /**
+   * Where north points on the plan: radians counterclockwise from the plan +Y axis. The project
+   * has one north (doc 08); views never carry their own.
+   */
+  readonly north?: number | undefined;
 }
+
+/** Latitude used when the project has none: Brasília, a national default. */
+export const DEFAULT_LATITUDE = -15.79;
 
 export interface Level {
   readonly id: LevelId;
@@ -25,6 +44,10 @@ export interface Layer {
   readonly locked: boolean;
 }
 
+/** Renovation phases (doc 04 principle 7). An element without a phase is new. */
+export const PHASES = ["existing", "demolished", "new"] as const;
+export type Phase = (typeof PHASES)[number];
+
 /** A placed element. `props` are validated by the element's registered definition. */
 export interface Element {
   readonly id: ElementId;
@@ -34,6 +57,18 @@ export interface Element {
   readonly layerId?: LayerId | undefined;
   /** Elements sharing a group id are selected and edited together. */
   readonly groupId?: GroupId | undefined;
+  readonly phase?: Phase | undefined;
+}
+
+/**
+ * A type (doc 04 principle 1): parameters shared by every element that references it, such as
+ * the layers of a wall type. `props` are validated by the type schema of the definition of `kind`.
+ */
+export interface ElementType {
+  readonly id: TypeId;
+  readonly kind: string;
+  readonly name: string;
+  readonly props: Readonly<Record<string, unknown>>;
 }
 
 /** One piece of a block definition, in the block's own coordinates (origin = base point). */
@@ -68,15 +103,18 @@ export interface Model {
   readonly layers: ReadonlyMap<LayerId, Layer>;
   readonly blocks: ReadonlyMap<BlockId, BlockDefinition>;
   readonly assets: ReadonlyMap<AssetId, ImageAsset>;
+  readonly types: ReadonlyMap<TypeId, ElementType>;
 }
 
-export const createModel = (project: Project): Model => ({
+/** A new model; `types` seeds it with the project's standard types (the wall types). */
+export const createModel = (project: Project, types: readonly ElementType[] = []): Model => ({
   project,
   levels: new Map(),
   elements: new Map(),
   layers: new Map(),
   blocks: new Map(),
   assets: new Map(),
+  types: new Map(types.map((type) => [type.id, type] as const)),
 });
 
 /** Returns a new map with `key` set; the original is untouched. */

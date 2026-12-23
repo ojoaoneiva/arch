@@ -8,6 +8,7 @@ import type { Command, CommandContext, CommandError } from "./command.ts";
 import type { Result } from "../result.ts";
 import { translation, type Affine2 } from "../transform2.ts";
 import type { Vec2 } from "../vector.ts";
+import { checkReferences, findDependant } from "./relations.ts";
 
 const validateProps = (
   context: CommandContext,
@@ -33,7 +34,9 @@ export const prepareElement = (
     return err({ code: "level-not-found", id: element.levelId });
   }
   const props = validateProps(context, element.kind, element.props);
-  return props.ok ? ok({ ...parsed.data, props: props.value }) : props;
+  if (!props.ok) return props;
+  const references = checkReferences(model, context.registry, element.kind, props.value);
+  return references.ok ? ok({ ...parsed.data, props: props.value }) : references;
 };
 
 export const addElement = (element: Element): Command => ({
@@ -52,9 +55,11 @@ export const addElement = (element: Element): Command => ({
 
 export const removeElement = (id: ElementId): Command => ({
   type: "element.remove",
-  apply: (model) => {
+  apply: (model, context) => {
     const existing = model.elements.get(id);
     if (existing === undefined) return err({ code: "element-not-found", id });
+    const dependant = findDependant(model.elements.values(), context.registry, new Set([id]));
+    if (dependant !== undefined) return err({ code: "element-in-use", id });
     return ok({
       model: { ...model, elements: withoutEntry(model.elements, id) },
       changes: elementChange("removed", id),
@@ -74,6 +79,8 @@ export const setElementProps = (
     if (existing === undefined) return err({ code: "element-not-found", id });
     const validated = validateProps(context, existing.kind, props);
     if (!validated.ok) return validated;
+    const references = checkReferences(model, context.registry, existing.kind, validated.value);
+    if (!references.ok) return references;
     return ok({
       model: {
         ...model,
