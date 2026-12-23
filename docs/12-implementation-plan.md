@@ -178,7 +178,7 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
   - Revestimentos: revestimento por ambiente (piso, parede, forro, rodapé), paginação com início e sentido, código do ambiente, níveis, soleiras, linhas de rodapé e legenda com a área de cada revestimento (só soma de áreas; tabelas completas no M5.3)
   - Planta baixa pós-reforma: tags de porta (código e dimensões) e janela (dimensões e peitoril), níveis, shafts, projeção de viga, cotas encadeadas e chamadas
   - Forro: tipo de forro por ambiente (gesso, MDF, rebaixo), sanca, cortineiro, rodateto, exaustores, projeção de viga e pé-direito
-  - Elétrica: pontos (tomadas por altura e tensão, interruptores, quadro, ar-condicionado, dados, TV, campainha) com circuito e altura vindos das propriedades
+  - Elétrica: pontos (tomadas por altura e tensão, interruptores, quadro, ar-condicionado, dados, TV, campainha) com circuito e altura vindos das propriedades. Tomadas (triângulo) e interruptores (círculo) têm uma haste curta cuja ponta fica na face da parede; o símbolo gira pela normal da parede, com a base sempre voltada para ela
   - Luminotécnica: layout e cotas de locação numa planta só (spots, pendentes, trilhos, painéis, perfis, fitas de LED, arandelas, pontos de alimentação), com chamadas de especificação
   - Exige elementos novos no `core` (revestimento de ambiente, ponto elétrico, luminária), registrados como `ElementDefinition`
 - [ ] M3.9 **Biblioteca de símbolos técnicos** como blocos com atributos (board "Símbolos técnicos"): o texto do símbolo (código, circuito, altura) vem do elemento; azul para 127 V e luz, vermelho para 220 V e anotações. Pode ser dividida com o Copilot (desenho dos símbolos), sem tarefas de formato de arquivo
