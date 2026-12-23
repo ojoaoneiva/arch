@@ -15,6 +15,7 @@ export interface FormOption {
 export interface FormField {
   readonly key: string;
   readonly labelKey: string;
+  readonly labelValues?: Readonly<Record<string, string>>;
   readonly kind: "number" | "select" | "text";
   readonly value: number | string;
   readonly options?: readonly FormOption[];
@@ -73,7 +74,7 @@ export const PropertiesForm = ({ fields, onChange }: PropertiesFormProps): JSX.E
     <div className="app-properties-form">
       {fields.map((field) => (
         <label className="app-field" key={field.key}>
-          <span>{t(field.labelKey)}</span>
+          <span>{t(field.labelKey, field.labelValues)}</span>
           <Input field={field} onChange={onChange} />
         </label>
       ))}

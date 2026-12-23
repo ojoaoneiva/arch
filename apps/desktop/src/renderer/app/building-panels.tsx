@@ -3,10 +3,17 @@
  * phase, levels, the furniture library and the site. They read the session and turn edits into
  * commands (rule 2); presentation stays in layout/.
  */
-import { DEFAULT_LATITUDE, updateProject, type LevelId, type Model } from "@grafita/core";
-import { FURNITURE_FAMILIES } from "@grafita/views";
+import {
+  DEFAULT_LATITUDE,
+  updateProject,
+  type Element,
+  type LevelId,
+  type Model,
+} from "@grafita/core";
+import { FURNITURE_FAMILIES, JOINERY_PRESETS } from "@grafita/views";
 import type { JSX } from "react";
 import { commonPhase, elementFields, PHASE_OPTIONS } from "../editor/bim/element-fields.ts";
+import { detailJoinery } from "../editor/bim/joinery-sheet.ts";
 import { propertyChange } from "../editor/bim/property-change.ts";
 import { elevationMetres, newLevelCommand, sortedLevels } from "../editor/bim/levels.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -28,6 +35,30 @@ const ELEVATION = {
 
 type Props = { readonly session: EditorSession };
 
+const JOINERY_LIBRARY_KEYS = {
+  title: "panel.joinery",
+  group: "joinery.groups",
+  item: "joinery.preset",
+} as const;
+
+/** "Detalhar marcenaria": the detail view and its sheet, then the sheet opens (M4.4). */
+const DetailJoinery = ({ session, run }: Props & { readonly run: Element }): JSX.Element => {
+  const t = useTranslate();
+  return (
+    <button
+      className="app-link-button"
+      onClick={() => {
+        const detail = detailJoinery(session.state().model, run, t);
+        if (session.execute(detail.command))
+          session.openView({ kind: "sheet", id: detail.sheet.id });
+      }}
+      type="button"
+    >
+      {t("joinery.detail")}
+    </button>
+  );
+};
+
 /** Building properties and phase of the selection; nothing when it holds no building element. */
 export const BuildingProperties = ({ session }: Props): JSX.Element | null => {
   const model = useEditorValue(session, (s) => s.model, session.state().model);
@@ -44,14 +75,17 @@ export const BuildingProperties = ({ session }: Props): JSX.Element | null => {
     options: PHASE_OPTIONS,
   };
   return (
-    <PropertiesForm
-      fields={[...fields, phase]}
-      onChange={(key, value) => {
-        const change = propertyChange(elements, fields, key, value);
-        if (change.command === undefined || !session.execute(change.command)) return;
-        if (change.defaults !== undefined) session.setDefaults(change.defaults);
-      }}
-    />
+    <>
+      <PropertiesForm
+        fields={[...fields, phase]}
+        onChange={(key, value) => {
+          const change = propertyChange(elements, fields, key, value);
+          if (change.command === undefined || !session.execute(change.command)) return;
+          if (change.defaults !== undefined) session.setDefaults(change.defaults);
+        }}
+      />
+      {single?.kind === "joinery" ? <DetailJoinery run={single} session={session} /> : null}
+    </>
   );
 };
 
@@ -81,6 +115,8 @@ const SiteSettings = ({ session, model }: Props & { readonly model: Model }): JS
 export interface BuildingNavigatorProps extends Props {
   /** Starts the furniture tool (through the toolbar state, so its button lights up). */
   readonly onPlaceFurniture: () => void;
+  /** Starts the joinery tool with the preset chosen in the library. */
+  readonly onPlaceJoinery: () => void;
 }
 
 const levelsGroup = (
@@ -112,13 +148,14 @@ const levelsGroup = (
 export const BuildingNavigator = ({
   session,
   onPlaceFurniture,
+  onPlaceJoinery,
 }: BuildingNavigatorProps): JSX.Element => {
   const t = useTranslate();
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   useEditorValue(session, (s) => s.levelId, session.state().levelId);
   useEditorValue(session, (s) => s.target, session.state().target);
   const viewGroups = useViewGroups(session);
-  const family = useEditorValue(session, (s) => s.defaults.family, session.state().defaults.family);
+  const defaults = useEditorValue(session, (s) => s.defaults, session.state().defaults);
   const metres = (value: number): string => formatNumber(value, t("app.locale"), ELEVATION);
   const levels = sortedLevels(model).map((level) => ({
     id: level.id,
@@ -129,11 +166,20 @@ export const BuildingNavigator = ({
     <>
       <NavigatorPanel groups={[levelsGroup(session, levels, t), ...viewGroups]} />
       <LibraryPanel
-        active={family}
+        active={defaults.family}
         items={FURNITURE_FAMILIES.map((f) => ({ id: f.id, group: f.group }))}
         onPlace={(id) => {
           session.setDefaults({ family: id });
           onPlaceFurniture();
+        }}
+      />
+      <LibraryPanel
+        active={defaults.joinery}
+        items={JOINERY_PRESETS.map((p) => ({ id: p.id, group: p.group }))}
+        keys={JOINERY_LIBRARY_KEYS}
+        onPlace={(id) => {
+          session.setDefaults({ joinery: id });
+          onPlaceJoinery();
         }}
       />
       <SiteSettings model={model} session={session} />

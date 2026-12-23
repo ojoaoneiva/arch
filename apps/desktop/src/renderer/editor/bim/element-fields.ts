@@ -26,23 +26,10 @@ import {
   resolveParams,
   TECHNICAL_SYMBOLS,
 } from "@grafita/views";
+import type { Field, FieldOption } from "./field.ts";
+import { joineryFields } from "./joinery-fields.ts";
 
-export interface FieldOption {
-  readonly value: string;
-  /** An i18n key, or the user's own text when `literal`. */
-  readonly label: string;
-  readonly literal?: boolean;
-}
-
-export interface Field {
-  readonly key: string;
-  readonly labelKey: string;
-  readonly kind: "number" | "select" | "text";
-  readonly value: number | string;
-  readonly options?: readonly FieldOption[];
-  /** Number fields: where the value lives in props ("params.width" for furniture). */
-  readonly path?: readonly string[];
-}
+export type { Field, FieldOption } from "./field.ts";
 
 const numberField = (element: Element, key: string, labelKey = `properties.${key}`): Field => ({
   key,
@@ -201,6 +188,7 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   room: roomFields,
   furniture: furnitureFields,
   device: deviceFields,
+  joinery: joineryFields,
 };
 
 /** The fields of one element; none for kinds without building properties. */
@@ -218,6 +206,10 @@ const parsed = (field: Field, raw: string): number | string | undefined => {
 export const fieldCommand = (element: Element, field: Field, raw: string): Command | undefined => {
   const value = parsed(field, raw);
   if (value === undefined) return undefined;
+  if (field.update !== undefined) {
+    const props = field.update(value);
+    return props === undefined ? undefined : setElementProps(element.id, props);
+  }
   const [first, second] = field.path ?? [field.key];
   if (first !== undefined && second !== undefined) {
     const nested = (element.props[first] ?? {}) as Readonly<Record<string, unknown>>;

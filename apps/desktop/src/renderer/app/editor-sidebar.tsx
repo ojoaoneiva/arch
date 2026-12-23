@@ -36,6 +36,10 @@ const SidebarNavigator = ({ registry, tool, session, levels }: NavigatorProps): 
           const furniture = registry.get("furniture");
           if (furniture !== undefined) tool.activate(furniture);
         }}
+        onPlaceJoinery={() => {
+          const cabinet = registry.get("cabinet");
+          if (cabinet !== undefined) tool.activate(cabinet);
+        }}
         session={session}
       />
       <LayersContainer session={session} />

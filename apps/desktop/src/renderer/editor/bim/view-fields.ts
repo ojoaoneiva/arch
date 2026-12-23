@@ -37,19 +37,28 @@ const categoryFields = (view: View): Field[] =>
 
 const lineView = (view: View): boolean => view.kind === "section" || view.kind === "elevation";
 
-export const viewFields = (view: View): readonly Field[] => [
-  { key: "name", labelKey: "properties.view.name", kind: "text", value: view.name },
-  {
-    key: "scale",
-    labelKey: "properties.view.scale",
-    kind: "select",
-    value: String(view.scale),
-    options: STANDARD_SCALES.map((s) => ({
-      value: String(s),
-      label: `1:${String(s)}`,
-      literal: true,
-    })),
-  },
+const scaleField = (view: View): Field => ({
+  key: "scale",
+  labelKey: "properties.view.scale",
+  kind: "select",
+  value: String(view.scale),
+  options: STANDARD_SCALES.map((s) => ({
+    value: String(s),
+    label: `1:${String(s)}`,
+    literal: true,
+  })),
+});
+
+const nameField = (view: View): Field => ({
+  key: "name",
+  labelKey: "properties.view.name",
+  kind: "text",
+  value: view.name,
+});
+
+const planLikeFields = (view: View): readonly Field[] => [
+  nameField(view),
+  scaleField(view),
   ...(view.kind === "plan"
     ? [select("template", view.template, PLAN_TEMPLATES, "views.template")]
     : []),
@@ -66,6 +75,10 @@ export const viewFields = (view: View): readonly Field[] => [
     : []),
   ...categoryFields(view),
 ];
+
+/** A joinery detail draws its run whole: only its name and scale are set (M4.3). */
+export const viewFields = (view: View): readonly Field[] =>
+  view.kind === "joinery" ? [nameField(view), scaleField(view)] : planLikeFields(view);
 
 const withHidden = (view: View, category: ViewCategory, hidden: boolean): View => {
   const others = view.hidden.filter((c) => c !== category);

@@ -155,7 +155,8 @@
       "plan": "Plan",
       "ceiling": "Ceiling",
       "section": "Section",
-      "elevation": "Elevation"
+      "elevation": "Elevation",
+      "joinery": "Joinery detail"
     },
     "template": {
       "general": "General",
@@ -245,7 +246,8 @@
     "deleteSheet": "Delete sheet",
     "sheet": "Sheet",
     "titleBlock": "Title block",
-    "finishes": "Finishes"
+    "finishes": "Finishes",
+    "joinery": "Joinery"
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -313,7 +315,9 @@
     "luminairePlace": "Click to place the luminaire.",
     "deviceWall": "This symbol goes on a wall: move the cursor near a wall.",
     "sectionStart": "Click the start of the section line.",
-    "sectionEnd": "Click the end of the line. The view looks to the left of it."
+    "sectionEnd": "Click the end of the line. The view looks to the left of it.",
+    "joineryPlace": "Click the back left corner of the unit.",
+    "joineryTurn": "Click where the front of the unit faces."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -549,5 +553,73 @@
   },
   "sheets": {
     "defaultName": "Sheet"
+  },
+  "joinery": {
+    "groups": {
+      "kitchen": "Kitchen",
+      "bedroom": "Bedroom",
+      "bathroom": "Bathroom",
+      "living": "Living",
+      "office": "Office"
+    },
+    "preset": {
+      "kitchen-base": "Kitchen base unit",
+      "kitchen-wall": "Kitchen wall unit",
+      "wardrobe": "Wardrobe",
+      "vanity": "Vanity unit",
+      "tv-rack": "TV unit",
+      "bookcase": "Bookcase"
+    },
+    "external": "Front view",
+    "internal": "Inside view",
+    "plan": "Plan",
+    "section": "Side section",
+    "isometric": "Isometric view",
+    "cutList": "Cut list (qty × length × width × thickness)",
+    "detail": "Detail joinery",
+    "detailName": "Detail · {{name}}",
+    "part": {
+      "side": "Side",
+      "top": "Top",
+      "bottom": "Bottom",
+      "divider": "Divider",
+      "shelf": "Shelf",
+      "back": "Back",
+      "plinth": "Plinth",
+      "door": "Door",
+      "drawer": "Drawer front"
+    },
+    "field": {
+      "width": "Total width",
+      "height": "Height",
+      "depth": "Depth",
+      "elevation": "Height above floor",
+      "thickness": "Board thickness",
+      "back": "Back thickness",
+      "plinth": "Plinth",
+      "drawerHeight": "Drawer height",
+      "material": "Material",
+      "modules": "Modules"
+    },
+    "module": {
+      "width": "Module {{n}} · width",
+      "shelves": "Module {{n}} · shelves",
+      "drawers": "Module {{n}} · drawers",
+      "leaves": "Module {{n}} · leaves",
+      "doors": "Module {{n}} · doors"
+    },
+    "doors": {
+      "none": "No door",
+      "hinged": "Hinged",
+      "sliding": "Sliding",
+      "lift": "Lift-up"
+    }
+  },
+  "material": {
+    "mdf-white": "White MDF",
+    "mdf-wood": "Wood-grain MDF",
+    "mdf-grey": "Grey MDF",
+    "mdf-black": "Black MDF",
+    "plywood": "Plywood"
   }
 }

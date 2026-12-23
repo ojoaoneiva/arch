@@ -2,6 +2,7 @@
 import type { ToolFactory } from "../tool.ts";
 import { createDeviceTool } from "./device-tool.ts";
 import { createFurnitureTool } from "./furniture-tool.ts";
+import { createJoineryTool } from "./joinery-tool.ts";
 import { createSectionTool } from "./section-tool.ts";
 import { createOpeningTool } from "./opening-tool.ts";
 import { createRoomTool } from "./room-tool.ts";
@@ -25,6 +26,7 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["ceiling", () => createSurfaceTool("ceiling")],
     ["room", () => createRoomTool(names.room)],
     ["furniture", createFurnitureTool],
+    ["cabinet", () => createJoineryTool(names.translate)],
     ["outlet", () => createDeviceTool("electrical")],
     ["luminaire", () => createDeviceTool("lighting")],
     ["section", () => createSectionTool("section", names.translate)],
