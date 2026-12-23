@@ -2,6 +2,7 @@ import { createInstance } from "i18next";
 import type { i18n } from "i18next";
 import ptBR from "./locales/pt-BR/common.json" with { type: "json" };
 import en from "./locales/en/common.json" with { type: "json" };
+import es from "./locales/es/common.json" with { type: "json" };
 
 /** Creates an independent, synchronously initialized instance with bundled catalogs. */
 export function createI18n({ language = "pt-BR" }: { language?: string } = {}): i18n {
@@ -14,6 +15,7 @@ export function createI18n({ language = "pt-BR" }: { language?: string } = {}): 
     resources: {
       "pt-BR": { common: structuredClone(ptBR) },
       en: { common: structuredClone(en) },
+      es: { common: structuredClone(es) },
     },
   });
   return instance;
