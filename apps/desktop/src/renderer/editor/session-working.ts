@@ -158,6 +158,7 @@ export const createDriver = (
     toleranceMm: store.get().tolerance,
     additive: store.get().additive,
     defaults: store.get().defaults,
+    formatLength: setup.format.length,
   });
   const apply = (step: ToolStep): void => {
     // Keep the step without its command and selection, so re-publishing it never re-runs them.

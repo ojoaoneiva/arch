@@ -24,11 +24,11 @@ import {
   createCopyTool,
   createMirrorTool,
   createMoveTool,
-  createRotateTool,
   createScaleTool,
 } from "./modify-tools.ts";
 import { createPolylineTool } from "./polyline-tool.ts";
 import { createSelectTool } from "./select-tool.ts";
+import { createRotateTool } from "./rotate-tool.ts";
 import type { ToolFactory } from "./tool.ts";
 import {
   createCommentTool,

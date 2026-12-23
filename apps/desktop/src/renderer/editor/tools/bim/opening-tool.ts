@@ -24,6 +24,8 @@ import {
   type ToolContext,
   type ToolStep,
 } from "../tool.ts";
+import { nextOrientation, ORIENTATIONS, type Orientation } from "../../bim/opening-flip.ts";
+import { openingDimensions } from "./opening-dimensions.ts";
 
 export const OPENING_HINTS = {
   place: "hint.openingPlace",
@@ -42,16 +44,16 @@ const along = (wall: WallInfo, p: Vec2): number =>
 const across = (wall: WallInfo, p: Vec2): number =>
   -(p.x - wall.props.start.x) * wall.dir.y + (p.y - wall.props.start.y) * wall.dir.x;
 
+/** An opening is pulled into a wall from this far beyond its faces (M5B.14: 10 cm). */
+export const OPENING_REACH = 100;
+
 /** The wall under the cursor, and where along it an opening of `width` would sit. */
 const placementAt = (context: ToolContext, p: Vec2, width: number): Placement | undefined => {
+  const reach = Math.max(context.toleranceMm, OPENING_REACH);
   for (const wall of levelWalls(context.model, context.levelId).values()) {
     const t = along(wall, p);
     const d = across(wall, p);
-    const inside =
-      t >= 0 &&
-      t <= wall.length &&
-      d <= wall.left + context.toleranceMm &&
-      d >= -wall.right - context.toleranceMm;
+    const inside = t >= 0 && t <= wall.length && d <= wall.left + reach && d >= -wall.right - reach;
     if (!inside || wall.length < width) continue;
     return { wall, position: Math.min(wall.length - width / 2, Math.max(width / 2, t)) };
   }
@@ -78,15 +80,26 @@ const openingOf = (context: ToolContext, kind: OpeningKind): Opening => ({
   props: defaultsOf(context, kind),
 });
 
+/** Side and hinge from where the cursor is; before the first click, the one Space picked. */
+const orientationOf = (
+  placement: Placement,
+  cursor: Vec2 | undefined,
+  flipped: Orientation,
+): Orientation => {
+  if (cursor === undefined) return flipped;
+  return {
+    side: across(placement.wall, cursor) >= 0 ? "left" : "right",
+    hinge: along(placement.wall, cursor) <= placement.position ? "start" : "end",
+  };
+};
+
 const openingElement = (
   { kind, props: defaults }: Opening,
   placement: Placement,
-  cursor: Vec2 | undefined,
+  where: Orientation,
   id: ElementId,
 ): Element => {
-  const side = cursor === undefined || across(placement.wall, cursor) >= 0 ? "left" : "right";
-  const hinge =
-    cursor === undefined || along(placement.wall, cursor) <= placement.position ? "start" : "end";
+  const { side, hinge } = where;
   return {
     id,
     kind,
@@ -104,48 +117,53 @@ const openingPreview = (
   context: ToolContext,
   kind: OpeningKind,
   placement: Placement,
-  cursor: Vec2 | undefined,
-): readonly DrawingPrimitive[] =>
-  context.plans
+  where: Orientation,
+): readonly DrawingPrimitive[] => [
+  ...context.plans
     .draw(
-      openingElement(openingOf(context, kind), placement, cursor, PREVIEW_SOURCE),
+      openingElement(openingOf(context, kind), placement, where, PREVIEW_SOURCE),
       scopeAt(context.model, context.plans, 0),
     )
-    .map((p) => ({ ...p, source: PREVIEW_SOURCE }));
+    .map((p) => ({ ...p, source: PREVIEW_SOURCE })),
+  ...openingDimensions(context, placement, defaultsOf(context, kind).width, where),
+];
 
 export const createOpeningTool = (kind: OpeningKind): Tool => {
   let placed: Placement | undefined;
+  let flipped: Orientation = ORIENTATIONS[0] as Orientation;
+  let cursorAt: Vec2 | undefined;
   const waiting = (): ToolStep =>
     hintOnly(placed === undefined ? OPENING_HINTS.place : OPENING_HINTS.side);
+  const move = (context: ToolContext, cursor: Vec2): ToolStep => {
+    cursorAt = cursor;
+    const placement = placed ?? placementAt(context, cursor, defaultsOf(context, kind).width);
+    if (placement === undefined) return { ...waiting(), preview: NO_PREVIEW };
+    const where = orientationOf(placement, placed === undefined ? undefined : cursor, flipped);
+    return { ...waiting(), preview: openingPreview(context, kind, placement, where) };
+  };
   return {
     start: () => {
       placed = undefined;
       return waiting();
+    },
+    flip: (context) => {
+      if (placed !== undefined || cursorAt === undefined) return undefined;
+      flipped = nextOrientation(flipped);
+      return move(context, cursorAt);
     },
     pointerDown: (context, point) => {
       if (placed === undefined) {
         placed = placementAt(context, point, defaultsOf(context, kind).width);
         return placed === undefined ? hintOnly(OPENING_HINTS.noWall) : waiting();
       }
+      const where = orientationOf(placed, point, flipped);
       const command = addElement(
-        openingElement(openingOf(context, kind), placed, point, newElementId()),
+        openingElement(openingOf(context, kind), placed, where, newElementId()),
       );
       placed = undefined;
       return { ...waiting(), command };
     },
-    pointerMove: (context, cursor) => {
-      const placement = placed ?? placementAt(context, cursor, defaultsOf(context, kind).width);
-      if (placement === undefined) return { ...waiting(), preview: NO_PREVIEW };
-      return {
-        ...waiting(),
-        preview: openingPreview(
-          context,
-          kind,
-          placement,
-          placed === undefined ? undefined : cursor,
-        ),
-      };
-    },
+    pointerMove: move,
     finish: () => {
       placed = undefined;
       return waiting();

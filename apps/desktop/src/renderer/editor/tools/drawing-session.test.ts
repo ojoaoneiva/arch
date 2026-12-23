@@ -143,22 +143,23 @@ describe("modify tools", () => {
     session.activateTool("select");
     session.escape();
     session.pointerDown(vec2(50, 0), 1);
+    // M5B.11: a click on the line turns it around its own centre (50, 0); the next click, at
+    // 90° from there, confirms.
     session.activateTool("rotate");
     clicks(session, [
       [0, 0],
-      [100, 0],
-      [0, 100],
+      [50, 100],
     ]);
     const rotated = ofKind(session, DETAIL_LINE)[0]?.props["end"] as { x: number; y: number };
-    expect(rotated.x).toBeCloseTo(0);
-    expect(rotated.y).toBeCloseTo(100);
+    expect(rotated.x).toBeCloseTo(50);
+    expect(rotated.y).toBeCloseTo(50);
     session.activateTool("scale");
     clicks(session, [
       [0, 0],
       [0, 100],
       [0, 300],
     ]);
-    expect((ofKind(session, DETAIL_LINE)[0]?.props["end"] as { y: number }).y).toBeCloseTo(300);
+    expect((ofKind(session, DETAIL_LINE)[0]?.props["end"] as { y: number }).y).toBeCloseTo(150);
     session.activateTool("mirror");
     clicks(session, [
       [-50, 0],

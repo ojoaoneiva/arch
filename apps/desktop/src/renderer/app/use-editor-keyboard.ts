@@ -44,6 +44,7 @@ export const useEditorKeyboard = (registry: CommandRegistry, keyboard: EditorKey
         session?.escape();
         tool.rest();
       },
+      flip: () => session?.flip() === true,
     }),
     [session, tool, toggles],
   );
