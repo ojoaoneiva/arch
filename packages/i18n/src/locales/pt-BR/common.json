@@ -749,5 +749,48 @@
   },
   "plan": {
     "stairUp": "SOBE"
+  },
+  "schedule": {
+    "empty": "Nada para listar ainda",
+    "close": "Fechar tabela",
+    "exportCsv": "Exportar CSV",
+    "exportXlsx": "Exportar XLSX",
+    "total": "Total",
+    "column": {
+      "level": "Pavimento",
+      "number": "Nº",
+      "room": "Ambiente",
+      "area": "Área (m²)",
+      "perimeter": "Perímetro (m)",
+      "kind": "Tipo",
+      "width": "Largura (mm)",
+      "height": "Altura (mm)",
+      "sill": "Peitoril (mm)",
+      "count": "Quantidade",
+      "code": "Código",
+      "name": "Descrição",
+      "quantity": "Quantidade",
+      "unit": "Unidade",
+      "item": "Item"
+    },
+    "item": {
+      "wallLength": "Paredes: comprimento",
+      "wallArea": "Paredes: área de face (sem descontar vãos)",
+      "wallVolume": "Paredes: volume",
+      "slabArea": "Lajes: área",
+      "floorArea": "Pisos: área",
+      "ceilingArea": "Forros: área",
+      "columnVolume": "Pilares e colunas: volume",
+      "foundationVolume": "Fundações: volume",
+      "lotArea": "Área do lote",
+      "lotPerimeter": "Perímetro do lote",
+      "buildableArea": "Área dentro dos recuos",
+      "builtArea": "Área ocupada (lajes do térreo)",
+      "occupation": "Taxa de ocupação",
+      "lowest": "Cota mais baixa",
+      "highest": "Cota mais alta",
+      "heightDifference": "Desnível",
+      "devices": "Pontos elétricos e luminárias"
+    }
   }
 }

@@ -11,3 +11,6 @@ export * from "./pdf/pdf-write.ts";
 export * from "./pdf/pdf-sheets.ts";
 export * from "./skp/skp-types.ts";
 export * from "./skp/skp-outline.ts";
+export * from "./table/table-types.ts";
+export * from "./table/csv-write.ts";
+export * from "./table/xlsx-write.ts";

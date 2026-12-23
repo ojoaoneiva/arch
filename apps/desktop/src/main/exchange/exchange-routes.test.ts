@@ -43,6 +43,9 @@ describe("exchange routes", () => {
     const route = routeOf(EXCHANGE_CHANNELS.exportFile);
     expect(route.payload.safeParse({ format: "dxf", data: "0\nEOF\n" }).success).toBe(true);
     expect(route.payload.safeParse({ format: "pdf", data: new Uint8Array(4) }).success).toBe(true);
+    expect(route.payload.safeParse({ format: "csv", data: "a;b\r\n" }).success).toBe(true);
+    expect(route.payload.safeParse({ format: "xlsx", data: new Uint8Array(4) }).success).toBe(true);
+    expect(route.payload.safeParse({ format: "skp", data: "x" }).success).toBe(false);
     expect(route.payload.safeParse({ format: "exe", data: "x" }).success).toBe(false);
     expect(route.payload.safeParse({ format: "dxf", data: 42 }).success).toBe(false);
     expect(route.payload.safeParse({ format: "pdf", data: new Huge(1) }).success).toBe(false);

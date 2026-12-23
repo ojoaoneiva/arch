@@ -749,5 +749,48 @@
   },
   "plan": {
     "stairUp": "UP"
+  },
+  "schedule": {
+    "empty": "Nothing to list yet",
+    "close": "Close schedule",
+    "exportCsv": "Export CSV",
+    "exportXlsx": "Export XLSX",
+    "total": "Total",
+    "column": {
+      "level": "Level",
+      "number": "No.",
+      "room": "Room",
+      "area": "Area (m²)",
+      "perimeter": "Perimeter (m)",
+      "kind": "Type",
+      "width": "Width (mm)",
+      "height": "Height (mm)",
+      "sill": "Sill (mm)",
+      "count": "Count",
+      "code": "Code",
+      "name": "Description",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "item": "Item"
+    },
+    "item": {
+      "wallLength": "Walls: length",
+      "wallArea": "Walls: face area (openings not deducted)",
+      "wallVolume": "Walls: volume",
+      "slabArea": "Slabs: area",
+      "floorArea": "Floors: area",
+      "ceilingArea": "Ceilings: area",
+      "columnVolume": "Columns: volume",
+      "foundationVolume": "Footings: volume",
+      "lotArea": "Lot area",
+      "lotPerimeter": "Lot perimeter",
+      "buildableArea": "Area inside the setbacks",
+      "builtArea": "Built area (ground-level slabs)",
+      "occupation": "Site coverage",
+      "lowest": "Lowest point",
+      "highest": "Highest point",
+      "heightDifference": "Height difference",
+      "devices": "Electrical points and luminaires"
+    }
   }
 }

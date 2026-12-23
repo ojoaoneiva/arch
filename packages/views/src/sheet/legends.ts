@@ -90,7 +90,7 @@ const perimeterOf = (ring: readonly { x: number; y: number }[]): number =>
   }, 0);
 
 /** Quantity of each finish code on the level, by kind. */
-export const finishQuantities = (model: Model, view: View): Quantities => {
+export const finishQuantities = (model: Model, view: Pick<View, "levelId">): Quantities => {
   const q: Quantities = new Map();
   for (const room of model.elements.values()) {
     if (room.kind !== ROOM || room.levelId !== view.levelId) continue;
