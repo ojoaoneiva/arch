@@ -68,17 +68,17 @@ export const houseElements = (): Element[] => [
   }),
 ];
 
-export const house = (): Model => {
+export const house = (): Model => modelOf(houseElements());
+
+/** A model on the test level holding `elements`. */
+export const modelOf = (elements: readonly Element[]): Model => {
   const registry = createDefinitionRegistry(BIM_ELEMENT_DEFINITIONS);
   if (!registry.ok) throw new Error("registry");
   const base = createModel({ id: id(99) as unknown as ProjectId, name: "Casa" }, STANDARD_TYPES);
   const level = { id: LEVEL, name: "Térreo", elevation: mm(0) };
-  const applied = transaction("house", [addLevel(level), addElements(houseElements())]).apply(
-    base,
-    {
-      registry: registry.value,
-    },
-  );
+  const applied = transaction("house", [addLevel(level), addElements(elements)]).apply(base, {
+    registry: registry.value,
+  });
   if (!applied.ok) throw new Error(JSON.stringify(applied.error));
   return applied.value.model;
 };

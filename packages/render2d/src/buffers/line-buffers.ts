@@ -15,12 +15,15 @@ export interface DrawingTheme {
   readonly line: Rgb;
   readonly selected: Rgb;
   readonly preview: Rgb;
+  /** What a renovation removes (M2.9). */
+  readonly demolished: Rgb;
 }
 
 export const DEFAULT_DRAWING_THEME: DrawingTheme = {
   line: [0.11, 0.137, 0.133],
   selected: [0.227, 0.435, 0.69],
   preview: [0.624, 0.165, 0.18],
+  demolished: [0.82, 0.58, 0.12],
 };
 
 export interface LineBuffers {
@@ -38,7 +41,8 @@ export interface BufferInput {
 
 const colorOf = (input: BufferInput, primitive: DrawingPrimitive, isPreview: boolean): Rgb => {
   if (isPreview) return input.theme.preview;
-  return input.selected.has(primitive.source) ? input.theme.selected : input.theme.line;
+  if (input.selected.has(primitive.source)) return input.theme.selected;
+  return primitive.style === "demolished" ? input.theme.demolished : input.theme.line;
 };
 
 export const toLineBuffers = (input: BufferInput): LineBuffers => {

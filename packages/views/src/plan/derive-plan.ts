@@ -3,7 +3,7 @@
  * Elements on hidden layers are left out. Block contents are drawn through the same registry,
  * at most MAX_BLOCK_DEPTH levels deep, so a block that contains itself cannot loop forever.
  */
-import type { BlockPart, Element, ElementId, LevelId, Model } from "@grafita/core";
+import type { BlockPart, Element, ElementId, LevelId, Model, Phase } from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRegistry, PlanScope } from "./plan-registry.ts";
 
@@ -23,13 +23,30 @@ export const scopeAt = (model: Model, registry: PlanRegistry, depth: number): Pl
 export const isOnVisibleLayer = (model: Model, element: Element): boolean =>
   element.layerId === undefined || model.layers.get(element.layerId)?.visible !== false;
 
+export interface PlanFilter {
+  /** Renovation phases to show (M2.9); elements without a phase are new. All when absent. */
+  readonly phases?: ReadonlySet<Phase> | undefined;
+}
+
+/** What a renovation removes is drawn in the demolition style, without its fills. */
+const asDemolished = (primitives: readonly DrawingPrimitive[]): DrawingPrimitive[] =>
+  primitives.flatMap((p) =>
+    p.kind === "fill" ? [] : [{ ...p, style: p.style === "axis" ? p.style : "demolished" }],
+  );
+
 export const derivePlan = (
   model: Model,
   levelId: LevelId,
   registry: PlanRegistry,
+  filter: PlanFilter = {},
 ): readonly DrawingPrimitive[] => {
   const scope = scopeAt(model, registry, 0);
+  const { phases } = filter;
   return [...model.elements.values()]
     .filter((element) => element.levelId === levelId && isOnVisibleLayer(model, element))
-    .flatMap((element) => registry.draw(element, scope));
+    .filter((element) => phases === undefined || phases.has(element.phase ?? "new"))
+    .flatMap((element) => {
+      const drawn = registry.draw(element, scope);
+      return element.phase === "demolished" ? asDemolished(drawn) : drawn;
+    });
 };

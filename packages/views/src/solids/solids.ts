@@ -34,9 +34,9 @@ export const createSolidRegistry = (
 
 export interface SolidFilter {
   /** Levels to show; all when absent. */
-  readonly levels?: ReadonlySet<LevelId>;
+  readonly levels?: ReadonlySet<LevelId> | undefined;
   /** Phases to show; elements without a phase are new. All when absent. */
-  readonly phases?: ReadonlySet<Phase>;
+  readonly phases?: ReadonlySet<Phase> | undefined;
 }
 
 const lifted = (solid: Solid, dz: number): Solid => {
