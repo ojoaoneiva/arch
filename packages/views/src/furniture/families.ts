@@ -15,7 +15,7 @@ export interface ParamSpec {
 export interface FurnitureFamily {
   readonly id: string;
   /** Library group, for the library panel. */
-  readonly group: "living" | "dining" | "bedroom" | "office" | "bathroom" | "kitchen";
+  readonly group: "living" | "dining" | "bedroom" | "office" | "bathroom" | "kitchen" | "landscape";
   readonly params: Readonly<Record<string, ParamSpec>>;
   readonly parts: (p: Readonly<Record<string, number>>) => readonly Part[];
 }
@@ -256,21 +256,62 @@ const fridge: FurnitureFamily = {
   parts: (p) => [box(0, 0, { w: n(p, "width"), d: 700 }, { z0: 0, h: n(p, "height") })],
 };
 
+const plantParams = (diameter: number, height: number) => ({
+  diameter: spec(diameter, 200, 20000),
+  height: spec(height, 100, 30000),
+});
+
+const roundPlant = (id: string, d: number, h: number, inner: number): FurnitureFamily => ({
+  id,
+  group: "landscape",
+  params: plantParams(d, h),
+  parts: (p) => {
+    const r = n(p, "diameter") / 2;
+    const h = n(p, "height");
+    return [disc(0, 0, r * inner, { z0: 0, h }), disc(0, 0, r, { z0: h * 0.5, h: h * 0.49 })];
+  },
+});
+
+const tree = roundPlant("tree", 4000, 6000, 0.08);
+
+const palm: FurnitureFamily = {
+  ...roundPlant("palm", 3000, 5000, 0.06),
+  parts: (p) => {
+    const r = n(p, "diameter") / 2;
+    const h = n(p, "height");
+    const frond = detail(
+      box(r * 0.08, -r * 0.01, { w: r * 0.72, d: r * 0.02 }, { z0: h * 0.99, h: h * 0.01 }),
+    );
+    return [
+      disc(0, 0, r * 0.06, { z0: 0, h: h * 0.9 }),
+      disc(0, 0, r, { z0: h * 0.8, h: h * 0.19 }),
+      ...Array.from({ length: 8 }, (_, i) => place([frond], 0, 0, (i * Math.PI) / 4)[0] as Part),
+    ];
+  },
+};
+
+const shrub = roundPlant("shrub", 1200, 1000, 0.5);
+
+const planterDimension = spec(600, 200, 5000);
+const planter: FurnitureFamily = {
+  id: "planter",
+  group: "landscape",
+  params: { width: planterDimension, depth: planterDimension, height: spec(500, 100, 3000) },
+  parts: (p) => {
+    const w = n(p, "width");
+    const d = n(p, "depth");
+    const h = n(p, "height");
+    return [
+      box(0, 0, { w, d }, { z0: 0, h: h * 0.99 }),
+      detail(disc(w / 2, d / 2, Math.min(w, d) * 0.35, { z0: h * 0.99, h: h * 0.01 })),
+    ];
+  },
+};
+
 export const FURNITURE_FAMILIES: readonly FurnitureFamily[] = [
-  sofa,
-  armchair,
-  chair,
-  diningTable,
-  roundTable,
-  bed,
-  wardrobe,
-  desk,
-  toilet,
-  washbasin,
-  shower,
-  kitchenSink,
-  stove,
-  fridge,
+  ...[sofa, armchair, chair, diningTable, roundTable, bed, wardrobe, desk],
+  ...[toilet, washbasin, shower, kitchenSink, stove, fridge],
+  ...[tree, palm, shrub, planter],
 ];
 
 const byId = new Map(FURNITURE_FAMILIES.map((family) => [family.id, family]));
