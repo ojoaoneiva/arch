@@ -38,6 +38,8 @@ export interface Renderer3d {
   readonly update: (solids: readonly Solid[], options: View3dOptions) => void;
   readonly resize: (width: number, height: number) => void;
   readonly showPreset: (preset: ViewPreset) => void;
+  /** Frames the whole model from where the camera looks now (zoom extents). */
+  readonly frame: () => void;
   readonly pick: (x: number, y: number) => ElementId | undefined;
   /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
   readonly photo: () => Uint8Array;
@@ -223,6 +225,11 @@ export const createRenderer3d = (
     },
     showPreset: (preset) => {
       look(stage, state, presetDirection(preset, state.north));
+      draw();
+    },
+    frame: () => {
+      const d = state.camera.position.clone().sub(stage.controls.target).normalize();
+      look(stage, state, { x: d.x, y: d.y, z: d.z });
       draw();
     },
     pick: (x, y) => pickAt(state, x, y),

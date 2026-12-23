@@ -1,10 +1,12 @@
 /// <reference lib="dom" />
 /**
  * The fixed parts of the 3D view: the WebGL renderer, the scene with its soft light and sun,
- * both cameras (Z up, like the model) and the orbit controls (left turns, right pans, wheel
- * zooms).
+ * both cameras (Z up, like the model) and the orbit controls. Mouse as doc 08 sets it (M5B.18):
+ * the wheel zooms towards the cursor, the middle button drags the model, Shift + middle (or
+ * the left button) orbits, the right button drags too.
  */
 import {
+  MOUSE,
   AmbientLight,
   DirectionalLight,
   HemisphereLight,
@@ -48,5 +50,8 @@ export const createStage = (canvas: HTMLCanvasElement): Stage => {
   scene.add(new HemisphereLight(0xffffff, 0xd8d6cf, 1.4), new AmbientLight(0xffffff, 0.3));
   scene.add(sun, sun.target);
   const controls = new OrbitControls(perspective, canvas);
+  // OrbitControls turns a pan into an orbit while Shift is held.
+  controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.PAN };
+  controls.zoomToCursor = true;
   return { renderer, scene, perspective, ortho, sun, controls };
 };

@@ -11,8 +11,18 @@ import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts"
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { cubeTransform, ViewCube } from "../layout/view-cube.tsx";
+import { isDoubleClick } from "./use-canvas-pointer.ts";
 
 const SOLIDS = createSolidRegistry(BIM_SOLIDS);
+/** A press that moved more than this (px) was an orbit or a pan, not a click. */
+const CLICK_SLOP = 4;
+
+/** Whether the pointer travelled from its press, so the click must not pick. */
+export const dragged = (
+  press: { readonly x: number; readonly y: number } | undefined,
+  at: { readonly clientX: number; readonly clientY: number },
+): boolean =>
+  press !== undefined && Math.hypot(at.clientX - press.x, at.clientY - press.y) > CLICK_SLOP;
 
 export interface View3dCanvasProps {
   readonly session: EditorSession;
@@ -71,6 +81,33 @@ const usePhoto = (
   }, [renderer, photo, onPhoto]);
 };
 
+type CanvasHandlers = Pick<React.DOMAttributes<HTMLCanvasElement>, "onPointerDown" | "onClick">;
+
+/** A click picks (unless the press dragged the camera); a double middle click frames all. */
+const useCanvasClicks = (
+  session: EditorSession,
+  renderer: React.RefObject<Renderer3d | undefined>,
+): CanvasHandlers => {
+  const press = useRef<{ x: number; y: number } | undefined>(undefined);
+  const lastMiddle = useRef<number | undefined>(undefined);
+  return {
+    onPointerDown: (event) => {
+      press.current = { x: event.clientX, y: event.clientY };
+      if (event.button !== 1) return;
+      event.preventDefault();
+      const double = isDoubleClick(lastMiddle.current, event.timeStamp);
+      lastMiddle.current = double ? undefined : event.timeStamp;
+      if (double) renderer.current?.frame();
+    },
+    onClick: (event) => {
+      if (dragged(press.current, event)) return;
+      const box = event.currentTarget.getBoundingClientRect();
+      const id = renderer.current?.pick(event.clientX - box.left, event.clientY - box.top);
+      session.select(id === undefined ? [] : [id]);
+    },
+  };
+};
+
 export const View3dCanvas = ({
   session,
   settings,
@@ -83,6 +120,7 @@ export const View3dCanvas = ({
   const cube = useRef<HTMLDivElement>(null);
   const renderer = useRenderer3d(canvas, cube, onRendererError);
   usePhoto(renderer, photo, onPhoto);
+  const clicks = useCanvasClicks(session, renderer);
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const solids = useMemo(() => deriveSolids(model, SOLIDS, { phases }), [model, phases]);
@@ -100,11 +138,7 @@ export const View3dCanvas = ({
         aria-label={t("view3d.label")}
         className="app-view3d-canvas"
         data-solids={solids.length}
-        onClick={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
-          const id = renderer.current?.pick(event.clientX - box.left, event.clientY - box.top);
-          session.select(id === undefined ? [] : [id]);
-        }}
+        {...clicks}
         ref={canvas}
         role="img"
       />
