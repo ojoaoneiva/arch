@@ -3,7 +3,7 @@ import { LineSegments, Mesh } from "three";
 import { vec3, type ElementId } from "@grafita/core";
 import { box } from "@grafita/geometry";
 import type { Solid } from "@grafita/views";
-import { boundsOf, fitDistance, presetDirection, sphereOf } from "./camera-math.ts";
+import { boundsOf, depthRange, fitDistance, presetDirection, sphereOf } from "./camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "./scene-objects.ts";
 import { sunSetup } from "./sun-light.ts";
 import { lookOf } from "./styles.ts";
@@ -50,11 +50,20 @@ describe("3D scene", () => {
     }
   });
 
+  it("keeps the depth range tight around what the camera orbits (M5B.6)", () => {
+    expect(depthRange(30_000, 10_000)).toEqual({ near: 300, far: 70_000 });
+    expect(depthRange(100, 10_000).near).toBe(5);
+  });
+
   it("puts the sun along its direction and hides it below the horizon", () => {
     const sphere = { center: vec3(0, 0, 0), radius: 1000 };
     const up = sunSetup(vec3(0, 0, 1), sphere);
     expect(up.position.z).toBe(2000);
     expect(up.visible).toBe(true);
     expect(sunSetup(vec3(0, 1, -0.1), sphere).visible).toBe(false);
+    // M5B.6: the shadow test is shifted about one texel off the face, so lit faces do not
+    // shadow themselves in crawling stripes.
+    expect(up.bias).toBeLessThan(0);
+    expect(up.normalBias).toBeCloseTo(((sphere.radius * 2.2) / 2048) * 1.5);
   });
 });

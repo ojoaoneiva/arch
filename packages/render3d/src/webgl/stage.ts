@@ -15,6 +15,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { SHADOW_MAP_SIZE } from "../scene/sun-light.ts";
 
 export const FOV = 45;
 
@@ -30,7 +31,7 @@ export interface Stage {
 const sunLight = (): DirectionalLight => {
   const sun = new DirectionalLight(0xffffff, 1.6);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
   return sun;
 };
 

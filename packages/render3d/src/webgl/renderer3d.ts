@@ -10,6 +10,7 @@ import type { ElementId, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import {
   boundsOf,
+  depthRange,
   fitDistance,
   presetDirection,
   sphereOf,
@@ -52,16 +53,39 @@ interface State {
   framed: boolean;
 }
 
+/**
+ * The axonometric box. Its depth range follows the model (M5B.6): a fixed ±10 km range left
+ * about one millimetre of depth precision, so faces a millimetre apart flickered.
+ */
 const fitOrtho = (stage: Stage, state: State): void => {
   const aspect = state.width / state.height;
   const half = state.sphere.radius * 1.1;
+  const depth = state.sphere.radius * 20;
   Object.assign(stage.ortho, {
     left: -half * aspect,
     right: half * aspect,
     top: half,
     bottom: -half,
+    near: -depth,
+    far: depth,
   });
   stage.ortho.updateProjectionMatrix();
+};
+
+/**
+ * Near and far planes of the perspective camera from its distance to the orbit target (M5B.6).
+ * A depth buffer is precise near the near plane and coarse far from it (precision falls with
+ * distance squared over near). With a fixed 1 cm near plane a wall 20 m away had about a
+ * millimetre of precision, so faces close together flickered; a near plane at 1/100 of the
+ * distance keeps far faces apart while still letting the camera come close to a wall.
+ */
+const fitDepth = (stage: Stage, state: State): void => {
+  if (state.camera !== stage.perspective) return;
+  const distance = stage.perspective.position.distanceTo(stage.controls.target);
+  const range = depthRange(distance, state.sphere.radius);
+  if (range.near === stage.perspective.near && range.far === stage.perspective.far) return;
+  Object.assign(stage.perspective, range);
+  stage.perspective.updateProjectionMatrix();
 };
 
 const look = (stage: Stage, state: State, direction: Vec3): void => {
@@ -89,6 +113,7 @@ const placeSun = (stage: Stage, state: State, direction: Vec3 | undefined): void
   sun.target.position.set(setup.target.x, setup.target.y, setup.target.z);
   const h = setup.halfSize;
   Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, far: setup.far });
+  Object.assign(sun.shadow, { bias: setup.bias, normalBias: setup.normalBias });
   sun.shadow.camera.updateProjectionMatrix();
 };
 
@@ -133,33 +158,42 @@ const initialState = (stage: Stage): State => ({
   framed: false,
 });
 
+interface Built {
+  readonly objects: Group;
+  readonly solids: readonly Solid[];
+  readonly style: Style3d;
+}
+
+const replace = (stage: Stage, state: State, built: Built): void => {
+  stage.scene.remove(state.objects);
+  disposeSceneObjects(state.objects);
+  stage.scene.add(built.objects);
+  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
+};
+
+const project = (stage: Stage, state: State, projection: Projection): void => {
+  const camera = cameraFor(stage, state, projection);
+  if (camera === state.camera) return;
+  Object.assign(state, { camera });
+  Object.assign(stage.controls, { object: camera });
+  fitOrtho(stage, state);
+  stage.controls.update();
+};
+
 export const createRenderer3d = (canvas: HTMLCanvasElement): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
-  const replace = (objects: Group, solids: readonly Solid[], style: Style3d): void => {
-    stage.scene.remove(state.objects);
-    disposeSceneObjects(state.objects);
-    stage.scene.add(objects);
-    Object.assign(state, { objects, solids, style, sphere: sphereOf(boundsOf(solids)) });
-  };
-  const project = (projection: Projection): void => {
-    const camera = cameraFor(stage, state, projection);
-    if (camera === state.camera) return;
-    state.camera = camera;
-    stage.controls.object = camera;
-    fitOrtho(stage, state);
-    stage.controls.update();
-  };
   const draw = (): void => {
+    fitDepth(stage, state);
     stage.renderer.render(stage.scene, state.camera);
   };
   stage.controls.addEventListener("change", draw);
   return {
     update: (solids, options) => {
       const objects = rebuilt(state, solids, options.style);
-      if (objects !== undefined) replace(objects, solids, options.style);
+      if (objects !== undefined) replace(stage, state, { objects, solids, style: options.style });
       state.north = options.north;
-      project(options.projection);
+      project(stage, state, options.projection);
       placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
       if (!state.framed && solids.length > 0) {
         state.framed = true;
