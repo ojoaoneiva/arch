@@ -22,7 +22,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | Fase 4 | Design concluído | 2026-12-21 | 2026-12-21 | 2026-12-21 | 0 |
 | M0 | Fundação: repositório e CI, `core` com comandos e desfazer, arquivo SQLite, i18n, Electron seguro, layout, linha de ponta a ponta | 2026-12-22 | 2026-12-24 | 2026-12-22 | 0 |
 | M1 | 2D e arquivos: desenho, snaps, modificar, camadas, cotas, DXF, PDF da vista | 2026-12-23 | 2026-12-27 | 2026-12-22 (falta a interface do M1.9 e o corpus DXF) | -1 dia |
-| M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-23 | 2026-12-28 | | |
+| M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-23 | 2026-12-28 | 2026-12-22 (falta o M2.8, que espera decisão do autor) | -1 dia |
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-24 | 2026-12-29 | | |
 | **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-26** | **2026-12-31** | | |
 | **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-29** | **2027-01-05** | | |
@@ -35,12 +35,16 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 
 Usando o M1 como unidade (1 M1 = 4 h 30 min e 7% de cota), as metas sobem um dia: **M2 em 2026-12-23, M3 em 2026-12-24, MVP em 2026-12-26 e V1 em 2026-12-29**. Todas ficam dentro do limite, com folga de 2 a 7 dias. Os limites não mudam. O risco continua no M2 (paredes com junção e vista 3D) e no M4 (marcenaria e SketchUp).
 
+**Recalibração no fim do M2 (2026-12-22):** o M2 fechou num bloco só, no mesmo dia, um dia antes da meta, sem o M2.8 (push/pull). Ficou fora também o que o doc 12 já mandava para depois: M2.6 (V1), cenas salvas, materiais editáveis e a foto da vista (M3). O tamanho do bloco ficou dentro do previsto (1,5 a 2 M1): **o autor confirma o tempo e a cota gastos** ao revisar o PR; até lá vale a previsão de 10% a 14%.
+
+Nada muda nas metas do M3, do MVP e da V1: elas já assumiam o M2 em 2026-12-23 e ele chegou antes. Se a cota real do M2 tiver passado de 14%, Claude passa ao Copilot a UI e o catálogo do M3 e do M4 (regra abaixo). **Decisão pendente:** M2.8 entra no M3 (custa cerca de meio M1, mais uma ADR de malha) ou vai para a V1, como já prevê a ordem de corte.
+
 **Previsão por marco [HIPÓTESE, recalcular ao fim de cada um]:**
 
 | Marco | Tamanho (M1 = 1) | Tempo de Claude | Cota de Claude | Cota acumulada na semana | Por quê |
 |---|---|---|---|---|---|
 | M1 (real) | 1 | 4 h 30 min | 7% | 27% | — |
-| M2 | 1,5 a 2 | 7 a 9 h | 10% a 14% | 37% a 41% | geometria de paredes com junção, motor de componentes, vista 3D; 10 subentregas |
+| M2 (real) | 1,5 a 2 (sem o M2.8) | a confirmar pelo autor | a confirmar (previsto 10% a 14%) | 37% a 41% (previsto) | — |
 | M3 | 1,3 a 1,6 | 6 a 7 h | 9% a 11% | 46% a 52% | cortes e elevações derivados, estilos, pranchas; reaproveita o PDF do M1.8 |
 | M4 (MVP) | 1,8 a 2,2 | 8 a 10 h | 12% a 15% | 58% a 67% | marcenaria paramétrica e detalhamento, SketchUp pelo OpenSKP, polimento |
 | M5 (V1) | 1,8 a 2,2 | 8 a 10 h | 12% a 15% da semana nova | — | muitas frentes pequenas; a cota renova em 2026-12-27 |
@@ -195,23 +199,23 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 | N23 | 2026-12-24 | C | Cl | M0-B10 Benchmarks e fechamento — **fim do M0** | 2026-12-22 | -2 dias |
 | N23 | 2026-12-24 | D | Cl | M1.1 Ferramentas de desenho | 2026-12-22 | -2 dias |
 | D24 | 2026-12-24 | D | Cl | M1.2 Snaps, entrada numérica, atalhos — **ponto de controle 1** | 2026-12-22 | -2 dias |
-| N24 | 2026-12-25 | N | Cl | M2.1 Níveis | | |
-| N24 | 2026-12-25 | N | Cl | M2.2 Paredes | | |
+| N24 | 2026-12-25 | N | Cl | M2.1 Níveis | 2026-12-22 | -3 dias |
+| N24 | 2026-12-25 | N | Cl | M2.2 Paredes | 2026-12-22 | -3 dias |
 | D25 | 2026-12-25 | — | Cl | Folga 1 (ganha com o corte dos spikes): o que atrasou no M0 e M1 | | |
 | N25 | 2026-12-26 | D | Cl | M1.3 Modificar | 2026-12-22 | -4 dias |
-| N25 | 2026-12-26 | N | Cl | M2.3 Componentes, portas e janelas | | |
+| N25 | 2026-12-26 | N | Cl | M2.3 Componentes, portas e janelas | 2026-12-22 | -4 dias |
 | D26 | 2026-12-26 | D | Cl | M1.4 Camadas, grupos, blocos | 2026-12-22 | -4 dias |
-| D26 | 2026-12-26 | V | Cl | M2.7 Vista 3D e estudo solar | | |
+| D26 | 2026-12-26 | V | Cl | M2.7 Vista 3D e estudo solar | 2026-12-22 (cenas, materiais e foto no M3) | -4 dias |
 | D26 | 2026-12-26 | A | Co | M1.7 Imagem como base | 2026-12-22 (feito por Claude: entrada hostil) | -4 dias |
 | N26 | 2026-12-27 | D | Cl | M1.5 Cotas, textos, hachuras | 2026-12-22 | -5 dias |
-| N26 | 2026-12-27 | N | Cl | M2.4 Lajes, pisos, forros | | |
+| N26 | 2026-12-27 | N | Cl | M2.4 Lajes, pisos, forros | 2026-12-22 | -5 dias |
 | D27 | 2026-12-27 | A | Cl | M1.6 DXF importar/exportar | 2026-12-22 (corpus pendente) | -5 dias |
 | D27 | 2026-12-27 | A | Cl | M1.8 PDF da vista | 2026-12-22 | -5 dias |
 | D27 | 2026-12-27 | A | Co | M1.9 Versões nomeadas (interface) — **fim do M1** | porta e main 2026-12-22 (Cl); interface na issue #21 |  |
-| D27 | 2026-12-27 | N | Cl | M2.5 Ambientes | | |
-| N27 | 2026-12-28 | N | Cl | M2.9 Fases | | |
-| N27 | 2026-12-28 | N | Cl | M2.8 Push/pull (cortável) | | |
-| N27 | 2026-12-28 | A | Co | M2.10 Biblioteca v0 — **fim do M2** | | |
+| D27 | 2026-12-27 | N | Cl | M2.5 Ambientes | 2026-12-22 | -5 dias |
+| N27 | 2026-12-28 | N | Cl | M2.9 Fases | 2026-12-22 | -6 dias |
+| N27 | 2026-12-28 | N | Cl | M2.8 Push/pull (cortável) | não feito; aguarda decisão do autor | |
+| N27 | 2026-12-28 | A | Co | M2.10 Biblioteca v0 — **fim do M2** | 2026-12-22 (14 famílias por Claude; catálogo maior com o Copilot) | -6 dias |
 | D28 | 2026-12-28 | V | Cl | M3.1 Vistas derivadas — **ponto de controle 2** | | |
 | D28 | 2026-12-28 | V | Cl | M3.2 Estilos gráficos | | |
 | N28 | 2026-12-29 | V | Cl | M3.3 Plantas de demolição e construção | | |

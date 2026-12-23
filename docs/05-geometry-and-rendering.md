@@ -6,10 +6,10 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 
 | Necessidade | Candidata | Licença (conhecida) | Notas |
 |---|---|---|---|
-| Render 3D | Three.js | MIT | |
-| Booleanas e fatias 3D (furar parede, cortes) | Manifold (WASM) | Apache-2.0 | Possui operações de fatia/projeção para gerar seções 2D; confirmar no spike S2 |
-| Operações 2D em polígonos (união, diferença, offset) | Clipper2 | Boost | Contornos de paredes, ambientes, lajes |
-| Triangulação de polígonos com furos | earcut | ISC | |
+| Render 3D | three 0.188.0 (+ OrbitControls dos addons) | MIT (verificado 2026-12-22) | `render3d`; M2.7 |
+| Booleanas e fatias 3D (furar parede, cortes) | Manifold (WASM) | Apache-2.0 | **Adiado (ADR-047)**: exigiria `wasm-unsafe-eval` na CSP. Aberturas 3D por trechos de extrusão |
+| Operações 2D em polígonos (união, diferença) | polygon-clipping 0.15.7 (+ robust-predicates 3.0.3: Unlicense; splaytree 3.2.4: MIT) | MIT (verificado 2026-12-22) | No lugar do Clipper2, cujos ports JS são BSL-1.0 (ADR-047). Ambientes, mobiliário em planta |
+| Triangulação de polígonos com furos | earcut 3.3.0 | ISC (verificado 2026-12-22) | Traz os próprios tipos |
 | Seleção rápida em 3D | three-mesh-bvh | MIT | |
 | Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
 | Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |
@@ -37,11 +37,11 @@ Modelo (paramétrico)
 
 **A lista de primitivas 2D é independente do renderer** (`DrawingPrimitive`: linha, polilinha, arco, texto, hachura, imagem, com camada, espessura, estilo). Assim, trocar a tecnologia de render 2D não afeta PDF, DXF nem as vistas.
 
-### Paredes [PROPOSTO]
+### Paredes [DECIDIDO no M2, ADR-047]
 
-1. Eixos conectados formam um grafo; junções em L, T e X resolvidas por união dos contornos de cada camada (Clipper2).
-2. Aberturas (porta/janela) subtraem do contorno 2D e do sólido 3D (Manifold).
-3. Contorno 3D = extrusão do contorno 2D até a altura, menos aberturas.
+1. Eixos que se encontram num ponto (tolerância 1 mm) formam um nó: as paredes são ordenadas por ângulo e cada par vizinho de faces se encontra num canto (mitra limitada a 6× a espessura). Uma ponta que encosta no meio de outra parede (T) é cortada na face do hospedeiro, que ganha uma lacuna nessa face.
+2. Aberturas são intervalos ao longo do eixo: em planta, a parede é desenhada por trechos sólidos (preenchimento de corte e linhas de camada) e o vão recebe o símbolo da porta ou janela.
+3. No 3D, cada trecho sólido é extrudado do contorno; em cada abertura, só a parte abaixo do peitoril e acima da verga (sem booleanas).
 4. Risco principal: junções entre paredes de tipos/camadas diferentes e paredes em arco. Validar no spike S2.
 
 ### Vistas derivadas

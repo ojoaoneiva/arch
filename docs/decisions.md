@@ -194,6 +194,12 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - SEC-26 (processo nativo do SDK) só se aplica se o plano B for usado.
 - Atualiza [02](02-features-roadmap.md), [06](06-integrations.md), [10](10-risks-and-spikes.md), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-047 - Geometria do BIM básico: polygon-clipping e earcut, aberturas 3D sem booleanas (Proposta)
+O M2 precisava de união e diferença de polígonos (paredes, ambientes, mobiliário em planta) e de furar paredes no 3D. Os ports JS do Clipper2 encontrados são BSL-1.0 ou sem manutenção; o Manifold (WASM) exigiria `wasm-unsafe-eval` na CSP, que o doc 11 proíbe.
+**Decisão:** `polygon-clipping` 0.15.7 (MIT; robust-predicates Unlicense, splaytree MIT) para união, diferença e regiões fechadas; `earcut` 3.3.0 (ISC) para triangular; recorte por meio-plano e por faixa escrito em `geometry` (poucas linhas, testado). No 3D, a parede é extrudada por trechos: trechos sólidos inteiros e, em cada abertura, só o que fica abaixo do peitoril e acima da verga. Junções L, T e X resolvidas por nó (mitra limitada) e por recorte na face do hospedeiro (T), sem booleana.
+Também no M2: tipos de parede padrão (alvenaria 15 e 25 cm, drywall 10 cm) entram por migração (schema 4) com ids fixos; a fase "nova" é a ausência de fase; câmera, sol (mês, hora) e filtro de fases são estado da interface até o M3 (vistas salvas); latitude e norte ficam no projeto.
+**Consequência:** sem WASM e sem mudança de CSP; paredes em arco e aberturas de forma livre ficam para depois. Se booleanas 3D gerais forem necessárias (push/pull, M2.8), reavaliar Manifold com CSP própria num worker, por ADR.
+
 ### ADR-046 - PDF da vista com pdf-lib e imagem de base como anexo do projeto (Proposta)
 **Contexto:** M1.7 e M1.8 (doc 12). A imagem de base precisa ir no arquivo do projeto, nas versões nomeadas e no PDF; o PDF precisa ser vetorial e não vazar dados (SEC-06).
 **Decisão (Proposta):**

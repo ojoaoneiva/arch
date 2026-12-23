@@ -145,18 +145,23 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - **Aceite do marco**: desenhar uma planta 2D completa e exportar DXF e PDF.
 
 ### M2 - BIM básico e 3D
-- [ ] M2.1 Níveis
-- [ ] M2.2 Paredes (tipos com camadas, junções automáticas)
-- [ ] M2.3 Motor de componentes paramétricos; portas e janelas hospedadas
-- [ ] M2.4 Lajes, pisos, forros
-- [ ] M2.5 Ambientes (detecção, área, nome)
+- [x] M2.1 Níveis
+- [x] M2.2 Paredes (tipos com camadas, junções automáticas)
+  - Junções L, T e X; tipos padrão por migração (schema 4); ADR-047
+- [x] M2.3 Motor de componentes paramétricos; portas e janelas hospedadas
+  - Portas (giro, duas folhas, correr, pivotante, vão) e janelas (fixa, abrir, correr, maxim-ar, pivotante); apagar a parede apaga o que ela hospeda
+- [x] M2.4 Lajes, pisos, forros
+- [x] M2.5 Ambientes (detecção, área, nome)
 - [ ] M2.6 Escadas, rampas e cobertura simples (**vai para a V1**, ADR-033)
-- [ ] M2.7 Vista 3D (orbitar, estilos visuais, materiais, cenas)
+- [x] M2.7 Vista 3D (orbitar, estilos visuais, materiais, cenas)
   - Barra mínima, cubo de vistas, projeção e estilo, sol editável na cena, foto que duplica a vista ([08](08-ux-ui.md) 2.2). Estudo solar no MVP: o usuário define o norte; latitude vem da cidade do projeto (ADR-032)
-- [ ] M2.8 (cortável se não der tempo, ADR-033) Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
-- [ ] M2.9 Fases (existente/demolir/novo)
-- [ ] M2.10 Biblioteca base v0 (esquadrias, louças, mobília mínima)
-- **Aceite**: modelar uma casa simples e ver planta e 3D sincronizados.
+  - Feito: orbitar, perspectiva e axonométrica, porcelana/sombreado/arame, vistas padrão, sol por mês e hora com sombras, seleção no 3D. Latitude digitada no painel Local (cidade fica para depois). **Ficam para o M3:** cenas salvas, materiais editáveis e a foto da vista
+- [ ] M2.8 (**não feito no bloco M2; aguarda decisão do autor**) (cortável se não der tempo, ADR-033) Push/pull básico, grupos e componentes livres (**começa por mini-spike**: malha half-edge, extrudar face, mesclar coplanares, 20 casos estáveis; resultado em ADR)
+- [x] M2.9 Fases (existente/demolir/novo)
+  - Filtro de fases na área de trabalho (todas, demolição, proposta); demolir em tracejado de cor própria, sem preenchimento de corte
+- [x] M2.10 Biblioteca base v0 (esquadrias, louças, mobília mínima)
+  - 14 famílias paramétricas (planta e 3D) em 6 grupos; catálogo maior na issue do Copilot
+- **Aceite**: modelar uma casa simples e ver planta e 3D sincronizados. **Atendido** (E2E `building.e2e.ts`).
 
 ### M3 - Documentação
 - [ ] M3.1 Vistas derivadas: planta, forro, corte, elevação
