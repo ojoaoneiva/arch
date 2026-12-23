@@ -4,6 +4,7 @@
  */
 import type { Command, ElementId, LevelId, Model, Vec2 } from "@grafita/core";
 import type { DrawingPrimitive, LinePrimitive, PlanRegistry } from "@grafita/views";
+import type { BimDefaults } from "./bim/bim-defaults.ts";
 
 export interface ToolContext {
   readonly levelId: LevelId;
@@ -17,6 +18,8 @@ export interface ToolContext {
   readonly toleranceMm: number;
   /** Shift held: the click adds to or removes from the selection. */
   readonly additive: boolean;
+  /** What new building elements start with (wall type, height, furniture family). */
+  readonly defaults: BimDefaults;
 }
 
 /** What one input produced: the next hint, a preview and, optionally, a command or selection. */

@@ -80,6 +80,9 @@ importers:
       '@grafita/render2d':
         specifier: workspace:*
         version: link:../../packages/render2d
+      '@grafita/render3d':
+        specifier: workspace:*
+        version: link:../../packages/render3d
       '@grafita/store':
         specifier: workspace:*
         version: link:../../packages/store

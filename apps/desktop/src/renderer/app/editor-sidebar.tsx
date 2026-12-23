@@ -12,6 +12,7 @@ import type { ActiveTool } from "./use-active-tool.ts";
 import type { Toggles } from "./use-toggles.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { LayersContainer, SelectionContainer } from "./use-drawing-panels.tsx";
+import { BuildingNavigator, BuildingProperties } from "./building-panels.tsx";
 
 export interface EditorSidebarProps {
   readonly registry: CommandRegistry;
@@ -23,6 +24,46 @@ export interface EditorSidebarProps {
   readonly errors: PanelErrorProps;
 }
 
+type NavigatorProps = Pick<
+  EditorSidebarProps,
+  "registry" | "tool" | "session" | "levels" | "plans"
+>;
+
+const SidebarNavigator = ({
+  registry,
+  tool,
+  session,
+  levels,
+  plans,
+}: NavigatorProps): JSX.Element =>
+  session === undefined ? (
+    <NavigatorPanel levels={levels} plans={plans} />
+  ) : (
+    <>
+      <BuildingNavigator
+        onPlaceFurniture={() => {
+          const furniture = registry.get("furniture");
+          if (furniture !== undefined) tool.activate(furniture);
+        }}
+        plans={plans}
+        session={session}
+      />
+      <LayersContainer session={session} />
+    </>
+  );
+
+const SidebarProperties = ({ session }: Pick<EditorSidebarProps, "session">): JSX.Element => {
+  const t = useTranslate();
+  return session === undefined ? (
+    <p className="app-empty">{t("panel.nothingSelected")}</p>
+  ) : (
+    <>
+      <BuildingProperties session={session} />
+      <SelectionContainer session={session} />
+    </>
+  );
+};
+
 export const EditorSidebar = ({
   registry,
   tool,
@@ -32,7 +73,6 @@ export const EditorSidebar = ({
   plans,
   errors,
 }: EditorSidebarProps): JSX.Element => {
-  const t = useTranslate();
   const [tab, setTab] = useState<PanelTab>("properties");
   return (
     <>
@@ -49,19 +89,16 @@ export const EditorSidebar = ({
       <PanelBoundary {...errors} name="side-panel">
         <SidePanel
           navigator={
-            <>
-              <NavigatorPanel levels={levels} plans={plans} />
-              {session === undefined ? null : <LayersContainer session={session} />}
-            </>
+            <SidebarNavigator
+              levels={levels}
+              plans={plans}
+              registry={registry}
+              session={session}
+              tool={tool}
+            />
           }
           onTabChange={setTab}
-          properties={
-            session === undefined ? (
-              <p className="app-empty">{t("panel.nothingSelected")}</p>
-            ) : (
-              <SelectionContainer session={session} />
-            )
-          }
+          properties={<SidebarProperties session={session} />}
           tab={tab}
         />
       </PanelBoundary>

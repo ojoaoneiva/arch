@@ -12,9 +12,17 @@ export interface WorkspaceProps {
   readonly command?: string;
   readonly scale: string;
   readonly children?: ReactNode;
+  /** Controls in the glass pill (plan, 3D or split; phase filter). */
+  readonly controls?: ReactNode;
 }
 
-export const Workspace = ({ hint, command = "", scale, children }: WorkspaceProps): JSX.Element => {
+export const Workspace = ({
+  hint,
+  command = "",
+  scale,
+  children,
+  controls,
+}: WorkspaceProps): JSX.Element => {
   const t = useTranslate();
   return (
     <main aria-label={t("workspace.label")} className="app-workspace">
@@ -36,10 +44,12 @@ export const Workspace = ({ hint, command = "", scale, children }: WorkspaceProp
         >
           <LineIcon name="fit" size={16} strokeWidth={1.6} />
         </button>
-        <span aria-hidden="true" className="app-pill-divider" />
-        <button className="app-pill-button app-pill-text" type="button">
-          {t("workspace.view3d")}
-        </button>
+        {controls === undefined ? null : (
+          <>
+            <span aria-hidden="true" className="app-pill-divider" />
+            {controls}
+          </>
+        )}
       </div>
       <div className="app-workspace-legend">
         <span aria-label={t("workspace.north")} className="app-north" role="img" />

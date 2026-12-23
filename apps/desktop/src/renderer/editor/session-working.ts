@@ -8,8 +8,10 @@ import {
   type CommandError,
   type ElementId,
   type LayerId,
+  type DefinitionRegistry,
   type LevelId,
   type Model,
+  type Phase,
   type ProjectDocument,
   type Vec2,
 } from "@grafita/core";
@@ -22,6 +24,7 @@ import {
   type SnapOptions,
 } from "@grafita/views";
 import { hintOnly, NO_PREVIEW, type Tool, type ToolContext, type ToolStep } from "./tools/tool.ts";
+import { INITIAL_DEFAULTS, type BimDefaults } from "./tools/bim/bim-defaults.ts";
 
 export const UNAVAILABLE_HINT = "hint.unavailable";
 
@@ -33,7 +36,10 @@ export const noTool: Tool = {
 
 export interface SessionSetup {
   readonly document: ProjectDocument;
+  /** The level shown first; the session can move to another (M2.1). */
   readonly levelId: LevelId;
+  /** Element definitions, to find what depends on what (a door on its wall). */
+  readonly definitions: DefinitionRegistry;
   readonly plans: PlanRegistry;
   readonly onCommandError: (error: CommandError) => void;
 }
@@ -56,6 +62,11 @@ export interface Working {
   readonly additive: boolean;
   readonly options: SnapOptions;
   readonly currentLayer: LayerId | undefined;
+  /** The level the plan shows and tools draw on. */
+  readonly levelId: LevelId;
+  /** Renovation phases shown (M2.9); undefined shows every phase. */
+  readonly phases: ReadonlySet<Phase> | undefined;
+  readonly defaults: BimDefaults;
 }
 
 /** The session's mutable state lives here, replaced as a whole on every change. */
@@ -74,7 +85,10 @@ export const createWorkingStore = (initial: Working): WorkingStore => {
   };
 };
 
-export const initialWorking = (primitives: readonly DrawingPrimitive[]): Working => ({
+export const initialWorking = (
+  primitives: readonly DrawingPrimitive[],
+  levelId: LevelId,
+): Working => ({
   primitives,
   pickable: primitives,
   images: [],
@@ -88,6 +102,9 @@ export const initialWorking = (primitives: readonly DrawingPrimitive[]): Working
   additive: false,
   options: { objects: true, ortho: false },
   currentLayer: undefined,
+  levelId,
+  phases: undefined,
+  defaults: INITIAL_DEFAULTS,
 });
 
 /** Whether an element sits on a locked layer (then it cannot be picked or selected). */
@@ -121,13 +138,14 @@ export const createDriver = (
 ): Driver => {
   const { document } = setup;
   const context = (): ToolContext => ({
-    levelId: setup.levelId,
+    levelId: store.get().levelId,
     model: document.model(),
     plans: setup.plans,
     primitives: store.get().pickable,
     selection: store.get().selection,
     toleranceMm: store.get().tolerance,
     additive: store.get().additive,
+    defaults: store.get().defaults,
   });
   const apply = (step: ToolStep): void => {
     // Keep the step without its command and selection, so re-publishing it never re-runs them.

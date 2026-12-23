@@ -9,6 +9,7 @@ import {
 } from "@grafita/core";
 import { createPlanRegistry, type DrawingPrimitive } from "@grafita/views";
 import { describe, expect, it } from "vitest";
+import { INITIAL_DEFAULTS } from "./bim/bim-defaults.ts";
 import { createLineTool, LINE_HINTS } from "./draw-tools.ts";
 import { createMoveTool, MODIFY_HINTS as MOVE_HINTS } from "./modify-tools.ts";
 import { createSelectTool, SELECT_HINT } from "./select-tool.ts";
@@ -31,6 +32,7 @@ const context = (selection: ReadonlySet<ElementId> = new Set()): ToolContext => 
   selection,
   toleranceMm: 10,
   additive: false,
+  defaults: INITIAL_DEFAULTS,
 });
 
 describe("line tool", () => {

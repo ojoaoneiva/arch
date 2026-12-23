@@ -3,8 +3,10 @@
  * panel commands (layers, groups, blocks) and history.
  */
 import {
+  dependantsOf,
   removeElements,
   type BlockId,
+  type ElementId,
   type Command,
   type LayerId,
   type ProjectDocument,
@@ -55,7 +57,10 @@ export const keyboardActions = (
   },
   deleteSelection: () => {
     if (store.get().selection.size === 0) return;
-    const command = removeElements([...store.get().selection]);
+    const ids = [...store.get().selection];
+    // What the selection hosts goes with it (a door with its wall).
+    const dependants = dependantsOf(setup.document.model(), setup.definitions, ids);
+    const command = removeElements([...dependants, ...ids]);
     driver.apply({ ...store.get().step, command, selection: new Set() });
   },
   enterText: (value) => {
@@ -65,7 +70,7 @@ export const keyboardActions = (
   selectAll: () => {
     const model = setup.document.model();
     const onLevel = [...model.elements.values()].filter(
-      (e) => e.levelId === setup.levelId && !isLocked(model, e.id),
+      (e) => e.levelId === store.get().levelId && !isLocked(model, e.id),
     );
     driver.apply({ ...store.get().step, selection: new Set(onLevel.map((e) => e.id)) });
   },
@@ -77,6 +82,8 @@ export interface PanelActions {
   readonly setCurrentLayer: (id: LayerId | undefined) => void;
   /** Starts placing a block: each click inserts one. */
   readonly placeBlock: (id: BlockId) => void;
+  /** Replaces the selection (a pick in the 3D view). */
+  readonly select: (ids: readonly ElementId[]) => void;
 }
 
 export const panelActions = (
@@ -98,6 +105,9 @@ export const panelActions = (
     if (driver.busy()) driver.leaveSequence();
     store.set({ tool: createInsertBlockTool(id) });
     driver.apply(store.get().tool.start(driver.context()));
+  },
+  select: (ids) => {
+    driver.apply({ ...store.get().step, selection: new Set(ids) });
   },
 });
 

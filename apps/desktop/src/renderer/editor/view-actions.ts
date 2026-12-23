@@ -1,0 +1,47 @@
+/**
+ * What the plan shows (level, phases) and what new building elements start with. Interface
+ * state only: none of it changes the model.
+ */
+import type { LevelId, Phase, ProjectDocument } from "@grafita/core";
+import type { SnapOptions } from "@grafita/views";
+import type { Driver, Working, WorkingStore } from "./session-working.ts";
+import type { BimDefaults } from "./tools/bim/bim-defaults.ts";
+
+export interface ViewActions {
+  /** Shows and draws on another level (M2.1); the selection is cleared. */
+  readonly setLevel: (id: LevelId) => void;
+  /** Shows only these renovation phases (M2.9); undefined shows all. */
+  readonly setPhases: (phases: ReadonlySet<Phase> | undefined) => void;
+  /** Changes what new building elements start with. */
+  readonly setDefaults: (patch: Partial<BimDefaults>) => void;
+  readonly setSnapOptions: (options: SnapOptions) => void;
+}
+
+type Derive = () => Pick<Working, "primitives" | "pickable" | "images">;
+
+export const viewActions = (
+  driver: Driver,
+  store: WorkingStore,
+  derive: Derive,
+  document: ProjectDocument,
+): ViewActions => ({
+  setLevel: (levelId) => {
+    if (!document.model().levels.has(levelId)) return;
+    if (driver.busy()) driver.leaveSequence();
+    store.set({ levelId, selection: new Set() });
+    store.set(derive());
+    driver.apply(store.get().tool.start(driver.context()));
+  },
+  setPhases: (phases) => {
+    store.set({ phases });
+    store.set(derive());
+    driver.apply(store.get().step);
+  },
+  setDefaults: (patch) => {
+    store.set({ defaults: { ...store.get().defaults, ...patch } });
+    driver.apply(store.get().step);
+  },
+  setSnapOptions: (options) => {
+    store.set({ options });
+  },
+});

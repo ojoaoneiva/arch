@@ -3,7 +3,8 @@
     "title": "Grafita",
     "untitledProject": "Projeto sem título",
     "windowTitle": "{{project}} · {{view}}",
-    "windowTitleSuffix": " — Grafita"
+    "windowTitleSuffix": " — Grafita",
+    "locale": "pt-BR"
   },
   "command": {
     "undo": "Desfazer",
@@ -20,7 +21,8 @@
     "exportPdf": "Exportar PDF…"
   },
   "units": {
-    "mm": "mm"
+    "mm": "mm",
+    "squareMetres": "{{value}} m²"
   },
   "toolbar": {
     "label": "Ferramentas",
@@ -104,8 +106,10 @@
       "texts": "Texto",
       "symbols": "Símbolos",
       "views": "Vista",
-      "schedules": "Tabelas"
-    }
+      "schedules": "Tabelas",
+      "surfaces": "Lajes e pisos"
+    },
+    "slab": "Laje"
   },
   "modify": {
     "label": "Modificar",
@@ -140,10 +144,20 @@
     "north": "Norte",
     "scale": "Escala {{scale}}",
     "fit": "Enquadrar",
-    "view3d": "3D",
     "plan": "Planta do pavimento",
     "commandBar": "Barra de comandos",
-    "textEntry": "Texto"
+    "textEntry": "Texto",
+    "mode": {
+      "plan": "Planta",
+      "3d": "3D",
+      "split": "Dividida"
+    },
+    "phases": "Fases",
+    "phaseFilter": {
+      "all": "Todas as fases",
+      "demolition": "Demolição",
+      "proposed": "Proposta"
+    }
   },
   "panel": {
     "label": "Painel lateral",
@@ -174,7 +188,13 @@
     "ungroup": "Desagrupar",
     "createBlock": "Criar bloco",
     "explode": "Explodir",
-    "selected": "Selecionados: {{count}}"
+    "selected": "Selecionados: {{count}}",
+    "levelName": "Pavimento {{n}}",
+    "addLevel": "Novo pavimento",
+    "library": "Biblioteca",
+    "site": "Local",
+    "latitude": "Latitude (°)",
+    "north": "Norte (°)"
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
@@ -226,7 +246,18 @@
     "calibrateFirst": "Clique no primeiro ponto de uma medida conhecida, sobre a imagem.",
     "calibrateNoImage": "Clique sobre uma imagem de base.",
     "calibrateSecond": "Clique no segundo ponto da medida.",
-    "calibrateDistance": "Digite a distância real em mm e tecle Enter."
+    "calibrateDistance": "Digite a distância real em mm e tecle Enter.",
+    "wallStart": "Clique no início da parede.",
+    "wallNext": "Clique no próximo ponto. Esc termina.",
+    "openingPlace": "Clique sobre uma parede para posicionar.",
+    "openingSide": "Clique do lado para onde abre.",
+    "openingNoWall": "Clique sobre uma parede.",
+    "surfaceStart": "Clique no primeiro vértice, ou dentro de um ambiente e Enter.",
+    "surfaceNext": "Clique no próximo vértice. Enter fecha.",
+    "roomPlace": "Clique dentro de uma área fechada por paredes.",
+    "roomOpen": "Este ponto não está dentro de paredes fechadas.",
+    "furniturePlace": "Clique para posicionar.",
+    "furnitureTurn": "Clique para orientar. Esc cancela."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -237,5 +268,126 @@
     "imageImported": "Imagem colocada. Digite CAL para calibrar a escala.",
     "scale": "Escala 1:{{scale}}",
     "failedExport": "Não foi possível gerar o arquivo."
+  },
+  "rooms": {
+    "defaultName": "Ambiente {{n}}"
+  },
+  "types": {
+    "wall": {
+      "masonry15": "Alvenaria 15 cm",
+      "masonry25": "Alvenaria 25 cm",
+      "drywall10": "Drywall 10 cm"
+    }
+  },
+  "properties": {
+    "wallType": "Tipo de parede",
+    "height": "Altura (mm)",
+    "baseOffset": "Deslocamento da base (mm)",
+    "alignment": "Alinhamento",
+    "width": "Largura (mm)",
+    "sill": "Peitoril (mm)",
+    "operation": "Abertura",
+    "side": "Lado",
+    "hinge": "Dobradiça",
+    "leaves": "Folhas",
+    "thickness": "Espessura (mm)",
+    "offset": "Cota (mm)",
+    "name": "Nome",
+    "number": "Número",
+    "family": "Família",
+    "elevation": "Elevação (mm)",
+    "phase": "Fase",
+    "alignments": {
+      "center": "Eixo",
+      "left": "Face esquerda",
+      "right": "Face direita"
+    },
+    "doorOperations": {
+      "single": "De giro",
+      "double": "De giro, duas folhas",
+      "sliding": "De correr",
+      "pivot": "Pivotante",
+      "opening": "Vão livre"
+    },
+    "windowOperations": {
+      "fixed": "Fixa",
+      "casement": "De abrir",
+      "sliding": "De correr",
+      "awning": "Maxim-ar",
+      "pivot": "Pivotante"
+    },
+    "sides": {
+      "left": "Esquerda",
+      "right": "Direita"
+    },
+    "hinges": {
+      "start": "Início",
+      "end": "Fim"
+    },
+    "phases": {
+      "existing": "Existente",
+      "demolished": "A demolir",
+      "new": "Nova"
+    }
+  },
+  "furniture": {
+    "sofa": "Sofá",
+    "armchair": "Poltrona",
+    "chair": "Cadeira",
+    "dining-table": "Mesa de jantar",
+    "round-table": "Mesa redonda",
+    "bed": "Cama",
+    "wardrobe": "Guarda-roupa",
+    "desk": "Escrivaninha",
+    "toilet": "Bacia sanitária",
+    "washbasin": "Lavatório",
+    "shower": "Box",
+    "kitchen-sink": "Pia de cozinha",
+    "stove": "Fogão",
+    "fridge": "Geladeira",
+    "groups": {
+      "living": "Estar",
+      "dining": "Jantar",
+      "bedroom": "Dormitório",
+      "office": "Escritório",
+      "bathroom": "Banheiro",
+      "kitchen": "Cozinha"
+    },
+    "param": {
+      "width": "Largura (mm)",
+      "seats": "Lugares",
+      "seatWidth": "Largura do assento (mm)",
+      "depth": "Profundidade (mm)",
+      "length": "Comprimento (mm)",
+      "nightstands": "Criados-mudos",
+      "chairsPerSide": "Cadeiras por lado",
+      "endChairs": "Cadeiras nas cabeceiras",
+      "diameter": "Diâmetro (mm)",
+      "chairs": "Cadeiras",
+      "height": "Altura (mm)"
+    }
+  },
+  "view3d": {
+    "label": "Vista 3D",
+    "presets": "Vistas padrão",
+    "preset": {
+      "top": "Topo",
+      "front": "Frente",
+      "right": "Direita",
+      "back": "Fundos",
+      "left": "Esquerda",
+      "iso": "Isométrica"
+    },
+    "bar": "Opções da vista 3D",
+    "projection": "Projeção",
+    "perspective": "Perspectiva",
+    "axonometric": "Axonométrica",
+    "style": "Estilo",
+    "porcelain": "Porcelana",
+    "shaded": "Sombreado",
+    "wireframe": "Arame",
+    "sun": "Sol",
+    "month": "Mês {{month}}",
+    "hour": "{{hour}} h"
   }
 }
