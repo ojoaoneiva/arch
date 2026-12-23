@@ -68,7 +68,7 @@ describe("finished insertions", () => {
 });
 
 describe("Selecionar under the cursor", () => {
-  it("outlines the element a click would pick and points at it", () => {
+  it("outlines the element a click would pick and keeps the arrow (M5B.7)", () => {
     const session = open();
     session.activateTool("wall");
     expect(session.state().cursor).toBe("crosshair");
@@ -79,7 +79,7 @@ describe("Selecionar under the cursor", () => {
     session.pointerMove(vec2(1500, 500), 1);
     expect(session.state().cursor).toBe("default");
     session.pointerMove(vec2(1500, 0), 50);
-    expect(session.state().cursor).toBe("pointer");
+    expect(session.state().cursor).toBe("default");
     const outline = session.state().scene.preview.filter((p) => p.source === HOVER_SOURCE);
     expect(outline.length).toBeGreaterThan(0);
     session.pointerMove(vec2(1500, 0), 50);
@@ -88,6 +88,6 @@ describe("Selecionar under the cursor", () => {
 
   it("draws nothing extra when nothing is under the cursor", () => {
     expect(hoverOutline([], undefined)).toEqual([]);
-    expect(canvasCursor(undefined, undefined)).toBe("default");
+    expect(canvasCursor(undefined)).toBe("default");
   });
 });

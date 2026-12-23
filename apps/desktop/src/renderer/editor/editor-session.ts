@@ -142,7 +142,7 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   target: resolveTarget(document.model(), working.target),
   drawable: drawable(document.model(), working.target),
   finished: working.finished,
-  cursor: canvasCursor(working.toolId, working.step.hover),
+  cursor: canvasCursor(working.toolId),
 });
 
 /** The open view's style decides the fills; plans of a level and sheets use the default. */

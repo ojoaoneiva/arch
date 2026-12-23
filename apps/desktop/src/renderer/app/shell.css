@@ -191,12 +191,8 @@ body {
   }
 }
 
-/* Plan canvas (M0-B8): fills the workspace; an arrow in Selecionar, a hand over what it would
-   pick, a cross while drawing (M5B). */
-.app-plan-canvas[data-cursor="pointer"] {
-  cursor: pointer;
-}
-
+/* Plan canvas (M0-B8): fills the workspace; the arrow in Selecionar, a cross while drawing
+   (M5B.7). */
 .app-plan-canvas[data-cursor="crosshair"] {
   cursor: crosshair;
 }
