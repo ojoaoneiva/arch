@@ -72,5 +72,7 @@ describe("exchange service", () => {
     const { service, write } = setup(png, "C:/out/plan");
     expect(await service.exportFile("dxf", "0\nEOF\n")).toEqual({ ok: true, value: null });
     expect(write).toHaveBeenCalledWith("C:/out/plan.dxf", "0\nEOF\n");
+    await service.exportFile("xlsx", new Uint8Array(2));
+    expect(write).toHaveBeenCalledWith("C:/out/plan.xlsx", new Uint8Array(2));
   });
 });

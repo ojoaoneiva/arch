@@ -4,9 +4,8 @@
  * level and cached: the model is immutable, so a new model is the only reason to recompute.
  */
 import {
-  DOOR,
+  HOSTED_KINDS,
   WALL,
-  WINDOW,
   wallThickness,
   type Element,
   type ElementId,
@@ -54,7 +53,7 @@ const openingSpan = (opening: Element, length: number): Interval => {
 const hostedBy = (model: Model, levelId: LevelId): Map<string, Element[]> => {
   const byHost = new Map<string, Element[]>();
   for (const element of model.elements.values()) {
-    if (element.levelId !== levelId || (element.kind !== DOOR && element.kind !== WINDOW)) continue;
+    if (element.levelId !== levelId || !HOSTED_KINDS.has(element.kind)) continue;
     const host = String(element.props["hostId"]);
     byHost.set(host, [...(byHost.get(host) ?? []), element]);
   }

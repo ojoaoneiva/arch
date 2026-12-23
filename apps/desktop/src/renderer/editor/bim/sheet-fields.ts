@@ -5,6 +5,8 @@
  */
 import {
   EMPTY_PROJECT_INFO,
+  nextRevisionCode,
+  SHEET_MAX_REVISIONS,
   SHEET_SIZES,
   type Model,
   type ProjectInfo,
@@ -69,6 +71,7 @@ export const sheetFields = (model: Model, sheet: Sheet): readonly Field[] => [
     value: sheet.size,
     options: SIZES.map((size) => ({ value: size, label: size, literal: true })),
   },
+  text("issueRevision", "properties.sheet.issueRevision", ""),
   ...viewportFields(model, sheet),
   {
     key: "add",
@@ -97,6 +100,21 @@ const viewportChange = (sheet: Sheet, key: string, raw: string): Sheet | undefin
   return { ...sheet, viewports: sheet.viewports.with(i, { ...viewport, center }) };
 };
 
+/**
+ * Issuing a revision (M5.6): what changed, typed in Properties, goes to the sheet's revision
+ * list under the next code (R00 → R01) with the sheet's date, and that code becomes current.
+ */
+const issued = (sheet: Sheet, description: string): Sheet | undefined => {
+  const revisions = sheet.revisions ?? [];
+  if (description === "" || revisions.length >= SHEET_MAX_REVISIONS) return undefined;
+  const code = nextRevisionCode(sheet.revision);
+  return {
+    ...sheet,
+    revision: code,
+    revisions: [...revisions, { code, date: sheet.date, description }],
+  };
+};
+
 const isSize = (raw: string): raw is keyof typeof SHEET_SIZES => raw in SHEET_SIZES;
 
 /** The sheet after an edit of `key`, or undefined when nothing changes. */
@@ -108,6 +126,7 @@ export const sheetChange = (sheet: Sheet, key: string, raw: string): Sheet | und
     return { ...sheet, viewports: [...sheet.viewports, viewport] };
   }
   if (key === "size") return isSize(raw) ? { ...sheet, size: raw } : undefined;
+  if (key === "issueRevision") return issued(sheet, raw.trim());
   const textKey = TEXT_KEYS.find((k) => k === key);
   return textKey === undefined ? undefined : { ...sheet, [textKey]: raw.trim() };
 };

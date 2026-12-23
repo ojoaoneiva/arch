@@ -8,6 +8,7 @@
  */
 import {
   DOOR,
+  WALL_OPENING,
   WINDOW,
   type DoorProps,
   type Element,
@@ -143,5 +144,21 @@ export const windowPlan: PlanRepresentation = {
   draw: (element, scope) => {
     const frame = hostFrame(element, scope);
     return frame === undefined ? [] : windowSymbol(frame, element.props as unknown as WindowProps);
+  },
+};
+
+/** A vão (M5.2): the gap, with its head seen from below as two dashed lines across it. */
+export const wallOpeningPlan: PlanRepresentation = {
+  kind: WALL_OPENING,
+  draw: (element, scope) => {
+    const f = hostFrame(element, scope);
+    if (f === undefined) return [];
+    return [f.info.left, -f.info.right].map((offset) => ({
+      kind: "line",
+      source: f.source,
+      a: wallPoint(f.info, f.from, offset),
+      b: wallPoint(f.info, f.to, offset),
+      style: "beyond",
+    }));
   },
 };

@@ -8,6 +8,7 @@ import { createCommandRegistry } from "../commands/command-registry.ts";
 import { DEFAULT_COMMANDS, TOOLBAR_LAYOUT } from "../commands/default-commands.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { PanelBoundary } from "../layout/panel-boundary.tsx";
+import { ScheduleDialog } from "../layout/schedule-dialog.tsx";
 import { Toolbar } from "../layout/toolbar.tsx";
 import { ViewTabs } from "../layout/view-tabs.tsx";
 import { EditorSidebar } from "./editor-sidebar.tsx";
@@ -19,6 +20,7 @@ import { useEditShortcuts } from "./use-edit-shortcuts.ts";
 import { useEditorKeyboard } from "./use-editor-keyboard.ts";
 import { useEditorProject } from "./use-editor-project.ts";
 import { useExchange } from "./use-exchange.ts";
+import { useSchedule, withSchedules, type OpenSchedule } from "./use-schedule.ts";
 import { useRestWhenFinished, useSessionSync } from "./use-session-sync.ts";
 import { useToggles } from "./use-toggles.ts";
 import { useShownTitle } from "./use-shown-title.ts";
@@ -32,13 +34,24 @@ const rendererErrors =
     platform.diagnostics.reportError("plan-canvas", message);
   };
 
+const ShownSchedule = ({ schedule }: { readonly schedule: OpenSchedule }): JSX.Element | null =>
+  schedule.shown === undefined ? null : (
+    <ScheduleDialog
+      onClose={schedule.close}
+      onExport={schedule.exportAs}
+      schedule={schedule.shown}
+      status={schedule.status}
+    />
+  );
+
 export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.Element => {
   const t = useTranslate();
   const registry = useMemo(() => createCommandRegistry(DEFAULT_COMMANDS), []);
   const project = useEditorProject(platform, t);
   const { session } = project;
   const exchange = useExchange(platform, session, t);
-  const tool = useActiveTool(registry);
+  const schedule = useSchedule(platform, session, t);
+  const tool = withSchedules(useActiveTool(registry), schedule);
   const toggles = useToggles(["snap"]);
   useEditShortcuts(project.actions);
   const commandText = useEditorKeyboard(registry, { session, tool, toggles });
@@ -77,6 +90,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
         toggles={toggles}
         tool={tool}
       />
+      <ShownSchedule schedule={schedule} />
     </div>
   );
 };

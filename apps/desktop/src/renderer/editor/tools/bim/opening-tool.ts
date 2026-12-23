@@ -6,8 +6,10 @@
 import {
   addElement,
   DEFAULT_DOOR,
+  DEFAULT_WALL_OPENING,
   DEFAULT_WINDOW,
   DOOR,
+  WINDOW,
   newElementId,
   type Element,
   type ElementId,
@@ -56,13 +58,14 @@ const placementAt = (context: ToolContext, p: Vec2, width: number): Placement | 
   return undefined;
 };
 
-type OpeningKind = "door" | "window";
+type OpeningKind = "door" | "window" | "opening";
 
 /** The next opening's props: the standard ones with what Properties set before placing. */
-const defaultsOf = (context: ToolContext, kind: OpeningKind) =>
-  kind === DOOR
-    ? { ...DEFAULT_DOOR, ...context.defaults.door }
-    : { ...DEFAULT_WINDOW, ...context.defaults.window };
+const defaultsOf = (context: ToolContext, kind: OpeningKind) => {
+  if (kind === DOOR) return { ...DEFAULT_DOOR, ...context.defaults.door };
+  if (kind === WINDOW) return { ...DEFAULT_WINDOW, ...context.defaults.window };
+  return { ...DEFAULT_WALL_OPENING, ...context.defaults.placed["opening"] };
+};
 
 /** What is placed: the kind and its props before the wall, position, side and hinge. */
 interface Opening {

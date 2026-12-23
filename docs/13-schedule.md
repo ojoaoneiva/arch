@@ -25,7 +25,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | M2 | BIM e 3D: níveis, paredes, portas/janelas, lajes, ambientes, vista 3D, fases, biblioteca v0 | 2026-12-23 | 2026-12-28 | 2026-12-22 (M2.8 movido para a V1, ADR-048) | -1 dia |
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-24 | 2026-12-29 | 2026-12-23 (cenas, materiais e foto do 3D pendentes; ver doc 12) | -1 dia |
 | **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-26** | **2026-12-31** | 2026-12-23 (M4.6 e M4.7 pendentes; beta e arquivos reais com o autor) | -3 dias |
-| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-29** | **2027-01-05** | | |
+| **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-29** | **2027-01-05** | 2026-12-23 (parcial: M5.6 PDF base e carimbo, M5.8 ES, M5.9, M5.12, M5.13 e M5.15 pendentes; ADR-054) | |
 | M5B | Correções e testes: itens que o autor anota no uso, testes com arquivos e usuários reais (ver doc 12) | — | — | M5B.1 em 2026-12-23 (paridade com o design) | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
 | V2 | IA com normas (depois do lançamento) | — | — | | |
@@ -41,6 +41,8 @@ Usando o M1 como unidade (1 M1 = 4 h 30 min e 7% de cota), as metas sobem um dia
 **Recalibração no fim do M3 (2026-12-23):** o M3 fechou num bloco só, um dia antes da meta. Ficaram de fora a paginação de revestimentos, sanca e similares, cotas presas às paredes, arrastar vistas na prancha e o logo no carimbo, além das cenas, materiais e foto do 3D que vinham do M2.7 (lista no doc 12). Proposta: tudo isso entra no M4, que cresce cerca de meio M1. As metas do MVP (2026-12-26) e da V1 (2026-12-29) não mudam; **o autor confirma o tempo e a cota gastos** ao revisar o PR.
 
 **Recalibração no fim do M4 (2026-12-23):** o núcleo do MVP (marcenaria, detalhamento, prancha de marcenaria, SketchUp, cópia limpa, auditorias e instalador) fechou num bloco só, três dias antes da meta do MVP (2026-12-26). Ficam pendentes o M4.6 (onboarding e templates de projeto), o M4.7 (medir desempenho) e o beta fechado do M4.10, além dos pontos em aberto do M3. Proposta: um bloco curto de fecho do M4 com esses itens (onboarding com o Copilot) antes do M5. **Nova meta do MVP: 2026-12-24**; a meta da V1 sobe para **2026-12-28**. Os limites não mudam; **o autor confirma o tempo e a cota gastos** ao revisar o PR.
+
+**Recalibração no bloco do M5 (2026-12-23):** o grosso da V1 fechou num bloco (ADR-054): terreno, ferramentas, estrutura, escadas e rampa, tabelas com CSV/XLSX, verificação, comentários, plantas de demolir e construir, estilos básicos, revisões e seletor de idioma. Faltam M5.6 (PDF como base e carimbo avançado), o catálogo ES (PR #32), M5.9, M5.12, M5.13 e M5.15, que são os itens mais pesados. Proposta: um bloco para M5.12 e M5.15 (geometria), outro para M5.6 e M5.9, e o M5.13 por último, com a correção do M5B entre eles. **Nova meta da V1: 2026-12-27**; o limite (2027-01-05) não muda; **o autor confirma o tempo e a cota gastos** ao revisar o PR.
 
 Nada muda nas metas do M3, do MVP e da V1: elas já assumiam o M2 em 2026-12-23 e ele chegou antes. Se a cota real do M2 tiver passado de 14%, Claude passa ao Copilot a UI e o catálogo do M3 e do M4 (regra abaixo). **Decidido pelo autor:** o M2.8 vai para a V1 (ADR-048), como M5.12; a V1 ganha cerca de meio M1.
 
@@ -246,17 +248,17 @@ Frentes: **N** núcleo, **C** casca e interface, **D** desenho 2D, **A** arquivo
 
 | Bloco | Previsto | Frente | Dono | Subentrega | Real | Desvio |
 |---|---|---|---|---|---|---|
-| N31 | 2027-01-01 | N | Cl | M5.1 Terreno | | |
-| N31 | 2027-01-01 | C | Co | M5.8 Idiomas EN e ES | | |
-| D01 | 2027-01-01 | A | Cl+Co | M5.3 Tabelas e quantitativos (Claude) + CSV/XLSX (Copilot) | | |
-| D01 | 2027-01-01 | N | Cl | M5.2 Ferramentas que faltam, parte 1 (escadas, rampa, cobertura) | | |
-| D01 | 2027-01-01 | C | Co | M5.10 Comentários no projeto | | |
-| N01 | 2027-01-02 | D | Cl | M5.2 Ferramentas que faltam, parte 2 (vão, eixo, região, cota de nível, componente personalizado) | | |
-| N01 | 2027-01-02 | V | Co | M5.5 Estilos humanizado e apresentação | | |
-| D02 | 2027-01-02 | A | Cl | M5.6 PDF como base, carimbo avançado, revisões | | |
+| N31 | 2027-01-01 | N | Cl | M5.1 Terreno | 2026-12-23 | -9 dias |
+| N31 | 2027-01-01 | C | Co | M5.8 Idiomas EN e ES | seletor e EN em 2026-12-23; ES no PR #32 | |
+| D01 | 2027-01-01 | A | Cl+Co | M5.3 Tabelas e quantitativos (Claude) + CSV/XLSX (Copilot) | 2026-12-23 (CSV/XLSX por Claude: formato de arquivo) | -9 dias |
+| D01 | 2027-01-01 | N | Cl | M5.2 Ferramentas que faltam, parte 1 (escadas, rampa, cobertura) | 2026-12-23 (cobertura pendente) | -9 dias |
+| D01 | 2027-01-01 | C | Co | M5.10 Comentários no projeto | 2026-12-23 (feito por Claude) | -9 dias |
+| N01 | 2027-01-02 | D | Cl | M5.2 Ferramentas que faltam, parte 2 (vão, eixo, região, cota de nível, componente personalizado) | 2026-12-23 (componente personalizado pendente) | -10 dias |
+| N01 | 2027-01-02 | V | Co | M5.5 Estilos humanizado e apresentação | 2026-12-23 (básico, por Claude) | -10 dias |
+| D02 | 2027-01-02 | A | Cl | M5.6 PDF como base, carimbo avançado, revisões | revisões em 2026-12-23; o resto pendente | |
 | D02 | 2027-01-02 | A | Co | M5.9 Pacotes de conteúdo atualizáveis | | |
-| N02 | 2027-01-03 | N | Cl | M5.7 Verificação de inconsistências e relatórios | | |
-| N02 | 2027-01-03 | N | Cl | M5.11 Estrutura: fundação e coluna | | |
+| N02 | 2027-01-03 | N | Cl | M5.7 Verificação de inconsistências e relatórios | 2026-12-23 | -11 dias |
+| N02 | 2027-01-03 | N | Cl | M5.11 Estrutura: fundação e coluna | 2026-12-23 | -11 dias |
 | D03 | 2027-01-03 | — | Cl | Folga: o que atrasou | | |
 | N03 | 2027-01-04 | — | Cl+Co | Polimento, desempenho e regressão da V1 (meta otimista: V1 aqui) | | |
 | D04 | 2027-01-04 | — | Cl | Correções da regressão | | |

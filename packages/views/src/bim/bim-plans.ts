@@ -1,7 +1,13 @@
 /** Plan representations of every building kind (M2), for the composition root. */
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { furniturePlan } from "../furniture/furniture-plan.ts";
-import { doorPlan, windowPlan } from "./opening-plan.ts";
+import { doorPlan, wallOpeningPlan, windowPlan } from "./opening-plan.ts";
+import { columnPlan, foundationPlan } from "../structure/structure-model.ts";
+import {
+  createRampPlan,
+  createStairPlan,
+  type CirculationLabels,
+} from "../circulation/circulation-model.ts";
 import { createRoomPlan } from "./room-plan.ts";
 import { ceilingPlan, floorPlan, slabPlan } from "./surface-plan.ts";
 import { wallPlan } from "./wall-plan.ts";
@@ -9,8 +15,14 @@ import { devicePlan } from "../technical/device-plan.ts";
 import { joineryPlan } from "../joinery/joinery-model.ts";
 import { object3dPlan } from "../object3d/object3d-model.ts";
 
+const PLAIN_LABELS: CirculationLabels = {
+  up: "UP",
+  slope: (percent) => `${percent.toFixed(1)}%`,
+};
+
 export const bimPlans = (
   formatArea: (squareMetres: number) => string,
+  labels: CirculationLabels = PLAIN_LABELS,
 ): readonly PlanRepresentation[] => [
   wallPlan,
   doorPlan,
@@ -23,4 +35,9 @@ export const bimPlans = (
   devicePlan,
   joineryPlan,
   object3dPlan,
+  wallOpeningPlan,
+  columnPlan,
+  foundationPlan,
+  createStairPlan(labels),
+  createRampPlan(labels),
 ];

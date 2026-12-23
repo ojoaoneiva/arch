@@ -1,6 +1,6 @@
 import { vec2, type ElementId } from "@grafita/core";
 import { describe, expect, it } from "vitest";
-import { dimensionPrimitives, formatLength } from "./annotation-plans.ts";
+import { dimensionPrimitives, formatLength, hatchPlan } from "./annotation-plans.ts";
 
 describe("dimension chain", () => {
   it("draws a line, extension lines, ticks and one length per span", () => {
@@ -33,5 +33,24 @@ describe("dimension chain", () => {
         textHeight: 1,
       }),
     ).toEqual([]);
+  });
+});
+
+describe("hatch", () => {
+  it("fills a solid region with one surface fill", () => {
+    const element = {
+      id: "h" as ElementId,
+      kind: "hatch",
+      levelId: "l" as never,
+      props: {
+        boundary: [vec2(0, 0), vec2(100, 0), vec2(100, 100)],
+        pattern: "solid",
+        angle: 0,
+        spacing: 100,
+      },
+    };
+    const prims = hatchPlan.draw(element, { model: undefined as never, drawPart: () => [] });
+    expect(prims).toHaveLength(1);
+    expect(prims[0]?.kind === "fill" && prims[0].tone).toBe("surface");
   });
 });

@@ -10,6 +10,7 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Booleanas e fatias 3D (furar parede, cortes) | Manifold (WASM) | Apache-2.0 | **Adiado (ADR-047)**: exigiria `wasm-unsafe-eval` na CSP. Aberturas 3D por trechos de extrusão |
 | Operações 2D em polígonos (união, diferença) | polygon-clipping 0.15.7 (+ robust-predicates 3.0.3: Unlicense; splaytree 3.2.4: MIT) | MIT (verificado 2026-12-22) | No lugar do Clipper2, cujos ports JS são BSL-1.0 (ADR-047). Ambientes, mobiliário em planta |
 | Triangulação de polígonos com furos | earcut 3.3.0 | ISC (verificado 2026-12-22) | Traz os próprios tipos |
+| Triangulação de Delaunay (terreno, TIN) | delaunator 5.1.0 (+ robust-predicates 3.0.3: Unlicense) | ISC (verificado 2026-12-23) | `geometry/terrain`; M5.1, ADR-028. Traz os próprios tipos |
 | Seleção rápida em 3D | three-mesh-bvh | MIT | |
 | Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
 | Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |

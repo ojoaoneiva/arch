@@ -249,3 +249,97 @@
   color: #8a9190;
   font-size: 10px;
 }
+
+/* Schedule dialog (M5.3): a table over the editor, with its export buttons. */
+.app-schedule-backdrop {
+  align-items: center;
+  background: rgb(0 0 0 / 25%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 50;
+}
+
+.app-schedule {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-glass);
+  box-shadow: var(--ui-elevation-3);
+  color: var(--ui-text);
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  max-width: min(900px, 90vw);
+  min-width: 420px;
+}
+
+.app-schedule-header,
+.app-schedule-footer {
+  align-items: center;
+  display: flex;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+}
+
+.app-schedule-header {
+  border-bottom: 1px solid var(--ui-divider);
+  justify-content: space-between;
+}
+
+.app-schedule-header h2 {
+  font-size: var(--ui-body);
+  font-weight: 600;
+  margin: 0;
+}
+
+.app-schedule-footer {
+  border-top: 1px solid var(--ui-divider);
+  justify-content: flex-end;
+}
+
+.app-schedule-footer [role="status"] {
+  color: var(--ui-text-muted);
+  flex: 1;
+}
+
+.app-schedule-header button,
+.app-schedule-footer button {
+  background: var(--ui-track);
+  border: 0;
+  border-radius: var(--ui-radius-control);
+  color: var(--ui-text);
+  cursor: pointer;
+  padding: var(--ui-space-1) var(--ui-space-3);
+}
+
+.app-schedule-body {
+  overflow: auto;
+  padding: 0 var(--ui-space-4);
+}
+
+.app-schedule-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+}
+
+.app-schedule-table th,
+.app-schedule-table td {
+  border-bottom: 1px solid var(--ui-divider);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  text-align: left;
+}
+
+.app-schedule-table th {
+  color: var(--ui-text-muted);
+  font-weight: 500;
+}
+
+.app-schedule-table td[data-numeric="true"] {
+  text-align: right;
+}
+
+.app-schedule-empty {
+  color: var(--ui-text-muted);
+  padding: var(--ui-space-4) 0;
+}

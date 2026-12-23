@@ -28,6 +28,7 @@ import {
   type PanelActions,
   type SessionActions,
 } from "./session-actions.ts";
+import { FILL_THEMES, type FillTheme } from "@grafita/render2d";
 import { createNotifier } from "./session-notifier.ts";
 import { viewActions, type ViewActions } from "./view-actions.ts";
 import {
@@ -63,6 +64,8 @@ export interface EditorScene {
   readonly selected: ReadonlySet<ElementId>;
   readonly preview: readonly DrawingPrimitive[];
   readonly images: readonly ImagePlacement[];
+  /** Fill colours of the open view's style (M5.5). */
+  readonly fills: FillTheme;
 }
 
 export interface EditorState {
@@ -122,6 +125,7 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
     images: working.images,
     selected: working.selection,
     preview: previewOf(working),
+    fills: fillsOf(document.model(), working.target),
   },
   hintKey: working.step.hintKey,
   snapKind: working.snapKind,
@@ -140,6 +144,12 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   finished: working.finished,
   cursor: canvasCursor(working.toolId, working.step.hover),
 });
+
+/** The open view's style decides the fills; plans of a level and sheets use the default. */
+const fillsOf = (model: Model, target: ViewTarget): FillTheme => {
+  const style = target.kind === "view" ? model.views.get(target.id)?.style : undefined;
+  return FILL_THEMES[style ?? "technical"];
+};
 
 /** The tool's rubber band, the snap guides and the outline of what Selecionar would pick. */
 const previewOf = (working: Working): readonly DrawingPrimitive[] => {

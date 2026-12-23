@@ -14,3 +14,5 @@ export * from "./polygon/polygon.ts";
 export * from "./polygon/regions.ts";
 export * from "./polygon/mesh.ts";
 export * from "./sun/sun.ts";
+export * from "./terrain/tin.ts";
+export * from "./terrain/contours.ts";

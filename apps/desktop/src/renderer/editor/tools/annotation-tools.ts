@@ -10,6 +10,7 @@ import {
   HATCH,
   TEXT,
   vec2,
+  type HatchPattern,
   type Vec2,
 } from "@grafita/core";
 import { dimensionPrimitives } from "@grafita/views";
@@ -156,7 +157,10 @@ export const createTextTool = (): Tool => {
 export const HATCH_DEFAULT_SPACING = 100;
 
 /** Hatch: click inside a closed outline (closed polyline, rectangle, polygon, circle). */
-export const createHatchTool = (findBoundary: HatchBoundaryFinder): Tool => {
+export const createHatchTool = (
+  findBoundary: HatchBoundaryFinder,
+  pattern: HatchPattern = "lines",
+): Tool => {
   let spacing = HATCH_DEFAULT_SPACING;
   return {
     start: () => hintOnly(H.hatch),
@@ -167,7 +171,7 @@ export const createHatchTool = (findBoundary: HatchBoundaryFinder): Tool => {
         ...hintOnly(H.hatch),
         command: addPlanElement(context.levelId, HATCH, {
           boundary,
-          pattern: "lines",
+          pattern,
           angle: Math.PI / 4,
           spacing,
         }),
