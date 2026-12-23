@@ -46,6 +46,8 @@ export const transformPrimitive = (p: DrawingPrimitive, m: Affine2): DrawingPrim
         height: p.height * lengthFactor(m),
         rotation: p.rotation + Math.atan2(m.b, m.a),
       };
+    case "fill":
+      return { ...p, ring: p.ring.map((point) => applyAffine(m, point)) };
   }
 };
 

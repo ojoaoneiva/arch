@@ -1,6 +1,6 @@
 /** Finds the element under the cursor: the nearest primitive within the pick tolerance. */
 import type { ElementId, Vec2 } from "@grafita/core";
-import { segmentDistance } from "@grafita/geometry";
+import { insidePolygon, segmentDistance } from "@grafita/geometry";
 import type { ArcPrimitive, DrawingPrimitive, LinePrimitive } from "../primitives/primitives.ts";
 
 const TAU = 2 * Math.PI;
@@ -41,6 +41,8 @@ export const arcDistance = (p: Vec2, arc: ArcPrimitive): number => {
 const distanceTo = (p: Vec2, primitive: DrawingPrimitive, tolerance: number): number => {
   if (primitive.kind === "line") return lineDistance(p, primitive, tolerance);
   if (primitive.kind === "arc") return arcDistance(p, primitive);
+  // A point inside a fill picks it, but any stroke within the tolerance is nearer.
+  if (primitive.kind === "fill") return insidePolygon(primitive.ring, p) ? tolerance : Infinity;
   // Text is picked by its anchor until the text layer measures glyph boxes.
   return Math.hypot(p.x - primitive.position.x, p.y - primitive.position.y) - primitive.height;
 };

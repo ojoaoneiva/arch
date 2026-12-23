@@ -5,3 +5,4 @@ export * from "./buffers/origin.ts";
 export * from "./webgl/renderer.ts";
 export * from "./text/text-layer.ts";
 export * from "./image/image-layer.ts";
+export * from "./buffers/fill-buffers.ts";

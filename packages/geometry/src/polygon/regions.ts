@@ -32,3 +32,25 @@ export const enclosedRegion = (rings: readonly Ring[], seed: Vec2): Ring | undef
   }
   return best;
 };
+
+/** What of `ring` is not covered by `cover`, as polygons (outline first, then holes). */
+export const differenceRings = (
+  ring: Ring,
+  cover: readonly (readonly Ring[])[],
+): readonly (readonly Ring[])[] => {
+  if (ring.length < 3) return [];
+  const clips: Polygon[] = cover.map((polygon) => polygon.map(toPair));
+  return polygonClipping.difference([toPair(ring)], ...clips).map((p) => p.map(fromPair));
+};
+
+/** Union of polygons that may already have holes. */
+export const unionPolygons = (
+  polygons: readonly (readonly Ring[])[],
+): readonly (readonly Ring[])[] => {
+  if (polygons.length === 0) return [];
+  const [first, ...rest] = polygons.map((polygon) => polygon.map(toPair)) as [
+    Polygon,
+    ...Polygon[],
+  ];
+  return polygonClipping.union(first, ...rest).map((p) => p.map(fromPair));
+};

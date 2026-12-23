@@ -65,7 +65,8 @@ export const toLineBuffers = (input: BufferInput): LineBuffers => {
   };
   all.forEach((primitive, index) => {
     const color = colorOf(input, primitive, index >= input.primitives.length);
-    if (primitive.kind === "line") write(primitive.a, primitive.b, color);
+    if (primitive.kind === "line" && primitive.style !== "axis")
+      write(primitive.a, primitive.b, color);
     else for (const [a, b] of segmentsOf(primitive)) write(a, b, color);
   });
   return { positions, colors };

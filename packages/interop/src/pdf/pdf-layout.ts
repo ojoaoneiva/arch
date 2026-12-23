@@ -38,6 +38,7 @@ const shapePoints = (shape: DxfShape): Vec2[] => {
     case "line":
       return [shape.a, shape.b];
     case "polyline":
+    case "fill":
       return [...shape.points];
     case "circle":
     case "arc": {

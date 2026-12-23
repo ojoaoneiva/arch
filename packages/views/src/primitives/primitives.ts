@@ -6,9 +6,12 @@ import type { ElementId, Vec2 } from "@grafita/core";
 
 /**
  * `preview` and `guide` are interface-only (tool previews, temporary dimensions); `frame` is
- * the outline of a base image, drawn to pick and snap it but left out of DXF and PDF.
+ * the outline of a base image, drawn to pick and snap it but left out of DXF and PDF. `axis` is
+ * never drawn: a wall's centre line, there only to be picked and snapped to. `demolished` marks
+ * what a renovation removes (M2.9).
  */
-export type LineStyle = "detail" | "dimension" | "hatch" | "frame" | "preview" | "guide";
+export type LineStyle =
+  "detail" | "dimension" | "hatch" | "frame" | "preview" | "guide" | "axis" | "demolished";
 
 export interface LinePrimitive {
   readonly kind: "line";
@@ -44,4 +47,19 @@ export interface TextPrimitive {
   readonly style: LineStyle;
 }
 
-export type DrawingPrimitive = LinePrimitive | ArcPrimitive | TextPrimitive;
+/**
+ * Fill tones of the plan (M2): what is cut by the plan's cutting plane is dark ("cut"); light
+ * tones mark finishes, rooms and objects seen from above. Renderers choose the colours.
+ */
+export type FillTone = "cut" | "cut-light" | "room" | "surface" | "object";
+
+/** A filled area with no stroke: outlines are drawn as separate lines. */
+export interface FillPrimitive {
+  readonly kind: "fill";
+  readonly source: ElementId;
+  readonly ring: readonly Vec2[];
+  readonly tone: FillTone;
+  readonly style: LineStyle;
+}
+
+export type DrawingPrimitive = LinePrimitive | ArcPrimitive | TextPrimitive | FillPrimitive;

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The two line layers of the plan: the drawing and the tool preview. Each is uploaded to the
+ * The layers of the plan: the fills, the drawing's lines and the tool preview. Each is uploaded to the
  * GPU again only when its inputs change, so moving the cursor re-sends a few preview segments,
  * not the whole drawing.
  */
@@ -9,11 +9,14 @@ import {
   BufferGeometry,
   LineBasicMaterial,
   LineSegments,
+  Mesh,
+  MeshBasicMaterial,
   type Scene,
 } from "three";
 import type { ElementId, Vec2 } from "@grafita/core";
 import type { DrawingPrimitive } from "@grafita/views";
 import { toLineBuffers, type BufferInput, type DrawingTheme } from "../buffers/line-buffers.ts";
+import { DEFAULT_FILL_THEME, toFillBuffers } from "../buffers/fill-buffers.ts";
 
 export interface DrawingScene {
   readonly primitives: readonly DrawingPrimitive[];
@@ -26,16 +29,25 @@ export interface LineLayers {
   readonly dispose: () => void;
 }
 
-const upload = (geometry: BufferGeometry, input: BufferInput): void => {
-  const buffers = toLineBuffers(input);
+const setBuffers = (
+  geometry: BufferGeometry,
+  buffers: { readonly positions: Float32Array; readonly colors: Float32Array },
+): void => {
   geometry.setAttribute("position", new BufferAttribute(buffers.positions, 3));
   geometry.setAttribute("color", new BufferAttribute(buffers.colors, 3));
+};
+
+const upload = (geometry: BufferGeometry, input: BufferInput): void => {
+  setBuffers(geometry, toLineBuffers(input));
 };
 
 export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers => {
   const material = new LineBasicMaterial({ vertexColors: true });
   const drawingLayer = new BufferGeometry();
   const previewLayer = new BufferGeometry();
+  const fillLayer = new BufferGeometry();
+  const fillMaterial = new MeshBasicMaterial({ vertexColors: true });
+  scene.add(new Mesh(fillLayer, fillMaterial));
   scene.add(new LineSegments(drawingLayer, material), new LineSegments(previewLayer, material));
   let last: { readonly drawing: DrawingScene; readonly origin: Vec2 } | undefined;
   return {
@@ -48,6 +60,12 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
         drawing.selected !== before.selected
       ) {
         upload(drawingLayer, { ...drawing, preview: [], origin, theme });
+        const { primitives, selected } = drawing;
+        const fills = DEFAULT_FILL_THEME;
+        setBuffers(
+          fillLayer,
+          toFillBuffers({ primitives, selected, origin, fills, selection: theme.selected }),
+        );
       }
       if (moved || drawing.preview !== before?.preview) {
         const { selected, preview } = drawing;
@@ -58,7 +76,9 @@ export const createLineLayers = (scene: Scene, theme: DrawingTheme): LineLayers 
     dispose: () => {
       drawingLayer.dispose();
       previewLayer.dispose();
+      fillLayer.dispose();
       material.dispose();
+      fillMaterial.dispose();
     },
   };
 };

@@ -1,0 +1,102 @@
+/**
+ * Solids of the building elements (M2.7). Walls are their joined outline extruded; an opening
+ * leaves the wall below its sill and above its head, so no 3D boolean is needed (doc 05: cuts
+ * by decomposition, no Manifold in the renderer's CSP). Windows add a glass pane, doors a leaf.
+ */
+import {
+  CEILING,
+  DOOR,
+  FLOOR,
+  FURNITURE,
+  SLAB,
+  WALL,
+  WINDOW,
+  type Element,
+  type FurnitureProps,
+  type Model,
+  type SurfaceProps,
+  type WindowProps,
+} from "@grafita/core";
+import { clipBand, extrude, mergeMeshes, type Mesh } from "@grafita/geometry";
+import { furnitureParts } from "../furniture/furniture-plan.ts";
+import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
+import type { Solid, SolidRepresentation } from "./solids.ts";
+
+const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
+  clipBand(info.shape.outline, { origin: info.props.start, dir: info.dir, from, to });
+
+const sillOf = (opening: Element): number =>
+  opening.kind === WINDOW ? (opening.props as unknown as WindowProps).sill : 0;
+
+const wallMesh = (info: WallInfo): Mesh => {
+  const z0 = info.props.baseOffset;
+  const z1 = z0 + info.props.height;
+  const solid = solidSpans(info).map((span) => extrude(band(info, span.from, span.to), z0, z1));
+  const around = info.openings.flatMap(({ element, span }) => {
+    const ring = band(info, span.from, span.to);
+    const sill = z0 + sillOf(element);
+    const head = sill + Number(element.props["height"]);
+    return [extrude(ring, z0, sill), extrude(ring, Math.min(head, z1), z1)];
+  });
+  return mergeMeshes([...solid, ...around]);
+};
+
+/** A thin panel across the opening, `depth` thick, centred `offset` mm left of the axis. */
+const panel = (
+  info: WallInfo,
+  span: { from: number; to: number },
+  offset: number,
+  depth: number,
+) => [
+  wallPoint(info, span.from, offset - depth / 2),
+  wallPoint(info, span.to, offset - depth / 2),
+  wallPoint(info, span.to, offset + depth / 2),
+  wallPoint(info, span.from, offset + depth / 2),
+];
+
+const openingSolids = (element: Element, model: Model): readonly Solid[] => {
+  const host = model.elements.get(String(element.props["hostId"]) as Element["id"]);
+  const info = host === undefined ? undefined : wallInfo(model, host);
+  const opening = info?.openings.find((o) => o.element.id === element.id);
+  if (info === undefined || opening === undefined) return [];
+  const sill = info.props.baseOffset + sillOf(element);
+  const top = sill + Number(element.props["height"]);
+  const middle = (info.left - info.right) / 2;
+  const isWindow = element.kind === WINDOW;
+  const ring = panel(info, opening.span, middle, isWindow ? 10 : 40);
+  const material = isWindow ? "glass" : "frame";
+  return [{ source: element.id, mesh: extrude(ring, sill, top), material }];
+};
+
+const surfaceSolids =
+  (material: "slab" | "floor" | "ceiling", below: boolean) =>
+  (element: Element): readonly Solid[] => {
+    const s = element.props as unknown as SurfaceProps;
+    const [z0, z1] = below
+      ? [s.offset - s.thickness, s.offset]
+      : [s.offset, s.offset + s.thickness];
+    return [{ source: element.id, mesh: extrude(s.boundary, z0, z1), material }];
+  };
+
+const furnitureSolids = (element: Element): readonly Solid[] => {
+  const props = element.props as unknown as FurnitureProps;
+  const meshes = furnitureParts(props).map((part) =>
+    extrude(part.ring, props.elevation + part.z0, props.elevation + part.z1),
+  );
+  return [{ source: element.id, mesh: mergeMeshes(meshes), material: "furniture" }];
+};
+
+const wallSolids = (element: Element, model: Model): readonly Solid[] => {
+  const info = wallInfo(model, element);
+  return info === undefined ? [] : [{ source: element.id, mesh: wallMesh(info), material: "wall" }];
+};
+
+export const BIM_SOLIDS: readonly SolidRepresentation[] = [
+  { kind: WALL, solids: wallSolids },
+  { kind: DOOR, solids: openingSolids },
+  { kind: WINDOW, solids: openingSolids },
+  { kind: SLAB, solids: surfaceSolids("slab", true) },
+  { kind: FLOOR, solids: surfaceSolids("floor", true) },
+  { kind: CEILING, solids: surfaceSolids("ceiling", false) },
+  { kind: FURNITURE, solids: furnitureSolids },
+];
