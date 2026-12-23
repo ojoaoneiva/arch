@@ -33,7 +33,8 @@ test("draws an electrical plan, lays it on a sheet and exports the set", async (
   await page.keyboard.press("Escape");
 
   await page.getByRole("radio", { name: "Navegador" }).click();
-  await page.getByRole("combobox", { name: "Nova vista" }).selectOption("electrical");
+  await page.getByRole("button", { name: "Nova vista" }).click();
+  await page.getByRole("menuitem", { name: "Planta elétrica" }).click();
   await expect(page.getByRole("tab", { name: "Planta elétrica · Térreo" })).toBeVisible();
   await page.getByRole("button", { name: "Nova prancha" }).click();
   await expect(page.getByRole("tab", { name: "E01 · Planta elétrica · Térreo" })).toBeVisible();

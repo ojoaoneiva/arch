@@ -38,7 +38,7 @@ test("draws walls and a room, and shows them in 3D", async () => {
   await plan(page).click({ position: { x: 350, y: 260 } });
   // The room adds its fill, name and area to the plan.
   await expect(plan(page)).toHaveAttribute("data-elements", String(walls + 3));
-  await page.getByRole("button", { name: "Dividida" }).click();
+  await page.getByRole("button", { name: "3D", exact: true }).click();
   await expect(view3d(page)).toHaveAttribute("data-solids", "4");
   await page.getByRole("button", { name: "Isométrica" }).click();
   await saveScreenshot(page, "building.png");

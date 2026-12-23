@@ -29,7 +29,8 @@ test("shows every region of the editor in Portuguese", async () => {
 test("switches the side panel and activates tools by click and shortcut", async () => {
   const page = running.page;
   await page.getByRole("radio", { name: "Navegador" }).click();
-  await expect(page.getByRole("combobox", { name: "Nova vista" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nova vista" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Camadas" })).toBeVisible();
   await page.getByRole("button", { name: "Parede" }).click();
   await expect(page.getByRole("button", { name: "Parede" })).toHaveAttribute(
     "aria-pressed",
