@@ -21,7 +21,8 @@
     "exportPdf": "Export PDF…",
     "exportSheets": "Export sheets (PDF)…",
     "importSkp": "Import SketchUp (.skp)",
-    "exportSkp": "Export SketchUp (.skp)"
+    "exportSkp": "Export SketchUp (.skp)",
+    "saveCleanCopy": "Save clean copy…"
   },
   "units": {
     "mm": "mm",
@@ -342,7 +343,8 @@
       "glass": "Glass",
       "frame": "Frames",
       "furniture": "Furniture"
-    }
+    },
+    "cleanCopySaved": "Clean copy saved, without version history."
   },
   "rooms": {
     "defaultName": "Room {{n}}"

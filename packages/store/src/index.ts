@@ -12,6 +12,7 @@ export {
   findRecoverable,
   openProject,
   recoverProject,
+  saveCleanCopy,
   type OpenProject,
   type Recoverable,
   type StoreError,

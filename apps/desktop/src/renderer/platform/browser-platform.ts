@@ -53,6 +53,7 @@ export const browserPlatform = (): PlatformServices => {
       open: () => Promise.resolve(current ? ok(current) : err({ code: "cancelled" })),
       save: (snapshot) => Promise.resolve(ok(keep(snapshot))),
       saveAs: (snapshot) => Promise.resolve(ok(keep(snapshot))),
+      saveCleanCopy: () => Promise.resolve(err({ code: "cancelled" })),
       close: () => {
         current = undefined;
         return Promise.resolve(ok(null));

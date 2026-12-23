@@ -9,6 +9,7 @@ export const IPC_CHANNELS = {
   open: "project:open",
   save: "project:save",
   saveAs: "project:save-as",
+  saveCleanCopy: "project:save-clean-copy",
   close: "project:close",
 } as const satisfies Record<keyof ProjectFiles, string>;
 

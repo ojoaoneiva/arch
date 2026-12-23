@@ -3,7 +3,7 @@
  * editor turns the reply into one undoable command. The outcome is shown for a few seconds in
  * the hint line; failures other than "cancelled" also go to the local log.
  */
-import type { PlatformError, PlatformServices, Result } from "@grafita/core";
+import { toSnapshot, type PlatformError, type PlatformServices, type Result } from "@grafita/core";
 import { writeDxf, writePdf, writeSheetsPdf } from "@grafita/interop";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -17,6 +17,7 @@ import { placeSkp } from "../editor/exchange/import-skp.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
 export type ExchangeAction =
+  | "saveCleanCopy"
   | "importDxf"
   | "importImage"
   | "importSkp"
@@ -101,6 +102,13 @@ const importImage = ({ platform, session, settle, setNotice, t }: ActionContext)
   });
 };
 
+/** "Salvar cópia limpa" (M4.8, SEC-05): a copy to send, without versions or unused assets. */
+const saveCleanCopy = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  settle(platform.project.saveCleanCopy(toSnapshot(session.document.model())), () => {
+    setNotice(t("exchange.cleanCopySaved"));
+  });
+};
+
 /** A SketchUp model becomes one imported 3D object (M4.11). */
 const importSkp = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
   settle(platform.exchange.importSkp(), (raw) => {
@@ -168,6 +176,7 @@ const exportSheets = (context: ActionContext): void => {
 };
 
 const RUNNERS: Readonly<Record<ExchangeAction, (context: ActionContext) => void>> = {
+  saveCleanCopy,
   importDxf,
   importImage,
   importSkp,
@@ -189,6 +198,7 @@ export const useExchange = (
       if (session !== undefined) RUNNERS[action]({ platform, session, settle, setNotice, t });
     };
     return {
+      saveCleanCopy: run("saveCleanCopy"),
       importDxf: run("importDxf"),
       importImage: run("importImage"),
       importSkp: run("importSkp"),

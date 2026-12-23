@@ -36,6 +36,8 @@ export interface ProjectFiles {
   readonly open: () => Promise<Result<ProjectView, PlatformError>>;
   readonly save: (snapshot: ModelSnapshot) => Promise<Result<ProjectView, PlatformError>>;
   readonly saveAs: (snapshot: ModelSnapshot) => Promise<Result<ProjectView, PlatformError>>;
+  /** A copy to send to others, in a file the user picks: no versions, nothing unused (SEC-05). */
+  readonly saveCleanCopy: (snapshot: ModelSnapshot) => Promise<Result<null, PlatformError>>;
   readonly close: () => Promise<Result<null, PlatformError>>;
 }
 

@@ -7,6 +7,7 @@ export * from "./transform2.ts";
 export * from "./model/model.ts";
 export * from "./model/schemas.ts";
 export * from "./model/snapshot.ts";
+export * from "./model/clean-copy.ts";
 export * from "./registry/registry.ts";
 export * from "./commands/changes.ts";
 export * from "./commands/command.ts";

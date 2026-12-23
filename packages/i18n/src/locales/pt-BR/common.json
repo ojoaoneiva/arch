@@ -21,7 +21,8 @@
     "exportPdf": "Exportar PDF…",
     "exportSheets": "Exportar pranchas (PDF)…",
     "importSkp": "Importar SketchUp (.skp)",
-    "exportSkp": "Exportar SketchUp (.skp)"
+    "exportSkp": "Exportar SketchUp (.skp)",
+    "saveCleanCopy": "Salvar cópia limpa…"
   },
   "units": {
     "mm": "mm",
@@ -342,7 +343,8 @@
       "glass": "Vidros",
       "frame": "Esquadrias",
       "furniture": "Mobiliário"
-    }
+    },
+    "cleanCopySaved": "Cópia limpa salva, sem histórico de versões."
   },
   "rooms": {
     "defaultName": "Ambiente {{n}}"
