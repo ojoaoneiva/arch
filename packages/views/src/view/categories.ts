@@ -20,6 +20,7 @@ const BY_KIND: Readonly<Record<string, ViewCategory>> = {
   ceiling: "surfaces",
   room: "rooms",
   furniture: "furniture",
+  joinery: "furniture",
   "block-insert": "furniture",
   text: "annotations",
   dimension: "annotations",

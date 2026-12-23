@@ -27,7 +27,9 @@ import type { Part } from "./parts.ts";
 const ORIGIN = vec2(0, 0);
 
 /** Family coordinates → plan: optional mirror across the local x axis, rotation, move. */
-export const furnitureMatrix = (p: FurnitureProps): Affine2 => {
+export const furnitureMatrix = (
+  p: Pick<FurnitureProps, "mirrored" | "rotation" | "position">,
+): Affine2 => {
   const flip = p.mirrored ? reflection(ORIGIN, vec2(1, 0)) : IDENTITY;
   return compose(compose(flip, rotation(ORIGIN, p.rotation)), translation(p.position));
 };
@@ -46,7 +48,8 @@ export const furnitureParts = (props: FurnitureProps): readonly Part[] => {
 const ringLines = (source: ElementId, ring: Ring, style: "detail" | "hatch"): DrawingPrimitive[] =>
   ring.map((a, i) => ({ kind: "line", source, a, b: ring[(i + 1) % ring.length] as Vec2, style }));
 
-const seenFromAbove = (source: ElementId, parts: readonly Part[]): DrawingPrimitive[] => {
+/** Parts seen from above: each shows what higher parts leave visible; the silhouette is filled. */
+export const seenFromAbove = (source: ElementId, parts: readonly Part[]): DrawingPrimitive[] => {
   const sorted = [...parts].sort((a, b) => b.z1 - a.z1);
   let cover: readonly (readonly Ring[])[] = [];
   const lines: DrawingPrimitive[] = [];

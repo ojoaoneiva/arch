@@ -38,4 +38,8 @@ export * from "./view/derive-view.ts";
 export * from "./sheet/paper.ts";
 export * from "./sheet/legends.ts";
 export * from "./sheet/title-block.ts";
+export * from "./joinery/joinery-panels.ts";
+export * from "./joinery/joinery-model.ts";
+export * from "./joinery/joinery-detail.ts";
+export * from "./joinery/joinery-presets.ts";
 export * from "./sheet/layout-sheet.ts";

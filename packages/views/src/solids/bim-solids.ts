@@ -19,6 +19,7 @@ import {
 } from "@grafita/core";
 import { clipBand, extrude, mergeMeshes, type Mesh } from "@grafita/geometry";
 import { furnitureParts } from "../furniture/furniture-plan.ts";
+import { JOINERY_SOLIDS } from "../joinery/joinery-model.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
 import type { Solid, SolidRepresentation } from "./solids.ts";
 
@@ -99,4 +100,5 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   { kind: FLOOR, solids: surfaceSolids("floor", true) },
   { kind: CEILING, solids: surfaceSolids("ceiling", false) },
   { kind: FURNITURE, solids: furnitureSolids },
+  JOINERY_SOLIDS,
 ];
