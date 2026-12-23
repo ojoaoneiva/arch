@@ -7,6 +7,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@grafita/core": "workspace:*"
+    "@grafita/core": "workspace:*",
+    "earcut": "3.3.0",
+    "polygon-clipping": "0.15.7"
   }
 }
