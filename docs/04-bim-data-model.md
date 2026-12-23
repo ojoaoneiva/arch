@@ -44,6 +44,7 @@ Princípios:
 - **Projeto**: norte (e, quando definidos, latitude e longitude).
 - **Carimbo**: objeto editável (células e divisões, campos com variáveis, logo embutido no arquivo do projeto), com um padrão pré-configurado aplicado a cada prancha nova.
 - **Revisões**: pertencem ao projeto, não só às pranchas. [ABERTO] relação com as versões nomeadas abaixo.
+- **Implementado no M3 (ADR-050) [DECIDIDO]:** vistas (`View`: tipo planta, forro, corte ou elevação; modelo, estilo, escala, fases, categorias ocultas; linha e profundidade nos cortes) e pranchas (`Sheet`: número, nome, formato A0 a A4, revisão, data, vistas com o centro em mm de papel) são mapas do modelo, gravados nas tabelas `views` e `sheets` (schema 5). Os dados do carimbo (`ProjectInfo`) e a lista de revestimentos (`Finish`: código, tipo, descrição) ficam no projeto. Pontos elétricos e luminárias são o elemento `device` (sistema, símbolo, posição, rotação, altura, circuito, tensão, especificação).
 
 ## Comandos, desfazer e versões [DECIDIDO a abordagem]
 

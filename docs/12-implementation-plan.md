@@ -164,25 +164,33 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - **Aceite**: modelar uma casa simples e ver planta e 3D sincronizados. **Atendido** (E2E `building.e2e.ts`).
 
 ### M3 - Documentação
-- [ ] M3.1 Vistas derivadas: planta, forro, corte, elevação
-- [ ] M3.2 Estilos gráficos (técnico, executivo) e visibilidade por categoria
+- [x] M3.1 Vistas derivadas: planta, forro, corte, elevação
+  - Vistas salvas no modelo (schema 5, ADR-050). Corte e elevação por dois cliques: fatia dos sólidos 3D (preenchimento de corte) mais arestas além do plano com linhas ocultas por amostragem; marcadores na planta e cotas de nível no corte
+- [x] M3.2 Estilos gráficos (técnico, executivo) e visibilidade por categoria
   - Estilo, visibilidade, fase, modelo de vista, escala e nível de detalhe são editados nas propriedades da vista
+  - Feito: modelo de vista (geral, base, revestimentos, elétrica, luminotécnica), estilo, escala, profundidade e as 9 categorias. O estilo executivo ainda desenha igual ao técnico (pesos de pena por estilo ficam para o M4)
 - ~~M3.3 Plantas de demolição e construção~~ movido para a V1 como M5.14 (ADR-049); o filtro de fases do M2.9 continua
-- [ ] M3.4 Anotações associativas: cotas, etiquetas, símbolos, marcadores de corte/elevação
-- [ ] M3.5 Pranchas, carimbo com variáveis, viewports com escala
+- [x] M3.4 Anotações associativas: cotas, etiquetas, símbolos, marcadores de corte/elevação
+  - Feito: tags de porta e janela numeradas por tamanho, níveis de piso, códigos de revestimento, chamadas de luminária, marcadores de corte e elevação e cotas de nível, todos gerados do modelo. **Fica de fora:** cotas presas às paredes (as cotas do M1 continuam livres); proposta: M4
+- [x] M3.5 Pranchas, carimbo com variáveis, viewports com escala
   - Carimbo pré-configurado; editar clicando na prancha ou no carimbo. Sem grade de prancha. Carimbo padrão e logo (PNG/JPEG) aqui; desenhar divisões no M5.6 (ADR-032)
   - Campos e origem de cada um conforme o board "Carimbo padrão da prancha" do canvas de design (etapa, projeto, desenho, responsável técnico e registro, projetista, cliente, data e revisão, endereço, logo, prancha, escala); os automáticos não se digitam
-- [ ] M3.6 PDF vetorial de pranchas
+  - Feito: pranchas A0 a A4, carimbo com os dados do projeto (painel Carimbo), vistas colocadas e movidas pelas propriedades, legendas geradas. **Fica de fora:** arrastar a vista na prancha e imprimir o logo (sai o nome do escritório)
+- [x] M3.6 PDF vetorial de pranchas
+  - Uma página por prancha, no tamanho do papel, com tintas azul e vermelha; Helvetica WinAnsi cobre o português (ADR-050)
 - ~~M3.7 Tabelas e quantitativos~~ movido para o M5.3, na V1 (ADR-038)
-- [ ] M3.8 **Plantas técnicas de interiores** (ADR-049; boards E01, E02 e E03 da linha "9 · Pranchas técnicas" do canvas de design). Cada uma é um modelo de vista sobre o mesmo modelo, com sua legenda gerada:
+- [x] M3.8 **Plantas técnicas de interiores** (ADR-049; boards E01, E02 e E03 da linha "9 · Pranchas técnicas" do canvas de design). Cada uma é um modelo de vista sobre o mesmo modelo, com sua legenda gerada:
   - Revestimentos: revestimento por ambiente (piso, parede, forro, rodapé), paginação com início e sentido, código do ambiente, níveis, soleiras, linhas de rodapé e legenda com a área de cada revestimento (só soma de áreas; tabelas completas no M5.3)
   - Planta baixa pós-reforma: tags de porta (código e dimensões) e janela (dimensões e peitoril), níveis, shafts, projeção de viga, cotas encadeadas e chamadas
   - Forro: tipo de forro por ambiente (gesso, MDF, rebaixo), sanca, cortineiro, rodateto, exaustores, projeção de viga e pé-direito
   - Elétrica: pontos (tomadas por altura e tensão, interruptores, quadro, ar-condicionado, dados, TV, campainha) com circuito e altura vindos das propriedades. Tomadas (triângulo) e interruptores (círculo) têm uma haste curta cuja ponta fica na face da parede; o símbolo gira pela normal da parede, com a base sempre voltada para ela
   - Luminotécnica: layout e cotas de locação numa planta só (spots, pendentes, trilhos, painéis, perfis, fitas de LED, arandelas, pontos de alimentação), com chamadas de especificação
   - Exige elementos novos no `core` (revestimento de ambiente, ponto elétrico, luminária), registrados como `ElementDefinition`
-- [ ] M3.9 **Biblioteca de símbolos técnicos** como blocos com atributos (board "Símbolos técnicos"): o texto do símbolo (código, circuito, altura) vem do elemento; azul para 127 V e luz, vermelho para 220 V e anotações. Pode ser dividida com o Copilot (desenho dos símbolos), sem tarefas de formato de arquivo
-- **Aceite**: gerar um conjunto de pranchas PDF de um projeto real, incluindo as plantas técnicas do M3.8.
+  - Feito: os cinco modelos de vista, o elemento `device` (pontos elétricos e luminárias, ferramentas TM e LU, encaixe na face da parede), revestimentos, nível e forro do ambiente e a lista de revestimentos do projeto. **Fica de fora:** paginação, soleiras, shafts, projeção de viga, sanca, cortineiro, rodateto, exaustores e cotas de locação das luminárias; proposta: M4 (polimento) ou V1
+- [x] M3.9 **Biblioteca de símbolos técnicos** como blocos com atributos (board "Símbolos técnicos"): o texto do símbolo (código, circuito, altura) vem do elemento; azul para 127 V e luz, vermelho para 220 V e anotações. Pode ser dividida com o Copilot (desenho dos símbolos), sem tarefas de formato de arquivo
+  - Feito: 25 símbolos (16 elétricos, 9 de luminotécnica), desenhados por código; o tamanho é fixo, pensado para 1:50 (não acompanha a escala da vista)
+- **Aceite**: gerar um conjunto de pranchas PDF de um projeto real, incluindo as plantas técnicas do M3.8. **Atendido com projeto fictício** (E2E `documentation.e2e.ts`); o teste com um projeto real fica com o autor.
+- **Pendentes do M2.7 que vieram para o M3 e não entraram:** cenas salvas, materiais editáveis e a foto da vista 3D. Proposta: M4.
 
 ### M4 - MVP completo (reescopo ADR-029: marcenaria e templates são o núcleo)
 - [ ] M4.1 **Marcenaria paramétrica, base**: definição de módulo (caixa, divisórias, prateleiras, portas, gavetas) com parâmetros; o usuário edita valores e o 3D e a vista 2D regeneram (usa o motor de componentes do M2.3). **Começa por mini-spike**: 1 módulo com 5 parâmetros gerando 3D + planta + elevação coerentes; resultado em ADR
