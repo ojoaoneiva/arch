@@ -7,6 +7,7 @@ import { ceilingPlan, floorPlan, slabPlan } from "./surface-plan.ts";
 import { wallPlan } from "./wall-plan.ts";
 import { devicePlan } from "../technical/device-plan.ts";
 import { joineryPlan } from "../joinery/joinery-model.ts";
+import { object3dPlan } from "../object3d/object3d-model.ts";
 
 export const bimPlans = (
   formatArea: (squareMetres: number) => string,
@@ -21,4 +22,5 @@ export const bimPlans = (
   furniturePlan,
   devicePlan,
   joineryPlan,
+  object3dPlan,
 ];

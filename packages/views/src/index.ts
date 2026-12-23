@@ -42,4 +42,5 @@ export * from "./joinery/joinery-panels.ts";
 export * from "./joinery/joinery-model.ts";
 export * from "./joinery/joinery-detail.ts";
 export * from "./joinery/joinery-presets.ts";
+export * from "./object3d/object3d-model.ts";
 export * from "./sheet/layout-sheet.ts";
