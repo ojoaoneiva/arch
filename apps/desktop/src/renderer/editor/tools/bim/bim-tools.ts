@@ -10,6 +10,7 @@ import { createSurfaceTool } from "./surface-tool.ts";
 import { createWallTool } from "./wall-tool.ts";
 import { createPlacedTool } from "./placed-tool.ts";
 import { PLACED } from "./placed-specs.ts";
+import { createTerrainTool } from "./terrain-tool.ts";
 
 export interface BimToolNames {
   /** "Room 3", translated. */
@@ -24,6 +25,7 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["door", () => createOpeningTool("door")],
     ["window", () => createOpeningTool("window")],
     ["opening", () => createOpeningTool("opening")],
+    ["terrain", createTerrainTool],
     ...Object.keys(PLACED).map((id): [string, ToolFactory] => [id, () => createPlacedTool(id)]),
     ["slab", () => createSurfaceTool("slab")],
     ["floor", () => createSurfaceTool("floor")],

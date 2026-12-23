@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import { openEditor } from "../open-editor.ts";
 import { INITIAL_DEFAULTS } from "../tools/bim/bim-defaults.ts";
 import { MARKER_HINTS } from "../tools/marker-tools.ts";
+import { parseHeight, TERRAIN_HINTS } from "../tools/bim/terrain-tool.ts";
 import { elementFields, fieldCommand } from "./element-fields.ts";
 import { toolChange, toolPanel } from "./tool-fields.ts";
 
@@ -108,6 +109,44 @@ describe("V1 tools in the editor", () => {
       text: "Ver com cliente",
       hidden: false,
     });
+  });
+});
+
+describe("terrain tool", () => {
+  it("closes the lot, then adds typed spot heights inside it", () => {
+    const session = open();
+    session.activateTool("terrain");
+    expect(session.state().hintKey).toBe(TERRAIN_HINTS.start);
+    click(session, 0, 0);
+    session.pointerMove(vec2(5000, 0), 1);
+    expect(session.state().scene.preview.length).toBeGreaterThan(0);
+    click(session, 10_000, 0);
+    click(session, 10_000, 10_000);
+    click(session, 0, 10_000);
+    click(session, 0, 0);
+    expect(ofKind(session, "terrain")).toHaveLength(1);
+    expect(session.state().hintKey).toBe(TERRAIN_HINTS.spot);
+    click(session, 99_000, 99_000);
+    expect(session.state().textEntry).toBe(false);
+    click(session, 5000, 5000);
+    expect(session.state().hintKey).toBe(TERRAIN_HINTS.height);
+    session.enterText("1,25");
+    session.pointerMove(vec2(2000, 2000), 1);
+    session.pointerDown(vec2(2000, 2000), 1);
+    session.enterText("abc");
+    expect(ofKind(session, "terrain")[0]?.props["points"]).toEqual([{ x: 5000, y: 5000, z: 1250 }]);
+  });
+
+  it("drops a lot of fewer than three corners and reads heights in metres", () => {
+    const session = open();
+    session.activateTool("terrain");
+    click(session, 0, 0);
+    click(session, 1000, 0);
+    session.finish();
+    expect(ofKind(session, "terrain")).toHaveLength(0);
+    expect(parseHeight("-0.4")).toBe(-400);
+    expect(parseHeight("+2")).toBe(2000);
+    expect(parseHeight("1,2,3")).toBeUndefined();
   });
 });
 

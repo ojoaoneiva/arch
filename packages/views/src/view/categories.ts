@@ -20,6 +20,7 @@ const BY_KIND: Readonly<Record<string, ViewCategory>> = {
   foundation: "walls",
   stair: "surfaces",
   ramp: "surfaces",
+  terrain: "surfaces",
   slab: "surfaces",
   floor: "surfaces",
   ceiling: "surfaces",

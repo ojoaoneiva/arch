@@ -39,8 +39,8 @@
     "railing": "Railing",
     "pillar": "Pillar",
     "beam": "Beam",
-    "foundation": "Foundation (V1)",
-    "column": "Column (V1)",
+    "foundation": "Foundation",
+    "column": "Column",
     "truss": "Truss (V2)",
     "bracing": "Bracing (V2)",
     "door": "Door",
@@ -341,7 +341,11 @@
     "axisEnd": "Click the end of the axis.",
     "levelMark": "Click where to mark the level.",
     "comment": "Click where to leave the comment.",
-    "commentType": "Type the comment and press Enter. Esc cancels."
+    "commentType": "Type the comment and press Enter. Esc cancels.",
+    "terrainStart": "Click the first corner of the lot",
+    "terrainNext": "Click the next corner; Enter or the first corner closes the lot",
+    "terrainSpot": "Click inside the lot for a spot elevation",
+    "terrainHeight": "Type the spot height in metres and press Enter"
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -528,7 +532,9 @@
     "commentHidden": {
       "false": "Shown",
       "true": "Hidden"
-    }
+    },
+    "interval": "Contour interval",
+    "setback": "Setback"
   },
   "furniture": {
     "sofa": "Sofa",

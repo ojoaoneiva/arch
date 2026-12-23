@@ -46,6 +46,8 @@ const SECTIONS: Readonly<Record<string, string>> = {
   riserHeight: "geometry",
   tread: "geometry",
   rise: "geometry",
+  interval: "geometry",
+  setback: "constraints",
   top: "constraints",
 };
 
@@ -81,6 +83,8 @@ const MILLIMETRES: ReadonlySet<string> = new Set([
   "riserHeight",
   "tread",
   "rise",
+  "interval",
+  "setback",
 ]);
 
 const lastPart = (key: string): string => key.split(".").at(-1) ?? key;

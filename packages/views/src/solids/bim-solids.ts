@@ -25,6 +25,7 @@ import { OBJECT3D_SOLIDS } from "../object3d/object3d-model.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
 import type { Solid, SolidRepresentation } from "./solids.ts";
 import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
+import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
@@ -110,5 +111,6 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   JOINERY_SOLIDS,
   OBJECT3D_SOLIDS,
   ...STRUCTURE_SOLIDS,
+  ...TERRAIN_SOLIDS,
   ...CIRCULATION_SOLIDS,
 ];

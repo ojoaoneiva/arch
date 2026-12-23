@@ -39,8 +39,8 @@
     "railing": "Guarda-corpo",
     "pillar": "Pilar",
     "beam": "Viga",
-    "foundation": "Fundação (V1)",
-    "column": "Coluna (V1)",
+    "foundation": "Fundação",
+    "column": "Coluna",
     "truss": "Treliça (V2)",
     "bracing": "Contraventamento (V2)",
     "door": "Porta",
@@ -341,7 +341,11 @@
     "axisEnd": "Clique no fim do eixo.",
     "levelMark": "Clique onde marcar o nível.",
     "comment": "Clique onde deixar o comentário.",
-    "commentType": "Digite o comentário e tecle Enter. Esc cancela."
+    "commentType": "Digite o comentário e tecle Enter. Esc cancela.",
+    "terrainStart": "Clique no primeiro canto do lote",
+    "terrainNext": "Clique no próximo canto; Enter ou o primeiro canto fecha o lote",
+    "terrainSpot": "Clique dentro do lote para um ponto cotado",
+    "terrainHeight": "Digite a cota do ponto em metros e Enter"
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -528,7 +532,9 @@
     "commentHidden": {
       "false": "Visível",
       "true": "Oculto"
-    }
+    },
+    "interval": "Equidistância das curvas",
+    "setback": "Recuo"
   },
   "furniture": {
     "sofa": "Sofá",

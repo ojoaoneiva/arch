@@ -7,6 +7,7 @@ import { object3dDefinition } from "./object3d.ts";
 import { doorDefinition, wallOpeningDefinition, windowDefinition } from "./openings.ts";
 import { rampDefinition, stairDefinition } from "./circulation.ts";
 import { columnDefinition, foundationDefinition } from "./structure.ts";
+import { terrainDefinition } from "./terrain.ts";
 import { roomDefinition } from "./room.ts";
 import { ceilingDefinition, floorDefinition, slabDefinition } from "./surfaces.ts";
 import { wallDefinition } from "./wall.ts";
@@ -28,4 +29,5 @@ export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   foundationDefinition,
   stairDefinition,
   rampDefinition,
+  terrainDefinition,
 ];
