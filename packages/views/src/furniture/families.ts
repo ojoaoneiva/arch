@@ -280,7 +280,7 @@ const palm: FurnitureFamily = {
     const r = n(p, "diameter") / 2;
     const h = n(p, "height");
     const frond = detail(
-      box(r * 0.08, -r * 0.01, { w: r * 0.72, d: r * 0.02 }, { z0: h * 0.99, h: h * 0.01 }),
+      box(r * 0.01, -r * 0.001, { w: r * 0.79, d: r * 0.002 }, { z0: h * 0.99, h: h * 0.01 }),
     );
     return [
       disc(0, 0, r * 0.06, { z0: 0, h: h * 0.9 }),
