@@ -251,6 +251,9 @@
   height: 24px;
   padding: 0 6px 0 10px;
 }
+.app-view-tab[data-dragged="true"] {
+  opacity: 0.45;
+}
 .app-view-tab[data-active="true"] {
   background: var(--ui-tab-active);
   color: var(--ui-text);

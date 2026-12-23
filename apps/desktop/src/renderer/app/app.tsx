@@ -10,6 +10,7 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 import { PanelBoundary } from "../layout/panel-boundary.tsx";
 import { ScheduleDialog } from "../layout/schedule-dialog.tsx";
 import { Toolbar } from "../layout/toolbar.tsx";
+import type { EditorSession } from "../editor/editor-session.ts";
 import { ViewTabs } from "../layout/view-tabs.tsx";
 import { EditorSidebar } from "./editor-sidebar.tsx";
 import { EditorTitleBar } from "./editor-title-bar.tsx";
@@ -24,9 +25,7 @@ import { useSchedule, withSchedules, type OpenSchedule } from "./use-schedule.ts
 import { useRestWhenFinished, useSessionSync } from "./use-session-sync.ts";
 import { useToggles } from "./use-toggles.ts";
 import { useShownTitle } from "./use-shown-title.ts";
-
-const SHOWN = "shown";
-const noop = (): void => undefined;
+import { useViewTabs } from "./use-view-tabs.ts";
 
 const rendererErrors =
   (platform: PlatformServices) =>
@@ -44,6 +43,19 @@ const ShownSchedule = ({ schedule }: { readonly schedule: OpenSchedule }): JSX.E
     />
   );
 
+const OpenTabs = ({ session }: { readonly session: EditorSession | undefined }): JSX.Element => {
+  const tabs = useViewTabs(session, useTranslate());
+  return (
+    <ViewTabs
+      activeId={tabs.activeId}
+      onClose={tabs.close}
+      onMove={tabs.move}
+      onSelect={tabs.select}
+      tabs={tabs.tabs}
+    />
+  );
+};
+
 export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.Element => {
   const t = useTranslate();
   const registry = useMemo(() => createCommandRegistry(DEFAULT_COMMANDS), []);
@@ -58,7 +70,6 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
   useSessionSync(session, tool.id, toggles.on);
   useRestWhenFinished(session, tool.rest);
   const title = useShownTitle(session, t);
-  const views = useMemo(() => [{ id: SHOWN, title }], [title]);
   const levels = [...(session?.document.model().levels.values() ?? [])];
   const errors = panelErrorProps(t, platform);
   const onRendererError = rendererErrors(platform);
@@ -72,7 +83,7 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
         onActivate={tool.activate}
         registry={registry}
       />
-      <ViewTabs activeId={SHOWN} onClose={noop} onSelect={noop} tabs={views} />
+      <OpenTabs session={session} />
       <PanelBoundary {...errors} name="workspace">
         <EditorWorkspace
           commandText={commandText}
