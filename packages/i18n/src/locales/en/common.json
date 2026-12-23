@@ -109,7 +109,6 @@
       "shapes": "Shapes",
       "dimensions": "Dimension",
       "texts": "Text",
-      "symbols": "Symbols",
       "views": "View",
       "schedules": "Schedules",
       "surfaces": "Slabs and floors",
@@ -121,7 +120,8 @@
     "comment": "Comment",
     "grid-axis": "Grid axis",
     "level-mark": "Level mark",
-    "projectCheck": "Project check"
+    "projectCheck": "Project check",
+    "symbols": "Symbols"
   },
   "modify": {
     "label": "Modify",
@@ -351,7 +351,8 @@
     "terrainSpot": "Click inside the lot for a spot elevation",
     "terrainHeight": "Type the spot height in metres and press Enter",
     "rotatePick": "Click the element to turn it around its centre, or elsewhere to pick the centre.",
-    "rotateAngle": "Move the cursor or type the angle. Click to confirm. Esc cancels."
+    "rotateAngle": "Move the cursor or type the angle. Click to confirm. Esc cancels.",
+    "symbolPlace": "Pick the symbol in Properties and click to place it."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -827,5 +828,11 @@
     "pt-BR": "Português (Brasil)",
     "en": "English",
     "es": "Español"
+  },
+  "symbols": {
+    "group": {
+      "electrical": "Electrical",
+      "lighting": "Lighting and ceiling"
+    }
   }
 }

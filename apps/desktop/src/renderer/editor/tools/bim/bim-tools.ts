@@ -35,6 +35,7 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["cabinet", () => createJoineryTool(names.translate)],
     ["outlet", () => createDeviceTool("electrical")],
     ["luminaire", () => createDeviceTool("lighting")],
+    ["symbols", () => createDeviceTool("any")],
     ["section", () => createSectionTool("section", names.translate)],
     ["elevation", () => createSectionTool("elevation", names.translate)],
   ]);

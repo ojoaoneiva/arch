@@ -109,7 +109,6 @@
       "shapes": "Formas",
       "dimensions": "Cota",
       "texts": "Texto",
-      "symbols": "Símbolos",
       "views": "Vistas",
       "schedules": "Cuadros",
       "surfaces": "Superficies",
@@ -121,7 +120,8 @@
     "comment": "Comentario",
     "grid-axis": "Eje guía",
     "level-mark": "Cota de nivel",
-    "projectCheck": "Revisión del proyecto"
+    "projectCheck": "Revisión del proyecto",
+    "symbols": "Símbolos"
   },
   "modify": {
     "label": "Modificar",
@@ -351,7 +351,8 @@
     "terrainSpot": "Haz clic dentro del lote para añadir una cota puntual.",
     "terrainHeight": "Escribe la cota en metros y presiona Enter.",
     "rotatePick": "Haz clic en el elemento para girarlo sobre su centro, o fuera de él para elegir el centro.",
-    "rotateAngle": "Mueve el cursor o escribe el ángulo. Haz clic para confirmar. Esc cancela."
+    "rotateAngle": "Mueve el cursor o escribe el ángulo. Haz clic para confirmar. Esc cancela.",
+    "symbolPlace": "Elija el símbolo en Propiedades y haga clic para colocarlo."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -827,5 +828,11 @@
     "pt-BR": "Português (Brasil)",
     "en": "English",
     "es": "Español"
+  },
+  "symbols": {
+    "group": {
+      "electrical": "Eléctrica",
+      "lighting": "Iluminación y cielorraso"
+    }
   }
 }

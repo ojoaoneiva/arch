@@ -109,7 +109,6 @@
       "shapes": "Formas",
       "dimensions": "Cota",
       "texts": "Texto",
-      "symbols": "Símbolos",
       "views": "Vista",
       "schedules": "Tabelas",
       "surfaces": "Lajes e pisos",
@@ -121,7 +120,8 @@
     "comment": "Comentário",
     "grid-axis": "Eixo",
     "level-mark": "Cota de nível",
-    "projectCheck": "Verificação do projeto"
+    "projectCheck": "Verificação do projeto",
+    "symbols": "Símbolos"
   },
   "modify": {
     "label": "Modificar",
@@ -351,7 +351,8 @@
     "terrainSpot": "Clique dentro do lote para um ponto cotado",
     "terrainHeight": "Digite a cota do ponto em metros e Enter",
     "rotatePick": "Clique no elemento para girar em torno do centro dele, ou fora dele para escolher o centro.",
-    "rotateAngle": "Mova o cursor ou digite o ângulo. Clique para confirmar. Esc cancela."
+    "rotateAngle": "Mova o cursor ou digite o ângulo. Clique para confirmar. Esc cancela.",
+    "symbolPlace": "Escolha o símbolo em Propriedades e clique para colocá-lo."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -827,5 +828,11 @@
     "pt-BR": "Português (Brasil)",
     "en": "English",
     "es": "Español"
+  },
+  "symbols": {
+    "group": {
+      "electrical": "Elétrica",
+      "lighting": "Luminotécnica e forro"
+    }
   }
 }
