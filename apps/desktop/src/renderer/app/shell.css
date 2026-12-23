@@ -425,3 +425,19 @@ body {
   background: rgb(20 28 30 / 0.08);
   color: var(--ui-text);
 }
+/* M3: the "+" of the views group opens a menu of view kinds; it looks like the other "+". */
+.app-tree-add {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--ui-accent);
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  padding: 0 2px;
+  text-decoration: underline;
+  width: auto;
+}
+.app-form-section + .app-form-section {
+  margin-top: 12px;
+}

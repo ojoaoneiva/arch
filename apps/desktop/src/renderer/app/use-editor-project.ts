@@ -11,10 +11,7 @@ import type { EditorSession } from "../editor/editor-session.ts";
 import { openEditor } from "../editor/open-editor.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 import { usePlatformReply, type Reply } from "./use-platform-reply.ts";
-import { formatNumber } from "@grafita/i18n";
-
-/** Room areas show two decimals (12,40 m²). */
-const AREA = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
+import { viewFormat } from "./view-format.ts";
 
 interface OpenProject {
   readonly session: EditorSession;
@@ -73,8 +70,8 @@ export const useEditorProject = (platform: PlatformServices, t: Translate): Edit
         const editor = openEditor(view.snapshot, {
           groundLevelName,
           onCommandError,
-          formatArea: (m2) =>
-            t("units.squareMetres", { value: formatNumber(m2, t("app.locale"), AREA) }),
+          viewFormat: viewFormat(t),
+          translate: t,
           roomName: (n) => t("rooms.defaultName", { n: String(n) }),
         });
         if (editor.ok) setProject({ session: editor.value, title: titleOf(view) });

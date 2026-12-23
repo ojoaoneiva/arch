@@ -3,12 +3,12 @@
  * pointer input for the active tool.
  */
 import type { JSX } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { useCanvasPointer } from "./use-canvas-pointer.ts";
-import { useCanvasView } from "./use-canvas-view.ts";
+import { fitView, useCanvasView } from "./use-canvas-view.ts";
 import { useImageLayer } from "./use-image-layer.ts";
 import { usePlanRenderer } from "./use-plan-renderer.ts";
 import { useTextLayer } from "./use-text-layer.ts";
@@ -30,6 +30,12 @@ export const PlanCanvas = ({ session, onRendererError }: PlanCanvasProps): JSX.E
   const model = useEditorValue(session, (state) => state.model, session.document.model());
   useImageLayer(imageRef, { images: scene.images, assets: model.assets, view });
   const handlers = useCanvasPointer(session, view, setView);
+  // Opening a view or sheet frames it whole (paper millimetres differ from plan millimetres).
+  const target = useEditorValue(session, (state) => state.target, session.state().target);
+  useEffect(() => {
+    if (target.kind === "level") return;
+    setView((current) => fitView(current, session.state().scene.primitives));
+  }, [target, session, setView]);
   return (
     <>
       <canvas aria-hidden="true" className="app-image-canvas" ref={imageRef} />

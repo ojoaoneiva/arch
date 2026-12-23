@@ -18,7 +18,8 @@
     "importDxf": "Import DXF…",
     "exportDxf": "Export DXF…",
     "importImage": "Import base image…",
-    "exportPdf": "Export PDF…"
+    "exportPdf": "Export PDF…",
+    "exportSheets": "Export sheets (PDF)…"
   },
   "units": {
     "mm": "mm",
@@ -107,9 +108,12 @@
       "symbols": "Symbols",
       "views": "View",
       "schedules": "Schedules",
-      "surfaces": "Slabs and floors"
+      "surfaces": "Slabs and floors",
+      "installations": "Installations"
     },
-    "slab": "Slab"
+    "slab": "Slab",
+    "outlet": "Electrical point",
+    "luminaire": "Luminaire"
   },
   "modify": {
     "label": "Modify",
@@ -136,7 +140,46 @@
     "label": "Open views",
     "groundPlan": "Plan · Ground floor",
     "close": "Close {{view}}",
-    "groundLevel": "Ground floor"
+    "groundLevel": "Ground floor",
+    "new": {
+      "general": "Floor plan",
+      "base": "Base plan",
+      "finishes": "Finishes plan",
+      "electrical": "Electrical plan",
+      "lighting": "Lighting plan",
+      "ceiling": "Ceiling plan",
+      "section": "Section {{mark}}",
+      "elevation": "Elevation {{mark}}"
+    },
+    "kind": {
+      "plan": "Plan",
+      "ceiling": "Ceiling",
+      "section": "Section",
+      "elevation": "Elevation"
+    },
+    "template": {
+      "general": "General",
+      "base": "Base (openings and levels)",
+      "finishes": "Finishes",
+      "electrical": "Electrical",
+      "lighting": "Lighting"
+    },
+    "style": {
+      "technical": "Technical",
+      "executive": "Executive"
+    },
+    "category": {
+      "walls": "Walls",
+      "openings": "Openings",
+      "surfaces": "Slabs and floors",
+      "rooms": "Rooms",
+      "furniture": "Furniture",
+      "electrical": "Electrical",
+      "lighting": "Lighting",
+      "annotations": "Annotations",
+      "drawing": "2D drawing"
+    },
+    "levelPlan": "Plan · {{level}}"
   },
   "workspace": {
     "label": "Workspace",
@@ -194,7 +237,15 @@
     "library": "Library",
     "site": "Site",
     "latitude": "Latitude (°)",
-    "north": "North (°)"
+    "north": "North (°)",
+    "views": "Views",
+    "addView": "New view",
+    "addSheet": "New sheet",
+    "deleteView": "Delete view",
+    "deleteSheet": "Delete sheet",
+    "sheet": "Sheet",
+    "titleBlock": "Title block",
+    "finishes": "Finishes"
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -257,7 +308,12 @@
     "roomPlace": "Click inside an area closed by walls.",
     "roomOpen": "This point is not inside closed walls.",
     "furniturePlace": "Click to place.",
-    "furnitureTurn": "Click to orient. Esc cancels."
+    "furnitureTurn": "Click to orient. Esc cancels.",
+    "devicePlace": "Click to place the point. Outlets and switches snap to the nearest wall.",
+    "luminairePlace": "Click to place the luminaire.",
+    "deviceWall": "This symbol goes on a wall: move the cursor near a wall.",
+    "sectionStart": "Click the start of the section line.",
+    "sectionEnd": "Click the end of the line. The view looks to the left of it."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -267,7 +323,8 @@
     "tooLarge": "The file is too large.",
     "imageImported": "Image placed. Type CAL to calibrate its scale.",
     "scale": "Scale 1:{{scale}}",
-    "failedExport": "The file could not be created."
+    "failedExport": "The file could not be created.",
+    "noSheets": "The project has no sheets yet."
   },
   "rooms": {
     "defaultName": "Room {{n}}"
@@ -328,7 +385,44 @@
       "existing": "Existing",
       "demolished": "To demolish",
       "new": "New"
-    }
+    },
+    "shown": "Shown",
+    "hidden": "Hidden",
+    "view": {
+      "name": "Name",
+      "scale": "Scale",
+      "template": "Template",
+      "style": "Style",
+      "depth": "Depth (mm)"
+    },
+    "sheet": {
+      "number": "Number",
+      "name": "Name",
+      "revision": "Revision",
+      "date": "Date (yyyy-mm-dd)",
+      "size": "Size",
+      "viewport": "View",
+      "remove": "(remove from sheet)",
+      "x": "Centre x (mm)",
+      "y": "Centre y (mm)",
+      "add": "Place view",
+      "choose": "Choose…"
+    },
+    "finishName": "Description",
+    "addFinish": "New finish",
+    "finishes": {
+      "floor": "Floor (code)",
+      "wall": "Wall (code)",
+      "ceiling": "Ceiling (code)",
+      "baseboard": "Skirting (code)"
+    },
+    "floorLevel": "Floor level (mm)",
+    "ceilingHeight": "Ceiling height (mm)",
+    "ceilingFinish": "Ceiling",
+    "symbol": "Symbol",
+    "circuit": "Circuit",
+    "voltage": "Voltage",
+    "note": "Specification"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -389,5 +483,71 @@
     "sun": "Sun",
     "month": "Month {{month}}",
     "hour": "{{hour}} h"
+  },
+  "symbol": {
+    "outlet-low": "Low outlet (30 cm)",
+    "outlet-mid": "Mid-height outlet (110 cm)",
+    "outlet-high": "High outlet (200 cm)",
+    "outlet-floor": "Floor outlet",
+    "outlet-ceiling": "Ceiling outlet",
+    "switch-1": "Single switch",
+    "switch-2": "Double switch",
+    "switch-3": "Triple switch",
+    "switch-three-way": "Three-way switch",
+    "switch-four-way": "Four-way switch",
+    "panel": "Distribution board",
+    "ac": "Air-conditioning point",
+    "data": "Data point",
+    "tv": "TV point",
+    "bell": "Doorbell",
+    "hdmi": "HDMI point",
+    "spot-square": "Square recessed spot",
+    "spot-round": "Round recessed spot",
+    "pendant": "Pendant",
+    "panel-light": "LED panel",
+    "sconce": "Wall sconce",
+    "supply": "Light point",
+    "track": "Track",
+    "led-strip": "LED strip",
+    "profile": "LED profile"
+  },
+  "ceiling": {
+    "gypsum": "Plasterboard ceiling",
+    "wood": "Timber ceiling",
+    "drop": "Dropped ceiling",
+    "exposed": "Exposed slab",
+    "height": "CH"
+  },
+  "legend": {
+    "electrical": "Electrical legend",
+    "lighting": "Lighting legend",
+    "finishes": "Finishes schedule"
+  },
+  "finish": {
+    "floor": "Floor",
+    "wall": "Wall",
+    "ceiling": "Ceiling",
+    "baseboard": "Skirting"
+  },
+  "titleBlock": {
+    "stage": "Stage",
+    "project": "Project",
+    "drawing": "Drawing",
+    "responsible": "Responsible architect",
+    "registration": "Registration",
+    "designer": "Drawn by",
+    "office": "Office",
+    "client": "Client",
+    "date": "Date / revision",
+    "address": "Address",
+    "sheet": "Sheet",
+    "scale": "Scale"
+  },
+  "sheet": {
+    "and": "and",
+    "scaleIndicated": "As indicated"
+  },
+  "sheets": {
+    "defaultName": "Sheet"
   }
 }

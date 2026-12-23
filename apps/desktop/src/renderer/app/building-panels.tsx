@@ -12,10 +12,11 @@ import { elevationMetres, newLevelCommand, sortedLevels } from "../editor/bim/le
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LibraryPanel } from "../layout/library-panel.tsx";
-import { NavigatorPanel, type NavigatorItem } from "../layout/navigator-panel.tsx";
+import { NavigatorPanel, type NavigatorGroup } from "../layout/navigator-panel.tsx";
 import { ProjectSettings } from "../layout/project-settings.tsx";
 import { PropertiesForm, type FormField } from "../layout/properties-form.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
+import { ProjectDataPanel, useViewGroups } from "./view-panels.tsx";
 import { formatNumber } from "@grafita/i18n";
 
 /** Level elevations in metres with a sign: +2,92. */
@@ -78,19 +79,45 @@ const SiteSettings = ({ session, model }: Props & { readonly model: Model }): JS
 };
 
 export interface BuildingNavigatorProps extends Props {
-  readonly plans: readonly NavigatorItem[];
   /** Starts the furniture tool (through the toolbar state, so its button lights up). */
   readonly onPlaceFurniture: () => void;
 }
 
+const levelsGroup = (
+  session: EditorSession,
+  levels: NavigatorGroup["items"],
+  t: (key: string, values?: Readonly<Record<string, string>>) => string,
+): NavigatorGroup => {
+  const { model, levelId, target } = session.state();
+  return {
+    id: "levels",
+    titleKey: "panel.levels",
+    items: levels,
+    active: target.kind === "level" ? levelId : undefined,
+    onSelect: (id) => {
+      session.setLevel(id as LevelId);
+    },
+    add: {
+      labelKey: "panel.addLevel",
+      onAdd: () => {
+        const { command, level } = newLevelCommand(model, (n) =>
+          t("panel.levelName", { n: String(n) }),
+        );
+        if (session.execute(command)) session.setLevel(level.id);
+      },
+    },
+  };
+};
+
 export const BuildingNavigator = ({
   session,
-  plans,
   onPlaceFurniture,
 }: BuildingNavigatorProps): JSX.Element => {
   const t = useTranslate();
   const model = useEditorValue(session, (s) => s.model, session.state().model);
-  const levelId = useEditorValue(session, (s) => s.levelId, session.state().levelId);
+  useEditorValue(session, (s) => s.levelId, session.state().levelId);
+  useEditorValue(session, (s) => s.target, session.state().target);
+  const viewGroups = useViewGroups(session);
   const family = useEditorValue(session, (s) => s.defaults.family, session.state().defaults.family);
   const metres = (value: number): string => formatNumber(value, t("app.locale"), ELEVATION);
   const levels = sortedLevels(model).map((level) => ({
@@ -100,20 +127,7 @@ export const BuildingNavigator = ({
   }));
   return (
     <>
-      <NavigatorPanel
-        activeLevel={levelId}
-        levels={levels}
-        onAddLevel={() => {
-          const { command, level } = newLevelCommand(model, (n) =>
-            t("panel.levelName", { n: String(n) }),
-          );
-          if (session.execute(command)) session.setLevel(level.id);
-        }}
-        onSelectLevel={(id) => {
-          session.setLevel(id as LevelId);
-        }}
-        plans={plans}
-      />
+      <NavigatorPanel groups={[levelsGroup(session, levels, t), ...viewGroups]} />
       <LibraryPanel
         active={family}
         items={FURNITURE_FAMILIES.map((f) => ({ id: f.id, group: f.group }))}
@@ -123,6 +137,7 @@ export const BuildingNavigator = ({
         }}
       />
       <SiteSettings model={model} session={session} />
+      <ProjectDataPanel session={session} />
     </>
   );
 };
