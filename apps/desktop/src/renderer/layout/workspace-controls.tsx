@@ -1,6 +1,10 @@
-/** The glass pill's controls (M2.7, M2.9): plan, 3D or both side by side, and the phase filter. */
+/**
+ * The plan's floating controls, top right (design board "Direção A6 · F2"): frame the drawing,
+ * and a separate "3D" that opens the 3D view beside the plan. Presentational.
+ */
 import type { JSX } from "react";
 import { useTranslate } from "../i18n/i18n-context.tsx";
+import { LineIcon } from "../icons/line-icon.tsx";
 
 export const WORKSPACE_MODES = ["plan", "3d", "split"] as const;
 export type WorkspaceMode = (typeof WORKSPACE_MODES)[number];
@@ -8,43 +12,37 @@ export type WorkspaceMode = (typeof WORKSPACE_MODES)[number];
 export interface WorkspaceControlsProps {
   readonly mode: WorkspaceMode;
   readonly onMode: (mode: WorkspaceMode) => void;
-  readonly phaseFilter: string;
-  readonly phaseFilters: readonly string[];
-  readonly onPhaseFilter: (filter: string) => void;
+  readonly onFit: () => void;
 }
 
-export const WorkspaceControls = (props: WorkspaceControlsProps): JSX.Element => {
+export const WorkspaceControls = ({ mode, onMode, onFit }: WorkspaceControlsProps): JSX.Element => {
   const t = useTranslate();
   return (
-    <>
-      {WORKSPACE_MODES.map((mode) => (
+    <div className="app-workspace-controls">
+      <div className="app-glass">
         <button
-          aria-pressed={props.mode === mode}
-          className="app-pill-button app-pill-mode"
-          key={mode}
-          onClick={() => {
-            props.onMode(mode);
-          }}
+          aria-label={t("workspace.fit")}
+          className="app-pill-button"
+          onClick={onFit}
+          title={t("workspace.fit")}
           type="button"
         >
-          {t(`workspace.mode.${mode}`)}
+          <LineIcon name="fit" size={16} />
         </button>
-      ))}
-      <span aria-hidden="true" className="app-pill-divider" />
-      <select
-        aria-label={t("workspace.phases")}
-        className="app-pill-select"
-        onChange={(event) => {
-          props.onPhaseFilter(event.currentTarget.value);
-        }}
-        value={props.phaseFilter}
-      >
-        {props.phaseFilters.map((filter) => (
-          <option key={filter} value={filter}>
-            {t(`workspace.phaseFilter.${filter}`)}
-          </option>
-        ))}
-      </select>
-    </>
+      </div>
+      <div className="app-glass">
+        <button
+          aria-pressed={mode !== "plan"}
+          className="app-pill-button app-pill-mode"
+          onClick={() => {
+            onMode(mode === "plan" ? "split" : "plan");
+          }}
+          title={t("workspace.open3d")}
+          type="button"
+        >
+          {t("workspace.mode.3d")}
+        </button>
+      </div>
+    </div>
   );
 };

@@ -51,26 +51,6 @@ body {
   inset: 0;
   position: absolute;
 }
-/* Glass pill (fit, 3D) top right, as on the board. */
-.app-glass-pill {
-  -webkit-backdrop-filter: blur(18px) saturate(1.8);
-  align-items: center;
-  backdrop-filter: blur(18px) saturate(1.8);
-  background: rgb(255 255 255 / 0.56);
-  border: 1px solid rgb(255 255 255 / 0.78);
-  border-radius: var(--ui-radius-glass);
-  box-shadow:
-    0 10px 28px rgb(20 28 30 / 0.16),
-    0 1px 0 rgb(255 255 255 / 0.95) inset,
-    0 0 0 0.5px rgb(20 28 30 / 0.1);
-  display: flex;
-  gap: 1px;
-  padding: 4px;
-  position: absolute;
-  right: 14px;
-  top: 10px;
-  z-index: 2;
-}
 .app-pill-button {
   align-items: center;
   background: none;
@@ -87,15 +67,6 @@ body {
   height: 18px;
   margin: 0 3px;
   width: 1px;
-}
-.app-pill-text {
-  background: rgb(255 255 255 / 0.88);
-  box-shadow: 0 1px 3px rgb(20 28 30 / 0.2);
-  color: var(--ui-text);
-  font: inherit;
-  font-size: 12px;
-  font-weight: var(--ui-weight-semibold);
-  letter-spacing: 0.02em;
 }
 .app-workspace-legend {
   align-items: center;
@@ -220,9 +191,18 @@ body {
   }
 }
 
-/* Plan canvas (M0-B8): fills the workspace; crosshair while drawing. */
-.app-plan-canvas {
+/* Plan canvas (M0-B8): fills the workspace; an arrow in Selecionar, a hand over what it would
+   pick, a cross while drawing (M5B). */
+.app-plan-canvas[data-cursor="pointer"] {
+  cursor: pointer;
+}
+
+.app-plan-canvas[data-cursor="crosshair"] {
   cursor: crosshair;
+}
+
+.app-plan-canvas {
+  cursor: default;
   display: block;
   height: 100%;
   /* Positioned, so it paints over the base-image canvas (absolute, earlier in the DOM). */
@@ -357,47 +337,9 @@ body {
   height: 100%;
   width: 100%;
 }
-.app-view3d-bar {
-  align-items: center;
-  background: rgb(255 255 255 / 0.8);
-  border-radius: var(--ui-radius-glass);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 12px;
-  gap: var(--ui-space-2);
-  left: var(--ui-space-2);
-  bottom: var(--ui-space-2);
-  max-width: calc(100% - 260px);
-  padding: 4px var(--ui-space-2);
-  position: absolute;
-  z-index: 2;
-}
 .app-field-inline {
   align-items: center;
   flex-direction: row;
-}
-.app-view-cube {
-  background: rgb(255 255 255 / 0.8);
-  border-radius: var(--ui-radius-glass);
-  bottom: var(--ui-space-2);
-  display: grid;
-  gap: 2px;
-  grid-template-columns: repeat(3, auto);
-  padding: 2px;
-  position: absolute;
-  right: var(--ui-space-2);
-}
-.app-view-cube .app-pill-button {
-  font: inherit;
-  font-size: 11px;
-  padding: 0 8px;
-  width: auto;
-}
-.app-pill-select {
-  background: transparent;
-  border: 0;
-  font: inherit;
-  font-size: 12px;
 }
 .app-properties-form {
   display: flex;
