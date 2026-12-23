@@ -457,7 +457,8 @@
       "x": "Centro x (mm)",
       "y": "Centro y (mm)",
       "add": "Colocar vista",
-      "choose": "Escolha…"
+      "choose": "Escolha…",
+      "issueRevision": "Emitir revisão (o que mudou)"
     },
     "finishName": "Descrição",
     "addFinish": "Novo revestimento",
@@ -676,7 +677,10 @@
     "date": "Data / revisão",
     "address": "Endereço",
     "sheet": "Prancha",
-    "scale": "Escala"
+    "scale": "Escala",
+    "revision": "Rev.",
+    "revisionDate": "Data",
+    "revisionDescription": "Descrição"
   },
   "sheet": {
     "and": "e",

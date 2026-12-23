@@ -24,6 +24,7 @@ import type { ViewFormat } from "../view/view-format.ts";
 import { legendOf, LEGEND_WIDTH } from "./legends.ts";
 import { boundsOf, paperLine, paperRect, paperText, type Rect } from "./paper.ts";
 import { titleBlock, TITLE_BLOCK, type TitleValues } from "./title-block.ts";
+import { revisionTable } from "./revision-table.ts";
 
 export const SHEET_MARGINS = { left: 20, right: 7, top: 7, bottom: 7 } as const;
 
@@ -139,6 +140,7 @@ export const layoutSheet = (
       x: inner.x + inner.w,
       y: inner.y,
     }),
+    ...revisionTable(sheet, format, { x: inner.x + inner.w, y: inner.y + 6 * TITLE_BLOCK.row }),
   );
   return { width, height, primitives: out, viewports };
 };

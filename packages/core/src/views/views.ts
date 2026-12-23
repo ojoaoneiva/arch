@@ -96,7 +96,26 @@ export interface Sheet {
   readonly revision: string;
   /** Issue date, ISO yyyy-mm-dd. */
   readonly date: string;
+  /** Revisions issued (M5.6), oldest first; printed above the title block. */
+  readonly revisions?: readonly SheetRevision[] | undefined;
 }
+
+export const SHEET_MAX_REVISIONS = 50;
+
+export interface SheetRevision {
+  readonly code: string;
+  /** ISO yyyy-mm-dd, or "" when the sheet had no date. */
+  readonly date: string;
+  readonly description: string;
+}
+
+/** The code after `code`: R00 → R01, R9 → R10, A → A1 (digits at the end count up). */
+export const nextRevisionCode = (code: string): string => {
+  const match = /^(.*?)(\d+)$/.exec(code);
+  if (match === null) return code === "" ? "R01" : `${code}1`;
+  const [, prefix = "", digits = ""] = match;
+  return prefix + String(Number(digits) + 1).padStart(digits.length, "0");
+};
 
 /**
  * Title block fields that belong to the project (M3.5, board "Carimbo padrão"). Sheet number,

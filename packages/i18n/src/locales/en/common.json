@@ -457,7 +457,8 @@
       "x": "Centre x (mm)",
       "y": "Centre y (mm)",
       "add": "Place view",
-      "choose": "Choose…"
+      "choose": "Choose…",
+      "issueRevision": "Issue revision (what changed)"
     },
     "finishName": "Description",
     "addFinish": "New finish",
@@ -676,7 +677,10 @@
     "date": "Date / revision",
     "address": "Address",
     "sheet": "Sheet",
-    "scale": "Scale"
+    "scale": "Scale",
+    "revision": "Rev.",
+    "revisionDate": "Date",
+    "revisionDescription": "Description"
   },
   "sheet": {
     "and": "and",

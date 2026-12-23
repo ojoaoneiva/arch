@@ -98,6 +98,7 @@ describe("sheet properties", () => {
       "revision",
       "date",
       "size",
+      "issueRevision",
       "viewport.0.view",
       "viewport.0.x",
       "viewport.0.y",
@@ -111,6 +112,17 @@ describe("sheet properties", () => {
       y: 300,
     });
     expect(sheetChange(sheet, "viewport.0.y", "x")).toBeUndefined();
+    const issued = sheetChange(sheet, "issueRevision", "  Layout da cozinha ");
+    expect(issued?.revision).toBe("R01");
+    expect(issued?.revisions).toEqual([
+      { code: "R01", date: sheet.date, description: "Layout da cozinha" },
+    ]);
+    expect(sheetChange(sheet, "issueRevision", "  ")).toBeUndefined();
+    const full = {
+      ...sheet,
+      revisions: Array.from({ length: 50 }, () => ({ code: "R", date: "", description: "x" })),
+    };
+    expect(sheetChange(full, "issueRevision", "mais")).toBeUndefined();
     expect(sheetChange(sheet, "viewport.0.z", "1")).toBeUndefined();
     expect(sheetChange(sheet, "viewport.3.x", "1")).toBeUndefined();
     expect(sheetChange(sheet, "viewport.0.view", section.id)?.viewports[0]?.view).toBe(section.id);
