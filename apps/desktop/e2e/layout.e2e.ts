@@ -75,7 +75,7 @@ test("loads every toolbar icon from the bundle", async () => {
   expect(broken).toBe(0);
 });
 
-test("reaches the end of the toolbar in a narrow window", async () => {
+test("reaches the end of the toolbar in a narrow window and opens a schedule", async () => {
   const page = running.page;
   await running.app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.setContentSize(1024, 700);
@@ -84,10 +84,12 @@ test("reaches the end of the toolbar in a narrow window", async () => {
   const menu = page.getByRole("menu", { name: "Tabelas" });
   await expect(menu.getByRole("menuitem", { name: "Quantitativos" })).toBeInViewport();
   await menu.getByRole("menuitem", { name: "Quantitativos" }).click();
-  await expect(page.getByRole("button", { name: "Tabelas" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  // A schedule opens in its dialog (M5.3); Esc closes it.
+  const dialog = page.getByRole("dialog", { name: "Quantitativos" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Exportar XLSX" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 });
 
 test("raised no errors in the page", () => {
