@@ -214,8 +214,10 @@ Ordem: B1 -> B2 -> B3 -> B4 -> B6 -> (design aprovado) B5 -> B7 -> B8 -> B9 -> B
 - [ ] M4.10 Instalador de teste (não assinado) e **beta fechado** com arquitetos e marceneiros reais
   - Instalador feito (`pnpm --filter @grafita/desktop package`, NSIS, Fuses aplicadas); o beta fechado é com o autor
 - [x] M4.11 **SketchUp: importar e exportar** (ADR-037/040; OpenSKP em worker isolado, atrás de adaptador, versão fixada, limite de tamanho, corpus de arquivos reais)
-  - Feito (ADR-052); o teste com o corpus real e a abertura no SketchUp ficam com o autor
+  - Feito (ADR-052); o teste com o corpus real e a abertura no SketchUp ficam com o autor. **Fica de fora:** contorno côncavo em planta (hoje é o fecho convexo), cor por grupo no 3D (hoje usa o material "mobiliário") e decimação de modelos pesados
 - **Aceite**: um testador externo conclui um projeto sem ajuda, incluindo um móvel parametrizado que gera 3D e prancha de marcenaria. **Coberto em E2E** (`joinery.e2e.ts`: biblioteca, edição, prancha, PDF); o teste com um testador externo é o beta fechado.
+
+**Pontos em aberto que continuam abertos** (decisão do autor, 2026-12-23): os "fica de fora" do M3 (cotas presas às paredes; paginação, soleiras, shafts, projeção de viga, sanca, cortineiro, rodateto, exaustores e cotas de locação das luminárias; símbolos que não acompanham a escala), os pendentes do M2.7 (cenas salvas, materiais editáveis, foto da vista 3D) e os do M4 acima. Nenhum entrou no M4; cada um é retomado no M5 ou no M5B quando o autor decidir.
 
 Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do terreno (V2/V1).
 
@@ -236,6 +238,20 @@ Fora do M4 (movido pela ADR-029): fichas de normas, "o que pesquisar" e ficha do
 - [ ] M5.14 Plantas de demolição e construção (era o M3.3, ADR-049), sobre as fases do M2.9
 - [ ] M5.15 Paredes em arco e aberturas de forma livre (arco, ogiva), em planta, corte e 3D (ADR-049; booleanas 3D só com ADR própria, ver ADR-047)
 - **Aceite**: versão candidata a lançamento.
+
+### M5B - Correções e testes [DECIDIDO pelo autor, 2026-12-23]
+Marco depois da V1 para corrigir o que ficou errado ou diferente do esperado e testar com uso real. Vem antes do M6 e não renumera os marcos seguintes. **O autor preenche os itens ao longo do uso**; cada item diz onde está o problema (tela, ferramenta ou vista), o que acontece e o que era esperado. Claude classifica cada item (defeito, diferença de comportamento ou pedido novo), escreve primeiro um teste que reproduz o problema e só então corrige. Pedido novo vira item do roadmap, não deste marco.
+
+**Correções** (o autor acrescenta)
+- [ ] _(vazio)_
+
+**Testes com o autor** (o que os testes automáticos não cobrem)
+- [ ] Abrir no SketchUp um .skp exportado; rodar o corpus SKP e DXF real (`pnpm verify:corpus`)
+- [ ] Gerar o conjunto de pranchas PDF de um projeto real (aceite do M3)
+- [ ] Beta fechado com arquitetos e marceneiros (aceite do M4, M4.10)
+- [ ] Leitor de tela e contraste (resto do M4.9)
+
+- **Aceite**: lista de correções zerada ou com cada item restante adiado pelo autor; os testes com o autor feitos; nenhum teste automático novo falhando.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
 - [ ] M6.1 Decisões: pagamento e nota fiscal, hospedagem, stack do backend, preços e política (ADR-015, 018, 019)
