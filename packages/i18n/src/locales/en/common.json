@@ -497,13 +497,18 @@
     "kitchen-sink": "Kitchen sink",
     "stove": "Stove",
     "fridge": "Fridge",
+    "tree": "Tree",
+    "palm": "Palm",
+    "shrub": "Shrub",
+    "planter": "Planter",
     "groups": {
       "living": "Living",
       "dining": "Dining",
       "bedroom": "Bedroom",
       "office": "Office",
       "bathroom": "Bathroom",
-      "kitchen": "Kitchen"
+      "kitchen": "Kitchen",
+      "landscape": "Landscape"
     },
     "param": {
       "width": "Width",

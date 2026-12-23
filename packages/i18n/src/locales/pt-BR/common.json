@@ -497,13 +497,18 @@
     "kitchen-sink": "Pia de cozinha",
     "stove": "Fogão",
     "fridge": "Geladeira",
+    "tree": "Árvore",
+    "palm": "Palmeira",
+    "shrub": "Arbusto",
+    "planter": "Floreira",
     "groups": {
       "living": "Estar",
       "dining": "Jantar",
       "bedroom": "Dormitório",
       "office": "Escritório",
       "bathroom": "Banheiro",
-      "kitchen": "Cozinha"
+      "kitchen": "Cozinha",
+      "landscape": "Paisagismo"
     },
     "param": {
       "width": "Largura",
