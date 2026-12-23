@@ -149,6 +149,10 @@ export const hatchPlan: PlanRepresentation = {
   kind: HATCH,
   draw: (element) => {
     const p = element.props as unknown as HatchProps;
+    if (p.pattern === "solid")
+      return [
+        { kind: "fill", source: element.id, ring: p.boundary, tone: "surface", style: "hatch" },
+      ];
     const angles = p.pattern === "cross" ? [p.angle, p.angle + Math.PI / 2] : [p.angle];
     return angles.flatMap((angle) =>
       hatchSegments(p.boundary, angle, p.spacing).map(([a, b]) => line(element.id, a, b, "hatch")),

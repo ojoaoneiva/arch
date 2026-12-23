@@ -20,6 +20,8 @@ const PORCELAIN: Readonly<Record<SolidMaterial, MaterialLook>> = {
   glass: { color: 0xbcd3e0, opacity: 0.35 },
   frame: { color: 0xe2e2de, opacity: 1 },
   furniture: { color: 0xfafafa, opacity: 1 },
+  structure: { color: 0xeeeeeb, opacity: 1 },
+  terrain: { color: 0xeef0ea, opacity: 1 },
 };
 
 const SHADED: Readonly<Record<SolidMaterial, MaterialLook>> = {
@@ -30,6 +32,8 @@ const SHADED: Readonly<Record<SolidMaterial, MaterialLook>> = {
   glass: { color: 0x9cc3d8, opacity: 0.35 },
   frame: { color: 0x8a6a4c, opacity: 1 },
   furniture: { color: 0xd9d4ca, opacity: 1 },
+  structure: { color: 0xa9a9a4, opacity: 1 },
+  terrain: { color: 0xa7b48a, opacity: 1 },
 };
 
 export const lookOf = (style: Style3d, material: SolidMaterial): MaterialLook =>

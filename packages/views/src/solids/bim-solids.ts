@@ -10,6 +10,7 @@ import {
   FURNITURE,
   SLAB,
   WALL,
+  WALL_OPENING,
   WINDOW,
   type Element,
   type FurnitureProps,
@@ -23,12 +24,16 @@ import { JOINERY_SOLIDS } from "../joinery/joinery-model.ts";
 import { OBJECT3D_SOLIDS } from "../object3d/object3d-model.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
 import type { Solid, SolidRepresentation } from "./solids.ts";
+import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
+import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
   clipBand(info.shape.outline, { origin: info.props.start, dir: info.dir, from, to });
 
-const sillOf = (opening: Element): number =>
-  opening.kind === WINDOW ? (opening.props as unknown as WindowProps).sill : 0;
+const sillOf = (opening: Element): number => {
+  const sill = (opening.props as Partial<WindowProps>).sill;
+  return typeof sill === "number" ? sill : 0;
+};
 
 const wallMesh = (info: WallInfo): Mesh => {
   const z0 = info.props.baseOffset;
@@ -97,10 +102,13 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   { kind: WALL, solids: wallSolids },
   { kind: DOOR, solids: openingSolids },
   { kind: WINDOW, solids: openingSolids },
+  { kind: WALL_OPENING, solids: () => [] },
   { kind: SLAB, solids: surfaceSolids("slab", true) },
   { kind: FLOOR, solids: surfaceSolids("floor", true) },
   { kind: CEILING, solids: surfaceSolids("ceiling", false) },
   { kind: FURNITURE, solids: furnitureSolids },
   JOINERY_SOLIDS,
   OBJECT3D_SOLIDS,
+  ...STRUCTURE_SOLIDS,
+  ...CIRCULATION_SOLIDS,
 ];

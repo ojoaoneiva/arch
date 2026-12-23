@@ -7,7 +7,8 @@ import type { Element, LevelId, Model, Phase } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
 
 /** What a surface looks like in the 3D styles; colours belong to the renderer. */
-export type SolidMaterial = "wall" | "slab" | "floor" | "ceiling" | "glass" | "frame" | "furniture";
+export type SolidMaterial =
+  "wall" | "slab" | "floor" | "ceiling" | "glass" | "frame" | "furniture" | "structure" | "terrain";
 
 export interface Solid {
   readonly source: Element["id"];
