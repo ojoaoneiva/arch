@@ -35,6 +35,8 @@ export * from "./circulation/stair-layout.ts";
 export * from "./circulation/circulation-model.ts";
 export * from "./circulation/railing-model.ts";
 export * from "./circulation/elevator-model.ts";
+export * from "./vegetation/vegetation-model.ts";
+export * from "./vegetation/vegetation-placements.ts";
 export * from "./bim/parapet.ts";
 export * from "./technical/symbols.ts";
 export * from "./technical/device-plan.ts";

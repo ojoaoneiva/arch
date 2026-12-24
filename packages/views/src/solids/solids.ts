@@ -8,7 +8,16 @@ import type { Mesh } from "@grafita/geometry";
 
 /** What a surface looks like in the 3D styles; colours belong to the renderer. */
 export type SolidMaterial =
-  "wall" | "slab" | "floor" | "ceiling" | "glass" | "frame" | "furniture" | "structure" | "terrain";
+  | "wall"
+  | "slab"
+  | "floor"
+  | "ceiling"
+  | "glass"
+  | "frame"
+  | "furniture"
+  | "structure"
+  | "terrain"
+  | "vegetation";
 
 export interface Solid {
   readonly source: Element["id"];
@@ -59,7 +68,7 @@ const lifted = (solid: Solid, dz: number): Solid => {
  * The levels an element on `levelId` is drawn on: its own and, for the source of a pavimento
  * tipo series (M5C.8, ADR-055), every level that repeats it.
  */
-const drawnOn = (model: Model, levelId: LevelId): readonly LevelId[] => [
+export const drawnOn = (model: Model, levelId: LevelId): readonly LevelId[] => [
   levelId,
   ...seriesOf(model, levelId),
 ];
@@ -69,7 +78,7 @@ const drawnOn = (model: Model, levelId: LevelId): readonly LevelId[] => [
  * on each level that repeats it, still with the source element's id (a click there picks it).
  */
 /** How high each level's solids stand: its elevation, plus the exploded gap for its rank. */
-const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, number> => {
+export const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, number> => {
   const levels = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation);
   return new Map(levels.map((level, rank) => [level.id, level.elevation + rank * explode]));
 };
