@@ -43,7 +43,16 @@ export interface Renderer3d {
   readonly pick: (x: number, y: number) => ElementId | undefined;
   /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
   readonly photo: () => Uint8Array;
+  /** Where the camera stands and looks (M5B.3), to save the view. */
+  readonly camera: () => CameraPose;
+  /** Puts the camera back where a saved view had it; the model is no longer framed over it. */
+  readonly setCamera: (pose: CameraPose) => void;
   readonly dispose: () => void;
+}
+
+export interface CameraPose {
+  readonly eye: Vec3;
+  readonly target: Vec3;
 }
 
 interface State {
@@ -236,6 +245,18 @@ export const createRenderer3d = (
     photo: () => {
       draw();
       return pngBytes(stage.renderer.domElement.toDataURL("image/png"));
+    },
+    camera: () => {
+      const { x, y, z } = state.camera.position;
+      const t = stage.controls.target;
+      return { eye: { x, y, z }, target: { x: t.x, y: t.y, z: t.z } };
+    },
+    setCamera: ({ eye, target }) => {
+      state.framed = true;
+      state.camera.position.set(eye.x, eye.y, eye.z);
+      stage.controls.target.set(target.x, target.y, target.z);
+      stage.controls.update();
+      draw();
     },
     dispose: () => {
       stage.controls.dispose();

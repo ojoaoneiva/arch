@@ -5,11 +5,32 @@
  */
 import type { AssetId, ElementId, LevelId, SheetId, ViewId } from "../ids.ts";
 import type { Phase } from "../model/phases.ts";
-import type { Vec2 } from "../vector.ts";
+import type { Vec2, Vec3 } from "../vector.ts";
+
+export const SCENE_PROJECTIONS = ["perspective", "orthographic"] as const;
+export const SCENE_STYLES = ["porcelain", "shaded", "wireframe"] as const;
+
+/**
+ * A saved 3D view (M5B.3, doc 08 "Câmera"): where the camera stands and looks, and the
+ * projection, style and sun it was taken with. The model is not copied: the view still derives
+ * the solids from it, so a saved scene follows every later change.
+ */
+export interface Scene3d {
+  readonly eye: Vec3;
+  readonly target: Vec3;
+  readonly projection: (typeof SCENE_PROJECTIONS)[number];
+  readonly style: (typeof SCENE_STYLES)[number];
+  readonly sun: boolean;
+  /** 1 to 12. */
+  readonly month: number;
+  /** Solar hour, 6 to 18. */
+  readonly hour: number;
+}
 
 /** Plan and ceiling look down at a level; section and elevation look across a line. */
 /** "joinery": the detail drawing of one cabinet run (M4.3), see JoineryView. */
-export const VIEW_KINDS = ["plan", "ceiling", "section", "elevation", "joinery"] as const;
+/** "3d": a saved 3D scene (M5B.3), its camera and its sun, see Scene3d. */
+export const VIEW_KINDS = ["plan", "ceiling", "section", "elevation", "joinery", "3d"] as const;
 export type ViewKind = (typeof VIEW_KINDS)[number];
 
 /**
@@ -63,6 +84,8 @@ export interface View {
   readonly depth?: number | undefined;
   /** Joinery detail only: the cabinet run it details. */
   readonly element?: ElementId | undefined;
+  /** 3D view only. */
+  readonly scene?: Scene3d | undefined;
 }
 
 export const STANDARD_SCALES = [10, 20, 25, 50, 75, 100, 125, 200, 250, 500] as const;
