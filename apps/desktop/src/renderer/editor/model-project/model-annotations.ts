@@ -5,19 +5,20 @@
  * - the unit labels (APT 01, APT 02) at each entrance;
  * - the title in bold capitals at the bottom left, the scale bar under it and the north arrow
  *   at the top left.
- * Sizes are paper millimetres × 50 (the plan is drawn for 1:50).
+ * Sizes are paper millimetres × 50 (the plan is drawn for 1:50); a text's height is its font
+ * size, about 1.4 times its capitals. Positions were measured on the reference board (M5C.12).
  */
 import { DEFAULT_SCALE_MARKS } from "@grafita/core";
-import { AXES_X, AXES_Y, DEPTH, ENTRANCE, MIRROR_X, WIDTH } from "./model-plan.ts";
+import { AXES_X, AXES_Y, DEPTH, WIDTH } from "./model-plan.ts";
 
 export interface Annotation {
   readonly kind: string;
   readonly props: object;
 }
 
-const TEXT = 125;
-const PARTIAL = 700;
-const TOTAL = 1200;
+const TEXT = 150;
+const PARTIAL = 920;
+const TOTAL = 1260;
 const p = (x: number, y: number) => ({ x, y });
 
 const dimension = (points: readonly { x: number; y: number }[], offset: number): Annotation => ({
@@ -49,9 +50,9 @@ const chains = (): Annotation[] => {
 
 export const modelAnnotations = (title: string): Annotation[] => [
   ...chains(),
-  text(ENTRANCE.at - 1200, DEPTH - 900, "APT 01", 150),
-  text(2 * MIRROR_X - ENTRANCE.at + 300, DEPTH - 900, "APT 02", 150),
-  text(0, -2900, title.toLocaleUpperCase(), 200),
-  { kind: "scale-bar", props: { position: p(0, -3500), marks: DEFAULT_SCALE_MARKS } },
-  { kind: "north-arrow", props: { position: p(-2600, DEPTH + 2400) } },
+  text(6326, 4592, "APT 01", 215),
+  text(9939, 4592, "APT 02", 215),
+  text(-120, -2581, title.toLocaleUpperCase(), 320),
+  { kind: "scale-bar", props: { position: p(-120, -2760), marks: DEFAULT_SCALE_MARKS } },
+  { kind: "north-arrow", props: { position: p(-1653, DEPTH + 1800) } },
 ];

@@ -2,19 +2,27 @@
  * The model project as a building (M5C.10, design boards "Visão geral do edifício" and
  * "Pavimentos explodidos"): the site with the modelled terrain and the entrance ramp, a ground
  * floor on pilotis, the pavimento tipo with the apartments and six more floors that repeat it
- * (ADR-055), and the roof slab with its parapet. The core behind the apartments' entrances
- * holds the hall, the elevator and a U stair; the ground floor has its own copy of it.
+ * (ADR-055), and the roof slab with its parapet. The circulation core is inside the footprint.
  *
  * Heights: 2.95 m from floor to floor (2.80 m walls on a 15 cm slab); the ground floor stands
  * 50 cm above the site, reached by a 6 m ramp at 8.33 %.
  */
-import { DEFAULT_ELEVATOR, type ModelSnapshot } from "@grafita/core";
+import type { ModelSnapshot } from "@grafita/core";
 import { add, LEVEL, point, uuid, type Builder } from "./model-builder.ts";
+import {
+  coreContents,
+  coreEnds,
+  coreWalls,
+  ELEVATOR,
+  FLOOR_HEIGHT,
+  STAIR,
+  type WallTypes,
+} from "./model-core.ts";
 import { AXES_X, AXES_Y, DEPTH, WIDTH } from "./model-plan.ts";
 
 type Level = ModelSnapshot["levels"][number];
 
-export const FLOOR_HEIGHT = 2950;
+export { FLOOR_HEIGHT };
 export const TYPICAL_FLOORS = 7;
 const SITE = uuid(1, 10);
 const GROUND = uuid(1, 11);
@@ -37,59 +45,25 @@ export const buildingLevels = (): Level[] => [
 ];
 
 const D = DEPTH;
-/** The building's outline: the apartments and the core behind their entrances. */
+/** The reference floor's rectangular outline, measured to the outer wall faces. */
 export const FOOTPRINT = [
   point(-150, -150),
   point(WIDTH + 150, -150),
   point(WIDTH + 150, D + 150),
-  point(10_250, D + 150),
-  point(10_250, D + 1650),
-  point(11_850, D + 1650),
-  point(11_850, D + 5750),
-  point(5150, D + 5750),
-  point(5150, D + 1650),
-  point(6750, D + 1650),
-  point(6750, D + 150),
   point(-150, D + 150),
 ];
 
-/** The core's walls by their axes: the hall, then the wider stair and elevator box. */
-const CORE_WALLS: readonly (readonly [number, number])[] = [
-  [6900, D],
-  [6900, D + 1800],
-  [5300, D + 1800],
-  [5300, D + 5600],
-  [11_700, D + 5600],
-  [11_700, D + 1800],
-  [10_100, D + 1800],
-  [10_100, D],
+/** A notch leaves the stairwell open in every repeated floor slab. */
+export const TYPICAL_SLAB = [
+  point(-150, -150),
+  point(7512, -150),
+  point(7512, 3003),
+  point(9492, 3003),
+  point(9492, -150),
+  point(WIDTH + 150, -150),
+  point(WIDTH + 150, D + 150),
+  point(-150, D + 150),
 ];
-
-/** The core on `levelId`: walls of `typeId`, the elevator facing the hall, the U stair. */
-const core = (b: Builder, levelId: string, typeId: string): void => {
-  CORE_WALLS.slice(1).forEach(([x, y], i) => {
-    const [x0, y0] = CORE_WALLS[i] ?? [x, y];
-    const wall = { start: point(x0, y0), end: point(x, y), typeId, height: 2800 };
-    add(b, "wall", { ...wall, baseOffset: 0, alignment: "center" }, levelId);
-  });
-  const elevator = { ...DEFAULT_ELEVATOR, position: point(7900, D + 2775), height: FLOOR_HEIGHT };
-  add(b, "elevator", elevator, levelId);
-  add(
-    b,
-    "stair",
-    {
-      start: point(9700, D + 1800),
-      rotation: Math.PI / 2,
-      shape: "u",
-      turn: "right",
-      width: 1100,
-      risers: 17,
-      riserHeight: FLOOR_HEIGHT / 17,
-      tread: 280,
-    },
-    levelId,
-  );
-};
 
 /** Pilotis: a 30 × 30 cm pillar at every crossing of the axes. */
 const pilotis = (b: Builder): void => {
@@ -144,8 +118,15 @@ const terrain = (b: Builder): void => {
   );
 };
 
-/** Everything but the apartments; `typeId` is the core walls' type. */
-export const building = (b: Builder, typeId: string): void => {
+/** The ground floor's enclosure: the core's sides and back between the pilotis. */
+const GROUND_WALLS = [
+  [6306, 0, 6306, DEPTH],
+  [10_694, 0, 10_694, DEPTH],
+  [6306, DEPTH, 10_694, DEPTH],
+] as const;
+
+/** Everything but the apartments; `types` are the wall types by kind. */
+export const building = (b: Builder, types: WallTypes): void => {
   terrain(b);
   add(
     b,
@@ -155,8 +136,15 @@ export const building = (b: Builder, typeId: string): void => {
   );
   add(b, "slab", { boundary: FOOTPRINT, thickness: GROUND_HEIGHT, offset: 0 }, GROUND);
   pilotis(b);
-  core(b, GROUND, typeId);
-  core(b, LEVEL, typeId);
+  coreWalls(b, GROUND, types);
+  for (const [x0, y0, x1, y1] of GROUND_WALLS) {
+    const wall = { start: point(x0, y0), end: point(x1, y1), typeId: types.party, height: 2800 };
+    add(b, "wall", { ...wall, baseOffset: 0, alignment: "center" }, GROUND);
+  }
+  add(b, "elevator", ELEVATOR, GROUND);
+  add(b, "stair", STAIR, GROUND);
+  coreWalls(b, LEVEL, types);
+  coreContents(b, LEVEL);
   const roof = {
     boundary: FOOTPRINT,
     thickness: 150,
@@ -165,4 +153,5 @@ export const building = (b: Builder, typeId: string): void => {
     parapetThickness: 150,
   };
   add(b, "slab", roof, ROOF);
+  coreEnds(b, { roof: ROOF, site: SITE }, types);
 };

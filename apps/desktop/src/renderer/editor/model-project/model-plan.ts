@@ -1,14 +1,15 @@
 /**
- * The model project's plan (M5B.8, design board "Planta baixa · desenho vetorial no padrão":
- * "PLANTA BAIXA – TIPO (2 APTOS POR ANDAR)"): one apartment, in millimetres, with axis A at
- * x = 0 and axis 4 at y = 0; the other apartment is its mirror about x = 8500. Axes 4.25 m
- * apart along x (A–E, 17.00 m) and 3.64 m along y (1–4, 10.92 m); walls 30 cm outside, 22 cm
- * between the units, 13 cm partitions. Data only, built into elements by model-project.ts.
+ * The reference floor (design board "Planta baixa · desenho vetorial no padrão", M5C.12): two
+ * mirrored apartments around an internal circulation core, 17,00 × 10,92 m between the axes.
+ * Every position was measured on the board (scale from the outer walls' axes) and rounded to the
+ * centimetre; where a drawing is not to scale (beds, stools), real sizes win at the same place.
+ *
+ * Coordinates are millimetres, with axis A at x = 0 and axis 4 at y = 0; walls are given by
+ * their centre lines. This file holds apartment 01 (left); apartment 02 is its mirror across
+ * axis C (x = 8500). The core, which is not symmetric, is in model-core.ts.
  */
+export type WallKind = "outer" | "party" | "partition" | "light" | "stair";
 
-export type WallKind = "outer" | "party" | "partition";
-
-/** A wall by its axis; `id` names it for the openings it hosts. */
 export interface PlanWall {
   readonly id: string;
   readonly kind: WallKind;
@@ -16,37 +17,31 @@ export interface PlanWall {
   readonly end: readonly [number, number];
 }
 
+/** An opening on `wall`; `at` is its centre, measured from the wall's start. */
 export interface PlanOpening {
   readonly kind: "door" | "window";
   readonly wall: string;
-  /** Distance of the opening's middle from the wall's start. */
   readonly at: number;
   readonly width: number;
+  /** The leaf opens to this side of the wall's direction (doors). */
   readonly side: "left" | "right";
+  readonly hinge?: "start" | "end";
   readonly operation?: string;
   readonly height?: number;
   readonly sill?: number;
-  readonly leaves?: number;
 }
 
 export interface PlanRoom {
   readonly name: string;
+  /** The label point, inside the room. */
   readonly seed: readonly [number, number];
-  /** Library floor (M5B.21): herringbone in dry rooms, 23 cm tiles in wet ones, 48 cm elsewhere. */
   readonly floor: string;
 }
 
-export interface PlanFurniture {
-  readonly family: string;
-  readonly at: readonly [number, number];
-  /** Quarter turns. */
-  readonly turn?: number;
-  readonly params?: Readonly<Record<string, number>>;
-}
+export type Segment = readonly [number, number, number, number];
 
 export const WIDTH = 17_000;
 export const DEPTH = 10_920;
-export const MIRROR_X = 8500;
 export const AXES_X: readonly (readonly [string, number])[] = [
   ["A", 0],
   ["B", 4250],
@@ -61,84 +56,74 @@ export const AXES_Y: readonly (readonly [string, number])[] = [
   ["4", 0],
 ];
 
-/** Walls of the left apartment; "top" and "left" are the building's outer walls. */
-export const WALLS: readonly PlanWall[] = [
-  { id: "left", kind: "outer", start: [0, 0], end: [0, DEPTH] },
-  { id: "bottom", kind: "outer", start: [0, 0], end: [3276, 0] },
-  { id: "v1", kind: "partition", start: [3276, 0], end: [3276, DEPTH] },
-  { id: "h3000", kind: "partition", start: [0, 3000], end: [3276, 3000] },
-  { id: "h4400", kind: "partition", start: [0, 4400], end: [3276, 4400] },
-  { id: "h6400", kind: "partition", start: [0, 6400], end: [3276, 6400] },
-  { id: "h9400", kind: "partition", start: [0, 9400], end: [1600, 9400] },
-  { id: "v1600", kind: "partition", start: [1600, 9400], end: [1600, DEPTH] },
-  { id: "h1300", kind: "partition", start: [3276, 1300], end: [MIRROR_X, 1300] },
-  { id: "h7600", kind: "partition", start: [3276, 7600], end: [7000, 7600] },
-  { id: "v5600", kind: "partition", start: [5600, 7600], end: [5600, DEPTH] },
-];
-
-/** The top wall and the party wall are shared by both units, drawn once. */
+/** Wall lines that cross the plan's middle (not mirrored). */
 export const SHARED_WALLS: readonly PlanWall[] = [
   { id: "top", kind: "outer", start: [0, DEPTH], end: [WIDTH, DEPTH] },
-  { id: "party", kind: "party", start: [MIRROR_X, 0], end: [MIRROR_X, DEPTH] },
 ];
+
+/** Apartment 01's walls. */
+export const WALLS: readonly PlanWall[] = [
+  { id: "left", kind: "outer", start: [0, 0], end: [0, DEPTH] },
+  { id: "bottom", kind: "outer", start: [0, 0], end: [3431, 0] },
+  { id: "west-low", kind: "partition", start: [3290, 0], end: [3290, 6321] },
+  { id: "west-high", kind: "partition", start: [3290, 7565], end: [3290, DEPTH] },
+  { id: "suite", kind: "partition", start: [0, 7565], end: [3290, 7565] },
+  { id: "upper-bath-side", kind: "partition", start: [2352, 6321], end: [2352, 7565] },
+  { id: "middle", kind: "partition", start: [0, 6321], end: [3290, 6321] },
+  { id: "upper-niche", kind: "light", start: [150, 6541], end: [933, 6541] },
+  { id: "upper-niche-end", kind: "light", start: [881, 6321], end: [881, 6541] },
+  { id: "lower", kind: "partition", start: [0, 4135], end: [3290, 4135] },
+  { id: "lower-niche", kind: "light", start: [150, 3895], end: [936, 3895] },
+  { id: "lower-niche-end", kind: "light", start: [886, 3895], end: [886, 4135] },
+  { id: "lower-bath-side", kind: "partition", start: [2352, 2905], end: [2352, 4135] },
+  { id: "lower-bath", kind: "partition", start: [0, 2905], end: [2352, 2905] },
+  { id: "kitchen", kind: "partition", start: [3290, 8428], end: [3874, 8428] },
+  { id: "balcony", kind: "party", start: [3290, 1550], end: [7512, 1550] },
+  { id: "unit-core", kind: "party", start: [6306, 1550], end: [6306, DEPTH] },
+];
+
+const HIGH = { sill: 1500, height: 600 } as const;
 
 export const OPENINGS: readonly PlanOpening[] = [
-  { kind: "door", wall: "v1", at: 2400, width: 800, side: "left" },
-  { kind: "door", wall: "v1", at: 3700, width: 700, side: "left" },
-  { kind: "door", wall: "v1", at: 5800, width: 800, side: "left" },
-  { kind: "door", wall: "v1", at: 6900, width: 800, side: "left" },
-  { kind: "door", wall: "h9400", at: 800, width: 700, side: "left" },
-  { kind: "door", wall: "h7600", at: 1100, width: 800, side: "left" },
-  { kind: "door", wall: "v5600", at: 700, width: 700, side: "right" },
-  { kind: "door", wall: "h1300", at: 2600, width: 2400, side: "right", operation: "sliding" },
-  { kind: "window", wall: "left", at: 1500, width: 1500, side: "right" },
-  { kind: "window", wall: "left", at: 3700, width: 600, side: "right", height: 600, sill: 1500 },
-  { kind: "window", wall: "left", at: 5400, width: 1200, side: "right" },
-  { kind: "window", wall: "left", at: 7900, width: 1500, side: "right" },
-  { kind: "window", wall: "top", at: 800, width: 600, side: "right", height: 600, sill: 1500 },
-  { kind: "window", wall: "top", at: 4400, width: 1500, side: "right", sill: 1100, height: 1000 },
-  { kind: "window", wall: "top", at: 6300, width: 800, side: "right", sill: 1100, height: 1000 },
+  { kind: "window", wall: "left", at: 3425, width: 510, side: "right", ...HIGH },
+  { kind: "window", wall: "left", at: 5205, width: 1360, side: "right" },
+  { kind: "window", wall: "left", at: 7011, width: 520, side: "right", ...HIGH },
+  { kind: "window", wall: "bottom", at: 1367, width: 1380, side: "right" },
+  { kind: "window", wall: "top", at: 1371, width: 1380, side: "right" },
+  { kind: "window", wall: "top", at: 5245, width: 1380, side: "right", sill: 1100, height: 1000 },
+  { kind: "window", wall: "top", at: 7098, width: 1070, side: "right", sill: 1100, height: 1000 },
+  { kind: "window", wall: "balcony", at: 1539, width: 2060, side: "right", sill: 0, height: 2100 },
+  { kind: "window", wall: "balcony", at: 3652, width: 790, side: "right", sill: 1000 },
+  { kind: "door", wall: "west-low", at: 3670, width: 700, side: "left", hinge: "end" },
+  { kind: "door", wall: "west-high", at: 440, width: 700, side: "left", hinge: "start" },
+  { kind: "door", wall: "suite", at: 1947, width: 600, side: "right", hinge: "end" },
+  { kind: "door", wall: "middle", at: 2818, width: 700, side: "right", hinge: "end" },
+  { kind: "door", wall: "lower-bath-side", at: 394, width: 600, side: "left", hinge: "start" },
+  { kind: "door", wall: "unit-core", at: 3133, width: 800, side: "left", hinge: "start" },
+  { kind: "door", wall: "unit-core", at: 8070, width: 700, side: "right", hinge: "end" },
 ];
-
-/** The entrance from the building's hall, on the top wall. */
-export const ENTRANCE: PlanOpening = {
-  kind: "door",
-  wall: "top",
-  at: 7750,
-  width: 900,
-  side: "right",
-};
 
 export const ROOMS: readonly PlanRoom[] = [
-  { name: "DORMITÓRIO", seed: [1638, 1500], floor: "wood-herringbone" },
-  { name: "BANHO", seed: [1638, 3700], floor: "tile-23" },
-  { name: "DORMITÓRIO", seed: [1638, 5400], floor: "wood-herringbone" },
-  { name: "SUÍTE", seed: [1900, 7900], floor: "wood-herringbone" },
-  { name: "BANHO", seed: [800, 10_150], floor: "tile-23" },
-  { name: "VARANDA", seed: [5900, 650], floor: "tile-48" },
-  { name: "ESTAR / JANTAR", seed: [5900, 3300], floor: "wood-herringbone" },
-  { name: "CIRCULAÇÃO", seed: [5900, 6400], floor: "tile-48" },
-  { name: "COZINHA", seed: [4400, 9300], floor: "tile-23" },
-  { name: "ÁREA DE SERVIÇO", seed: [6300, 9300], floor: "tile-23" },
+  { name: "SUÍTE", seed: [1756, 8420], floor: "wood-herringbone" },
+  { name: "BANHO", seed: [1575, 7120], floor: "tile-23" },
+  { name: "DORMITÓRIO", seed: [1670, 5400], floor: "wood-herringbone" },
+  { name: "BANHO", seed: [1575, 3330], floor: "tile-23" },
+  { name: "DORMITÓRIO", seed: [2420, 1350], floor: "wood-herringbone" },
+  { name: "COZINHA", seed: [4875, 9450], floor: "tile-23" },
+  { name: "ÁREA DE SERVIÇO", seed: [7153, 9330], floor: "tile-23" },
+  { name: "ESTAR / JANTAR", seed: [4680, 4640], floor: "wood-herringbone" },
+  { name: "VARANDA", seed: [5170, 790], floor: "tile-48" },
 ];
 
-/** The balcony has a railing, not a wall; a separator closes its room along the edge. */
-export const BALCONY = { from: 3276, to: MIRROR_X, y: 150 } as const;
-/** Splits the living room from the circulation, where no wall stands. */
-export const LIVING_EDGE = { from: 3276, to: MIRROR_X, y: 5200 } as const;
+/** Where the kitchen's tiles meet the living room's wood, and the balcony's open edges. */
+export const SEPARATORS: readonly Segment[] = [
+  [3874, 8428, 6306, 8428],
+  [3431, 0, 6193, 0],
+  [6930, 0, 6930, 1550],
+];
 
-export const FURNITURE: readonly PlanFurniture[] = [
-  // Beds lie along x with the headboard on the outer wall's inner face (x = 150); the small
-  // bedroom has no room for nightstands.
-  { family: "bed", at: [160, 2190], turn: 3 },
-  { family: "bed", at: [160, 6090], turn: 3, params: { nightstands: 0 } },
-  { family: "bed", at: [160, 8590], turn: 3 },
-  { family: "sofa", at: [5900, 2200], turn: 2 },
-  { family: "dining-table", at: [5900, 4300] },
-  { family: "toilet", at: [500, 3700], turn: 3 },
-  { family: "washbasin", at: [2700, 3700], turn: 1 },
-  { family: "toilet", at: [500, 10_300], turn: 3 },
-  { family: "kitchen-sink", at: [4400, 10_500], turn: 2 },
-  { family: "stove", at: [3800, 9000], turn: 3 },
-  { family: "fridge", at: [5100, 8100], turn: 1 },
+/** The balcony's railing on the facade and the glass screen at its end. */
+export const RAILINGS: readonly Segment[] = [
+  [3431, 0, 6193, 0],
+  [6930, 150, 6930, 1453],
 ];
