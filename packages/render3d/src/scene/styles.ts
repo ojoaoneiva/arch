@@ -15,7 +15,18 @@
  *   saved views.
  */
 import type { SolidMaterial } from "@grafita/views";
-import { GREY, PAPER, PORCELAIN, REALISTIC, SHADED, WOOD } from "./style-palettes.ts";
+import {
+  GREY,
+  PAPER,
+  PORCELAIN,
+  REALISTIC,
+  SHADED,
+  WOOD,
+  type MaterialLook,
+  type Palette,
+} from "./style-palettes.ts";
+
+export type { MaterialLook, Palette } from "./style-palettes.ts";
 
 export const STYLES_3D = [
   "grey",
@@ -27,15 +38,6 @@ export const STYLES_3D = [
   "shaded",
 ] as const;
 export type Style3d = (typeof STYLES_3D)[number];
-
-export interface MaterialLook {
-  readonly color: number;
-  readonly opacity: number;
-  /** 0 mirror to 1 matte, for the realistic style (default 0.85). */
-  readonly roughness?: number;
-}
-
-export type Palette = Readonly<Record<SolidMaterial, MaterialLook>>;
 
 export interface LightLook {
   readonly ambient: number;

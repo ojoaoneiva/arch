@@ -2,7 +2,16 @@
  * Material colours of each 3D style (M5C.5, see styles.ts). An opacity of 0 leaves the
  * material out (the wooden model has open openings, no glass).
  */
-import type { Palette } from "./styles.ts";
+import type { SolidMaterial } from "@grafita/views";
+
+export interface MaterialLook {
+  readonly color: number;
+  readonly opacity: number;
+  /** 0 mirror to 1 matte, for the realistic style (default 0.85). */
+  readonly roughness?: number;
+}
+
+export type Palette = Readonly<Record<SolidMaterial, MaterialLook>>;
 
 export const PORCELAIN: Palette = {
   wall: { color: 0xf4f4f2, opacity: 1 },
