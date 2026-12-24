@@ -277,6 +277,34 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** as penas valem na tela, nas pranchas e no PDF; só valores próprios, sem reproduzir texto de norma (regra 9). Atualiza [08](08-ux-ui.md) e [07](07-domain.md).
 
+### ADR-059 - Render realista rápido com three.js, vegetação gerada e só ativos CC0/MIT embutidos (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-24: "render realista estilo do Lumion", com vegetação realista ("talvez importando de uma biblioteca que permita isso"), luz do sol realista, materiais realistas e uma renderização "que não seja tão pesada e demorada". O autor trouxe sugestões de outra IA (Unreal, Twinmotion, Blender, Three.js; Quixel Megascans, Poly Haven, Sketchfab, BlenderKit). Pesquisa de licenças em 2026-12-24 (fontes no PR):
+- **Poly Haven:** CC0, pode ir dentro de um produto comercial.
+- **TextureCan:** CC0.
+- **Fab / Megascans:** a licença antiga só vale dentro do Unreal; a licença padrão do Fab permite outras ferramentas, mas não deixa claro se podemos redistribuir os arquivos dentro do app. Não embutimos.
+- **BlenderKit "Royalty Free":** proíbe redistribuir ou revender os ativos (alguns CC0 também ficam fora da redistribuição). Não embutimos.
+- **Sketchfab:** licença por modelo. Não embutimos; o usuário pode importar o seu.
+- **Unreal / Twinmotion:** EULA própria, produtos separados. **Blender:** GPL, instalação externa pesada. Nenhum dos três entra no app.
+
+**Proposta:**
+- **Motor:** three.js dentro do app (regra 5). Dois níveis no botão de render da vista 3D:
+  - **Render realista** (padrão, segundos, M5C.16): rasteriza com `WebGPURenderer`, que cai sozinho para WebGL 2 quando não há WebGPU. Tem céu físico (`SkyMesh`: espalhamento de Rayleigh e Mie, nuvens), o mesmo céu como luz ambiente (PMREM), sol direcional com sombra suave, gramado até o horizonte com névoa leve, oclusão de ambiente (GTAO), brilho discreto (bloom), mapeamento de tons ACES e supersampling 2×.
+  - **Render fotorrealista** (path tracing, M5C.7): fica como está, para quem tem WebGPU e pode esperar cerca de um minuto.
+- **Vegetação** (M5C.17): elemento `vegetation` no `core` (espécie, altura, copa, semente). Em planta, símbolo de copa; no 3D de trabalho, tronco e copa simples; no render realista, árvore gerada pelo **ez-tree 1.1.0** (MIT), com casca CC0 (Poly Haven e TextureCan) que vem dentro do pacote. Cinco espécies: carvalho, freixo, álamo, pinheiro e arbusto. Folhas sempre de verão. Grama em tufos instanciados sobre o terreno, fora da projeção do prédio.
+- **Materiais** (M5C.18): texturas PBR procedurais (cor, rugosidade e normal) geradas no computador para reboco, concreto, tábuas de madeira, metal, tecido e gramado. A cor do acabamento da biblioteca multiplica a textura. Não há imagem para licenciar nem baixar.
+- **Política de ativos** (M5C.19):
+  - Só entram no app ativos CC0 ou MIT, embutidos no pacote, com a licença registrada no doc 05.
+  - Nada é baixado em tempo de uso (regra 10, SEC-12).
+  - Megascans, BlenderKit e Sketchfab ficam de fora.
+  - O usuário pode importar os próprios modelos glTF/SKP, que são entrada hostil (doc 11).
+  - Unreal, Twinmotion e Blender passam a ser destinos futuros de exportação (glTF), não motores do app.
+- **CSP:** a meta tag do `index.html` ganha `img-src 'self' data: blob:`, igual ao cabeçalho do processo principal, porque o ez-tree carrega suas texturas como `data:`. Continua sem rede, sem `unsafe-inline` e sem `eval`.
+
+**Consequências:**
+- Uma dependência nova (`@dgreenheck/ez-tree`, 24 MB desempacotado, só importa `three`), carregada sob demanda quando o render tem árvores.
+- O render realista sai em PNG 1200×900 em cerca de 2 a 5 s num notebook. A GPU não é testável no CI; as partes puras têm testes unitários.
+- Pendentes, a revisar com a imagem de referência do autor: fundo de cidade (HDRI CC0 do Poly Haven), pessoas e carros, água, reflexos em tela (SSR) e importação de árvores glTF do usuário.
+
 ### ADR-052 - SketchUp pelo OpenSKP em worker; objeto 3D importado como anexo de malha; instalador de teste (Aceita)
 **Decisão (2026-12-23, M4.11, M4.8, M4.10):**
 - **Adaptador:** `openskp` 1.11.0 fixado (MIT; earcut ISC, fflate MIT, flatbuffers Apache-2.0) só em `@grafita/interop/skp-io`, usado só pelo worker do main (mesmo executor do DXF: 1,5 GB e 60 s). Ler: até 64 MiB; a cena do OpenSKP (metros, Y para cima) vira milímetros com Z para cima, um grupo por material, no máximo 500 mil triângulos e 1 milhão de vértices. Gravar: formato 2021+, um grupo e um material por categoria (cores do estilo sombreado), cada triângulo uma face com arestas suaves, em polegadas. A resposta do worker é validada por Zod no main e de novo no renderer; o renderer não carrega o OpenSKP.

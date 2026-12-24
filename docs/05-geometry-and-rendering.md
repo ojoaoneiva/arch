@@ -13,6 +13,8 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Triangulação de Delaunay (terreno, TIN) | delaunator 5.1.0 (+ robust-predicates 3.0.3: Unlicense) | ISC (verificado 2026-12-23) | `geometry/terrain`; M5.1, ADR-028. Traz os próprios tipos |
 | Seleção rápida em 3D; aceleração do path tracer | three-mesh-bvh 0.10.1 | MIT (verificado 2026-12-24) | Versão fixada: o path tracer depende da API dela (M5C.7) |
 | Render fotorrealista (path tracing) | three-gpu-pathtracer 0.0.31 (`/webgpu`; react e @react-three/fiber são opcionais e não entram) | MIT (verificado 2026-12-24) | Só WebGPU; nada de rede, `eval` ou worker no código usado; versão fixada; M5C.7, ADR-056 |
+| Vegetação do render realista | @dgreenheck/ez-tree 1.1.0 (casca: Poly Haven e TextureCan, CC0; folhas: do próprio projeto, MIT) | MIT (verificado 2026-12-24) | Árvores geradas por espécie e semente; texturas dentro do pacote como `data:`, só importa `three`, sem rede nem `eval`; carregado sob demanda; versão fixada; M5C.17, ADR-059 |
+| Céu, pós-processamento do render realista | three 0.188.0 (addons `SkyMesh`, `GTAONode`, `BloomNode`; `WebGPURenderer` com WebGL 2 de reserva) | MIT (verificado 2026-12-22) | Sem dependência nova; M5C.16, ADR-059 |
 | Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
 | Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |
 | SketchUp (ler e gravar) | openskp 1.11.0 (+ earcut 3: ISC; fflate 0.8: MIT; flatbuffers 25: Apache-2.0) | MIT (verificado 2026-12-23) | Só no worker do main, versão fixada; ADR-052 |
@@ -78,6 +80,21 @@ Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perp
 - **Plano de corte:** planos de recorte da GPU (sem booleana, ADR-047); tampa do que foi cortado por máscara de estêncil, em #505050; o resto clareia para branco. Direção longitudinal, transversal ou horizontal; a posição é estado da vista.
 - **Seleção:** raio da câmera até o primeiro sólido visível (do lado não recortado), que devolve o elemento de origem.
 - **Fotorrealista (M5C.7):** path tracing progressivo com three-gpu-pathtracer 0.0.31 (MIT, verificado 2026-12-24), que nesta versão só roda em WebGPU: um `WebGPURenderer` num canvas próprio, fora da tela, uma rodada de amostras por quadro (o app continua respondendo), progresso pela contagem média de amostras por pixel e cancelamento imediato. Materiais físicos do estilo realista, céu em gradiente como ambiente e o sol da vista. O plano de corte não recorta raios: o render deixa de fora o que fica inteiro do lado cortado. Saída: PNG 1200 × 900 (4:3), 96 amostras por pixel. Sem WebGPU (ou sem adaptador), avisa e não roda. CSP: os shaders são WGSL compilados pela GPU, sem `eval`.
+- **Render realista (M5C.16, ADR-059):** o nível rápido, ao lado do fotorrealista. Leva segundos e roda em WebGPU ou WebGL 2. Como funciona, por partes:
+  - **Eixos:** a cena realista fica em metros com Y para cima, os eixos que o céu, as árvores e os efeitos do three.js esperam. A conversão é (x, y, z) mm → (x, z, −y) / 1000: um quarto de volta em torno de X e uma escala, sem espelhar a planta.
+  - **Coordenadas de textura:** os sólidos não têm. Cada triângulo as toma do plano para o qual mais olha (projeção "caixa"), em metros. Uma parede voltada para x usa (z, y); um piso usa (x, z). Os triângulos não compartilham vértices, então cada face guarda a própria normal.
+  - **Texturas procedurais:** um campo de altura de ruído fractal (quatro oitavas de ruído de valor que se repete nas bordas) gera três mapas. A cor mistura dois cinzas pela altura, e o acabamento multiplica. A rugosidade segue a altura. A normal é a inclinação da altura por diferenças finitas. A madeira estica o ruído ao longo das tábuas e corta juntas desencontradas.
+  - **Luz:**
+    - céu físico `SkyMesh`: Rayleigh deixa o alto azul e o horizonte pálido, Mie faz o halo do sol, e há nuvens;
+    - o mesmo céu, borrado em níveis de rugosidade (PMREM), ilumina tudo e é o que vidro e pisos refletem;
+    - sol direcional com mapa de sombra de 4096 px ajustado ao modelo (sun-light.ts), mais quente quando baixo.
+  - **Entorno:** gramado de 700 m de raio com névoa até o horizonte. Tufos de grama instanciados sobre as faces do terreno voltadas para cima, sorteados por área com gerador de semente fixa, fora das células de 1 m sob lajes, paredes e pilares.
+  - **Pós-processamento:** uma passada grava profundidade e normais. O GTAO escurece cantos e juntas onde a luz do céu chega menos, e entra só na luz ambiente. Um bloom fraco realça o que passa do branco.
+  - **Saída:** desenho no dobro do tamanho, reduzido para 1200×900 (cada pixel é a média de quatro), em PNG pelo diálogo da foto.
+- **Vegetação (M5C.17):** o elemento guarda espécie, altura, copa e semente. Como aparece em cada vista:
+  - **Planta:** copa ondulada em lobos, tronco e traços.
+  - **3D de trabalho:** prisma de tronco e elipsoide de copa.
+  - **Render realista:** árvores do ez-tree. Cada forma (predefinição e semente) cresce uma vez por render e é desenhada em instâncias. Cada cópia gira pelo ângulo de ouro e estica para a altura e a copa, sem passar de 40 % mais larga ou 30 % mais estreita que a forma.
 
 ## Render 2D: Three.js ortográfico [DECIDIDO, ADR-039]
 

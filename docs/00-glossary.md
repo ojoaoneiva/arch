@@ -11,6 +11,8 @@ Convenção: o nome no código é sempre em inglês. A interface usa o termo PT-
 | Forro | Ceiling | `Ceiling` | |
 | Cobertura / telhado | Roof | `Roof` | |
 | Escada | Stair | `Stair` | |
+| Vegetação (árvore, arbusto) | Vegetation | `vegetation` | Espécie, altura, copa e semente; árvore gerada no render realista (M5C.17) |
+| Render realista / fotorrealista | Realistic / photoreal render | `renderRealistic` / `renderPhotoreal` | Rápido (rasterizado) ou por path tracing (ADR-059, ADR-056) |
 | Rampa | Ramp | `Ramp` | |
 | Porta / janela (esquadria) | Door / Window | `Door`, `Window` | Hospedadas em parede |
 | Ambiente | Room | `Room` | Área fechada, com nome e acabamentos |
