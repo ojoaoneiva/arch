@@ -18,6 +18,7 @@ import type { WorkspaceMode } from "../layout/workspace-controls.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { SunDialContainer } from "./sun-dial-container.tsx";
 import { CutPane, cutToggle } from "./cut-pane.tsx";
+import { PhotorealCard, usePhotorealJob } from "./photoreal-pane.tsx";
 import type { Bounds } from "@grafita/render3d";
 
 export interface View3dPaneProps {
@@ -149,9 +150,10 @@ interface BarProps {
   readonly onCapture: () => void;
   readonly sunOpen: boolean;
   readonly onSun: (open: boolean) => void;
+  readonly onRender: () => void;
 }
 
-const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun }: BarProps) => (
+const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun, onRender }: BarProps) => (
   <View3dBar
     full={mode === "3d"}
     onChange={scene.change}
@@ -165,6 +167,7 @@ const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun }: BarProp
       onMode(mode === "3d" ? "split" : "3d");
     }}
     onPhoto={onCapture}
+    onRender={onRender}
     onSun={onSun}
     settings={scene.settings}
     sunOpen={sunOpen}
@@ -179,6 +182,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const [sunOpen, setSunOpen] = useState(false);
   const scene = useScene(session);
   const [bounds, setBounds] = useState<Bounds | undefined>(undefined);
+  const photoreal = usePhotorealJob(props.onPhoto);
   return (
     <div className="app-workspace-pane">
       <View3dCanvas
@@ -189,6 +193,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         photo={photo}
         pose={scene.open?.scene}
         onBounds={setBounds}
+        photoreal={photoreal.job}
         session={session}
         settings={scene.settings}
       />
@@ -204,10 +209,12 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
           setCapture((n) => n + 1);
         }}
         onMode={onMode}
+        onRender={photoreal.start}
         onSun={setSunOpen}
         scene={scene}
         sunOpen={sunOpen}
       />
+      <PhotorealCard photoreal={photoreal} />
       <Notice
         scene={scene}
         onPicture={() => {

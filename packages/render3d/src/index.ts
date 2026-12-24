@@ -8,3 +8,5 @@ export * from "./scene/cube-turn.ts";
 export * from "./scene/selection-look.ts";
 export * from "./scene/cut-plane.ts";
 export { pngBytes } from "./webgl/pick.ts";
+export * from "./photoreal/path-trace.ts";
+export { photoSolids } from "./photoreal/photo-scene.ts";

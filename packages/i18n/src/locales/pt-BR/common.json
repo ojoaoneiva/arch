@@ -756,7 +756,16 @@
     "cutSave": "Salvar como corte",
     "levels": "Pavimentos",
     "levelsTogether": "Juntos",
-    "levelsExploded": "Explodidos"
+    "levelsExploded": "Explodidos",
+    "photoreal": "Render fotorrealista",
+    "photorealProgress": "Progresso do render",
+    "percent": "{{value}} %",
+    "photorealCancel": "Cancelar",
+    "photorealClose": "Fechar",
+    "photorealFailed": {
+      "unavailable": "Este computador não tem WebGPU para o render.",
+      "failed": "O render falhou."
+    }
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

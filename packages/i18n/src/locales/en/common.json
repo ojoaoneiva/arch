@@ -756,7 +756,16 @@
     "cutSave": "Save as section",
     "levels": "Levels",
     "levelsTogether": "Together",
-    "levelsExploded": "Exploded"
+    "levelsExploded": "Exploded",
+    "photoreal": "Photorealistic render",
+    "photorealProgress": "Render progress",
+    "percent": "{{value}} %",
+    "photorealCancel": "Cancel",
+    "photorealClose": "Close",
+    "photorealFailed": {
+      "unavailable": "This computer has no WebGPU for the render.",
+      "failed": "The render failed."
+    }
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

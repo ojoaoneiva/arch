@@ -28,6 +28,8 @@ export interface View3dBarProps {
   readonly onSun: (open: boolean) => void;
   /** Shows or takes away the cut plane (M5C.6). */
   readonly onCut: () => void;
+  /** Starts the photorealistic render (M5C.7). */
+  readonly onRender: () => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -171,6 +173,7 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
         />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
+        <GlassButton icon="render" label={t("view3d.photoreal")} onClick={props.onRender} />
       </div>
       {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
     </div>

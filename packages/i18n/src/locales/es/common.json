@@ -756,7 +756,16 @@
     "cutSave": "Guardar como corte",
     "levels": "Plantas",
     "levelsTogether": "Juntas",
-    "levelsExploded": "Separadas"
+    "levelsExploded": "Separadas",
+    "photoreal": "Render fotorrealista",
+    "photorealProgress": "Progreso del render",
+    "percent": "{{value}} %",
+    "photorealCancel": "Cancelar",
+    "photorealClose": "Cerrar",
+    "photorealFailed": {
+      "unavailable": "Este equipo no tiene WebGPU para el render.",
+      "failed": "El render falló."
+    }
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

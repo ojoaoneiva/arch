@@ -12,10 +12,11 @@ import {
   type CameraPose,
   type Renderer3d,
 } from "@grafita/render3d";
-import type { ElementId } from "@grafita/core";
+import type { ElementId, Phase } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { usePhotoreal, type PhotorealJob } from "./use-photoreal.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { cubeTransform, ViewCube } from "../layout/view-cube.tsx";
@@ -61,6 +62,8 @@ export interface View3dCanvasProps {
   readonly onCapture?: ((pose: CameraPose) => void) | undefined;
   /** The model's extent whenever the solids change, for the cut plane's range (M5C.6). */
   readonly onBounds?: ((bounds: Bounds | undefined) => void) | undefined;
+  /** A photorealistic render to run (M5C.7). */
+  readonly photoreal?: PhotorealJob | undefined;
 }
 
 const useRenderer3d = (
@@ -155,6 +158,12 @@ const useCanvasClicks = (
   };
 };
 
+const useSolids = (
+  model: Parameters<typeof deriveSolids>[0],
+  phases: ReadonlySet<Phase> | undefined,
+  explode: number | undefined,
+) => useMemo(() => deriveSolids(model, SOLIDS, { phases, explode }), [model, phases, explode]);
+
 export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const { session, settings, onRendererError, photo = 0, onPhoto } = props;
   const t = useTranslate();
@@ -167,11 +176,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
-  const { explode } = settings;
-  const solids = useMemo(
-    () => deriveSolids(model, SOLIDS, { phases, explode }),
-    [model, phases, explode],
-  );
+  const solids = useSolids(model, phases, settings.explode);
   useEffect(() => {
     renderer.current?.update(solids, {
       style: settings.style,
@@ -182,6 +187,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
     renderer.current?.select(selection);
     renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
   }, [renderer, solids, settings, model, selection]);
+  usePhotoreal(renderer, { solids, settings, sun: sunVector(model, settings) }, props.photoreal);
   const { onBounds } = props;
   useEffect(() => {
     onBounds?.(boundsOf(solids));

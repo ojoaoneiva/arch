@@ -248,7 +248,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - **Padrão cinza:** cor por direção da face (cobertura, fachada, lateral) calculada da normal, sem depender de luz; arestas de feição em preto fino sobre as malhas unidas por material e nível (encontro de paredes do mesmo material sem linha); silhueta mais grossa; vidro translúcido; sombra chapada no chão por mapa de sombra; fundo branco.
 - **Maquetes:** o mesmo modelo com paleta de materiais, luz e fundo próprios (papel e isopor; madeira). O terreno em camadas por curva de nível sai da triangulação do terreno (M5.1).
 - **Realista:** materiais PBR do three.js (já no projeto) com sol, sombras suaves, oclusão de ambiente em tela e céu.
-- **Fotorrealista (M5C.7):** path tracing numa vista 3D, progressivo, cancelável, sem rede. Candidata: three-gpu-pathtracer (MIT). **Licença, versão, dependências e CSP: VERIFICAR antes de instalar**; registrar no doc 05 e na checagem de licenças.
+- **Fotorrealista (M5C.7):** path tracing numa vista 3D, progressivo, cancelável, sem rede. Escolhida: three-gpu-pathtracer 0.0.31 com three-mesh-bvh 0.10.1 (ambas MIT, versões fixas, sem rede, `eval` nem workers; aprovadas na checagem de licenças e registradas no doc 05). Essa versão exige WebGPU: sem adaptador, o botão avisa e não renderiza. Imagem 1200×900 a 96 amostras, em segundo plano, cancelável, salva como PNG.
 
 **Consequências:** os renderizadores ficam em `render3d`, alimentados pelos mesmos sólidos derivados (regra 3). Atualiza [05](05-geometry-and-rendering.md).
 

@@ -19,7 +19,7 @@ import {
 import type { Solid } from "@grafita/views";
 import { EDGE_ANGLE_DEG, EDGE_COLOR, lookOf, styleLook, type Style3d } from "./styles.ts";
 
-const geometryOf = (solid: Solid): BufferGeometry => {
+export const geometryOf = (solid: Solid): BufferGeometry => {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(new Float32Array(solid.mesh.positions), 3));
   geometry.setIndex([...solid.mesh.indices]);

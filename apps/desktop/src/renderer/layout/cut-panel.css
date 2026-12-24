@@ -73,3 +73,20 @@
   font: inherit;
   padding: 5px 10px;
 }
+/* The photorealistic render's progress (M5C.7), under the view's bar. */
+.app-photoreal {
+  left: 50%;
+  position: absolute;
+  top: 116px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.app-photoreal progress {
+  accent-color: #3a6fb0;
+  width: 260px;
+}
+.app-photoreal-row {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
