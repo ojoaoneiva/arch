@@ -56,10 +56,18 @@ const PlanPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.E
 const Views = (props: ViewsProps): JSX.Element => {
   // Opening a saved 3D view (navigator, tab, Câmera) shows the 3D view (M5B.3).
   const scene = useOpenScene(props.session);
-  const { onMode } = props;
+  const target = useEditorValue(props.session, (s) => s.target, props.session.state().target);
+  const opened = target.kind === "view" ? target.id : target.kind;
+  const { onMode, mode } = props;
   useEffect(() => {
     if (scene !== undefined) onMode("3d");
   }, [scene?.id, onMode]);
+  // Opening a plan, section or elevation tab over the full 3D view shows it (M5C.10: the tab
+  // read "Corte A" while the 3D view still filled the workspace).
+  useEffect(() => {
+    if (scene === undefined && mode === "3d") onMode("plan");
+    // Only when another tab opens: the 3D button may still show the 3D view of the plan.
+  }, [opened]);
   return (
     <div className="app-workspace-views" data-mode={props.mode}>
       {props.mode === "3d" ? null : <PlanPane {...props} />}

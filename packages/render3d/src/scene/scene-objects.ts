@@ -87,6 +87,8 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
     push: depthPush(solid.material),
     // A material the style leaves out (the wooden model's glass) is neither seen nor hit.
     pickThrough: solid.pickThrough === true || lookOf(style, solid.material).opacity === 0,
+    // The terrain is a surface, not a closed solid: the cut fill cannot count through it.
+    open: solid.material === "terrain",
   });
   // Glass and finish skins leave the surface pass: their edges are those of what is behind.
   if (solid.material !== "glass" && solid.skin !== true)

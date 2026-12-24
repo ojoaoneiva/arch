@@ -89,7 +89,8 @@ export const fillCaps = (caps: Group, objects: Group, plane: Plane, sphere: Sphe
   const back = stencilMaterial(BackSide, plane);
   const front = stencilMaterial(FrontSide, plane);
   for (const child of objects.children) {
-    if (!(child instanceof Mesh) || !child.visible || child.userData["surfaceId"] === undefined)
+    const { surfaceId, open } = child.userData as { surfaceId?: number; open?: boolean };
+    if (!(child instanceof Mesh) || !child.visible || surfaceId === undefined || open === true)
       continue;
     for (const material of [back, front]) {
       const copy = new Mesh(child.geometry, material);
