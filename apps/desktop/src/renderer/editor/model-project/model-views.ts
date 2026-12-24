@@ -43,7 +43,7 @@ const view3d = (view: ReturnType<typeof common>): View => ({
     eye: { x: WIDTH * 1.15, y: -DEPTH * 0.95, z: 14_000 },
     target: { x: WIDTH / 2, y: DEPTH / 2, z: 1_200 },
     projection: "perspective",
-    style: "porcelain",
+    style: "grey",
     sun: true,
     month: 6,
     hour: 15,

@@ -726,7 +726,11 @@
     "northShort": "N",
     "south": "S",
     "east": "E",
-    "west": "O"
+    "west": "O",
+    "grey": "Predeterminado (gris)",
+    "modelPaper": "Maqueta de papel",
+    "modelWood": "Maqueta de madera",
+    "realistic": "Realista"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

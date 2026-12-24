@@ -3,11 +3,11 @@
  * the sun shines and when (month and solar hour), at the project's latitude and north.
  * Interface state, not model data: saved views and the sun of a view come with M3.
  */
-import { DEFAULT_LATITUDE, type Model, type Vec3 } from "@grafita/core";
+import { DEFAULT_LATITUDE, type Model, type SCENE_STYLES, type Vec3 } from "@grafita/core";
 import { sunDirection, sunPosition } from "@grafita/geometry";
 
 export type Projection = "perspective" | "orthographic";
-export type Style3d = "porcelain" | "shaded" | "wireframe";
+export type Style3d = (typeof SCENE_STYLES)[number];
 
 export interface View3dSettings {
   readonly projection: Projection;
@@ -21,7 +21,7 @@ export interface View3dSettings {
 
 export const INITIAL_VIEW3D: View3dSettings = {
   projection: "perspective",
-  style: "porcelain",
+  style: "grey",
   sun: true,
   month: 6,
   hour: 10,

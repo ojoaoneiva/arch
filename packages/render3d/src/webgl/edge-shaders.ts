@@ -13,7 +13,8 @@
  *
  * Two walls of the same material that meet show one continuous face, with the same normal,
  * material and depth on both sides of the joint, so no line is drawn there: the walls read
- * as one piece, as on the reference board (an edge per solid drew every joint).
+ * as one piece, as on the reference board (an edge per solid drew every joint). Where the
+ * hidden face between two pieces wins a pixel along the joint, that lone pixel is ignored.
  *
  * Geometry note: the normal comes from how the position changes from one pixel to the next
  * (dFdx and dFdy), so it is the face's own direction even where the mesh shares vertices
@@ -68,6 +69,7 @@ uniform vec2 uTexel;
 uniform float uPerspective;
 uniform float uDepthStep;
 uniform vec3 uEdge;
+uniform float uStrength;
 varying vec2 vUv;
 
 vec3 octDecode(vec2 e) {
@@ -82,12 +84,30 @@ bool empty(vec4 s) { return s.b < 0.5; }
 
 float depthOf(vec4 s) { return uPerspective > 0.5 ? 1.0 / max(s.a, 1.0) : s.a; }
 
-/** A corner or a change of material between this pixel and the next one along o. */
+vec4 at(vec2 o) { return texture2D(tSurface, vUv + o); }
+
+/** The same face: same material and about the same direction. */
+bool alike(vec4 p, vec4 q) {
+  if (empty(p) || empty(q)) return empty(p) && empty(q);
+  return abs(p.b - q.b) < 0.5 && dot(octDecode(p.rg), octDecode(q.rg)) > 0.9;
+}
+
+/**
+ * A corner or a change of material between this pixel and the next ones along o. The change
+ * must hold for two pixels: where two pieces of one wall meet, the hidden face between them
+ * wins a pixel here and there along the joint, and a one-pixel speck is not an edge.
+ */
 bool crease(vec4 c, vec2 o) {
-  vec4 a = texture2D(tSurface, vUv + o);
+  vec4 a = at(o);
   if (empty(a)) return false;
-  if (abs(a.b - c.b) > 0.5) return true;
-  return dot(octDecode(c.rg), octDecode(a.rg)) < 0.9;
+  return !alike(c, a) && !alike(c, at(2.0 * o));
+}
+
+/** A pixel unlike both its neighbours along o, which are alike: a speck, not a face. */
+bool speck(vec4 c, vec2 o) {
+  vec4 a = at(o);
+  vec4 b = at(-o);
+  return alike(a, b) && !alike(a, c);
 }
 
 /** A jump in depth, or the model's outline against the background, across this pixel. */
@@ -109,9 +129,10 @@ void main() {
   vec2 x = vec2(uTexel.x, 0.0);
   vec2 y = vec2(0.0, uTexel.y);
   bool edge = depthJump(c, x) || depthJump(c, y);
-  if (!edge && !empty(c)) edge = crease(c, x) || crease(c, y);
+  bool lone = speck(c, x) || speck(c, y);
+  if (!edge && !empty(c) && !lone) edge = crease(c, x) || crease(c, y);
   vec4 color = texture2D(tColor, vUv);
-  gl_FragColor = vec4(edge ? mix(color.rgb, uEdge, 0.92) : color.rgb, 1.0);
+  gl_FragColor = vec4(edge ? mix(color.rgb, uEdge, uStrength) : color.rgb, 1.0);
   #include <colorspace_fragment>
 }
 `;

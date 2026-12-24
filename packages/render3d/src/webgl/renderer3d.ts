@@ -20,7 +20,8 @@ import {
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
 import { cubeMatrix } from "../scene/cube-turn.ts";
 import { sunSetup } from "../scene/sun-light.ts";
-import type { Style3d } from "../scene/styles.ts";
+import { styleLook, type Style3d } from "../scene/styles.ts";
+import { applyLook, placeKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
 import { pickAt, photoOf } from "./pick.ts";
 import { createStage, FOV, type Stage } from "./stage.ts";
@@ -234,17 +235,23 @@ const updateScene = (
   options: View3dOptions,
 ): void => {
   const objects = rebuilt(state, solids, options.style);
-  if (objects !== undefined) replace(stage, state, { objects, solids, style: options.style });
+  if (objects !== undefined) {
+    if (options.style !== state.style) applyLook(stage, styleLook(options.style));
+    replace(stage, state, { objects, solids, style: options.style });
+  }
   Object.assign(state, { north: options.north });
   project(stage, state, options.projection);
-  placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
+  const sun = sunFor(styleLook(options.style), options.sun);
+  placeSun(stage, state, options.style === "wireframe" ? undefined : sun);
   Object.assign(state, { framed: framedOnce(stage, state, solids.length) });
 };
 
 const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefined): void => {
   fitDepth(stage, state);
-  if (state.style === "wireframe") stage.renderer.render(stage.scene, state.camera);
-  else stage.edges.render(state.objects, state.camera);
+  placeKey(stage, state.camera);
+  const edges = state.style === undefined ? undefined : styleLook(state.style).edges;
+  if (edges === undefined) stage.renderer.render(stage.scene, state.camera);
+  else stage.edges.render(state.objects, state.camera, edges);
   onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
 };
 

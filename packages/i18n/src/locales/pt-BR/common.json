@@ -726,7 +726,11 @@
     "northShort": "N",
     "south": "S",
     "east": "L",
-    "west": "O"
+    "west": "O",
+    "grey": "Padrão (cinza)",
+    "modelPaper": "Maquete de papel",
+    "modelWood": "Maquete de madeira",
+    "realistic": "Realista"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

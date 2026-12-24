@@ -13,10 +13,11 @@ import {
   LineSegments,
   Mesh,
   MeshLambertMaterial,
+  MeshStandardMaterial,
   type Material,
 } from "three";
 import type { Solid } from "@grafita/views";
-import { EDGE_ANGLE_DEG, EDGE_COLOR, lookOf, type Style3d } from "./styles.ts";
+import { EDGE_ANGLE_DEG, EDGE_COLOR, lookOf, styleLook, type Style3d } from "./styles.ts";
 
 const geometryOf = (solid: Solid): BufferGeometry => {
   const geometry = new BufferGeometry();
@@ -33,10 +34,11 @@ const geometryOf = (solid: Solid): BufferGeometry => {
  */
 const depthPush = (material: Solid["material"]): number => (material === "slab" ? 4 : 1);
 
-/** A finish's sRGB colour as the hex the material takes; the style's own when none or not shaded. */
+/** A finish's sRGB colour as the hex the material takes; the style's own when none, or when
+ * the style keeps its own palette (the grey and the models). */
 export const colorOf = (style: Style3d, solid: Solid): number => {
   const look = lookOf(style, solid.material);
-  if (style !== "shaded" || solid.color === undefined) return look.color;
+  if (!styleLook(style).finishes || solid.color === undefined) return look.color;
   const [r, g, b] = solid.color.map((c) => Math.round(Math.min(Math.max(c, 0), 1) * 255));
   return ((r ?? 0) << 16) | ((g ?? 0) << 8) | (b ?? 0);
 };
@@ -44,7 +46,7 @@ export const colorOf = (style: Style3d, solid: Solid): number => {
 const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
   const push = depthPush(solid.material);
-  return new MeshLambertMaterial({
+  const common = {
     color: colorOf(style, solid),
     transparent: look.opacity < 1,
     opacity: look.opacity,
@@ -52,7 +54,14 @@ const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
     polygonOffset: true,
     polygonOffsetFactor: push,
     polygonOffsetUnits: push,
-  });
+    // One tone per face: the meshes share vertices between faces, and smoothed normals made
+    // boxes look rounded (M5C.5).
+    flatShading: true,
+  };
+  const surface = styleLook(style).surface;
+  if (surface === "standard")
+    return new MeshStandardMaterial({ ...common, roughness: look.roughness ?? 0.85, metalness: 0 });
+  return new MeshLambertMaterial(common);
 };
 
 const SOLID_MATERIALS: readonly Solid["material"][] = [
@@ -76,7 +85,8 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
   Object.assign(mesh.userData, {
     source: solid.source,
     push: depthPush(solid.material),
-    pickThrough: solid.pickThrough === true,
+    // A material the style leaves out (the wooden model's glass) is neither seen nor hit.
+    pickThrough: solid.pickThrough === true || lookOf(style, solid.material).opacity === 0,
   });
   // Glass and finish skins leave the surface pass: their edges are those of what is behind.
   if (solid.material !== "glass" && solid.skin !== true)
@@ -84,7 +94,7 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
   mesh.castShadow = solid.material !== "glass";
   mesh.receiveShadow = true;
   // Wireframe draws no faces, but its meshes stay for picking (a hidden mesh is still hit).
-  mesh.visible = style !== "wireframe";
+  mesh.visible = style !== "wireframe" && lookOf(style, solid.material).opacity > 0;
   return mesh;
 };
 

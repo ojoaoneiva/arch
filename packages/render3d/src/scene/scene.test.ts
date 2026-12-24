@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LineSegments, Mesh } from "three";
+import { LineSegments, Mesh, MeshStandardMaterial } from "three";
 import { vec3, type ElementId } from "@grafita/core";
 import { box } from "@grafita/geometry";
 import type { Solid } from "@grafita/views";
@@ -7,7 +7,7 @@ import { boundsOf, depthRange, fitDistance, presetDirection, sphereOf } from "./
 import { buildSceneObjects, colorOf, disposeSceneObjects } from "./scene-objects.ts";
 import { sunSetup } from "./sun-light.ts";
 import { applySelection, pickable, SELECTION_COLOR } from "./selection-look.ts";
-import { lookOf } from "./styles.ts";
+import { lookOf, styleLook, STYLES_3D } from "./styles.ts";
 
 const solid = (material: Solid["material"]): Solid => ({
   source: "w" as ElementId,
@@ -114,5 +114,23 @@ describe("selection in 3D (M5C.3)", () => {
     expect(mesh.material).toBe(base);
     expect(mesh.userData["surfaceId"]).toBe(id);
     disposeSceneObjects(group);
+  });
+});
+
+describe("render styles (M5C.5)", () => {
+  it("gives every style a look; the wooden model leaves glass out, realistic is physical", () => {
+    for (const style of STYLES_3D) expect(styleLook(style).palette.wall.opacity).toBe(1);
+    const wood = buildSceneObjects([solid("glass"), solid("wall")], "model-wood");
+    expect(wood.children[0]?.visible).toBe(false);
+    expect(pickable(wood)).toHaveLength(1);
+    const real = buildSceneObjects([solid("wall")], "realistic");
+    expect((real.children[0] as Mesh).material).toBeInstanceOf(MeshStandardMaterial);
+    expect(styleLook("realistic").edges).toBeUndefined();
+    expect(styleLook("grey").background).toEqual([0xffffff, 0xffffff]);
+    const finish = { ...solid("floor"), color: [1, 0, 0] as const };
+    expect(colorOf("realistic", finish)).toBe(0xff0000);
+    expect(colorOf("grey", finish)).toBe(lookOf("grey", "floor").color);
+    disposeSceneObjects(wood);
+    disposeSceneObjects(real);
   });
 });

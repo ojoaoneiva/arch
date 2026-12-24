@@ -28,8 +28,10 @@ const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }
   { value: "perspective", key: "view3d.perspective" },
 ];
 const STYLES: readonly { readonly value: Style3d; readonly key: string }[] = [
-  { value: "porcelain", key: "view3d.porcelain" },
-  { value: "shaded", key: "view3d.shaded" },
+  { value: "grey", key: "view3d.grey" },
+  { value: "model-paper", key: "view3d.modelPaper" },
+  { value: "model-wood", key: "view3d.modelWood" },
+  { value: "realistic", key: "view3d.realistic" },
   { value: "wireframe", key: "view3d.wireframe" },
 ];
 

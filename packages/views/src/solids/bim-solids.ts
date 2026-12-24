@@ -35,6 +35,9 @@ import { windowFrame } from "./window-frame-solids.ts";
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
   clipBand(info.shape.outline, { origin: info.props.start, dir: info.dir, from, to });
 
+/** How far the pieces around an opening overlap the piers, in millimetres. */
+const OVERLAP = 1;
+
 const sillOf = (opening: Element): number => {
   const sill = (opening.props as Partial<WindowProps>).sill;
   return typeof sill === "number" ? sill : 0;
@@ -45,7 +48,10 @@ const wallMesh = (info: WallInfo): Mesh => {
   const z1 = z0 + info.props.height;
   const solid = solidSpans(info).map((span) => extrude(band(info, span.from, span.to), z0, z1));
   const around = info.openings.flatMap(({ element, span }) => {
-    const ring = band(info, span.from, span.to);
+    // The pieces above and below an opening reach 1 mm into the piers beside it: where they
+    // only touched, the corners of one piece fell on the middle of the other's edge, and the
+    // GPU left one-pixel cracks there (dotted lines in the 3D view, M5C.4).
+    const ring = band(info, span.from - OVERLAP, span.to + OVERLAP);
     const sill = z0 + sillOf(element);
     const head = sill + Number(element.props["height"]);
     return [extrude(ring, z0, sill), extrude(ring, Math.min(head, z1), z1)];

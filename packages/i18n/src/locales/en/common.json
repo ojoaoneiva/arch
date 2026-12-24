@@ -726,7 +726,11 @@
     "northShort": "N",
     "south": "S",
     "east": "E",
-    "west": "W"
+    "west": "W",
+    "grey": "Default (grey)",
+    "modelPaper": "Paper model",
+    "modelWood": "Wooden model",
+    "realistic": "Realistic"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

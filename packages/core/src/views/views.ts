@@ -8,7 +8,16 @@ import type { Phase } from "../model/phases.ts";
 import type { Vec2, Vec3 } from "../vector.ts";
 
 export const SCENE_PROJECTIONS = ["perspective", "orthographic"] as const;
-export const SCENE_STYLES = ["porcelain", "shaded", "wireframe"] as const;
+/** M5C.5 (ADR-056): grey, the two models and realistic; porcelain and shaded are the M2 styles. */
+export const SCENE_STYLES = [
+  "grey",
+  "model-paper",
+  "model-wood",
+  "realistic",
+  "wireframe",
+  "porcelain",
+  "shaded",
+] as const;
 
 /**
  * A saved 3D view (M5B.3, doc 08 "Câmera"): where the camera stands and looks, and the

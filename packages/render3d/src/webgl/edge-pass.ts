@@ -35,8 +35,14 @@ const PERSPECTIVE_STEP = 0.01;
 /** The same in the axonometric view, in millimetres. */
 const ORTHO_STEP = 30;
 
+export interface EdgeLook {
+  readonly color: number;
+  /** 0 to 1: how far an edge pixel goes from the face colour to the edge colour. */
+  readonly strength: number;
+}
+
 export interface EdgePass {
-  readonly render: (objects: Group, camera: Camera) => void;
+  readonly render: (objects: Group, camera: Camera, edges: EdgeLook) => void;
   readonly resize: (width: number, height: number) => void;
   readonly dispose: () => void;
 }
@@ -73,6 +79,7 @@ const compositeUniforms = (targets: Targets) => ({
   uPerspective: { value: 1 },
   uDepthStep: { value: PERSPECTIVE_STEP },
   uEdge: { value: new Color(EDGE_COLOR) },
+  uStrength: { value: 0.92 },
 });
 
 type CompositeUniforms = ReturnType<typeof compositeUniforms>;
@@ -141,6 +148,8 @@ const renderSurfaces = (
 ): void => {
   const clear = renderer.getClearColor(new Color());
   const alpha = renderer.getClearAlpha();
+  const background = scene.background;
+  Object.assign(scene, { background: null });
   const shadows = renderer.shadowMap.autoUpdate;
   renderer.setClearColor(0x000000, 0);
   Object.assign(renderer.shadowMap, { autoUpdate: false });
@@ -149,6 +158,7 @@ const renderSurfaces = (
   renderer.render(scene, camera);
   Object.assign(renderer.shadowMap, { autoUpdate: shadows });
   renderer.setClearColor(clear, alpha);
+  Object.assign(scene, { background });
 };
 
 export const createEdgePass = (renderer: WebGLRenderer, scene: Scene): EdgePass => {
@@ -160,7 +170,9 @@ export const createEdgePass = (renderer: WebGLRenderer, scene: Scene): EdgePass 
   const screenCamera = new OrthographicCamera();
   const materials = surfaceMaterials();
   return {
-    render: (objects, camera) => {
+    render: (objects, camera, edges) => {
+      uniforms.uEdge.value.setHex(edges.color);
+      uniforms.uStrength.value = edges.strength;
       renderer.setRenderTarget(targets.color);
       renderer.clear();
       renderer.render(scene, camera);
