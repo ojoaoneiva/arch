@@ -30,6 +30,7 @@ import {
   type WallKind,
 } from "./model-plan.ts";
 import { modelAnnotations } from "./model-annotations.ts";
+import { modelViews } from "./model-views.ts";
 
 type Element = ModelSnapshot["elements"][number];
 
@@ -209,7 +210,7 @@ export const modelProject = (name: string): ModelSnapshot => {
     assets: [],
     types: [...STANDARD_TYPES, ...WALL_TYPES],
     elements: b.elements,
-    views: [],
+    views: modelViews((n) => uuid(4, n), LEVEL),
     sheets: [],
   };
 };

@@ -83,4 +83,22 @@ describe("model project (M5B.8)", () => {
     session.pointerDown({ x: 0, y: -5000 }, 1);
     expect(session.document.model().elements.size).toBe(before + 2);
   });
+
+  it("holds its sections, elevations and a 3D view, each drawn when opened", () => {
+    const { session, onCommandError } = open();
+    const views = [...session.document.model().views.values()];
+    expect(views.map((v) => v.kind)).toEqual([
+      "section",
+      "section",
+      "elevation",
+      "elevation",
+      "elevation",
+      "3d",
+    ]);
+    for (const view of views.filter((v) => v.kind !== "3d")) {
+      session.openView({ kind: "view", id: view.id });
+      expect(session.state().scene.primitives.length).toBeGreaterThan(50);
+    }
+    expect(onCommandError).not.toHaveBeenCalled();
+  });
 });
