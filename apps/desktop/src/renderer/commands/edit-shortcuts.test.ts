@@ -20,6 +20,12 @@ describe("edit shortcuts", () => {
     expect(editActionFor(chord("o", { ctrlKey: false, metaKey: true }))).toBe("open");
     expect(editActionFor(chord("n"))).toBe("new");
     expect(editActionFor(chord("a"))).toBe("selectAll");
+    expect(["c", "x", "v", "d"].map((k) => editActionFor(chord(k)))).toEqual([
+      "copy",
+      "cut",
+      "paste",
+      "duplicate",
+    ]);
   });
 
   it("ignores plain keys, Alt chords and unknown keys", () => {

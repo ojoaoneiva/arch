@@ -28,6 +28,7 @@ import {
   type PanelActions,
   type SessionActions,
 } from "./session-actions.ts";
+import { clipboardActions, type ClipboardActions } from "./clipboard-actions.ts";
 import { FILL_THEMES, type FillTheme } from "@grafita/render2d";
 import { createNotifier } from "./session-notifier.ts";
 import { viewActions, type ViewActions } from "./view-actions.ts";
@@ -100,7 +101,7 @@ export interface EditorSetup extends SessionSetup {
   readonly defaultTool: string;
 }
 
-export interface EditorSession extends SessionActions, PanelActions, ViewActions {
+export interface EditorSession extends SessionActions, ClipboardActions, PanelActions, ViewActions {
   /** Shows a level plan, a saved view or a sheet; the selection is cleared (M3). */
   readonly openView: (target: ViewTarget) => void;
   /** Every sheet laid out on paper, in number order (M3.6). */
@@ -263,6 +264,7 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     activateTool: activate,
     ...pointerActions(driver, store, snap),
     ...keyboardActions(driver, store, setup),
+    ...clipboardActions(driver, store, setup),
     ...panelActions(driver, store, setup),
     finish: () => {
       if (!driver.busy()) return false;

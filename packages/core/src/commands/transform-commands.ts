@@ -19,6 +19,14 @@ const mapped = (
 ): Result<Element, CommandError> => {
   const existing = model.elements.get(id);
   if (existing === undefined) return err({ code: "element-not-found", id });
+  return mappedElement(context, existing, m);
+};
+
+const mappedElement = (
+  context: CommandContext,
+  existing: Element,
+  m: Affine2,
+): Result<Element, CommandError> => {
   const transformed = context.registry.transform(existing.kind, existing.props, m);
   if (!transformed.ok) return transformed;
   const props = context.registry.validate(existing.kind, transformed.value);
@@ -88,6 +96,38 @@ export const copyElements = (
         }
       }
       return addElements(elements).apply(model, context);
+    },
+  };
+  return { command, copies };
+};
+
+/**
+ * Pastes elements kept on the clipboard (M5C.2), mapped through `m`, with new ids. They may no
+ * longer be in the model (cut). A door or window whose wall is pasted with it moves to the new
+ * wall; otherwise it keeps its host, which must still exist.
+ */
+export const pasteElements = (
+  elements: readonly Element[],
+  m: Affine2,
+  newId: () => ElementId = newElementId,
+): { readonly command: Command; readonly copies: readonly ElementId[] } => {
+  const copies = elements.map(() => newId());
+  const renamed = new Map(elements.map((e, i) => [e.id, copies[i] as ElementId]));
+  const command: Command = {
+    type: "element.paste-many",
+    apply: (model, context) => {
+      const pasted: Element[] = [];
+      for (const [i, element] of elements.entries()) {
+        const host = element.props["hostId"];
+        const rehosted =
+          typeof host === "string" && renamed.has(host as ElementId)
+            ? { ...element, props: { ...element.props, hostId: renamed.get(host as ElementId) } }
+            : element;
+        const next = mappedElement(context, rehosted, m);
+        if (!next.ok) return next;
+        pasted.push({ ...next.value, id: copies[i] as ElementId });
+      }
+      return addElements(pasted).apply(model, context);
     },
   };
   return { command, copies };
