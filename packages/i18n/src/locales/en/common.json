@@ -378,7 +378,9 @@
     "materialPick": "Pick the material in Properties and click inside rooms to apply it.",
     "materialNone": "Click inside a room to apply the material.",
     "north": "Click where the north arrow goes.",
-    "scaleBar": "Click where the scale bar starts."
+    "scaleBar": "Click where the scale bar starts.",
+    "wallSelected": "Wall selected: edit length, position and alignment in Properties, or click an end to stretch it.",
+    "wallStretch": "Click where the wall's end should go. Esc cancels."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",

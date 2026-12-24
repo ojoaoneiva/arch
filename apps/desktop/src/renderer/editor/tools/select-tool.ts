@@ -3,11 +3,13 @@
  * A click on empty space starts a selection window and a second click closes it, AutoCAD style:
  * dragged to the right it is a *window* (only what lies fully inside), to the left a *crossing*
  * (anything it touches). Groups are selected whole by the session. A selected room's name moves
- * and a double click renames the room (M5B.9, room-label.ts).
+ * and a double click renames the room (M5B.9, room-label.ts). A selected wall shows its grips and
+ * temporary dimensions, and a grip stretches it (M5B.2, wall-grips.ts).
  */
 import { vec2, type ElementId, type Vec2 } from "@grafita/core";
 import { pickElement, segmentsOf, type DrawingPrimitive } from "@grafita/views";
 import { createLabelMover } from "./room-label.ts";
+import { createWallGrips } from "./wall-grips.ts";
 import {
   hintOnly,
   PREVIEW_SOURCE,
@@ -104,15 +106,21 @@ const closeWindow = (context: ToolContext, corner: Vec2, point: Vec2): ToolStep 
 export const createSelectTool = (clock: () => number = () => performance.now()): Tool => {
   let corner: Vec2 | undefined;
   const label = createLabelMover(SELECT_HINT, clock);
+  const grips = createWallGrips();
+  const reset = (): ToolStep => {
+    corner = undefined;
+    label.reset();
+    grips.reset();
+    return hintOnly(SELECT_HINT);
+  };
   return {
-    start: () => {
-      corner = undefined;
-      label.reset();
-      return hintOnly(SELECT_HINT);
-    },
+    start: reset,
     text: (context, value) => label.text(context, value) ?? hintOnly(SELECT_HINT),
     pointerDown: (context, point) => {
-      const moved = corner === undefined ? label.down(context, point) : undefined;
+      const moved =
+        corner === undefined
+          ? (grips.down(context, point) ?? label.down(context, point))
+          : undefined;
       if (moved !== undefined) return moved;
       if (corner !== undefined) {
         const closed = closeWindow(context, corner, point);
@@ -136,14 +144,11 @@ export const createSelectTool = (clock: () => number = () => performance.now()):
       if (corner === undefined)
         return {
           ...hintOnly(SELECT_HINT),
+          ...grips.move(context, point),
           hover: pickElement(context.primitives, point, context.toleranceMm),
         };
       return windowStep(corner, point);
     },
-    finish: () => {
-      corner = undefined;
-      label.reset();
-      return hintOnly(SELECT_HINT);
-    },
+    finish: reset,
   };
 };

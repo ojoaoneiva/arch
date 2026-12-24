@@ -378,7 +378,9 @@
     "materialPick": "Escolha o material em Propriedades e clique dentro dos ambientes para aplicá-lo.",
     "materialNone": "Clique dentro de um ambiente para aplicar o material.",
     "north": "Clique onde fica o norte.",
-    "scaleBar": "Clique onde começa a escala gráfica."
+    "scaleBar": "Clique onde começa a escala gráfica.",
+    "wallSelected": "Parede selecionada: edite comprimento, posição e alinhamento nas Propriedades, ou clique numa ponta para esticá-la.",
+    "wallStretch": "Clique onde a ponta da parede deve ficar. Esc cancela."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
