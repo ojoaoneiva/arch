@@ -7,6 +7,7 @@ export * from "./curves/trim.ts";
 export * from "./curves/extend.ts";
 export * from "./curves/offset-curve.ts";
 export * from "./hatch/hatch.ts";
+export * from "./hatch/clip-segment.ts";
 export type { WallAxis, Interval } from "./walls/wall-ends.ts";
 export * from "./walls/wall-layout.ts";
 export { NODE_TOLERANCE_MM } from "./walls/wall-joins.ts";

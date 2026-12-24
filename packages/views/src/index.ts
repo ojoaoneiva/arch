@@ -20,6 +20,8 @@ export * from "./bim/opening-plan.ts";
 export * from "./bim/surface-plan.ts";
 export * from "./bim/room-region.ts";
 export * from "./bim/room-plan.ts";
+export * from "./bim/finish-materials.ts";
+export * from "./bim/floor-pattern.ts";
 export * from "./bim/bim-plans.ts";
 export * from "./furniture/parts.ts";
 export * from "./furniture/families.ts";

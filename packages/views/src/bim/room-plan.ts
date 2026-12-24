@@ -9,11 +9,26 @@ import {
   type Element,
   type RoomProps,
   type RoomSeparatorProps,
+  type Vec2,
 } from "@grafita/core";
 import { area } from "@grafita/geometry";
 import type { DrawingPrimitive, TextPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { roomRegion } from "./room-region.ts";
+import { finishMaterial } from "./finish-materials.ts";
+import { floorPattern } from "./floor-pattern.ts";
+
+const patternLines = (element: Element, region: readonly Vec2[]): DrawingPrimitive[] => {
+  const material = finishMaterial((element.props as unknown as RoomProps).floorMaterial);
+  if (material === undefined) return [];
+  return floorPattern(region, material.pattern).map(([a, b]) => ({
+    kind: "line",
+    source: element.id,
+    a,
+    b,
+    style: "floor",
+  }));
+};
 
 /** Room labels (design standard, M5B.8): bold 2.5 mm names and 2.3 mm areas at 1:50. */
 const NAME_HEIGHT = 125;
@@ -49,7 +64,12 @@ export const createRoomPlan = (
       tone: "room",
       style: "detail",
     };
-    return [fill, ...out, text(-AREA_HEIGHT * 1.6, formatArea(area(region) / 1e6), AREA_HEIGHT)];
+    return [
+      fill,
+      ...patternLines(element, region),
+      ...out,
+      text(-AREA_HEIGHT * 1.6, formatArea(area(region) / 1e6), AREA_HEIGHT),
+    ];
   },
 });
 
