@@ -5,7 +5,8 @@ import { iconUrl, isClay, libraryIcons } from "./icon-library.ts";
 describe("icon library", () => {
   it("bundles every icon of the design board, one folder per section", () => {
     const icons = libraryIcons();
-    expect(icons).toHaveLength(143); // 140 of the board, outlet and luminaire (M3.8), and the elevator (M5C.9)
+    expect(icons).toHaveLength(144); // 140 of the board, outlet and luminaire (M3.8), the elevator (M5C.9)
+    // and vegetation (M5C.17)
     const sections = new Set(icons.map((icon) => icon.split("/")[0]));
     expect([...sections].sort()).toEqual(
       ["building", "draw", "file", "guides", "modify", "status", "symbols", "view3d"].sort(),
