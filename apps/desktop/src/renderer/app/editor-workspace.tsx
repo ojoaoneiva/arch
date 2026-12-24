@@ -2,7 +2,7 @@
  * The workspace bound to the editor: the active tool's hint and the command bar over the plan,
  * the 3D view or both side by side (M2.7), each with its own floating controls (M5B).
  */
-import { useEffect, useState, type JSX } from "react";
+import { useCallback, useEffect, useState, type JSX } from "react";
 import { PlanCanvas } from "../canvas/plan-canvas.tsx";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -23,6 +23,8 @@ export interface EditorWorkspaceProps {
   readonly toolLabelKey?: string | undefined;
   /** Saves a photo of the 3D view. */
   readonly onPhoto?: (png: Uint8Array) => void;
+  /** Counts the requests for a picture from the File menu; each new one takes a picture. */
+  readonly photoRequest?: number;
 }
 
 interface ViewsProps {
@@ -31,6 +33,8 @@ interface ViewsProps {
   readonly onMode: (mode: WorkspaceMode) => void;
   readonly onRendererError: (message: string) => void;
   readonly onPhoto?: ((png: Uint8Array) => void) | undefined;
+  readonly photoPending?: boolean | undefined;
+  readonly onPhotoTaken?: (() => void) | undefined;
 }
 
 const PlanPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.Element => {
@@ -64,6 +68,22 @@ const Views = (props: ViewsProps): JSX.Element => {
   );
 };
 
+/** A picture asked from the File menu waits until the 3D view, opened for it, takes it. */
+const usePhotoMode = (
+  request: number | undefined,
+  setMode: (next: (mode: WorkspaceMode) => WorkspaceMode) => void,
+): { readonly photoPending: boolean; readonly onPhotoTaken: () => void } => {
+  const [handled, setHandled] = useState(0);
+  const photoPending = (request ?? 0) > handled;
+  const onPhotoTaken = useCallback(() => {
+    setHandled(request ?? 0);
+  }, [request]);
+  useEffect(() => {
+    if (photoPending) setMode((current) => (current === "plan" ? "split" : current));
+  }, [photoPending, setMode]);
+  return { photoPending, onPhotoTaken };
+};
+
 export const EditorWorkspace = ({
   session,
   onRendererError,
@@ -71,12 +91,14 @@ export const EditorWorkspace = ({
   notice,
   toolLabelKey,
   onPhoto,
+  photoRequest,
 }: EditorWorkspaceProps): JSX.Element => {
   const t = useTranslate();
   const hintKey = useEditorValue(session, (state) => state.hintKey, "workspace.idle");
   const textEntry = useEditorValue(session, (state) => state.textEntry, false);
   const textValue = useEditorValue(session, (state) => state.textValue, "");
   const [mode, setMode] = useState<WorkspaceMode>("plan");
+  const { photoPending, onPhotoTaken } = usePhotoMode(photoRequest, setMode);
   return (
     <Workspace
       command={commandText}
@@ -89,6 +111,8 @@ export const EditorWorkspace = ({
           mode={mode}
           onMode={setMode}
           onPhoto={onPhoto}
+          onPhotoTaken={onPhotoTaken}
+          photoPending={photoPending}
           onRendererError={onRendererError}
           session={session}
         />

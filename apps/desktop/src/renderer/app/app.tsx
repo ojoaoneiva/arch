@@ -3,7 +3,7 @@
  * Holds interface state only; the model lives in the editor session's document (rule 1).
  */
 import type { PlatformServices } from "@grafita/core";
-import { useMemo, type JSX } from "react";
+import { useMemo, useState, type JSX } from "react";
 import { createCommandRegistry } from "../commands/command-registry.ts";
 import { DEFAULT_COMMANDS, TOOLBAR_LAYOUT } from "../commands/default-commands.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -56,12 +56,30 @@ const OpenTabs = ({ session }: { readonly session: EditorSession | undefined }):
   );
 };
 
+/** Arquivo › Exportar imagem 3D: a count of requests the 3D view answers with a picture. */
+const usePhotoMenu = (
+  actions: Readonly<Record<string, () => void>>,
+): readonly [Readonly<Record<string, () => void>>, number] => {
+  const [request, setRequest] = useState(0);
+  const withImage = useMemo(
+    () => ({
+      ...actions,
+      exportImage: () => {
+        setRequest((n) => n + 1);
+      },
+    }),
+    [actions],
+  );
+  return [withImage, request];
+};
+
 export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.Element => {
   const t = useTranslate();
   const registry = useMemo(() => createCommandRegistry(DEFAULT_COMMANDS), []);
   const project = useEditorProject(platform, t);
   const { session } = project;
   const exchange = useExchange(platform, session, t);
+  const [exchangeActions, photoRequest] = usePhotoMenu(exchange.actions);
   const schedule = useSchedule(platform, session, t);
   const tool = withSchedules(useActiveTool(registry), schedule);
   const toggles = useToggles(["snap"]);
@@ -72,11 +90,9 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
   const title = useShownTitle(session, t);
   const levels = [...(session?.document.model().levels.values() ?? [])];
   const errors = panelErrorProps(t, platform);
-  const onRendererError = rendererErrors(platform);
-
   return (
     <div className="app-shell">
-      <EditorTitleBar exchange={exchange.actions} project={project} viewTitle={title} />
+      <EditorTitleBar exchange={exchangeActions} project={project} viewTitle={title} />
       <Toolbar
         activeTool={tool.id}
         layout={TOOLBAR_LAYOUT}
@@ -89,7 +105,8 @@ export const App = ({ platform }: { readonly platform: PlatformServices }): JSX.
           commandText={commandText}
           notice={exchange.notice}
           onPhoto={exchange.exportPhoto}
-          onRendererError={onRendererError}
+          photoRequest={photoRequest}
+          onRendererError={rendererErrors(platform)}
           session={session}
           toolLabelKey={tool.id === RESTING_TOOL ? undefined : tool.command?.labelKey}
         />
