@@ -30,6 +30,7 @@ Subentregas detalhadas, em ordem, em [12-implementation-plan.md](12-implementati
 | M3 | Documentação: cortes, elevações, estilos, cotas, pranchas (quantitativos na V1, ADR-038) | Gerar um conjunto de pranchas PDF de um projeto real |
 | M4 | **Fim do MVP**: marcenaria paramétrica modular (detalhamento 2D + 3D), templates de vista/prancha, biblioteca base, SketchUp (importar e exportar), polimento, beta fechado | Usável por um testador externo sem ajuda; um móvel parametrizado vira prancha de marcenaria |
 | M5 | V1: ícones faltantes (terreno, tabelas, escadas completas etc.), humanizado, i18n extra | Versão candidata a lançamento |
+| M7 | Visualização 3D avançada (antes do M6, como M5B e M5C): caminhar com colisão, transições, viewport realista em tempo real, dia e noite, clima, vento, biblioteca de ativos e materiais, render Rascunho a Ultra ([14](14-visualization-3d.md), ADR-060 e ADR-061) | Caminhar pelo projeto modelo sem atravessar paredes, no estilo realista, de dia e à noite, e renderizar nas quatro predefinições |
 | M6 | **Comercialização**: contas, licença, pagamento, landing, instalador assinado, LGPD | Assinar, instalar e usar funciona ponta a ponta |
 
 Ponto de atenção: o intervalo entre M4 e M5 é o momento natural de colocar usuários reais para testar. Mesmo com o lançamento conjunto decidido, recomendo beta fechado em M4. Contas, licença e pagamento só entram no M6, por decisão do autor.

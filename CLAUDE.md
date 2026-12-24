@@ -34,6 +34,7 @@ Prazo-limite: MVP em 2026-12-31, V1 em 2027-01-05 (ADR-041); metas mais curtas q
 | **Segurança e privacidade (SEC-xx)** | docs/11-security-and-privacy.md |
 | Plano de implementação M0 a M6 | docs/12-implementation-plan.md |
 | Cronograma por dia (previsto x real) | docs/13-schedule.md |
+| Visualização 3D, navegação, ambiente, render (M7) | docs/14-visualization-3d.md |
 
 Status usados nos docs: DECIDIDO, PROPOSTO, HIPÓTESE, ABERTO, VERIFICAR. Não tratar PROPOSTO/ABERTO como decidido.
 
