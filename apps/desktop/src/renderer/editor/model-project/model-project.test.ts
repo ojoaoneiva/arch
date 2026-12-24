@@ -104,6 +104,23 @@ describe("model project (M5B.8)", () => {
     expect(onCommandError).not.toHaveBeenCalled();
   });
 
+  it("picks on the plan a 3D view shows, and shows no snap marks where nothing is picked", () => {
+    const { session } = open();
+    const views = [...session.document.model().views.values()];
+    const view3d = views.find((v) => v.kind === "3d");
+    const section = views.find((v) => v.kind === "section");
+    if (view3d === undefined || section === undefined) throw new Error("missing views");
+    session.openView({ kind: "view", id: view3d.id });
+    session.pointerMove({ x: 3276, y: 2000 }, 50);
+    session.pointerDown({ x: 3276, y: 2000 }, 50);
+    const picked = [...session.state().selection];
+    expect(picked.map((id) => session.document.model().elements.get(id)?.kind)).toEqual(["wall"]);
+    session.openView({ kind: "view", id: section.id });
+    session.pointerMove({ x: 3276, y: 1400 }, 50);
+    expect(session.state().scene.preview).toHaveLength(0);
+    expect(session.state().snapKind).toBeUndefined();
+  });
+
   it("holds two sheets whose viewports name its views", () => {
     const { session } = open();
     const model = session.document.model();

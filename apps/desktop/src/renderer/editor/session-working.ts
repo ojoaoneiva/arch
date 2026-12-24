@@ -197,6 +197,11 @@ export const snapper =
   (store: WorkingStore) =>
   (raw: Vec2, tolerance: number): Vec2 => {
     store.set({ tolerance, cursor: raw });
+    // A section, an elevation or a sheet picks nothing: no snap marks where nothing responds.
+    if (store.get().pickable.length === 0) {
+      store.set({ guides: NO_PREVIEW, snapKind: undefined });
+      return raw;
+    }
     const result = snapPoint(store.get().primitives, raw, tolerance, {
       anchor: store.get().step.anchor,
       options: store.get().options,
