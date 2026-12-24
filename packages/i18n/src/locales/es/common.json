@@ -275,7 +275,14 @@
     "filterEmpty": "Ocultar carpetas vacías",
     "collapseAll": "Contraer todo",
     "projectData": "Datos del proyecto",
-    "views3d": "Vistas 3D"
+    "views3d": "Vistas 3D",
+    "rowMenu": "Más opciones de {{name}}",
+    "copyName": "{{name}} (copia)",
+    "row": {
+      "rename": "Renombrar",
+      "duplicate": "Duplicar",
+      "remove": "Eliminar"
+    }
   },
   "errors": {
     "panelCrashed": "Este panel tuvo un error. El resto de la aplicación sigue funcionando y tu trabajo está guardado.",

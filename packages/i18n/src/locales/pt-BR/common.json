@@ -275,7 +275,14 @@
     "filterEmpty": "Ocultar pastas vazias",
     "collapseAll": "Recolher tudo",
     "projectData": "Dados do projeto",
-    "views3d": "Vistas 3D"
+    "views3d": "Vistas 3D",
+    "rowMenu": "Mais opções de {{name}}",
+    "copyName": "{{name}} (cópia)",
+    "row": {
+      "rename": "Renomear",
+      "duplicate": "Duplicar",
+      "remove": "Excluir"
+    }
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",

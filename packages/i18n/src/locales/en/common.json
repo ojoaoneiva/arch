@@ -275,7 +275,14 @@
     "filterEmpty": "Hide empty folders",
     "collapseAll": "Collapse all",
     "projectData": "Project data",
-    "views3d": "3D views"
+    "views3d": "3D views",
+    "rowMenu": "More options for {{name}}",
+    "copyName": "{{name}} (copy)",
+    "row": {
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "remove": "Delete"
+    }
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
