@@ -19,6 +19,7 @@ import { floorLevelPrimitives, openingTagPrimitives } from "./plan-tags.ts";
 import { deriveSection } from "./section-view.ts";
 import { levelDimensions } from "./level-dimensions.ts";
 import { groundBand, levelMarks } from "./level-marks.ts";
+import { drawnBox, sectionAxes, sectionTitle } from "./section-annotations.ts";
 import { BASE_SCALE, type ViewFormat } from "./view-format.ts";
 
 export interface ViewRegistries {
@@ -81,6 +82,22 @@ const scaledTexts = (
   return primitives.map((p) => (p.kind === "text" ? { ...p, height: p.height * k } : p));
 };
 
+/** A section's vertical dimensions, grid axes, title and graphic scale (M5C.14). */
+const sectionExtras = (
+  model: Model,
+  view: View,
+  drawn: readonly DrawingPrimitive[],
+  format: ViewFormat,
+): DrawingPrimitive[] => {
+  const box = drawnBox(model, drawn);
+  if (box === undefined) return [];
+  return [
+    ...levelDimensions(model, drawn, format),
+    ...sectionAxes(model, view, box),
+    ...sectionTitle(view, box, format),
+  ];
+};
+
 export const deriveView = (
   model: Model,
   view: View,
@@ -90,7 +107,7 @@ export const deriveView = (
   if (view.kind === "joinery") return joineryDetail(model, view, format);
   if (view.kind === "section" || view.kind === "elevation") {
     const drawn = deriveSection(model, view, registries.solids);
-    const dims = view.kind === "section" ? levelDimensions(model, drawn, format) : [];
+    const dims = view.kind === "section" ? sectionExtras(model, view, drawn, format) : [];
     const marks = [...levelMarks(model, drawn, format), ...groundBand(model, drawn, view.kind)];
     return scaledTexts([...drawn, ...marks, ...dims], view.scale);
   }
