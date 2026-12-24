@@ -208,6 +208,9 @@ importers:
 
   packages/render3d:
     dependencies:
+      '@dgreenheck/ez-tree':
+        specifier: 1.1.0
+        version: 1.1.0(three@0.188.0)
       '@grafita/core':
         specifier: workspace:*
         version: link:../core
@@ -495,6 +498,11 @@ packages:
   '@conventional-changelog/template@1.4.2':
     resolution: {integrity: sha512-yi7WlxTPq/SzXDCAKAo5IaaacwUh7qiWyosGKbnBrSUIs3gh/ygQ4kV1AQ7OoVDQBF9qmwGxpfvyEosws9abKQ==}
     engines: {node: '>=22'}
+
+  '@dgreenheck/ez-tree@1.1.0':
+    resolution: {integrity: sha512-6pvS6hD6B6h00dm0SnkgYeT4ABU5Y1Z9M44p1tXiV5C0eKrQy2sKECXshoaUv0qAOqYVL68w/PwadUxDFDiHUg==}
+    peerDependencies:
+      three: '>=0.167'
 
   '@dimforge/rapier3d-compat@0.21.0':
     resolution: {integrity: sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA==}
@@ -4645,6 +4653,10 @@ snapshots:
       conventional-commits-parser: 7.1.6
 
   '@conventional-changelog/template@1.4.2': {}
+
+  '@dgreenheck/ez-tree@1.1.0(three@0.188.0)':
+    dependencies:
+      three: 0.188.0
 
   '@dimforge/rapier3d-compat@0.21.0': {}
 
