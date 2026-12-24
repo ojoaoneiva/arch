@@ -1,0 +1,113 @@
+/// <reference lib="dom" />
+/**
+ * What the live realistic view draws (M7.3): the solids joined into one mesh per material
+ * (solid-batches.ts), each keeping the element of every triangle for picking; the plants'
+ * simple volumes as invisible meshes, so a click on a tree still selects it; and grass on the
+ * terrain. Trees are grown apart (they take longer), so the building shows first.
+ */
+import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from "three";
+import type { ElementId } from "@grafita/core";
+import type { Solid } from "@grafita/views";
+import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
+import type { CutPlane } from "../../scene/cut-plane.ts";
+import { photoSolids } from "../../photoreal/photo-scene.ts";
+import { coverOf, scatterGrass } from "../../realistic/grass-scatter.ts";
+import { sceneGeometry, type SceneGeometry } from "../../realistic/realistic-geometry.ts";
+import { grassMesh } from "../../realistic/gpu/realistic-grass.ts";
+import { materialSet, type MaterialSet } from "../../realistic/gpu/realistic-materials.ts";
+import { batchSolids, joined } from "../solid-batches.ts";
+
+export interface Pickable {
+  readonly mesh: Mesh;
+  readonly sources: readonly ElementId[];
+}
+
+export interface LiveContent {
+  readonly root: Object3D;
+  readonly pickables: readonly Pickable[];
+  readonly bounds: Bounds | undefined;
+  readonly materials: MaterialSet;
+  readonly dispose: () => void;
+}
+
+const COVERS: ReadonlySet<Solid["material"]> = new Set(["wall", "slab", "floor", "structure"]);
+const GRASS_MAX = 60_000;
+
+const bufferOf = (geometry: SceneGeometry): BufferGeometry => {
+  const buffer = new BufferGeometry();
+  buffer.setAttribute("position", new BufferAttribute(geometry.positions, 3));
+  buffer.setAttribute("normal", new BufferAttribute(geometry.normals, 3));
+  buffer.setAttribute("uv", new BufferAttribute(geometry.uvs, 2));
+  buffer.computeBoundingSphere();
+  return buffer;
+};
+
+const shown = (solid: Solid): boolean => !(solid.skin === true && solid.material === "glass");
+
+/** A stable key per material object, so solids sharing one join into one mesh. */
+const keyer = (materials: MaterialSet) => {
+  const ids = new Map<unknown, number>();
+  return (solid: Solid): string => {
+    const material = materials.of(solid);
+    const id = ids.get(material) ?? ids.size;
+    ids.set(material, id);
+    return `${solid.material}:${String(id)}`;
+  };
+};
+
+const PROXY = new MeshBasicMaterial({ visible: false });
+
+const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D) => {
+  const pickables: Pickable[] = [];
+  const terrains: SceneGeometry[] = [];
+  const covers: SceneGeometry[] = [];
+  for (const batch of batchSolids(solids, keyer(materials))) {
+    const parts = batch.solids.map((s) => sceneGeometry(s.mesh));
+    const first = batch.solids[0] as Solid;
+    if (first.material === "terrain") terrains.push(...parts);
+    if (COVERS.has(first.material)) covers.push(...parts);
+    const plant = first.material === "vegetation";
+    const mesh = new Mesh(bufferOf(joined(parts)), plant ? PROXY : materials.of(first));
+    mesh.castShadow = !plant && first.material !== "glass" && first.material !== "terrain";
+    mesh.receiveShadow = !plant;
+    root.add(mesh);
+    if (batch.pickable) pickables.push({ mesh, sources: batch.sources });
+  }
+  return { pickables, terrains, covers };
+};
+
+export const liveContent = (
+  solids: readonly Solid[],
+  options: { readonly plane: CutPlane | undefined; readonly grass: number },
+): LiveContent => {
+  const visible = photoSolids(solids, options.plane).filter(shown);
+  const materials = materialSet();
+  const root = new Object3D();
+  const { pickables, terrains, covers } = meshes(visible, materials, root);
+  const tufts =
+    options.grass > 0
+      ? scatterGrass(terrains, coverOf(covers), {
+          max: GRASS_MAX,
+          density: options.grass,
+          seed: 11,
+        })
+      : new Float32Array();
+  const grass = tufts.length > 0 ? grassMesh(tufts) : undefined;
+  if (grass !== undefined) root.add(grass);
+  return {
+    root,
+    pickables,
+    bounds: boundsOf(visible),
+    materials,
+    dispose: () => {
+      pickables.forEach((p) => {
+        p.mesh.geometry.dispose();
+      });
+      root.children.forEach((o) => {
+        if (o instanceof Mesh) (o.geometry as BufferGeometry).dispose();
+      });
+      (grass?.material as { dispose?: () => void } | undefined)?.dispose?.();
+      materials.dispose();
+    },
+  };
+};
