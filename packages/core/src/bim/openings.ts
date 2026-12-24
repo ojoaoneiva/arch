@@ -42,11 +42,27 @@ export interface DoorProps extends OpeningProps {
   readonly operation: DoorOperation;
 }
 
+/** One leaf of a configured window (M5B.17): how it opens and, when fixed, its width in mm. */
+export interface WindowPanel {
+  readonly operation: WindowOperation;
+  /** Absent: the leaf shares what the fixed widths leave. */
+  readonly width?: number | undefined;
+}
+
+/** A band across the top of the window (bandeira), `height` mm tall. */
+export interface WindowTransom {
+  readonly height: number;
+  readonly operation: WindowOperation;
+}
+
 export interface WindowProps extends OpeningProps {
   readonly operation: WindowOperation;
   /** Height of the sill above the wall base. */
   readonly sill: number;
   readonly leaves: number;
+  /** The leaves one by one (configurator); absent: `leaves` equal leaves of `operation`. */
+  readonly panels?: readonly WindowPanel[] | undefined;
+  readonly transom?: WindowTransom | undefined;
 }
 
 const openingShape = {
@@ -73,6 +89,22 @@ export const windowSchema = z.object({
   operation: z.enum(WINDOW_OPERATIONS),
   sill: z.number().min(0).max(WALL_MAX_HEIGHT),
   leaves: z.int().min(1).max(OPENING_MAX_LEAVES),
+  panels: z
+    .array(
+      z.object({
+        operation: z.enum(WINDOW_OPERATIONS),
+        width: z.number().positive().max(100_000).optional(),
+      }),
+    )
+    .min(1)
+    .max(OPENING_MAX_LEAVES)
+    .optional(),
+  transom: z
+    .object({
+      height: z.number().positive().max(WALL_MAX_HEIGHT),
+      operation: z.enum(WINDOW_OPERATIONS),
+    })
+    .optional(),
 });
 
 export const wallOpeningSchema = z.object({

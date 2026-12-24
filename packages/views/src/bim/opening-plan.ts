@@ -6,6 +6,7 @@
  * - sliding door or window: the leaves as thin lines side by side in the thickness;
  * - window: the sill at both faces, the frame at both ends, the glass as two close lines and a
  *   mullion between leaves.
+ * A configured window (M5B.17) draws each leaf as its own operation, a mullion between them.
  * Since M5B.8 the parts have their thickness (opening-parts.ts): white gap and jambs, the leaf
  * as a thin rectangle.
  */
@@ -17,7 +18,9 @@ import {
   type Element,
   type ElementId,
   type Vec2,
+  type WindowOperation,
   type WindowProps,
+  windowPanels,
 } from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation, PlanScope } from "../plan/plan-registry.ts";
@@ -28,6 +31,7 @@ import {
   gapFill,
   glazing,
   jambs,
+  mullion,
   LEAF,
   middleOf,
   WINDOW_DEPTH,
@@ -127,26 +131,47 @@ const doorLeaves = (f: Frame, door: DoorProps): DrawingPrimitive[] => {
   }
 };
 
+/** A run of leaves drawn together: consecutive sliding leaves share their tracks. */
+interface Group {
+  readonly operation: WindowOperation;
+  readonly from: number;
+  readonly to: number;
+  readonly count: number;
+}
+
+const groupsOf = (f: Frame, window: WindowProps): Group[] => {
+  const out: Group[] = [];
+  for (const span of windowPanels(window)) {
+    const [from, to] = [f.from + span.from, f.from + span.to];
+    const last = out.at(-1);
+    if (last?.operation === "sliding" && span.operation === "sliding")
+      out[out.length - 1] = { ...last, to, count: last.count + 1 };
+    else out.push({ operation: span.operation, from, to, count: 1 });
+  }
+  return out;
+};
+
+/** One group's leaves; a casement alternates its hinge from one leaf to the next. */
+const groupParts = (f: Frame, g: Group, index: number): DrawingPrimitive[] => {
+  const sub = { ...f, from: g.from, to: g.to };
+  if (g.operation === "sliding") return slidingLeaves(sub, g.count);
+  if (g.operation !== "casement") return glazing(sub, []);
+  const [hinge, towards] = index % 2 === 0 ? [g.from, g.to] : [g.to, g.from];
+  return [...glazing(sub, []), ...swingLeaf(sub, hinge, towards, g.to - g.from)];
+};
+
 const windowSymbol = (f: Frame, window: WindowProps): DrawingPrimitive[] => {
   const { info } = f;
   const mid = middleOf(info);
-  // The sill under the cut, at both faces; the frame at both ends of the glass.
+  // The sill under the cut, at both faces; the frame at both ends and between the groups.
   const sill = [info.left, -info.right].map((offset) =>
     line(f.source, wallPoint(info, f.from, offset), wallPoint(info, f.to, offset)),
   );
   const frame = jambs(f, WINDOW_JAMB, [mid - WINDOW_DEPTH / 2, mid + WINDOW_DEPTH / 2]);
-  const faces = [gapFill(f), ...sill, ...frame];
-  if (window.operation === "sliding") return [...faces, ...slidingLeaves(f, window.leaves)];
-  if (window.operation === "casement") {
-    const leaf = (f.to - f.from) / window.leaves;
-    const swings = Array.from({ length: window.leaves }, (_, i) => {
-      const hinge = i % 2 === 0 ? f.from + i * leaf : f.from + (i + 1) * leaf;
-      const towards = i % 2 === 0 ? hinge + leaf : hinge - leaf;
-      return swingLeaf(f, hinge, towards, leaf);
-    });
-    return [...faces, ...glazing(f, window.leaves), ...swings.flat()];
-  }
-  return [...faces, ...glazing(f, window.leaves)];
+  const groups = groupsOf(f, window);
+  const mullions = groups.slice(1).flatMap((g) => mullion(f, g.from));
+  const leaves = groups.flatMap((g, i) => groupParts(f, g, i));
+  return [gapFill(f), ...sill, ...frame, ...leaves, ...mullions];
 };
 
 const hostFrame = (element: Element, scope: PlanScope): Frame | undefined => {

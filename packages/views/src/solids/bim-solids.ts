@@ -1,7 +1,8 @@
 /**
  * Solids of the building elements (M2.7). Walls are their joined outline extruded; an opening
  * leaves the wall below its sill and above its head, so no 3D boolean is needed (doc 05: cuts
- * by decomposition, no Manifold in the renderer's CSP). Windows add a glass pane, doors a leaf.
+ * by decomposition, no Manifold in the renderer's CSP). Windows add a glass pane and their frame
+ * (window-frame-solids.ts), doors a leaf.
  */
 import {
   CEILING,
@@ -29,6 +30,7 @@ import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
 import { ROOM_SOLIDS } from "./room-finish-solids.ts";
+import { windowFrame } from "./window-frame-solids.ts";
 
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
   clipBand(info.shape.outline, { origin: info.props.start, dir: info.dir, from, to });
@@ -75,7 +77,11 @@ const openingSolids = (element: Element, model: Model): readonly Solid[] => {
   const isWindow = element.kind === WINDOW;
   const ring = panel(info, opening.span, middle, isWindow ? 10 : 40);
   const material = isWindow ? "glass" : "frame";
-  return [{ source: element.id, mesh: extrude(ring, sill, top), material }];
+  const pane: Solid = { source: element.id, mesh: extrude(ring, sill, top), material };
+  if (!isWindow) return [pane];
+  const props = element.props as unknown as WindowProps;
+  const frame = windowFrame({ info, span: opening.span, sill, top }, props);
+  return [pane, { source: element.id, mesh: mergeMeshes(frame), material: "frame" }];
 };
 
 const surfaceSolids =

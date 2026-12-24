@@ -70,10 +70,11 @@ describe("building plan", () => {
 });
 
 describe("building solids", () => {
-  it("derives meshes for walls, openings, slab and furniture", () => {
+  it("derives meshes for walls, openings (a door leaf, a window pane and frame), slab, furniture", () => {
     const solids = deriveSolids(house(), createSolidRegistry(BIM_SOLIDS));
     const materials = solids.map((s) => s.material).sort();
     expect(materials).toEqual([
+      "frame",
       "frame",
       "furniture",
       "glass",
