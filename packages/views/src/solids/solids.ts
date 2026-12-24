@@ -5,6 +5,7 @@
  */
 import { seriesOf, type Element, type LevelId, type Model, type Phase } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
+import type { SurfaceFinish } from "../bim/finish-materials.ts";
 
 /** What a surface looks like in the 3D styles; colours belong to the renderer. */
 export type SolidMaterial =
@@ -25,6 +26,8 @@ export interface Solid {
   readonly material: SolidMaterial;
   /** A library finish's colour (sRGB, 0 to 1), over the material's in the shaded style. */
   readonly color?: readonly [number, number, number];
+  /** A library finish's pattern, sheen and relief, for the realistic material (M7.7). */
+  readonly finish?: SurfaceFinish;
   /** A skin a click passes through to what it covers (a room's wall paint covers the wall). */
   readonly pickThrough?: true;
   /** A finish a few millimetres thick over another solid: it shows its colour, but its edges
