@@ -33,6 +33,7 @@ const ENTRIES: readonly Entry[] = [
   ["stair", "building/stair"],
   ["ramp", "building/ramp"],
   ["railing", "building/railing"],
+  ["elevator", "building/elevator"],
   ["pillar", "building/structure"],
   ["beam", "building/beam"],
   ["foundation", "building/foundation"],
@@ -112,7 +113,7 @@ export const TOOLBAR_LAYOUT: BarLayout = [
     menu("surfaces", "building/floor", ["slab", "floor"]),
     "ceiling",
     "roof",
-    menu("stairs", "building/stair", ["stair", "ramp", "railing"]),
+    menu("stairs", "building/stair", ["stair", "ramp", "railing", "elevator"]),
     menu("structure", "building/structure", [
       "pillar",
       "beam",

@@ -127,7 +127,8 @@
     "level-mark": "Cota de nivel",
     "projectCheck": "Revisión del proyecto",
     "symbols": "Símbolos",
-    "roomSeparator": "Separador de ambientes"
+    "roomSeparator": "Separador de ambientes",
+    "elevator": "Ascensor"
   },
   "modify": {
     "label": "Modificar",
@@ -636,7 +637,12 @@
     "transomHeight": "Altura del montante",
     "addTransom": "+ Montante",
     "addLeaf": "+ Añadir hoja",
-    "plainLeaves": "Hojas iguales"
+    "plainLeaves": "Hojas iguales",
+    "shaftWall": "Muro del hueco",
+    "doorWidth": "Ancho de la puerta",
+    "doorHeight": "Altura de la puerta",
+    "parapet": "Pretil (altura)",
+    "parapetThickness": "Espesor del pretil"
   },
   "furniture": {
     "sofa": "Sofá",

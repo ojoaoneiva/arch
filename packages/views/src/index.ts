@@ -34,6 +34,8 @@ export * from "./elements/sheet-mark-plans.ts";
 export * from "./circulation/stair-layout.ts";
 export * from "./circulation/circulation-model.ts";
 export * from "./circulation/railing-model.ts";
+export * from "./circulation/elevator-model.ts";
+export * from "./bim/parapet.ts";
 export * from "./technical/symbols.ts";
 export * from "./technical/device-plan.ts";
 export * from "./technical/wall-anchor.ts";

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+  <title>Elevador</title>
+  <rect x="4" y="3" width="16" height="18"/>
+  <line x1="12" y1="3" x2="12" y2="21"/>
+  <path d="M7 9l1.5-2 1.5 2M14 15l1.5 2 1.5-2"/>
+</svg>

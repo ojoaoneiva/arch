@@ -3,6 +3,7 @@
  * builders as the other kinds; registered next to them (rule 4).
  */
 import {
+  DEFAULT_PARAPET_THICKNESS,
   RAILING_INFILLS,
   COLUMN_SHAPES,
   STAIR_SHAPES,
@@ -15,6 +16,12 @@ import type { Field } from "./field.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 
 type Fields = (model: Model, element: Element) => Field[];
+
+/** A number the element may not have yet: shown as `fallback` until it is set. */
+const optionalNumber = (e: Element, key: string, fallback: number): Field => ({
+  ...numberField(e, key),
+  value: Number(e.props[key] ?? fallback),
+});
 
 export const M5_FIELDS: Readonly<Record<string, Fields>> = {
   opening: (_model, e) => [
@@ -45,6 +52,20 @@ export const M5_FIELDS: Readonly<Record<string, Fields>> = {
     numberField(e, "tread"),
   ],
   ramp: (_model, e) => [numberField(e, "width"), numberField(e, "rise")],
+  elevator: (_model, e) => [
+    numberField(e, "width"),
+    numberField(e, "depth"),
+    numberField(e, "wall", "properties.shaftWall"),
+    numberField(e, "doorWidth"),
+    numberField(e, "doorHeight"),
+    numberField(e, "height"),
+  ],
+  slab: (_model, e) => [
+    numberField(e, "thickness"),
+    numberField(e, "offset"),
+    optionalNumber(e, "parapet", 0),
+    optionalNumber(e, "parapetThickness", DEFAULT_PARAPET_THICKNESS),
+  ],
   railing: (_model, e) => [
     numberField(e, "height"),
     numberField(e, "baseOffset"),

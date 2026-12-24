@@ -127,7 +127,8 @@
     "level-mark": "Level mark",
     "projectCheck": "Project check",
     "symbols": "Symbols",
-    "roomSeparator": "Room separator"
+    "roomSeparator": "Room separator",
+    "elevator": "Elevator"
   },
   "modify": {
     "label": "Modify",
@@ -636,7 +637,12 @@
     "transomHeight": "Transom height",
     "addTransom": "+ Transom",
     "addLeaf": "+ Add leaf",
-    "plainLeaves": "Equal leaves"
+    "plainLeaves": "Equal leaves",
+    "shaftWall": "Shaft wall",
+    "doorWidth": "Door width",
+    "doorHeight": "Door height",
+    "parapet": "Parapet height",
+    "parapetThickness": "Parapet thickness"
   },
   "furniture": {
     "sofa": "Sofa",

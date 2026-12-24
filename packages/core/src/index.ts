@@ -51,6 +51,7 @@ export * from "./mesh/base64.ts";
 export * from "./bim/bim-elements.ts";
 export * from "./bim/device.ts";
 export * from "./bim/structure.ts";
+export * from "./bim/elevator.ts";
 export * from "./bim/terrain.ts";
 export * from "./elements/markers.ts";
 export * from "./elements/sheet-marks.ts";

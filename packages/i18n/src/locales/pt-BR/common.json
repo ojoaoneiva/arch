@@ -127,7 +127,8 @@
     "level-mark": "Cota de nível",
     "projectCheck": "Verificação do projeto",
     "symbols": "Símbolos",
-    "roomSeparator": "Separador de ambientes"
+    "roomSeparator": "Separador de ambientes",
+    "elevator": "Elevador"
   },
   "modify": {
     "label": "Modificar",
@@ -636,7 +637,12 @@
     "transomHeight": "Altura da bandeira",
     "addTransom": "+ Bandeira",
     "addLeaf": "+ Adicionar folha",
-    "plainLeaves": "Folhas iguais"
+    "plainLeaves": "Folhas iguais",
+    "shaftWall": "Parede do poço",
+    "doorWidth": "Largura da porta",
+    "doorHeight": "Altura da porta",
+    "parapet": "Platibanda (altura)",
+    "parapetThickness": "Espessura da platibanda"
   },
   "furniture": {
     "sofa": "Sofá",

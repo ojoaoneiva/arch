@@ -29,6 +29,8 @@ import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
 import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
+import { ELEVATOR_SOLIDS } from "../circulation/elevator-model.ts";
+import { parapetStrips } from "../bim/parapet.ts";
 import { ROOM_SOLIDS } from "./room-finish-solids.ts";
 import { windowFrame } from "./window-frame-solids.ts";
 
@@ -97,7 +99,12 @@ const surfaceSolids =
     const [z0, z1] = below
       ? [s.offset - s.thickness, s.offset]
       : [s.offset, s.offset + s.thickness];
-    return [{ source: element.id, mesh: extrude(s.boundary, z0, z1), material }];
+    const slab: Solid = { source: element.id, mesh: extrude(s.boundary, z0, z1), material };
+    const strips = parapetStrips(s).map((ring) =>
+      extrude(ring, s.offset, s.offset + (s.parapet ?? 0)),
+    );
+    if (strips.length === 0) return [slab];
+    return [slab, { source: element.id, mesh: mergeMeshes(strips), material: "wall" }];
   };
 
 const furnitureSolids = (element: Element): readonly Solid[] => {
@@ -126,6 +133,7 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ROOM_SOLIDS,
   OBJECT3D_SOLIDS,
   ...STRUCTURE_SOLIDS,
+  ELEVATOR_SOLIDS,
   ...TERRAIN_SOLIDS,
   ...CIRCULATION_SOLIDS,
   ...RAILING_SOLIDS,

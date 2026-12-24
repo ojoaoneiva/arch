@@ -3,6 +3,7 @@ import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { furniturePlan } from "../furniture/furniture-plan.ts";
 import { doorPlan, wallOpeningPlan, windowPlan } from "./opening-plan.ts";
 import { columnPlan, foundationPlan } from "../structure/structure-model.ts";
+import { elevatorPlan } from "../circulation/elevator-model.ts";
 import {
   createRampPlan,
   createStairPlan,
@@ -43,4 +44,5 @@ export const bimPlans = (
   createStairPlan(labels),
   createRampPlan(labels),
   railingPlan,
+  elevatorPlan,
 ];

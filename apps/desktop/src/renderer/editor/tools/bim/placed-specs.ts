@@ -3,7 +3,16 @@
  * and how it is placed. `point`: one click. `direction`: a click, then where it faces (the
  * stair climbs that way). `line`: a start and an end (the ramp's centre line, upwards).
  */
-import { COLUMN, DEFAULT_RAILING, FOUNDATION, RAILING, RAMP, STAIR } from "@grafita/core";
+import {
+  COLUMN,
+  DEFAULT_ELEVATOR,
+  DEFAULT_RAILING,
+  ELEVATOR,
+  FOUNDATION,
+  RAILING,
+  RAMP,
+  STAIR,
+} from "@grafita/core";
 
 export type Gesture = "point" | "direction" | "line";
 
@@ -55,5 +64,11 @@ export const PLACED: Readonly<Record<string, PlacedSpec>> = {
     gesture: "line",
     props: { ...DEFAULT_RAILING },
     hints: ["hint.railingStart", "hint.railingEnd"],
+  },
+  elevator: {
+    kind: ELEVATOR,
+    gesture: "point",
+    props: { ...DEFAULT_ELEVATOR },
+    hints: ["hint.placePoint", "hint.placePoint"],
   },
 };
