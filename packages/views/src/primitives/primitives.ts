@@ -23,7 +23,12 @@ export type LineStyle =
   | "demolished"
   | "beyond"
   | "note"
-  | "electrical";
+  | "electrical"
+  // M5B.8, the pens of the design's drawing standard: doors and windows #7c7c7c, furniture and
+  // fixtures #9a9a9a, floor patterns #e4e4e4.
+  | "opening"
+  | "object"
+  | "floor";
 
 export interface LinePrimitive {
   readonly kind: "line";
@@ -57,6 +62,8 @@ export interface TextPrimitive {
   readonly rotation: number;
   readonly align: TextAlign;
   readonly style: LineStyle;
+  /** Room names and titles are bold (M5B.8). */
+  readonly bold?: true;
 }
 
 /**

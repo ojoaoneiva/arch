@@ -16,6 +16,7 @@ import {
 import type { ElementId, Vec2 } from "@grafita/core";
 import type { DrawingPrimitive } from "@grafita/views";
 import { toLineBuffers, type BufferInput, type DrawingTheme } from "../buffers/line-buffers.ts";
+import { linearColors } from "../buffers/linear-color.ts";
 import { DEFAULT_FILL_THEME, toFillBuffers, type FillTheme } from "../buffers/fill-buffers.ts";
 
 export interface DrawingScene {
@@ -36,7 +37,7 @@ const setBuffers = (
   buffers: { readonly positions: Float32Array; readonly colors: Float32Array },
 ): void => {
   geometry.setAttribute("position", new BufferAttribute(buffers.positions, 3));
-  geometry.setAttribute("color", new BufferAttribute(buffers.colors, 3));
+  geometry.setAttribute("color", new BufferAttribute(linearColors(buffers.colors), 3));
 };
 
 const upload = (geometry: BufferGeometry, input: BufferInput): void => {

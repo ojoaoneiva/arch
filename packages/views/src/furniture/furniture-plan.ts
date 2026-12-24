@@ -45,7 +45,7 @@ export const furnitureParts = (props: FurnitureProps): readonly Part[] => {
   }));
 };
 
-const ringLines = (source: ElementId, ring: Ring, style: "detail" | "hatch"): DrawingPrimitive[] =>
+const ringLines = (source: ElementId, ring: Ring, style: "object" | "hatch"): DrawingPrimitive[] =>
   ring.map((a, i) => ({ kind: "line", source, a, b: ring[(i + 1) % ring.length] as Vec2, style }));
 
 /** Parts seen from above: each shows what higher parts leave visible; the silhouette is filled. */
@@ -55,7 +55,7 @@ export const seenFromAbove = (source: ElementId, parts: readonly Part[]): Drawin
   const lines: DrawingPrimitive[] = [];
   for (const part of sorted) {
     const visible = cover.length === 0 ? [[part.ring]] : differenceRings(part.ring, cover);
-    const style = part.detail === true ? "hatch" : "detail";
+    const style = part.detail === true ? "hatch" : "object";
     for (const polygon of visible)
       for (const ring of polygon) lines.push(...ringLines(source, ring, style));
     cover = unionPolygons([...cover, [part.ring]]);

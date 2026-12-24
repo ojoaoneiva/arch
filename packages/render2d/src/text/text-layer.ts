@@ -57,7 +57,7 @@ export const drawTexts = (
     context.rotate(-p.rotation);
     // The Canvas 2D API takes its drawing state as properties of the context.
     Object.assign(context, {
-      font: `${String(pixels)}px ${FONT}`,
+      font: `${p.bold === true ? "bold " : ""}${String(pixels)}px ${FONT}`,
       fillStyle: css(color),
       textAlign: p.align,
       textBaseline: "alphabetic",

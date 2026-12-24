@@ -2,6 +2,7 @@
  * Which interface command runs which tool (rule 4: registered, no switch). Commands without a
  * tool yet (wall, door...) show a "coming soon" hint until their milestone.
  */
+import { createNorthTool, createScaleBarTool } from "./sheet-mark-tools.ts";
 import {
   createArcTool,
   createCircleTool,
@@ -66,6 +67,8 @@ export const TOOLS: ReadonlyMap<string, ToolFactory> = new Map([
   ["hatch", () => createHatchTool(findHatchBoundary)],
   ["region", () => createRegionTool(findHatchBoundary)],
   ["gridAxis", createGridAxisTool],
+  ["north", createNorthTool],
+  ["scaleBar", createScaleBarTool],
   ["levelPlan", createLevelMarkTool],
   ["comments", createCommentTool],
 ]);

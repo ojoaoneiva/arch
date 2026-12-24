@@ -32,6 +32,8 @@ export interface PlanOpening {
 export interface PlanRoom {
   readonly name: string;
   readonly seed: readonly [number, number];
+  /** Library floor (M5B.21): herringbone in dry rooms, 23 cm tiles in wet ones, 48 cm elsewhere. */
+  readonly floor: string;
 }
 
 export interface PlanFurniture {
@@ -39,6 +41,7 @@ export interface PlanFurniture {
   readonly at: readonly [number, number];
   /** Quarter turns. */
   readonly turn?: number;
+  readonly params?: Readonly<Record<string, number>>;
 }
 
 export const WIDTH = 17_000;
@@ -107,16 +110,16 @@ export const ENTRANCE: PlanOpening = {
 };
 
 export const ROOMS: readonly PlanRoom[] = [
-  { name: "DORMITÓRIO", seed: [1638, 1500] },
-  { name: "BANHO", seed: [1638, 3700] },
-  { name: "DORMITÓRIO", seed: [1638, 5400] },
-  { name: "SUÍTE", seed: [1900, 7900] },
-  { name: "BANHO", seed: [800, 10_150] },
-  { name: "VARANDA", seed: [5900, 650] },
-  { name: "ESTAR / JANTAR", seed: [5900, 3300] },
-  { name: "CIRCULAÇÃO", seed: [5900, 6400] },
-  { name: "COZINHA", seed: [4400, 9300] },
-  { name: "ÁREA DE SERVIÇO", seed: [6300, 9300] },
+  { name: "DORMITÓRIO", seed: [1638, 1500], floor: "wood-herringbone" },
+  { name: "BANHO", seed: [1638, 3700], floor: "tile-23" },
+  { name: "DORMITÓRIO", seed: [1638, 5400], floor: "wood-herringbone" },
+  { name: "SUÍTE", seed: [1900, 7900], floor: "wood-herringbone" },
+  { name: "BANHO", seed: [800, 10_150], floor: "tile-23" },
+  { name: "VARANDA", seed: [5900, 650], floor: "tile-48" },
+  { name: "ESTAR / JANTAR", seed: [5900, 3300], floor: "wood-herringbone" },
+  { name: "CIRCULAÇÃO", seed: [5900, 6400], floor: "tile-48" },
+  { name: "COZINHA", seed: [4400, 9300], floor: "tile-23" },
+  { name: "ÁREA DE SERVIÇO", seed: [6300, 9300], floor: "tile-23" },
 ];
 
 /** The balcony has a railing, not a wall; a separator closes its room along the edge. */
@@ -125,9 +128,11 @@ export const BALCONY = { from: 3276, to: MIRROR_X, y: 150 } as const;
 export const LIVING_EDGE = { from: 3276, to: MIRROR_X, y: 5200 } as const;
 
 export const FURNITURE: readonly PlanFurniture[] = [
-  { family: "bed", at: [1638, 1300], turn: 1 },
-  { family: "bed", at: [1638, 5400], turn: 1 },
-  { family: "bed", at: [1700, 8000], turn: 1 },
+  // Beds lie along x with the headboard on the outer wall's inner face (x = 150); the small
+  // bedroom has no room for nightstands.
+  { family: "bed", at: [160, 2190], turn: 3 },
+  { family: "bed", at: [160, 6090], turn: 3, params: { nightstands: 0 } },
+  { family: "bed", at: [160, 8590], turn: 3 },
   { family: "sofa", at: [5900, 2200], turn: 2 },
   { family: "dining-table", at: [5900, 4300] },
   { family: "toilet", at: [500, 3700], turn: 3 },

@@ -6,6 +6,7 @@ import type { ElementDefinition } from "../registry/registry.ts";
 import { dimensionDefinition, hatchDefinition, textDefinition } from "./annotation-elements.ts";
 import { commentDefinition, gridAxisDefinition, levelMarkDefinition } from "./markers.ts";
 import { blockInsertDefinition } from "./block-insert.ts";
+import { northArrowDefinition, scaleBarDefinition } from "./sheet-marks.ts";
 import { imageDefinition } from "./image-element.ts";
 import { arcDefinition, circleDefinition } from "./circle-arc.ts";
 import { detailLineDefinition } from "./detail-line.ts";
@@ -24,6 +25,8 @@ export const PLAN_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   gridAxisDefinition,
   levelMarkDefinition,
   commentDefinition,
+  northArrowDefinition,
+  scaleBarDefinition,
 ];
 
 /** Adds a plan element of any registered kind; the registry validates `props` on apply. */

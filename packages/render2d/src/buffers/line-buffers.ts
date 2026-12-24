@@ -25,6 +25,10 @@ export interface DrawingTheme {
   readonly note: Rgb;
   /** Blue: 127 V points and lighting (M3.8). */
   readonly electrical: Rgb;
+  /** The pens of the drawing standard (M5B.8): doors and windows, furniture, floor patterns. */
+  readonly opening: Rgb;
+  readonly object: Rgb;
+  readonly floor: Rgb;
 }
 
 export const DEFAULT_DRAWING_THEME: DrawingTheme = {
@@ -36,6 +40,9 @@ export const DEFAULT_DRAWING_THEME: DrawingTheme = {
   beyond: [0.45, 0.47, 0.46],
   note: [0.75, 0.15, 0.11],
   electrical: [0.11, 0.31, 0.72],
+  opening: [0.486, 0.486, 0.486],
+  object: [0.604, 0.604, 0.604],
+  floor: [0.894, 0.894, 0.894],
 };
 
 const STYLE_COLOR: Partial<Record<DrawingPrimitive["style"], keyof DrawingTheme>> = {
@@ -43,6 +50,9 @@ const STYLE_COLOR: Partial<Record<DrawingPrimitive["style"], keyof DrawingTheme>
   beyond: "beyond",
   note: "note",
   electrical: "electrical",
+  opening: "opening",
+  object: "object",
+  floor: "floor",
 };
 
 /** The colour a style is drawn in, before selection and preview. */

@@ -164,14 +164,16 @@
       "section": "Corte {{mark}}",
       "elevation": "Alzado {{mark}}",
       "demolition": "Planta de demolición",
-      "construction": "Planta de construcción"
+      "construction": "Planta de construcción",
+      "3d": "Vista 3D · {{mark}}"
     },
     "kind": {
       "plan": "Planta",
       "ceiling": "Cielo",
       "section": "Corte",
       "elevation": "Alzado",
-      "joinery": "Detalle de carpintería"
+      "joinery": "Detalle de carpintería",
+      "3d": "Vista 3D"
     },
     "template": {
       "general": "General",
@@ -272,7 +274,15 @@
     "details": "Detalles",
     "filterEmpty": "Ocultar carpetas vacías",
     "collapseAll": "Contraer todo",
-    "projectData": "Datos del proyecto"
+    "projectData": "Datos del proyecto",
+    "views3d": "Vistas 3D",
+    "rowMenu": "Más opciones de {{name}}",
+    "copyName": "{{name}} (copia)",
+    "row": {
+      "rename": "Renombrar",
+      "duplicate": "Duplicar",
+      "remove": "Eliminar"
+    }
   },
   "errors": {
     "panelCrashed": "Este panel tuvo un error. El resto de la aplicación sigue funcionando y tu trabajo está guardado.",
@@ -364,7 +374,13 @@
     "roomLabelOutside": "El nombre queda dentro del ambiente.",
     "roomRename": "Escriba el nuevo nombre del ambiente y Enter.",
     "railingStart": "Haga clic donde empieza el barandal.",
-    "railingEnd": "Haga clic donde termina el barandal."
+    "railingEnd": "Haga clic donde termina el barandal.",
+    "materialPick": "Elija el material en Propiedades y haga clic dentro de los ambientes para aplicarlo.",
+    "materialNone": "Haga clic dentro de un ambiente para aplicar el material.",
+    "north": "Haga clic donde va el norte.",
+    "scaleBar": "Haga clic donde empieza la escala gráfica.",
+    "wallSelected": "Muro seleccionado: edite longitud, posición y alineación en Propiedades, o haga clic en un extremo para estirarlo.",
+    "wallStretch": "Haga clic donde debe quedar el extremo del muro. Esc cancela."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -507,10 +523,11 @@
       "module": "Módulo {{n}}",
       "finishes": "Acabados",
       "phase": "Fase",
-      "organization": "Organización"
+      "organization": "Organización",
+      "composition": "Composición · {{n}} capas"
     },
     "preset": "Diseño de carpintería",
-    "typeCount": "{{shown}} de {{total}}",
+    "typeCount": "{{shown}} de {{total}} tipos",
     "inserting": "Nuevo elemento",
     "selectedOne": "1 elemento seleccionado",
     "selectedMany": "{{count}} elementos seleccionados",
@@ -562,6 +579,25 @@
     "railingInfills": {
       "glass": "Vidrio",
       "bars": "Barrotes verticales"
+    },
+    "floorMaterial": "Piso",
+    "wallMaterial": "Paredes",
+    "typeLibrary": "Biblioteca del proyecto",
+    "typeCategory": "Categoría",
+    "allTypes": "Todas",
+    "newType": "+ Nuevo tipo",
+    "typeCopy": "{{name}} (copia)",
+    "wallTypeDetail": "{{thickness}} mm · {{layers}} capas",
+    "layerMaterials": {
+      "masonry": "Mampostería",
+      "concrete": "Hormigón",
+      "plaster": "Revoque",
+      "drywall": "Drywall",
+      "insulation": "Aislamiento",
+      "wood": "Madera",
+      "stone": "Piedra",
+      "glass": "Vidrio",
+      "generic": "Genérico"
     }
   },
   "furniture": {
@@ -627,7 +663,7 @@
     "expand": "Expandir o reducir",
     "styleMenu": "Proyección y estilo",
     "shadows": "Sombras",
-    "sunCaption": "Sol a las {{hour}} · arrastra para cambiar la hora",
+    "sunCaption": "Arrastre el sol, o el anillo para girar el norte",
     "from": {
       "north": "Vista desde el norte",
       "south": "Vista desde el sur",
@@ -640,7 +676,20 @@
       "east": "E",
       "west": "O"
     },
-    "photo": "Fotografiar la vista"
+    "photo": "Cámara: guardar esta vista",
+    "created": "Vista creada",
+    "picture": "Guardar imagen",
+    "closeNotice": "Cerrar aviso",
+    "live": "Vista 3D",
+    "scenes": "Vistas 3D guardadas",
+    "sunDial": "Sol y norte",
+    "northRing": "Anillo del norte",
+    "morning": "Mañana",
+    "afternoon": "Tarde",
+    "northShort": "N",
+    "south": "S",
+    "east": "E",
+    "west": "O"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",
@@ -854,5 +903,20 @@
       "electrical": "Eléctrica",
       "lighting": "Iluminación y cielorraso"
     }
+  },
+  "materials": {
+    "none": "Ninguno",
+    "group": {
+      "floor": "Pisos",
+      "wall": "Paredes"
+    },
+    "wood-herringbone": "Madera espiga",
+    "tile-23": "Placa 23 × 23 cm",
+    "tile-48": "Placa 48 × 48 cm",
+    "porcelain-90": "Porcelanato 90 × 90 cm",
+    "burnt-cement": "Cemento alisado",
+    "white-paint": "Pintura blanca",
+    "texture-paint": "Textura",
+    "ceramic-30x60": "Cerámica 30 × 60 cm"
   }
 }

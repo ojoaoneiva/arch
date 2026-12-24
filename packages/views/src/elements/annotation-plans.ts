@@ -49,6 +49,7 @@ export const textPlan: PlanRepresentation = {
         rotation: p.rotation,
         align: "left",
         style: "detail",
+        ...(p.bold === true ? { bold: true as const } : {}),
       },
     ];
   },

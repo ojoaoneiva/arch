@@ -39,6 +39,8 @@ const SECTIONS: Readonly<Record<string, string>> = {
   plinth: "construction",
   drawerHeight: "construction",
   modules: "modules",
+  floorMaterial: "finishes",
+  wallMaterial: "finishes",
   phase: "phase",
   shape: "geometry",
   turn: "geometry",
@@ -57,7 +59,7 @@ const HEIGHT_SECTION: Readonly<Record<string, string>> = {
   device: "installation",
 };
 
-const PICKERS: ReadonlySet<string> = new Set(["typeId", "family", "symbol", "preset"]);
+const PICKERS: ReadonlySet<string> = new Set(["typeId", "family", "symbol", "preset", "finish"]);
 
 /** Keys measured in millimetres (furniture sizes live under params). */
 const MILLIMETRES: ReadonlySet<string> = new Set([

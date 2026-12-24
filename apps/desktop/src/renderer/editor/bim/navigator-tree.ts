@@ -9,7 +9,8 @@ import type { ViewTarget } from "../view-target.ts";
 import { elevationMetres, sortedLevels } from "./levels.ts";
 import { sortedSheets, sortedViews } from "./saved-views.ts";
 
-export type TreeIcon = "folder" | "level" | "plan" | "section" | "joinery" | "sheet" | "comment";
+export type TreeIcon =
+  "folder" | "level" | "plan" | "section" | "joinery" | "sheet" | "comment" | "cube";
 
 /** What a row opens: a level plan, a view or sheet, or an element to select. */
 export type TreeOpen =
@@ -78,7 +79,7 @@ const viewRow = (c: TreeContext, view: View, icon: TreeIcon): TreeNode => ({
 });
 
 const views2d = (c: TreeContext): TreeNode => {
-  const views = sortedViews(c.model);
+  const views = sortedViews(c.model).filter((v) => v.kind !== "3d");
   const folders = VIEW_FOLDERS.map((f) =>
     folder(
       f.id,
@@ -154,10 +155,27 @@ const comments = (c: TreeContext): readonly TreeNode[] => {
   return rows.length === 0 ? [] : [folder("comments", c.t("views.category.comments"), rows)];
 };
 
+/** Saved 3D scenes (M5B.3), each opened in the 3D view with its camera and sun. */
+const views3d = (c: TreeContext): TreeNode => {
+  const views = sortedViews(c.model).filter((v) => v.kind === "3d");
+  return folder(
+    "views3d",
+    c.t("panel.views3d"),
+    views.map((v) => ({
+      id: v.id,
+      label: v.name,
+      icon: "cube" as const,
+      current: c.target.kind === "view" && c.target.id === v.id,
+      open: { kind: "view" as const, id: v.id },
+    })),
+  );
+};
+
 /** The whole tree, in the order of the design board. */
 export const projectTree = (c: TreeContext): readonly TreeNode[] => [
   levels(c),
   views2d(c),
+  views3d(c),
   joinery(c),
   sheets(c),
   ...comments(c),

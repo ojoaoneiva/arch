@@ -39,6 +39,12 @@ export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProp
     if (target.kind === "level") return;
     setView((current) => fitView(current, session.state().scene.primitives));
   }, [target, session, setView]);
+  // A project that opens with a drawing (the model project, a saved file) frames it whole.
+  const sized = view.width > 0;
+  useEffect(() => {
+    const { primitives } = session.state().scene;
+    if (sized && primitives.length > 0) setView((current) => fitView(current, primitives));
+  }, [session, sized, setView]);
   useEffect(() => {
     if (fit > 0) setView((current) => fitView(current, session.state().scene.primitives));
   }, [fit, session, setView]);

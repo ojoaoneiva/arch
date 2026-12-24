@@ -11,6 +11,8 @@ import {
   VIEW_KINDS,
   SHEET_MAX_REVISIONS,
   VIEW_STYLES,
+  SCENE_PROJECTIONS,
+  SCENE_STYLES,
   type SheetSize,
 } from "./views.ts";
 
@@ -25,6 +27,19 @@ export const plainText = (max: number): z.ZodString =>
 
 /** Viewports on one sheet; a sheet with more is not a drawing anybody prints. */
 export const SHEET_MAX_VIEWPORTS = 64;
+
+const coordinate = z.number().min(-1e9).max(1e9);
+const point3 = z.object({ x: coordinate, y: coordinate, z: coordinate });
+
+const sceneSchema = z.object({
+  eye: point3,
+  target: point3,
+  projection: z.enum(SCENE_PROJECTIONS),
+  style: z.enum(SCENE_STYLES),
+  sun: z.boolean(),
+  month: z.number().int().min(1).max(12),
+  hour: z.number().min(0).max(24),
+});
 
 export const viewSchema = z
   .object({
@@ -43,6 +58,10 @@ export const viewSchema = z
       .uuid()
       .transform((v) => v as ElementId)
       .optional(),
+    scene: sceneSchema.optional(),
+  })
+  .refine((v) => (v.kind === "3d") === (v.scene !== undefined), {
+    error: "a 3D view needs its scene, other views none",
   })
   .refine((v) => (v.kind === "joinery") === (v.element !== undefined), {
     error: "a joinery detail needs its element, other views none",

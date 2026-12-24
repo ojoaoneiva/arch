@@ -164,14 +164,16 @@
       "section": "Corte {{mark}}",
       "elevation": "Vista {{mark}}",
       "demolition": "Planta de demolir",
-      "construction": "Planta de construir"
+      "construction": "Planta de construir",
+      "3d": "Vista 3D · {{mark}}"
     },
     "kind": {
       "plan": "Planta",
       "ceiling": "Forro",
       "section": "Corte",
       "elevation": "Elevação",
-      "joinery": "Detalhe de marcenaria"
+      "joinery": "Detalhe de marcenaria",
+      "3d": "Vista 3D"
     },
     "template": {
       "general": "Geral",
@@ -272,7 +274,15 @@
     "details": "Detalhes",
     "filterEmpty": "Ocultar pastas vazias",
     "collapseAll": "Recolher tudo",
-    "projectData": "Dados do projeto"
+    "projectData": "Dados do projeto",
+    "views3d": "Vistas 3D",
+    "rowMenu": "Mais opções de {{name}}",
+    "copyName": "{{name}} (cópia)",
+    "row": {
+      "rename": "Renomear",
+      "duplicate": "Duplicar",
+      "remove": "Excluir"
+    }
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
@@ -364,7 +374,13 @@
     "roomLabelOutside": "O nome fica dentro do ambiente.",
     "roomRename": "Digite o novo nome do ambiente e Enter.",
     "railingStart": "Clique no início do guarda-corpo.",
-    "railingEnd": "Clique no fim do guarda-corpo."
+    "railingEnd": "Clique no fim do guarda-corpo.",
+    "materialPick": "Escolha o material em Propriedades e clique dentro dos ambientes para aplicá-lo.",
+    "materialNone": "Clique dentro de um ambiente para aplicar o material.",
+    "north": "Clique onde fica o norte.",
+    "scaleBar": "Clique onde começa a escala gráfica.",
+    "wallSelected": "Parede selecionada: edite comprimento, posição e alinhamento nas Propriedades, ou clique numa ponta para esticá-la.",
+    "wallStretch": "Clique onde a ponta da parede deve ficar. Esc cancela."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -507,10 +523,11 @@
       "module": "Módulo {{n}}",
       "finishes": "Acabamentos",
       "phase": "Fase",
-      "organization": "Organização"
+      "organization": "Organização",
+      "composition": "Composição · {{n}} camadas"
     },
     "preset": "Modelo de marcenaria",
-    "typeCount": "{{shown}} de {{total}}",
+    "typeCount": "{{shown}} de {{total}} tipos",
     "inserting": "Novo elemento",
     "selectedOne": "1 elemento selecionado",
     "selectedMany": "{{count}} elementos selecionados",
@@ -562,6 +579,25 @@
     "railingInfills": {
       "glass": "Vidro",
       "bars": "Barras verticais"
+    },
+    "floorMaterial": "Piso",
+    "wallMaterial": "Paredes",
+    "typeLibrary": "Biblioteca do projeto",
+    "typeCategory": "Categoria",
+    "allTypes": "Todas",
+    "newType": "+ Novo tipo",
+    "typeCopy": "{{name}} (cópia)",
+    "wallTypeDetail": "{{thickness}} mm · {{layers}} camadas",
+    "layerMaterials": {
+      "masonry": "Alvenaria",
+      "concrete": "Concreto",
+      "plaster": "Reboco",
+      "drywall": "Drywall",
+      "insulation": "Isolamento",
+      "wood": "Madeira",
+      "stone": "Pedra",
+      "glass": "Vidro",
+      "generic": "Genérico"
     }
   },
   "furniture": {
@@ -627,7 +663,7 @@
     "expand": "Expandir ou reduzir",
     "styleMenu": "Projeção e estilo",
     "shadows": "Sombras",
-    "sunCaption": "Sol às {{hour}} · arraste para mudar a hora",
+    "sunCaption": "Arraste o sol, ou o anel para girar o norte",
     "from": {
       "north": "Olhar do norte",
       "south": "Olhar do sul",
@@ -640,7 +676,20 @@
       "east": "L",
       "west": "O"
     },
-    "photo": "Fotografar vista"
+    "photo": "Câmera: salvar esta vista",
+    "created": "Vista criada",
+    "picture": "Salvar imagem",
+    "closeNotice": "Fechar aviso",
+    "live": "Vista 3D",
+    "scenes": "Vistas 3D salvas",
+    "sunDial": "Sol e norte",
+    "northRing": "Anel do norte",
+    "morning": "Manhã",
+    "afternoon": "Tarde",
+    "northShort": "N",
+    "south": "S",
+    "east": "L",
+    "west": "O"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",
@@ -854,5 +903,20 @@
       "electrical": "Elétrica",
       "lighting": "Luminotécnica e forro"
     }
+  },
+  "materials": {
+    "none": "Nenhum",
+    "group": {
+      "floor": "Pisos",
+      "wall": "Paredes"
+    },
+    "wood-herringbone": "Madeira espinha de peixe",
+    "tile-23": "Placa 23 × 23 cm",
+    "tile-48": "Placa 48 × 48 cm",
+    "porcelain-90": "Porcelanato 90 × 90 cm",
+    "burnt-cement": "Cimento queimado",
+    "white-paint": "Pintura branca",
+    "texture-paint": "Textura",
+    "ceramic-30x60": "Cerâmica 30 × 60 cm"
   }
 }

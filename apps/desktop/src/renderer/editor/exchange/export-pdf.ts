@@ -7,8 +7,12 @@ import type { Pen, PdfImage, PdfItem } from "@grafita/interop";
 import type { DrawingPrimitive, ImagePlacement, LineStyle } from "@grafita/views";
 import { INTERFACE_ONLY, shapeOf } from "./export-drawing.ts";
 
-const penOf = (style: LineStyle): Pen =>
-  style === "dimension" || style === "hatch" ? style : "detail";
+const THIN: ReadonlySet<LineStyle> = new Set(["hatch", "object", "floor"]);
+
+const penOf = (style: LineStyle): Pen => {
+  if (style === "dimension") return style;
+  return THIN.has(style) ? "hatch" : "detail";
+};
 
 export const pdfItems = (primitives: readonly DrawingPrimitive[]): PdfItem[] =>
   primitives

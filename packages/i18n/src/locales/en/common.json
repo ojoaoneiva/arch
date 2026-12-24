@@ -164,14 +164,16 @@
       "section": "Section {{mark}}",
       "elevation": "Elevation {{mark}}",
       "demolition": "Demolition plan",
-      "construction": "Construction plan"
+      "construction": "Construction plan",
+      "3d": "3D view · {{mark}}"
     },
     "kind": {
       "plan": "Plan",
       "ceiling": "Ceiling",
       "section": "Section",
       "elevation": "Elevation",
-      "joinery": "Joinery detail"
+      "joinery": "Joinery detail",
+      "3d": "3D view"
     },
     "template": {
       "general": "General",
@@ -272,7 +274,15 @@
     "details": "Details",
     "filterEmpty": "Hide empty folders",
     "collapseAll": "Collapse all",
-    "projectData": "Project data"
+    "projectData": "Project data",
+    "views3d": "3D views",
+    "rowMenu": "More options for {{name}}",
+    "copyName": "{{name}} (copy)",
+    "row": {
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "remove": "Delete"
+    }
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -364,7 +374,13 @@
     "roomLabelOutside": "The name stays inside the room.",
     "roomRename": "Type the room's new name and press Enter.",
     "railingStart": "Click where the railing starts.",
-    "railingEnd": "Click where the railing ends."
+    "railingEnd": "Click where the railing ends.",
+    "materialPick": "Pick the material in Properties and click inside rooms to apply it.",
+    "materialNone": "Click inside a room to apply the material.",
+    "north": "Click where the north arrow goes.",
+    "scaleBar": "Click where the scale bar starts.",
+    "wallSelected": "Wall selected: edit length, position and alignment in Properties, or click an end to stretch it.",
+    "wallStretch": "Click where the wall's end should go. Esc cancels."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -507,10 +523,11 @@
       "module": "Module {{n}}",
       "finishes": "Finishes",
       "phase": "Phase",
-      "organization": "Organisation"
+      "organization": "Organisation",
+      "composition": "Composition · {{n}} layers"
     },
     "preset": "Joinery preset",
-    "typeCount": "{{shown}} of {{total}}",
+    "typeCount": "{{shown}} of {{total}} types",
     "inserting": "New element",
     "selectedOne": "1 element selected",
     "selectedMany": "{{count}} elements selected",
@@ -562,6 +579,25 @@
     "railingInfills": {
       "glass": "Glass",
       "bars": "Vertical bars"
+    },
+    "floorMaterial": "Floor",
+    "wallMaterial": "Walls",
+    "typeLibrary": "Project library",
+    "typeCategory": "Category",
+    "allTypes": "All",
+    "newType": "+ New type",
+    "typeCopy": "{{name}} (copy)",
+    "wallTypeDetail": "{{thickness}} mm · {{layers}} layers",
+    "layerMaterials": {
+      "masonry": "Masonry",
+      "concrete": "Concrete",
+      "plaster": "Plaster",
+      "drywall": "Drywall",
+      "insulation": "Insulation",
+      "wood": "Wood",
+      "stone": "Stone",
+      "glass": "Glass",
+      "generic": "Generic"
     }
   },
   "furniture": {
@@ -627,7 +663,7 @@
     "expand": "Expand or reduce",
     "styleMenu": "Projection and style",
     "shadows": "Shadows",
-    "sunCaption": "Sun at {{hour}} · drag to change the hour",
+    "sunCaption": "Drag the sun, or the ring to turn north",
     "from": {
       "north": "Look from the north",
       "south": "Look from the south",
@@ -640,7 +676,20 @@
       "east": "E",
       "west": "W"
     },
-    "photo": "Photograph the view"
+    "photo": "Camera: save this view",
+    "created": "View created",
+    "picture": "Save picture",
+    "closeNotice": "Close notice",
+    "live": "3D view",
+    "scenes": "Saved 3D views",
+    "sunDial": "Sun and north",
+    "northRing": "North ring",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "northShort": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",
@@ -854,5 +903,20 @@
       "electrical": "Electrical",
       "lighting": "Lighting and ceiling"
     }
+  },
+  "materials": {
+    "none": "None",
+    "group": {
+      "floor": "Floors",
+      "wall": "Walls"
+    },
+    "wood-herringbone": "Herringbone wood",
+    "tile-23": "Tile 23 × 23 cm",
+    "tile-48": "Tile 48 × 48 cm",
+    "porcelain-90": "Porcelain 90 × 90 cm",
+    "burnt-cement": "Polished cement",
+    "white-paint": "White paint",
+    "texture-paint": "Textured paint",
+    "ceramic-30x60": "Ceramic 30 × 60 cm"
   }
 }

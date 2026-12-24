@@ -6,7 +6,11 @@ export interface FormOption {
   readonly label: string;
   readonly literal?: boolean;
   readonly group?: string;
+  readonly detailKey?: string;
+  readonly detailValues?: Readonly<Record<string, string>>;
 }
+
+export { NEW_TYPE } from "../editor/bim/element-fields.ts";
 
 export interface FormField {
   readonly key: string;
@@ -19,6 +23,7 @@ export interface FormField {
   readonly sectionValues?: Readonly<Record<string, string>>;
   readonly unit?: string;
   readonly picker?: true;
+  readonly creates?: true;
 }
 
 /** An option's label: translated, unless it is a literal (a type name the user gave). */

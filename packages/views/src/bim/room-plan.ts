@@ -9,15 +9,30 @@ import {
   type Element,
   type RoomProps,
   type RoomSeparatorProps,
+  type Vec2,
 } from "@grafita/core";
 import { area } from "@grafita/geometry";
-import type { DrawingPrimitive } from "../primitives/primitives.ts";
+import type { DrawingPrimitive, TextPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { roomRegion } from "./room-region.ts";
+import { finishMaterial } from "./finish-materials.ts";
+import { floorPattern } from "./floor-pattern.ts";
 
-/** Room labels: 2.5 mm names and 2 mm areas at 1:50. */
+const patternLines = (element: Element, region: readonly Vec2[]): DrawingPrimitive[] => {
+  const material = finishMaterial((element.props as unknown as RoomProps).floorMaterial);
+  if (material === undefined) return [];
+  return floorPattern(region, material.pattern).map(([a, b]) => ({
+    kind: "line",
+    source: element.id,
+    a,
+    b,
+    style: "floor",
+  }));
+};
+
+/** Room labels (design standard, M5B.8): bold 2.5 mm names and 2.3 mm areas at 1:50. */
 const NAME_HEIGHT = 125;
-const AREA_HEIGHT = 100;
+const AREA_HEIGHT = 115;
 
 export const createRoomPlan = (
   formatArea: (squareMetres: number) => string,
@@ -28,7 +43,7 @@ export const createRoomPlan = (
     const region = roomRegion(scope.model, element);
     const at = room.label ?? room.seed;
     const label = room.number === "" ? room.name : `${room.number} ${room.name}`;
-    const text = (y: number, value: string, height: number): DrawingPrimitive => ({
+    const text = (y: number, value: string, height: number): TextPrimitive => ({
       kind: "text",
       source: element.id,
       position: { x: at.x, y: at.y + y },
@@ -38,7 +53,9 @@ export const createRoomPlan = (
       align: "center",
       style: "detail",
     });
-    const out: DrawingPrimitive[] = [text(NAME_HEIGHT * 0.4, label, NAME_HEIGHT)];
+    const out: DrawingPrimitive[] = [
+      { ...text(NAME_HEIGHT * 0.4, label.toLocaleUpperCase(), NAME_HEIGHT), bold: true },
+    ];
     if (region === undefined) return out;
     const fill: DrawingPrimitive = {
       kind: "fill",
@@ -47,7 +64,12 @@ export const createRoomPlan = (
       tone: "room",
       style: "detail",
     };
-    return [fill, ...out, text(-AREA_HEIGHT * 1.6, formatArea(area(region) / 1e6), AREA_HEIGHT)];
+    return [
+      fill,
+      ...patternLines(element, region),
+      ...out,
+      text(-AREA_HEIGHT * 1.6, formatArea(area(region) / 1e6), AREA_HEIGHT),
+    ];
   },
 });
 

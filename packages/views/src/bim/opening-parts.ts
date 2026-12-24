@@ -45,7 +45,7 @@ export const box = (
       source: s.source,
       a,
       b: corners[(i + 1) % corners.length] ?? a,
-      style: "detail",
+      style: "opening",
     })),
   ];
 };
@@ -81,7 +81,7 @@ export const glazing = (s: Span, leaves: number): DrawingPrimitive[] => {
     source: s.source,
     a: wallPoint(s.info, from, offset),
     b: wallPoint(s.info, to, offset),
-    style: "detail",
+    style: "opening",
   }));
   const width = (to - from) / Math.max(1, leaves);
   const mullions = Array.from({ length: Math.max(0, leaves - 1) }, (_, i) => {

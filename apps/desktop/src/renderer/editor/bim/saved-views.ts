@@ -18,6 +18,7 @@ import {
   type View,
   type ViewId,
   type ViewLine,
+  type Scene3d,
 } from "@grafita/core";
 import { nextViewportCenter } from "@grafita/views";
 
@@ -132,7 +133,7 @@ export const removeViewport = (sheet: Sheet, index: number): Command =>
 
 /** Views by kind order (plans, ceilings, sections, elevations), then by name. */
 export const sortedViews = (model: Model): readonly View[] => {
-  const order = { plan: 0, ceiling: 1, section: 2, elevation: 3, joinery: 4 } as const;
+  const order = { plan: 0, ceiling: 1, section: 2, elevation: 3, joinery: 4, "3d": 5 } as const;
   return [...model.views.values()].sort(
     (a, b) => order[a.kind] - order[b.kind] || a.name.localeCompare(b.name),
   );
@@ -140,3 +141,13 @@ export const sortedViews = (model: Model): readonly View[] => {
 
 export const sortedSheets = (model: Model): readonly Sheet[] =>
   [...model.sheets.values()].sort((a, b) => a.number.localeCompare(b.number));
+
+/**
+ * A saved 3D view (M5B.3): the camera and the settings as they are now, named Vista 3D · 01,
+ * 02... It keeps the camera and sun, not a copy of the model.
+ */
+export const new3dView = (model: Model, levelId: LevelId, scene: Scene3d, t: Translate): View => {
+  const count = [...model.views.values()].filter((v) => v.kind === "3d").length;
+  const mark = String(count + 1).padStart(2, "0");
+  return { ...base(levelId, t("views.new.3d", { mark })), kind: "3d", template: "general", scene };
+};

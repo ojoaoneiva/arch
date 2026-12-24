@@ -34,6 +34,9 @@ export interface RoomProps {
   readonly ceilingFinish?: (typeof CEILING_FINISHES)[number] | undefined;
   /** Where the name and area are written (M5B.9); at the seed when absent. */
   readonly label?: Vec2 | undefined;
+  /** Library finish materials (M5B.21): the floor's draws its pattern in plan. */
+  readonly floorMaterial?: string | undefined;
+  readonly wallMaterial?: string | undefined;
 }
 
 const code = plainText(10).optional();
@@ -47,6 +50,8 @@ export const roomSchema = z.object({
   ceilingHeight: z.number().positive().max(100_000).optional(),
   ceilingFinish: z.enum(CEILING_FINISHES).optional(),
   label: pointSchema.optional(),
+  floorMaterial: plainText(40).optional(),
+  wallMaterial: plainText(40).optional(),
 });
 
 export const roomDefinition: ElementDefinition = {

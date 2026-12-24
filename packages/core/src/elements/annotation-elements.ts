@@ -34,6 +34,8 @@ export interface TextProps {
   readonly text: string;
   readonly height: number;
   readonly rotation: number;
+  /** Titles are bold (M5B.8). */
+  readonly bold?: boolean | undefined;
 }
 
 export const textSchema = z.object({
@@ -46,6 +48,7 @@ export const textSchema = z.object({
     .refine((s) => !Array.from(s).some(isControl)),
   height: lengthSchema,
   rotation: angleSchema,
+  bold: z.boolean().optional(),
 });
 
 export interface DimensionProps {

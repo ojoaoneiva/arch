@@ -43,7 +43,16 @@ export interface Renderer3d {
   readonly pick: (x: number, y: number) => ElementId | undefined;
   /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
   readonly photo: () => Uint8Array;
+  /** Where the camera stands and looks (M5B.3), to save the view. */
+  readonly camera: () => CameraPose;
+  /** Puts the camera back where a saved view had it; the model is no longer framed over it. */
+  readonly setCamera: (pose: CameraPose) => void;
   readonly dispose: () => void;
+}
+
+export interface CameraPose {
+  readonly eye: Vec3;
+  readonly target: Vec3;
 }
 
 interface State {
@@ -191,6 +200,41 @@ const project = (stage: Stage, state: State, projection: Projection): void => {
   stage.controls.update();
 };
 
+/** The first model with solids is framed from the iso corner; whether it is framed now. */
+const framedOnce = (stage: Stage, state: State, solids: number): boolean => {
+  if (state.framed || solids === 0) return state.framed;
+  look(stage, state, presetDirection("iso", state.north));
+  return true;
+};
+
+const photoOf = (stage: Stage): Uint8Array =>
+  pngBytes(stage.renderer.domElement.toDataURL("image/png"));
+
+const viewDirection = (stage: Stage, state: State): Vec3 => {
+  const d = state.camera.position.clone().sub(stage.controls.target).normalize();
+  return { x: d.x, y: d.y, z: d.z };
+};
+
+const disposeAll = (stage: Stage, state: State): void => {
+  stage.controls.dispose();
+  disposeSceneObjects(state.objects);
+  stage.renderer.dispose();
+};
+
+const poseOf = (stage: Stage, state: State): CameraPose => {
+  const { x, y, z } = state.camera.position;
+  const t = stage.controls.target;
+  return { eye: { x, y, z }, target: { x: t.x, y: t.y, z: t.z } };
+};
+
+/** Puts the camera where a saved view stood; the caller marks the model framed, so the next
+ * update does not frame it again. */
+const setPose = (stage: Stage, state: State, { eye, target }: CameraPose): void => {
+  state.camera.position.set(eye.x, eye.y, eye.z);
+  stage.controls.target.set(target.x, target.y, target.z);
+  stage.controls.update();
+};
+
 /** Called after every frame with the view cube's CSS matrix (M5B.19), see cubeMatrix. */
 export type CubeTurnListener = (matrix: readonly number[]) => void;
 
@@ -213,10 +257,7 @@ export const createRenderer3d = (
       state.north = options.north;
       project(stage, state, options.projection);
       placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
-      if (!state.framed && solids.length > 0) {
-        state.framed = true;
-        look(stage, state, presetDirection("iso", state.north));
-      }
+      state.framed = framedOnce(stage, state, solids.length);
       draw();
     },
     resize: (width, height) => {
@@ -228,19 +269,22 @@ export const createRenderer3d = (
       draw();
     },
     frame: () => {
-      const d = state.camera.position.clone().sub(stage.controls.target).normalize();
-      look(stage, state, { x: d.x, y: d.y, z: d.z });
+      look(stage, state, viewDirection(stage, state));
       draw();
     },
     pick: (x, y) => pickAt(state, x, y),
     photo: () => {
       draw();
-      return pngBytes(stage.renderer.domElement.toDataURL("image/png"));
+      return photoOf(stage);
+    },
+    camera: () => poseOf(stage, state),
+    setCamera: (pose) => {
+      state.framed = true;
+      setPose(stage, state, pose);
+      draw();
     },
     dispose: () => {
-      stage.controls.dispose();
-      disposeSceneObjects(state.objects);
-      stage.renderer.dispose();
+      disposeAll(stage, state);
     },
   };
 };

@@ -4,7 +4,7 @@
  */
 import type { Command, Element, TypeId, WallAlignment } from "@grafita/core";
 import type { BimDefaults } from "../tools/bim/bim-defaults.ts";
-import { fieldCommand, phaseCommand, type Field } from "./element-fields.ts";
+import { fieldCommand, NEW_TYPE, phaseCommand, type Field } from "./element-fields.ts";
 
 export interface PropertyChange {
   readonly command: Command | undefined;
@@ -24,6 +24,7 @@ const defaultsAfter = (
   key: string,
   value: string,
 ): Partial<BimDefaults> | undefined => {
+  if (value.startsWith(NEW_TYPE)) return undefined;
   if (element.kind === "wall") return WALL_DEFAULTS[key]?.(value);
   if (element.kind !== "device" || key !== "symbol") return undefined;
   return element.props["system"] === "lighting"

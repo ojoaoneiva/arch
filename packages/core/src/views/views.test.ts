@@ -94,6 +94,35 @@ describe("views and sheets", () => {
     expect(removeSheet(uid(98) as SheetId).apply(model, ctx).ok).toBe(false);
   });
 
+  it("keeps a saved 3D scene with its camera and sun, and refuses one without it (M5B.3)", () => {
+    const model = seeded();
+    const ctx = testContext();
+    const scene3d: View = {
+      ...plan,
+      id: uid(12) as ViewId,
+      name: "Vista 3D · 01",
+      kind: "3d",
+      template: "general",
+      scene: {
+        eye: { x: 9000, y: -9000, z: 7000 },
+        target: { x: 2000, y: 2000, z: 0 },
+        projection: "orthographic",
+        style: "porcelain",
+        sun: true,
+        month: 6,
+        hour: 9,
+      },
+    };
+    const put = putView(scene3d).apply(model, ctx);
+    if (!put.ok) throw new Error("put");
+    const back = fromSnapshot(JSON.parse(JSON.stringify(toSnapshot(put.value.model))));
+    expect(back.ok && back.value.views.get(scene3d.id)?.scene?.hour).toBe(9);
+    const bare = putView({ ...scene3d, scene: undefined }).apply(model, ctx);
+    expect(!bare.ok && bare.error.code).toBe("invalid-input");
+    const onPlan = putView({ ...plan, scene: scene3d.scene }).apply(model, ctx);
+    expect(!onPlan.ok && onPlan.error.code).toBe("invalid-input");
+  });
+
   it("replaces a view and a sheet, with an inverse that restores them", () => {
     const model = seeded();
     const ctx = testContext();

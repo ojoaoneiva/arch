@@ -243,3 +243,30 @@
 .app-nav-menu-item:hover {
   background: #eef0ef;
 }
+/* M5B.5: the row's "…" shows on hover (or while its menu is open); rename edits in place. */
+.app-nav-more {
+  position: relative;
+  visibility: hidden;
+}
+.app-nav-row:hover .app-nav-more,
+.app-nav-row:focus-within .app-nav-more,
+.app-nav-more:has([aria-expanded="true"]) {
+  visibility: visible;
+}
+.app-nav-menu {
+  left: auto;
+  position: absolute;
+  right: 0;
+  top: 22px;
+  z-index: 5;
+}
+.app-nav-rename {
+  border: 1px solid var(--ui-text);
+  border-radius: 5px;
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  margin: 1px 4px 1px 0;
+  min-width: 0;
+  padding: 2px 6px;
+}

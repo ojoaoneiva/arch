@@ -21,6 +21,8 @@ import type { PlanRepresentation } from "../plan/plan-registry.ts";
 const BUBBLE = 250;
 const TEXT = 100;
 const MARK = 120;
+/** The axis letter fills its bubble (design: 9 mm circle at 1:50). */
+const AXIS_TEXT = 220;
 
 const circle = (
   source: Element["id"],
@@ -71,11 +73,14 @@ const drawAxis = (element: Element): readonly DrawingPrimitive[] => {
     { kind: "line", source: element.id, a: p.a, b: p.b, style: "beyond" },
     ...ends.flatMap((center) => [
       circle(element.id, center, BUBBLE, "detail"),
-      text(element.id, {
-        at: vec2(center.x, center.y - TEXT / 2),
-        value: p.label,
-        style: "detail",
-      }),
+      {
+        ...text(element.id, {
+          at: vec2(center.x, center.y - AXIS_TEXT * 0.36),
+          value: p.label,
+          style: "detail",
+        }),
+        height: AXIS_TEXT,
+      },
     ]),
   ];
 };
