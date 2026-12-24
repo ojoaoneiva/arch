@@ -1,17 +1,22 @@
 /// <reference lib="dom" />
 /**
- * The scene of the realistic render (M5C.16, ADR-059), in metres with Y up
- * (realistic-geometry.ts):
+ * The scene around the realistic content (M5C.16, M7.5, M7.6), in metres with Y up
+ * (realistic-geometry.ts), shared by the live view and the render:
  *
  * - a physical sky (three.js SkyMesh): the colour of the air from the sun's height, Rayleigh
  *   scattering (blue overhead, pale at the horizon), Mie scattering (the glow around the sun)
- *   and soft clouds;
+ *   and clouds whose cover follows the weather; below the horizon it darkens into a deep blue
+ *   night (night-sky.ts);
  * - the same sky blurred into an environment map (PMREM: one copy per roughness level), which
- *   lights every surface from all around and is what glass and satin floors reflect;
- * - the sun: a directional light along the study's sun, warmer when low, with a large soft
- *   shadow map fitted to the model (sun-light.ts);
- * - a lawn around the model to the horizon, fading into a light haze (fog), so the building
- *   never floats.
+ *   lights every surface from all around and is what glass and wet floors reflect; it is made
+ *   again when the sky changes;
+ * - the light that casts shadows: the sun by day, a faint moon by night, with a shadow map
+ *   fitted to the model (sun-light.ts) whose blur follows the clouds;
+ * - a lawn around the model to the horizon, fading into fog whose distance and colour follow
+ *   the weather and the hour.
+ *
+ * Everything comes from an `Environment` (environment.ts), so a change of hour or weather is a
+ * call to `apply`.
  */
 import {
   CircleGeometry,
@@ -25,60 +30,63 @@ import {
 } from "three";
 import { PMREMGenerator, type WebGPURenderer } from "three/webgpu";
 import { SkyMesh } from "three/addons/objects/SkyMesh.js";
-import { vec3, type Vec3 } from "@grafita/core";
+import { vec3 } from "@grafita/core";
+import type { Environment } from "../../environment/environment.ts";
 import type { Bounds } from "../../scene/camera-math.ts";
 import { sphereOf } from "../../scene/camera-math.ts";
 import { sunSetup } from "../../scene/sun-light.ts";
 import { METRES_PER_MM, toScene } from "../realistic-geometry.ts";
 import { GROUND_COLOR, GROUND_RECIPE } from "../surface-recipes.ts";
 import type { MaterialSet } from "./realistic-materials.ts";
+import { withNightGlow } from "./night-sky.ts";
+import { WIND } from "./wind.ts";
 
-/** A morning sun from the south-east, when the view has none or it is below the horizon. */
-const DEFAULT_SUN: Vec3 = { x: -0.5, y: -0.62, z: 0.6 };
-const SHADOW_SIZE = 4096;
 const SKY_SIZE = 3000;
 const GROUND_RADIUS = 700;
-const HAZE = new Color(0xd3dde6);
 
-const sunOf = (sun: Vec3 | undefined): Vec3 =>
-  sun === undefined || sun.z < 0.08 ? DEFAULT_SUN : sun;
-
-/** Warm and a little weaker near the horizon, white and strong high up. */
-const sunLight = (sun: Vec3): DirectionalLight => {
-  const height = Math.min(1, Math.asin(Math.min(1, sun.z)) / (Math.PI / 4));
-  const color = new Color(0xffb46e).lerp(new Color(0xfff3e2), height);
-  return new DirectionalLight(color, 3.5 + 2 * height);
+const lightOf = (shadowMap: number): DirectionalLight => {
+  const light = new DirectionalLight(0xffffff, 1);
+  light.castShadow = true;
+  light.shadow.mapSize.set(shadowMap, shadowMap);
+  light.shadow.bias = -0.0003;
+  return light;
 };
 
-const shadowed = (sun: Vec3, bounds: Bounds): DirectionalLight => {
-  const light = sunLight(sun);
-  const setup = sunSetup(sun, sphereOf(bounds));
+const placeLight = (light: DirectionalLight, env: Environment, bounds: Bounds): void => {
+  const setup = sunSetup(env.lightDirection, sphereOf(bounds));
+  light.color.setRGB(...env.lightColor);
+  Object.assign(light, { intensity: env.lightIntensity });
   light.position.set(...toScene(setup.position));
   light.target.position.set(...toScene(setup.target));
-  light.castShadow = true;
   const half = setup.halfSize * METRES_PER_MM;
   const box = light.shadow.camera;
   Object.assign(box, { left: -half, right: half, top: half, bottom: -half, near: 0.1 });
   box.far = setup.far * METRES_PER_MM;
   box.updateProjectionMatrix();
-  light.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
-  light.shadow.bias = -0.0003;
-  light.shadow.normalBias = ((setup.halfSize * 2 * METRES_PER_MM) / SHADOW_SIZE) * 1.5;
-  light.shadow.radius = 3;
-  return light;
+  const texel = (setup.halfSize * 2 * METRES_PER_MM) / light.shadow.mapSize.x;
+  Object.assign(light.shadow, { normalBias: texel * 1.5, radius: env.shadowSoftness });
 };
 
-const skyOf = (sun: Vec3): SkyMesh => {
-  const sky = new SkyMesh();
-  sky.scale.setScalar(SKY_SIZE);
-  sky.sunPosition.value.copy(new Vector3(...toScene(sun)).normalize());
-  sky.rayleigh.value = 1.6;
-  sky.mieCoefficient.value = 0.004;
-  sky.mieDirectionalG.value = 0.8;
-  sky.cloudCoverage.value = 0.32;
-  sky.cloudDensity.value = 0.45;
-  sky.material.fog = false;
-  return sky;
+interface Sky {
+  readonly mesh: SkyMesh;
+  readonly glow: ReturnType<typeof withNightGlow>;
+}
+
+const skyOf = (): Sky => {
+  const mesh = new SkyMesh();
+  mesh.scale.setScalar(SKY_SIZE);
+  mesh.mieDirectionalG.value = 0.8;
+  mesh.material.fog = false;
+  return { mesh, glow: withNightGlow(mesh) };
+};
+
+const paintSky = ({ mesh: sky, glow }: Sky, env: Environment): void => {
+  Object.assign(glow, { value: env.skyGlow });
+  sky.sunPosition.value.copy(new Vector3(...toScene(env.skySun)).normalize());
+  Object.assign(sky.rayleigh, { value: env.rayleigh });
+  Object.assign(sky.mieCoefficient, { value: env.mie });
+  Object.assign(sky.cloudCoverage, { value: env.cloudCoverage });
+  Object.assign(sky.cloudDensity, { value: env.cloudDensity });
 };
 
 const groundOf = (bounds: Bounds, materials: MaterialSet): Mesh => {
@@ -97,35 +105,79 @@ const groundOf = (bounds: Bounds, materials: MaterialSet): Mesh => {
 
 export interface RealisticStage {
   readonly scene: Scene;
+  /** Puts the environment on the scene; `sky` also makes the sky's light again (slower). */
+  readonly apply: (env: Environment, sky: boolean) => void;
   readonly dispose: () => void;
 }
 
-/** The sky, the environment, the sun and the ground around `content`. */
+interface StageParts {
+  readonly renderer: WebGPURenderer;
+  readonly scene: Scene;
+  readonly sky: Sky;
+  readonly light: DirectionalLight;
+  readonly bounds: Bounds;
+  readonly materials: MaterialSet;
+}
+
+const relight = (parts: StageParts, pmrem: PMREMGenerator, previous: { dispose: () => void }) => {
+  const skyScene = new Scene().add(parts.sky.mesh);
+  const target = pmrem.fromScene(skyScene, 0, 1, SKY_SIZE * 2);
+  parts.scene.add(parts.sky.mesh);
+  Object.assign(parts.scene, { environment: target.texture });
+  previous.dispose();
+  return target;
+};
+
+const applied = (parts: StageParts, env: Environment): void => {
+  placeLight(parts.light, env, parts.bounds);
+  paintSky(parts.sky, env);
+  Object.assign(parts.scene, {
+    environmentIntensity: env.skyLight,
+    fog: new Fog(new Color().setRGB(...env.fogColor), env.fogNear, env.fogFar),
+  });
+  parts.materials.weather(env.wetness, env.night);
+  WIND.value = env.wind;
+};
+
+/** The sky, the environment, the light and the ground around `content`. */
 export const realisticStage = (
   renderer: WebGPURenderer,
   content: Object3D,
   bounds: Bounds,
-  request: { readonly sun: Vec3 | undefined; readonly materials: MaterialSet },
+  request: {
+    readonly materials: MaterialSet;
+    readonly environment: Environment;
+    readonly shadowMap: number;
+  },
 ): RealisticStage => {
-  const sun = sunOf(request.sun);
-  const sky = skyOf(sun);
-  const pmrem = new PMREMGenerator(renderer);
-  const skyScene = new Scene().add(sky);
-  const environment = pmrem.fromScene(skyScene, 0, 1, SKY_SIZE * 2);
   const scene = new Scene();
-  scene.environment = environment.texture;
-  scene.environmentIntensity = 0.4;
-  scene.fog = new Fog(HAZE, 250, GROUND_RADIUS * 1.4);
-  const light = shadowed(sun, bounds);
-  scene.add(sky, light, light.target, groundOf(bounds, request.materials), content);
+  const parts: StageParts = {
+    renderer,
+    scene,
+    sky: skyOf(),
+    light: lightOf(request.shadowMap),
+    bounds,
+    materials: request.materials,
+  };
+  const pmrem = new PMREMGenerator(renderer);
+  let environment: { dispose: () => void } = { dispose: () => undefined };
+  const ground = groundOf(bounds, request.materials);
+  scene.add(parts.light, parts.light.target, ground, content);
+  const apply = (env: Environment, sky: boolean): void => {
+    applied(parts, env);
+    if (sky) environment = relight(parts, pmrem, environment);
+  };
+  apply(request.environment, true);
   return {
     scene,
+    apply,
     dispose: () => {
       environment.dispose();
       pmrem.dispose();
-      sky.geometry.dispose();
-      sky.material.dispose();
-      light.dispose();
+      parts.sky.mesh.geometry.dispose();
+      parts.sky.mesh.material.dispose();
+      parts.light.dispose();
+      ground.geometry.dispose();
     },
   };
 };
