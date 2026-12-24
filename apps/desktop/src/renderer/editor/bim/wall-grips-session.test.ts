@@ -83,6 +83,25 @@ describe("the selected wall in Selecionar (M5B.2)", () => {
   });
 });
 
+describe("dragging in Selecionar (M5B.2, M5B.9)", () => {
+  it("drags a grip: press on the end, release where it goes", () => {
+    const { session, id } = boxWithWall();
+    session.pointerMove(vec2(6000, 0), 1);
+    session.pointerDown(vec2(6000, 0), 1);
+    session.pointerMove(vec2(7000, 0), 1);
+    session.pointerUp(vec2(7000, 0), 1);
+    const end = session.document.model().elements.get(id as never)?.props["end"] as Vec2;
+    expect(end.x).toBeCloseTo(7000, 0);
+  });
+
+  it("keeps click then click when the release is where the press was", () => {
+    const { session } = boxWithWall();
+    session.pointerDown(vec2(6000, 0), 1);
+    session.pointerUp(vec2(6000, 0), 1);
+    expect(session.state().hintKey).toBe(WALL_GRIP_HINTS.stretch);
+  });
+});
+
 describe("a new wall type from the type card (M5B.17)", () => {
   it("copies the type under a new name and gives it to the wall, undone as one step", () => {
     const { session, id } = boxWithWall();

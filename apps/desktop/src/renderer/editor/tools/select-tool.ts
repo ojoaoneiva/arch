@@ -8,8 +8,8 @@
  */
 import { vec2, type ElementId, type Vec2 } from "@grafita/core";
 import { pickElement, segmentsOf, type DrawingPrimitive } from "@grafita/views";
-import { createLabelMover } from "./room-label.ts";
-import { createWallGrips } from "./wall-grips.ts";
+import { createLabelMover, ROOM_LABEL_HINTS, type LabelMover } from "./room-label.ts";
+import { createWallGrips, WALL_GRIP_HINTS, type WallGrips } from "./wall-grips.ts";
 import {
   hintOnly,
   PREVIEW_SOURCE,
@@ -103,52 +103,98 @@ const closeWindow = (context: ToolContext, corner: Vec2, point: Vec2): ToolStep 
   return { ...hintOnly(SELECT_HINT), selection: choose(context, ids) };
 };
 
+/** Steps that hold something until the next click, or until the button is released. */
+const HELD: ReadonlySet<string> = new Set([
+  WINDOW_HINT,
+  ROOM_LABEL_HINTS.move,
+  WALL_GRIP_HINTS.stretch,
+]);
+
+interface Parts {
+  /** The first corner of an open selection window. */
+  readonly corner: Vec2 | undefined;
+  readonly label: LabelMover;
+  readonly grips: WallGrips;
+}
+
+interface Pressed {
+  readonly step: ToolStep;
+  /** The window corner after the press. */
+  readonly corner: Vec2 | undefined;
+}
+
+/** A press: a grip or a room name first, then the window's second corner, a pick, or a new window. */
+const down = (parts: Parts, context: ToolContext, point: Vec2): Pressed => {
+  const moved =
+    parts.corner === undefined
+      ? (parts.grips.down(context, point) ?? parts.label.down(context, point))
+      : undefined;
+  if (moved !== undefined) return { step: moved, corner: undefined };
+  if (parts.corner !== undefined)
+    return { step: closeWindow(context, parts.corner, point), corner: undefined };
+  const id = pickElement(context.primitives, point, context.toleranceMm);
+  if (id !== undefined)
+    return {
+      step: { ...hintOnly(SELECT_HINT), selection: choose(context, new Set([id])) },
+      corner: undefined,
+    };
+  const step: ToolStep = {
+    ...hintOnly(WINDOW_HINT),
+    // A window of no size yet: it marks the tool busy, so Esc drops it before any move.
+    preview: previewPath([point, point]),
+    selection: context.additive ? context.selection : new Set(),
+  };
+  return { step, corner: point };
+};
+
+const move = (parts: Parts, context: ToolContext, point: Vec2): ToolStep => {
+  const moving = parts.label.move(context, point);
+  if (moving !== undefined) return moving;
+  if (parts.corner === undefined)
+    return {
+      ...hintOnly(SELECT_HINT),
+      ...parts.grips.move(context, point),
+      hover: pickElement(context.primitives, point, context.toleranceMm),
+    };
+  return windowStep(parts.corner, point);
+};
+
 export const createSelectTool = (clock: () => number = () => performance.now()): Tool => {
-  let corner: Vec2 | undefined;
-  const label = createLabelMover(SELECT_HINT, clock);
-  const grips = createWallGrips();
+  let parts: Parts = {
+    corner: undefined,
+    label: createLabelMover(SELECT_HINT, clock),
+    grips: createWallGrips(),
+  };
+  const press = (context: ToolContext, point: Vec2): ToolStep => {
+    const { step, corner } = down(parts, context, point);
+    parts = { ...parts, corner };
+    return step;
+  };
   const reset = (): ToolStep => {
-    corner = undefined;
-    label.reset();
-    grips.reset();
+    parts = { ...parts, corner: undefined };
+    parts.label.reset();
+    parts.grips.reset();
     return hintOnly(SELECT_HINT);
   };
+  /** Where the press that took a grip, a name or a window corner happened. */
+  let pressed: Vec2 | undefined;
   return {
     start: reset,
-    text: (context, value) => label.text(context, value) ?? hintOnly(SELECT_HINT),
+    text: (context, value) => parts.label.text(context, value) ?? hintOnly(SELECT_HINT),
     pointerDown: (context, point) => {
-      const moved =
-        corner === undefined
-          ? (grips.down(context, point) ?? label.down(context, point))
-          : undefined;
-      if (moved !== undefined) return moved;
-      if (corner !== undefined) {
-        const closed = closeWindow(context, corner, point);
-        corner = undefined;
-        return closed;
-      }
-      const id = pickElement(context.primitives, point, context.toleranceMm);
-      if (id !== undefined)
-        return { ...hintOnly(SELECT_HINT), selection: choose(context, new Set([id])) };
-      corner = point;
-      return {
-        ...hintOnly(WINDOW_HINT),
-        // A window of no size yet: it marks the tool busy, so Esc drops it before any move.
-        preview: previewPath([point, point]),
-        selection: context.additive ? context.selection : new Set(),
-      };
+      const step = press(context, point);
+      pressed = HELD.has(step.hintKey) ? point : undefined;
+      return step;
     },
-    pointerMove: (context, point) => {
-      const moving = label.move(context, point);
-      if (moving !== undefined) return moving;
-      if (corner === undefined)
-        return {
-          ...hintOnly(SELECT_HINT),
-          ...grips.move(context, point),
-          hover: pickElement(context.primitives, point, context.toleranceMm),
-        };
-      return windowStep(corner, point);
+    // Dragged and released away from the press: the release is the second click.
+    pointerUp: (context, point) => {
+      const from = pressed;
+      pressed = undefined;
+      const far =
+        from !== undefined && Math.hypot(point.x - from.x, point.y - from.y) > context.toleranceMm;
+      return far ? press(context, point) : undefined;
     },
+    pointerMove: (context, point) => move(parts, context, point),
     finish: reset,
   };
 };
