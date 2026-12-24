@@ -17,6 +17,7 @@ import { ceilingRoomPrimitives } from "./plan-ceiling.ts";
 import { roomFinishPrimitives } from "./plan-finishes.ts";
 import { floorLevelPrimitives, openingTagPrimitives } from "./plan-tags.ts";
 import { deriveSection } from "./section-view.ts";
+import { levelDimensions } from "./level-dimensions.ts";
 import { groundBand, levelMarks } from "./level-marks.ts";
 import { BASE_SCALE, type ViewFormat } from "./view-format.ts";
 
@@ -89,8 +90,9 @@ export const deriveView = (
   if (view.kind === "joinery") return joineryDetail(model, view, format);
   if (view.kind === "section" || view.kind === "elevation") {
     const drawn = deriveSection(model, view, registries.solids);
+    const dims = view.kind === "section" ? levelDimensions(model, drawn, format) : [];
     const marks = [...levelMarks(model, drawn, format), ...groundBand(model, drawn, view.kind)];
-    return scaledTexts([...drawn, ...marks], view.scale);
+    return scaledTexts([...drawn, ...marks, ...dims], view.scale);
   }
   const hidden = hiddenCategories(view);
   const phases = view.phases === undefined ? undefined : new Set(view.phases);
