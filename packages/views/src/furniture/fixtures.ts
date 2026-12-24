@@ -3,8 +3,7 @@
  * stove and fridge. Same conventions as families.ts: origin at the back left corner (the middle
  * of the back for the toilet and the washbasin), front towards +y.
  */
-import type { FurnitureFamily } from "./families.ts";
-import { box, detail, disc, oval, seeThrough, type Part } from "./parts.ts";
+import { box, detail, disc, oval, seeThrough, type FurnitureFamily, type Part } from "./parts.ts";
 
 const spec = (value: number, min: number, max: number) => ({ default: value, min, max });
 const n = (p: Readonly<Record<string, number>>, key: string): number => p[key] ?? 0;

@@ -83,3 +83,17 @@ export const place = (parts: readonly Part[], x: number, y: number, angle = 0): 
     ring: p.ring.map((q) => vec2(x + q.x * c - q.y * s, y + q.x * s + q.y * c)),
   }));
 };
+
+export interface ParamSpec {
+  readonly default: number;
+  readonly min: number;
+  readonly max: number;
+}
+
+export interface FurnitureFamily {
+  readonly id: string;
+  /** Library group, for the library panel. */
+  readonly group: "living" | "dining" | "bedroom" | "office" | "bathroom" | "kitchen";
+  readonly params: Readonly<Record<string, ParamSpec>>;
+  readonly parts: (p: Readonly<Record<string, number>>) => readonly Part[];
+}

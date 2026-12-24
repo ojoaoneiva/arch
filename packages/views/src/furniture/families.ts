@@ -7,21 +7,18 @@ import { vec2, type FurnitureParam } from "@grafita/core";
 import { cabinet, plant, shaft, television } from "./fittings.ts";
 import { fridge, kitchenSink, shower, stove, toilet, washbasin } from "./fixtures.ts";
 import { washingMachine } from "./laundry.ts";
-import { box, detail, disc, place, seeThrough, type Part } from "./parts.ts";
+import {
+  box,
+  detail,
+  disc,
+  place,
+  seeThrough,
+  type FurnitureFamily,
+  type ParamSpec,
+  type Part,
+} from "./parts.ts";
 
-export interface ParamSpec {
-  readonly default: number;
-  readonly min: number;
-  readonly max: number;
-}
-
-export interface FurnitureFamily {
-  readonly id: string;
-  /** Library group, for the library panel. */
-  readonly group: "living" | "dining" | "bedroom" | "office" | "bathroom" | "kitchen";
-  readonly params: Readonly<Record<string, ParamSpec>>;
-  readonly parts: (p: Readonly<Record<string, number>>) => readonly Part[];
-}
+export type { FurnitureFamily, ParamSpec } from "./parts.ts";
 
 const spec = (value: number, min: number, max: number): ParamSpec => ({ default: value, min, max });
 const n = (p: Readonly<Record<string, number>>, key: string): number => p[key] ?? 0;
