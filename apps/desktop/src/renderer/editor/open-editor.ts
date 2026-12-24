@@ -26,6 +26,8 @@ import {
   bimPlans,
   createDimensionPlan,
   createMarkerPlans,
+  createScaleBarPlan,
+  northArrowPlan,
   createTerrainPlan,
   createPlanRegistry,
   createSolidRegistry,
@@ -97,6 +99,8 @@ export const openEditor = (
     createDimensionPlan(format.length),
     ...bimPlans(area, labels),
     ...createMarkerPlans(level),
+    northArrowPlan,
+    createScaleBarPlan((metres) => format.decimal(metres, metres % 1 === 0 ? 0 : 1)),
     createTerrainPlan(level),
   ]);
   return ok(

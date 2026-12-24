@@ -366,7 +366,9 @@
     "railingStart": "Haga clic donde empieza el barandal.",
     "railingEnd": "Haga clic donde termina el barandal.",
     "materialPick": "Elija el material en Propiedades y haga clic dentro de los ambientes para aplicarlo.",
-    "materialNone": "Haga clic dentro de un ambiente para aplicar el material."
+    "materialNone": "Haga clic dentro de un ambiente para aplicar el material.",
+    "north": "Haga clic donde va el norte.",
+    "scaleBar": "Haga clic donde empieza la escala gráfica."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",

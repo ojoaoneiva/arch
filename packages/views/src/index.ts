@@ -30,6 +30,7 @@ export * from "./solids/solids.ts";
 export * from "./solids/bim-solids.ts";
 export * from "./structure/structure-model.ts";
 export * from "./elements/marker-plans.ts";
+export * from "./elements/sheet-mark-plans.ts";
 export * from "./circulation/stair-layout.ts";
 export * from "./circulation/circulation-model.ts";
 export * from "./circulation/railing-model.ts";

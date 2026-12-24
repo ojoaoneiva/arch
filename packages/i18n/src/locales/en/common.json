@@ -366,7 +366,9 @@
     "railingStart": "Click where the railing starts.",
     "railingEnd": "Click where the railing ends.",
     "materialPick": "Pick the material in Properties and click inside rooms to apply it.",
-    "materialNone": "Click inside a room to apply the material."
+    "materialNone": "Click inside a room to apply the material.",
+    "north": "Click where the north arrow goes.",
+    "scaleBar": "Click where the scale bar starts."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",

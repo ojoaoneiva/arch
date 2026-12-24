@@ -366,7 +366,9 @@
     "railingStart": "Clique no início do guarda-corpo.",
     "railingEnd": "Clique no fim do guarda-corpo.",
     "materialPick": "Escolha o material em Propriedades e clique dentro dos ambientes para aplicá-lo.",
-    "materialNone": "Clique dentro de um ambiente para aplicar o material."
+    "materialNone": "Clique dentro de um ambiente para aplicar o material.",
+    "north": "Clique onde fica o norte.",
+    "scaleBar": "Clique onde começa a escala gráfica."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
