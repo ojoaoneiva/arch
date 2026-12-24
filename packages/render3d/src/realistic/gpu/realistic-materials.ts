@@ -133,6 +133,29 @@ const glass = (color: Color): Material =>
     depthWrite: false,
   });
 
+type Textured = (recipe: SurfaceRecipe, color: number, key: string) => Material;
+
+/** The material of a solid: glass, a library finish (M7.7) or its own material's surface. */
+const materialOf =
+  (materials: Map<string, Material>, textured: Textured) =>
+  (solid: Solid): Material => {
+    // The terrain is a lawn unless a finish says otherwise.
+    const lawn = solid.material === "terrain" && solid.color === undefined;
+    const color = lawn ? GROUND_COLOR : colorOf("realistic", solid);
+    if (solid.material === "glass") {
+      const key = `glass:${color.toString()}`;
+      const found = materials.get(key) ?? glass(new Color(lookOf("realistic", "glass").color));
+      materials.set(key, found);
+      return found;
+    }
+    const base = SURFACE_RECIPES[solid.material];
+    if (solid.finish === undefined)
+      return textured(base, color, `${solid.material}:${color.toString()}`);
+    // A library finish: its own tiles, strips, sheen and relief.
+    const recipe = finishRecipe(solid.finish, base);
+    return textured(recipe, color, `${JSON.stringify(solid.finish)}:${color.toString()}`);
+  };
+
 export const materialSet = (): MaterialSet => {
   const maps = new Map<SurfaceRecipe, SurfaceMaps>();
   const materials = new Map<string, Material>();
@@ -157,23 +180,7 @@ export const materialSet = (): MaterialSet => {
     return material;
   };
   return {
-    of: (solid) => {
-      // The terrain is a lawn unless a finish says otherwise.
-      const lawn = solid.material === "terrain" && solid.color === undefined;
-      const color = lawn ? GROUND_COLOR : colorOf("realistic", solid);
-      if (solid.material === "glass") {
-        const key = `glass:${color.toString()}`;
-        const found = materials.get(key) ?? glass(new Color(lookOf("realistic", "glass").color));
-        materials.set(key, found);
-        return found;
-      }
-      const base = SURFACE_RECIPES[solid.material];
-      if (solid.finish === undefined)
-        return textured(base, color, `${solid.material}:${color.toString()}`);
-      // A library finish (M7.7): its own tiles, strips, sheen and relief.
-      const recipe = finishRecipe(solid.finish, base);
-      return textured(recipe, color, `${JSON.stringify(solid.finish)}:${color.toString()}`);
-    },
+    of: materialOf(materials, textured),
     ground: (recipe, color) => textured(recipe, color, `ground:${color.toString()}`),
     weather: weathered(materials, bases),
     dispose: () => {

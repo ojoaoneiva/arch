@@ -64,18 +64,24 @@ const glName = (gl: WebGL2RenderingContext | undefined): string => {
   return String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
 };
 
+const webgpuOf = (device: Backend["device"]): GpuInfo => {
+  const info = device?.adapterInfo;
+  return {
+    webgpu: true,
+    maxTextureSize: device?.limits?.maxTextureDimension2D ?? 8192,
+    integrated: integratedGpu(info?.vendor ?? "", info?.description ?? ""),
+  };
+};
+
+const webglOf = (gl: WebGL2RenderingContext | undefined): GpuInfo => ({
+  webgpu: false,
+  maxTextureSize: (gl?.getParameter(gl.MAX_TEXTURE_SIZE) as number | undefined) ?? 4096,
+  integrated: integratedGpu("", glName(gl)),
+});
+
 const gpuOf = (renderer: WebGPURenderer): GpuInfo => {
   const backend = renderer.backend as Backend;
-  const webgpu = backend.isWebGPUBackend === true;
-  const { gl, device } = backend;
-  const max = webgpu
-    ? (device?.limits?.maxTextureDimension2D ?? 8192)
-    : ((gl?.getParameter(gl.MAX_TEXTURE_SIZE) as number | undefined) ?? 4096);
-  const info = device?.adapterInfo;
-  const integrated = webgpu
-    ? integratedGpu(info?.vendor ?? "", info?.description ?? "")
-    : integratedGpu("", glName(gl));
-  return { webgpu, maxTextureSize: max, integrated };
+  return backend.isWebGPUBackend === true ? webgpuOf(backend.device) : webglOf(backend.gl);
 };
 
 const start = async (live: Live, canvas: HTMLCanvasElement, events: LiveEvents): Promise<void> => {
