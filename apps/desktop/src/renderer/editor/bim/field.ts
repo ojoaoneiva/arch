@@ -1,4 +1,6 @@
 /** A row of the properties panel, built by the editor and rendered by layout/properties-form. */
+import type { Command } from "@grafita/core";
+
 export interface FieldOption {
   readonly value: string;
   /** An i18n key, or the user's own text when `literal`. */
@@ -6,6 +8,9 @@ export interface FieldOption {
   readonly literal?: boolean;
   /** i18n key of the group it is listed under in a type picker (furniture: "Estar"). */
   readonly group?: string;
+  /** i18n key of the line under its name in a type picker ("15 cm · 3 camadas"). */
+  readonly detailKey?: string;
+  readonly detailValues?: Readonly<Record<string, string>>;
 }
 
 export interface Field {
@@ -27,4 +32,10 @@ export interface Field {
   readonly unit?: string;
   /** The element's type or family: a card on top that opens a searchable list (M5B). */
   readonly picker?: true;
+  /** Edits that are not the element's props (a layer of its type): the command, if valid. */
+  readonly command?: (value: number | string) => Command | undefined;
+  /** A picker that can make a new type from the current one ("+ Novo tipo"). */
+  readonly creates?: true;
+  /** The command that copies the current type under `name` and gives it to the element. */
+  readonly create?: (name: string) => Command | undefined;
 }

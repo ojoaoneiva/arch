@@ -2,6 +2,7 @@ import { STANDARD_TYPES, vec2, WALL, type ModelSnapshot, type Vec2 } from "@graf
 import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 import { WALL_GRIP_HINTS } from "../tools/wall-grips.ts";
+import { elementFields, fieldCommand, NEW_TYPE } from "./element-fields.ts";
 
 const snapshot: ModelSnapshot = {
   version: 5,
@@ -79,5 +80,50 @@ describe("the selected wall in Selecionar (M5B.2)", () => {
     session.document.undo();
     const back = session.document.model().elements.get(id as never)?.props["end"] as Vec2;
     expect(back.x).toBeCloseTo(6000, 0);
+  });
+});
+
+describe("a new wall type from the type card (M5B.17)", () => {
+  it("copies the type under a new name and gives it to the wall, undone as one step", () => {
+    const { session, id } = boxWithWall();
+    const model = (): ReturnType<Session["document"]["model"]> => session.document.model();
+    const typeOf = (): unknown => model().elements.get(id as never)?.props["typeId"];
+    const wall = model().elements.get(id as never);
+    if (wall === undefined) throw new Error("no wall");
+    const field = elementFields(model(), wall).find((f) => f.key === "typeId");
+    if (field === undefined) throw new Error("no type field");
+    expect(field.creates).toBe(true);
+    expect(field.options?.[0]?.detailKey).toBe("properties.wallTypeDetail");
+    const before = model().types.size;
+    const command = fieldCommand(wall, field, `${NEW_TYPE}Parede da sala`);
+    if (command === undefined) throw new Error("no command");
+    session.document.execute(command);
+    const typeId = typeOf() as string;
+    expect(model().types.size).toBe(before + 1);
+    expect(model().types.get(typeId as never)?.name).toBe("Parede da sala");
+    session.document.undo();
+    expect(model().types.size).toBe(before);
+    expect(typeOf()).toBe(wall.props["typeId"]);
+  });
+});
+
+describe("the wall's composition (M5B.17)", () => {
+  it("lists its layers and edits a layer of the type", () => {
+    const { session, id } = boxWithWall();
+    const wall = session.document.model().elements.get(id as never);
+    if (wall === undefined) throw new Error("no wall");
+    const layers = elementFields(session.document.model(), wall).filter(
+      (f) => f.section === "composition",
+    );
+    expect(layers.length).toBeGreaterThan(0);
+    const [first] = layers;
+    if (first === undefined) throw new Error("no layer");
+    const command = fieldCommand(wall, first, "35");
+    if (command === undefined) throw new Error("no command");
+    session.document.execute(command);
+    const type = session.document.model().types.get(wall.props["typeId"] as never);
+    const props = type?.props as { layers: { thickness: number }[] };
+    expect(props.layers[0]?.thickness).toBe(35);
+    expect(fieldCommand(wall, first, "0")).toBeUndefined();
   });
 });

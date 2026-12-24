@@ -523,10 +523,11 @@
       "module": "Módulo {{n}}",
       "finishes": "Acabados",
       "phase": "Fase",
-      "organization": "Organización"
+      "organization": "Organización",
+      "composition": "Composición · {{n}} capas"
     },
     "preset": "Diseño de carpintería",
-    "typeCount": "{{shown}} de {{total}}",
+    "typeCount": "{{shown}} de {{total}} tipos",
     "inserting": "Nuevo elemento",
     "selectedOne": "1 elemento seleccionado",
     "selectedMany": "{{count}} elementos seleccionados",
@@ -580,7 +581,24 @@
       "bars": "Barrotes verticales"
     },
     "floorMaterial": "Piso",
-    "wallMaterial": "Paredes"
+    "wallMaterial": "Paredes",
+    "typeLibrary": "Biblioteca del proyecto",
+    "typeCategory": "Categoría",
+    "allTypes": "Todas",
+    "newType": "+ Nuevo tipo",
+    "typeCopy": "{{name}} (copia)",
+    "wallTypeDetail": "{{thickness}} mm · {{layers}} capas",
+    "layerMaterials": {
+      "masonry": "Mampostería",
+      "concrete": "Hormigón",
+      "plaster": "Revoque",
+      "drywall": "Drywall",
+      "insulation": "Aislamiento",
+      "wood": "Madera",
+      "stone": "Piedra",
+      "glass": "Vidrio",
+      "generic": "Genérico"
+    }
   },
   "furniture": {
     "sofa": "Sofá",

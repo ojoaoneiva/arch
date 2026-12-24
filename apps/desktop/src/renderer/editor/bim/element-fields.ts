@@ -34,22 +34,13 @@ import type { Field, FieldOption } from "./field.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
+import { compositionFields } from "./wall-composition.ts";
+import { wallTypeField } from "./wall-type-field.ts";
 
 export type { Field, FieldOption } from "./field.ts";
 
-const wallTypeField = (model: Model, element: Element): Field => ({
-  key: "typeId",
-  labelKey: "properties.wallType",
-  kind: "select",
-  value: String(element.props["typeId"]),
-  options: [...model.types.values()]
-    .filter((type) => type.kind === "wall")
-    .map((type) => ({
-      value: type.id,
-      label: type.name,
-      literal: !type.name.startsWith("types."),
-    })),
-});
+/** The value a type picker sends for "+ Novo tipo", followed by the new type's name. */
+export const NEW_TYPE = "+new:";
 
 const surfaceFields = (_model: Model, e: Element): Field[] => [
   numberField(e, "thickness"),
@@ -203,6 +194,7 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
     pointField(e, "start", "y"),
     pointField(e, "end", "x"),
     pointField(e, "end", "y"),
+    ...compositionFields(model, e),
   ],
   door: (_model, e) => [
     numberField(e, "width"),
@@ -242,8 +234,19 @@ const parsed = (field: Field, raw: string): number | string | undefined => {
 
 /** The command that applies an edit of `field`, or undefined when the text is not a number. */
 export const fieldCommand = (element: Element, field: Field, raw: string): Command | undefined => {
+  if (raw.startsWith(NEW_TYPE)) return field.create?.(raw.slice(NEW_TYPE.length));
   const value = parsed(field, raw);
   if (value === undefined) return undefined;
+  if (field.command !== undefined) return field.command(value);
+  return propsCommand(element, field, value);
+};
+
+/** An edit of the element's own props, nested ("params.width") or whole (a run's width). */
+const propsCommand = (
+  element: Element,
+  field: Field,
+  value: number | string,
+): Command | undefined => {
   if (field.update !== undefined) {
     const props = field.update(value);
     return props === undefined ? undefined : setElementProps(element.id, props);

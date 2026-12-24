@@ -11,6 +11,7 @@ const PATHS = {
   chevron: "M9 6l6 6-6 6",
   down: "M6 9l6 6 6-6",
   collapse: "M7 4l5 5 5-5 M7 20l5-5 5 5",
+  unfold: "M12 4v16 M8 8l4-4 4 4 M8 16l4 4 4-4",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4",
   filter: "M4 5h16l-6 7v6l-4 2v-8z",
   folder: "M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",

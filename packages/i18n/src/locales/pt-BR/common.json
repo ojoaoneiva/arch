@@ -523,10 +523,11 @@
       "module": "Módulo {{n}}",
       "finishes": "Acabamentos",
       "phase": "Fase",
-      "organization": "Organização"
+      "organization": "Organização",
+      "composition": "Composição · {{n}} camadas"
     },
     "preset": "Modelo de marcenaria",
-    "typeCount": "{{shown}} de {{total}}",
+    "typeCount": "{{shown}} de {{total}} tipos",
     "inserting": "Novo elemento",
     "selectedOne": "1 elemento selecionado",
     "selectedMany": "{{count}} elementos selecionados",
@@ -580,7 +581,24 @@
       "bars": "Barras verticais"
     },
     "floorMaterial": "Piso",
-    "wallMaterial": "Paredes"
+    "wallMaterial": "Paredes",
+    "typeLibrary": "Biblioteca do projeto",
+    "typeCategory": "Categoria",
+    "allTypes": "Todas",
+    "newType": "+ Novo tipo",
+    "typeCopy": "{{name}} (cópia)",
+    "wallTypeDetail": "{{thickness}} mm · {{layers}} camadas",
+    "layerMaterials": {
+      "masonry": "Alvenaria",
+      "concrete": "Concreto",
+      "plaster": "Reboco",
+      "drywall": "Drywall",
+      "insulation": "Isolamento",
+      "wood": "Madeira",
+      "stone": "Pedra",
+      "glass": "Vidro",
+      "generic": "Genérico"
+    }
   },
   "furniture": {
     "sofa": "Sofá",

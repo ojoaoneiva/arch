@@ -523,10 +523,11 @@
       "module": "Module {{n}}",
       "finishes": "Finishes",
       "phase": "Phase",
-      "organization": "Organisation"
+      "organization": "Organisation",
+      "composition": "Composition · {{n}} layers"
     },
     "preset": "Joinery preset",
-    "typeCount": "{{shown}} of {{total}}",
+    "typeCount": "{{shown}} of {{total}} types",
     "inserting": "New element",
     "selectedOne": "1 element selected",
     "selectedMany": "{{count}} elements selected",
@@ -580,7 +581,24 @@
       "bars": "Vertical bars"
     },
     "floorMaterial": "Floor",
-    "wallMaterial": "Walls"
+    "wallMaterial": "Walls",
+    "typeLibrary": "Project library",
+    "typeCategory": "Category",
+    "allTypes": "All",
+    "newType": "+ New type",
+    "typeCopy": "{{name}} (copy)",
+    "wallTypeDetail": "{{thickness}} mm · {{layers}} layers",
+    "layerMaterials": {
+      "masonry": "Masonry",
+      "concrete": "Concrete",
+      "plaster": "Plaster",
+      "drywall": "Drywall",
+      "insulation": "Insulation",
+      "wood": "Wood",
+      "stone": "Stone",
+      "glass": "Glass",
+      "generic": "Generic"
+    }
   },
   "furniture": {
     "sofa": "Sofa",
