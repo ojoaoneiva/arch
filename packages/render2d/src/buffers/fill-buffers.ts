@@ -26,6 +26,10 @@ export const DEFAULT_FILL_THEME: FillTheme = {
   electrical: [0.11, 0.31, 0.72],
   note: [0.75, 0.15, 0.11],
   ceiling: [0.98, 0.95, 0.78],
+  // "Fachadas · referência principal" (M5C.13): white walls, glass #ebeff0, grey frames.
+  facade: [1, 1, 1],
+  glass: [0.922, 0.937, 0.941],
+  frame: [0.55, 0.56, 0.56],
 };
 
 /**
@@ -72,6 +76,10 @@ export interface FillInput {
 const ORDER: Readonly<Record<FillTone, number>> = {
   room: 0,
   surface: 1,
+  // An elevation's faces share one rank: their own order, far to near, is kept.
+  facade: 1,
+  glass: 1,
+  frame: 1,
   ceiling: 2,
   object: 3,
   "cut-light": 4,

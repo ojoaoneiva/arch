@@ -7,6 +7,7 @@
 import type { ElementId, Model, Vec2, View } from "@grafita/core";
 import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import { deriveSolids, type SolidRegistry, type Solid } from "../solids/solids.ts";
+import { facadeFace, faceFills, type Face } from "./elevation-faces.ts";
 import { chainRings, cutTriangle, type Segment } from "./section-cut.ts";
 import { clipDepth, sectionFrame, type Point3, type SectionFrame } from "./section-frame.ts";
 import { createOccluders, visibleParts } from "./section-hidden.ts";
@@ -84,6 +85,8 @@ interface Collected {
     readonly pen?: LineStyle;
   }[];
   readonly occluders: Tri[];
+  /** An elevation's painted faces (M5C.13). */
+  readonly faces: Face[];
   readonly edges: {
     readonly source: ElementId;
     readonly p: Point3;
@@ -106,11 +109,24 @@ const occlude = (tri: Tri, depth: number, out: Collected): void => {
   }
 };
 
+/** What one triangle gives: its cut (a section), its painted face (an elevation), its cover. */
+const collectTriangle = (solid: Solid, tri: Tri, scope: Scope, out: Collected): void => {
+  const { source } = solid;
+  if (scope.cut) {
+    const segment = cutTriangle(tri);
+    const cutPen = isMassive(solid) ? {} : { pen: penOf(solid) };
+    if (segment !== undefined) out.cuts.push({ source, segment, ...cutPen });
+  } else {
+    const face = facadeFace(source, solid.material, tri, scope.depth);
+    if (face !== undefined) out.faces.push(face);
+  }
+  occlude(tri, scope.depth, out);
+};
+
 const collectSolid = (solid: Solid, scope: Scope, out: Collected): void => {
   const { mesh, source } = solid;
   const p = mesh.positions;
   const pen = penOf(solid);
-  const cutPen = isMassive(solid) ? {} : { pen };
   const at = (i: number): Point3 =>
     scope.frame.project(coord(p, i, 0), coord(p, i, 1), coord(p, i, 2));
   for (let t = 0; t < mesh.indices.length; t += 3) {
@@ -119,9 +135,7 @@ const collectSolid = (solid: Solid, scope: Scope, out: Collected): void => {
       at(mesh.indices[t + 1] ?? 0),
       at(mesh.indices[t + 2] ?? 0),
     ];
-    const segment = scope.cut ? cutTriangle(tri) : undefined;
-    if (segment !== undefined) out.cuts.push({ source, segment, ...cutPen });
-    occlude(tri, scope.depth, out);
+    collectTriangle(solid, tri, scope, out);
   }
   for (const [a, b] of featureEdges(p, mesh.indices)) {
     const clipped = clipSegment(at(a), at(b), 0, scope.depth);
@@ -130,7 +144,7 @@ const collectSolid = (solid: Solid, scope: Scope, out: Collected): void => {
 };
 
 const collect = (solids: readonly Solid[], scope: Scope): Collected => {
-  const out: Collected = { cuts: [], occluders: [], edges: [] };
+  const out: Collected = { cuts: [], occluders: [], edges: [], faces: [] };
   for (const solid of solids) collectSolid(solid, scope, out);
   return out;
 };
@@ -206,7 +220,7 @@ export const deriveSection = (
       style: pen,
     })),
   );
-  const drawn = [...cutDrawn.primitives, ...lines];
+  const drawn = [...faceFills(collected.faces), ...cutDrawn.primitives, ...lines];
   const byView = cache.get(model) ?? new Map<View, readonly DrawingPrimitive[]>();
   byView.set(view, drawn);
   cache.set(model, byView);
