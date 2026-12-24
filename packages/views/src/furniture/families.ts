@@ -23,7 +23,7 @@ export type { FurnitureFamily, ParamSpec } from "./parts.ts";
 const spec = (value: number, min: number, max: number): ParamSpec => ({ default: value, min, max });
 const n = (p: Readonly<Record<string, number>>, key: string): number => p[key] ?? 0;
 
-const BACK_POINTS = 9;
+const BACK_POINTS = 5;
 
 /** The chair's back seen from above (reference board): a band bowed outwards. */
 const curvedBack = (): Part => {
@@ -196,7 +196,7 @@ const hangers = (w: number, d: number): Part[] => {
     const x = first + i * HANGER_STEP;
     const half = HANGER_WIDTH / 2;
     const ring = [vec2(x - half, d * 0.08), vec2(x + half, d * 0.08), vec2(x, d * 0.92)];
-    return { ring, z0: 1690, z1: 1692 };
+    return { ring, z0: 1690, z1: 1692, planOnly: true };
   });
 };
 

@@ -17,6 +17,8 @@ export interface Part {
    * X): drawn dashed in plan, hiding nothing and left out of the 3D view.
    */
   readonly dashed?: boolean;
+  /** Drawn in plan only, left out of the 3D view (a wardrobe's hangers). */
+  readonly planOnly?: boolean;
   /** An open polyline rather than a closed outline (only with `dashed`). */
   readonly open?: boolean;
   /**
@@ -39,9 +41,9 @@ export const box = (
   z1: z.z0 + z.h,
 });
 
-const ELLIPSE_POINTS = 24;
+const ELLIPSE_POINTS = 16;
 
-/** An ellipse centred at (cx, cy) with radii rx, ry, approximated by 24 points. */
+/** An ellipse centred at (cx, cy) with radii rx, ry, approximated by 16 points. */
 export const oval = (
   cx: number,
   cy: number,

@@ -110,7 +110,7 @@ const surfaceSolids =
 const furnitureSolids = (element: Element): readonly Solid[] => {
   const props = element.props as unknown as FurnitureProps;
   const meshes = furnitureParts(props)
-    .filter((part) => part.dashed !== true)
+    .filter((part) => part.dashed !== true && part.planOnly !== true)
     .map((part) => extrude(part.ring, props.elevation + part.z0, props.elevation + part.z1));
   if (meshes.length === 0) return [];
   return [{ source: element.id, mesh: mergeMeshes(meshes), material: "furniture" }];
