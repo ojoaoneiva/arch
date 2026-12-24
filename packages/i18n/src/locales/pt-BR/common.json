@@ -642,7 +642,13 @@
     "doorWidth": "Largura da porta",
     "doorHeight": "Altura da porta",
     "parapet": "Platibanda (altura)",
-    "parapetThickness": "Espessura da platibanda"
+    "parapetThickness": "Espessura da platibanda",
+    "form": "Forma",
+    "scale": "Escala",
+    "scaleBarForms": {
+      "graphic": "Gráfica",
+      "numeric": "Numérica"
+    }
   },
   "furniture": {
     "sofa": "Sofá",

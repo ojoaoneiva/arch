@@ -2,6 +2,7 @@
  * The workspace bound to the editor: the active tool's hint and the command bar over the plan,
  * the 3D view or both side by side (M2.7), each with its own floating controls (M5B).
  */
+import { DEFAULT_VIEW_SCALE } from "@grafita/core";
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { PlanCanvas } from "../canvas/plan-canvas.tsx";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -92,6 +93,14 @@ const usePhotoMode = (
   return { photoPending, onPhotoTaken };
 };
 
+/** The open view's scale, for the legend (M5C.11); a level's plan is drawn at 1:50. */
+const useViewScale = (session: EditorSession | undefined): number =>
+  useEditorValue(
+    session,
+    (s) => (s.target.kind === "view" ? s.model.views.get(s.target.id)?.scale : undefined),
+    undefined,
+  ) ?? DEFAULT_VIEW_SCALE;
+
 export const EditorWorkspace = ({
   session,
   onRendererError,
@@ -106,13 +115,14 @@ export const EditorWorkspace = ({
   const textEntry = useEditorValue(session, (state) => state.textEntry, false);
   const textValue = useEditorValue(session, (state) => state.textValue, "");
   const [mode, setMode] = useState<WorkspaceMode>("plan");
+  const viewScale = useViewScale(session);
   const { photoPending, onPhotoTaken } = usePhotoMode(photoRequest, setMode);
   return (
     <Workspace
       command={commandText}
       hint={notice ?? t(hintKey)}
       hintTitle={notice === undefined && toolLabelKey !== undefined ? t(toolLabelKey) : undefined}
-      scale={mode === "3d" ? undefined : "1:50"}
+      scale={mode === "3d" ? undefined : `1:${String(viewScale)}`}
     >
       {session === undefined ? null : (
         <Views

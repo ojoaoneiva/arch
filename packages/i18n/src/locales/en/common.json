@@ -642,7 +642,13 @@
     "doorWidth": "Door width",
     "doorHeight": "Door height",
     "parapet": "Parapet height",
-    "parapetThickness": "Parapet thickness"
+    "parapetThickness": "Parapet thickness",
+    "form": "Form",
+    "scale": "Scale",
+    "scaleBarForms": {
+      "graphic": "Graphic",
+      "numeric": "Numeric"
+    }
   },
   "furniture": {
     "sofa": "Sofa",

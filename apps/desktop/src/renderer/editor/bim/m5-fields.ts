@@ -4,6 +4,10 @@
  */
 import {
   DEFAULT_PARAPET_THICKNESS,
+  SCALE_BAR_DEFAULT_SCALE,
+  SCALE_BAR_FORMS,
+  STANDARD_SCALES,
+  scaleBarMarks,
   RAILING_INFILLS,
   COLUMN_SHAPES,
   STAIR_SHAPES,
@@ -22,6 +26,26 @@ const optionalNumber = (e: Element, key: string, fallback: number): Field => ({
   ...numberField(e, key),
   value: Number(e.props[key] ?? fallback),
 });
+
+/** The scale bar (M5C.11): its form, and its scale from the usual list, which sets its marks. */
+const scaleBarFields: Fields = (_model, e) => [
+  {
+    ...selectField(e, "form", SCALE_BAR_FORMS, "properties.scaleBarForms"),
+    value: e.props["form"] === "numeric" ? "numeric" : "graphic",
+  },
+  {
+    key: "scale",
+    labelKey: "properties.scale",
+    kind: "select",
+    value: String(Number(e.props["scale"] ?? SCALE_BAR_DEFAULT_SCALE)),
+    options: STANDARD_SCALES.map((n) => ({
+      value: String(n),
+      label: `1:${String(n)}`,
+      literal: true,
+    })),
+    update: (value) => ({ ...e.props, scale: Number(value), marks: scaleBarMarks(Number(value)) }),
+  },
+];
 
 export const M5_FIELDS: Readonly<Record<string, Fields>> = {
   opening: (_model, e) => [
@@ -71,6 +95,7 @@ export const M5_FIELDS: Readonly<Record<string, Fields>> = {
     numberField(e, "baseOffset"),
     selectField(e, "infill", RAILING_INFILLS, "properties.railingInfills"),
   ],
+  "scale-bar": scaleBarFields,
   terrain: (_model, e) => [numberField(e, "interval"), numberField(e, "setback")],
   "grid-axis": (_model, e) => [textField(e, "label")],
   "level-mark": (_model, e) => [numberField(e, "level")],

@@ -113,7 +113,10 @@ export interface View {
   readonly scene?: Scene3d | undefined;
 }
 
-export const STANDARD_SCALES = [10, 20, 25, 50, 75, 100, 125, 200, 250, 500] as const;
+/** The usual scales of architecture drawings (ADR-058), as the denominator of 1:n. */
+export const STANDARD_SCALES = [
+  1, 2, 5, 10, 20, 25, 50, 75, 100, 125, 200, 250, 500, 1000,
+] as const;
 export const DEFAULT_VIEW_SCALE = 50;
 export const DEFAULT_VIEW_DEPTH = 10_000;
 

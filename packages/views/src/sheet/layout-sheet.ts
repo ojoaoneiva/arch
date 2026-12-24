@@ -32,6 +32,8 @@ export interface PlacedViewport {
   readonly view: ViewId;
   /** Where the view's drawing landed, in paper mm. */
   readonly rect: Rect;
+  /** The view's scale, for the pens of its lines (M5C.15). */
+  readonly scale: number;
 }
 
 export interface SheetLayout {
@@ -128,7 +130,7 @@ export const layoutSheet = (
     views.push(view);
     const drawn = placed({ model, reg, format }, view, viewport.center);
     out.push(...drawn.primitives, ...viewTitle(view, i + 1, drawn.rect));
-    viewports.push({ view: view.id, rect: drawn.rect });
+    viewports.push({ view: view.id, rect: drawn.rect, scale: view.scale });
     const legend = legendOf(model, view, format);
     if (legend === undefined) return;
     const m = translation({ x: legendX, y: inner.y + 3 + legend.height });

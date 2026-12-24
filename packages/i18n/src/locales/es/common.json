@@ -642,7 +642,13 @@
     "doorWidth": "Ancho de la puerta",
     "doorHeight": "Altura de la puerta",
     "parapet": "Pretil (altura)",
-    "parapetThickness": "Espesor del pretil"
+    "parapetThickness": "Espesor del pretil",
+    "form": "Forma",
+    "scale": "Escala",
+    "scaleBarForms": {
+      "graphic": "Gráfica",
+      "numeric": "Numérica"
+    }
   },
   "furniture": {
     "sofa": "Sofá",
