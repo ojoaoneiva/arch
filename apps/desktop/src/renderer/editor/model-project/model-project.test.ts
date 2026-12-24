@@ -53,4 +53,34 @@ describe("model project (M5B.8)", () => {
     expect(m2).toBeGreaterThan(18);
     expect(m2).toBeLessThan(22);
   });
+
+  it("annotates the plan like the design: chains, unit labels, title, scale and north", () => {
+    const { session } = open();
+    const model = session.document.model();
+    const count = (kind: string) => [...model.elements.values()].filter((e) => e.kind === kind);
+    // Partials and totals on four sides.
+    expect(count("dimension")).toHaveLength(8);
+    expect(count("text").map((t) => t.props["text"])).toEqual([
+      "APT 01",
+      "APT 02",
+      "PLANTA BAIXA – TIPO",
+    ]);
+    expect(count("north-arrow")).toHaveLength(1);
+    expect(count("scale-bar")).toHaveLength(1);
+    // The floors of the design: herringbone where it is dry, tiles where it is wet.
+    const floors = new Set(count("room").map((r) => r.props["floorMaterial"]));
+    expect([...floors].sort()).toEqual(["tile-23", "tile-48", "wood-herringbone"]);
+  });
+
+  it("places the north and the scale bar with one click each", () => {
+    const { session } = open();
+    const before = session.document.model().elements.size;
+    session.activateTool("north");
+    session.pointerMove({ x: 0, y: 0 }, 1);
+    session.pointerDown({ x: 0, y: 0 }, 1);
+    session.activateTool("scaleBar");
+    session.pointerMove({ x: 0, y: -5000 }, 1);
+    session.pointerDown({ x: 0, y: -5000 }, 1);
+    expect(session.document.model().elements.size).toBe(before + 2);
+  });
 });

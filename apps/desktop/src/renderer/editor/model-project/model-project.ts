@@ -29,6 +29,7 @@ import {
   type PlanWall,
   type WallKind,
 } from "./model-plan.ts";
+import { modelAnnotations } from "./model-annotations.ts";
 
 type Element = ModelSnapshot["elements"][number];
 
@@ -198,6 +199,7 @@ export const modelProject = (name: string): ModelSnapshot => {
   unit(b, hosts, false);
   unit(b, hosts, true);
   axes(b);
+  for (const a of modelAnnotations(name)) add(b, a.kind, a.props);
   return {
     version: SNAPSHOT_VERSION,
     project: { id: PROJECT, name },
