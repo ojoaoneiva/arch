@@ -23,6 +23,8 @@ import {
   vec2,
 } from "@grafita/core";
 import {
+  FINISH_MATERIALS,
+  type MaterialGroup,
   FURNITURE_FAMILIES,
   furnitureFamily,
   resolveParams,
@@ -105,6 +107,22 @@ const finishCodeFields = (e: Element): Field[] => {
   });
 };
 
+/** Library finishes in blocks (Pisos, Paredes), as the furniture list (M5B.21). */
+export const materialOptions = (group?: MaterialGroup): FieldOption[] =>
+  FINISH_MATERIALS.filter((m) => group === undefined || m.group === group).map((m) => ({
+    value: m.id,
+    label: `materials.${m.id}`,
+    group: `materials.group.${m.group}`,
+  }));
+
+const materialField = (e: Element, key: string, group: MaterialGroup): Field => ({
+  key,
+  labelKey: `properties.${key}`,
+  kind: "select",
+  value: typeof e.props[key] === "string" ? e.props[key] : "",
+  options: [{ value: "", label: "materials.none" }, ...materialOptions(group)],
+});
+
 const roomFields = (_model: Model, e: Element): Field[] => [
   textField(e, "name"),
   textField(e, "number"),
@@ -114,6 +132,8 @@ const roomFields = (_model: Model, e: Element): Field[] => [
     ...selectField(e, "ceilingFinish", CEILING_FINISHES, "ceiling"),
     value: typeof e.props["ceilingFinish"] === "string" ? e.props["ceilingFinish"] : "gypsum",
   },
+  materialField(e, "floorMaterial", "floor"),
+  materialField(e, "wallMaterial", "wall"),
   ...finishCodeFields(e),
 ];
 

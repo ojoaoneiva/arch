@@ -18,6 +18,7 @@ import {
   type WallAlignment,
 } from "@grafita/core";
 import { JOINERY_PRESETS, TECHNICAL_SYMBOLS } from "@grafita/views";
+import { materialOptions } from "./element-fields.ts";
 import type { BimDefaults } from "../tools/bim/bim-defaults.ts";
 import { elementFields } from "./element-fields.ts";
 import type { Field } from "./field.ts";
@@ -188,6 +189,22 @@ const TOOLS: Readonly<Record<string, ToolSpec>> = {
     change: (_d, key, value) => (key === "symbol" ? { symbol: value } : undefined),
     titleKey: (d) => `symbol.${d.symbol}`,
     fields: (d) => [symbolField(d)],
+  },
+  materials: {
+    kind: "room",
+    props: () => ({}),
+    keys: [],
+    change: (_d, key, value) => (key === "finish" ? { material: value } : undefined),
+    titleKey: (d) => `materials.${d.material}`,
+    fields: (d) => [
+      {
+        key: "finish",
+        labelKey: "properties.material",
+        kind: "select",
+        value: d.material,
+        options: materialOptions(),
+      },
+    ],
   },
 };
 

@@ -23,6 +23,8 @@ export interface BimDefaults {
   readonly lightingSymbol: string;
   /** Symbol of the Símbolos tool (M5B.16), any system. */
   readonly symbol: string;
+  /** Finish of the Materiais tool (M5B.21), from the library. */
+  readonly material: string;
   /** Size and kind of the next door and window, set in Properties before placing (M5B). */
   readonly door: DoorDefaults;
   readonly window: WindowDefaults;
@@ -44,6 +46,7 @@ export const INITIAL_DEFAULTS: BimDefaults = {
   joinery: "kitchen-base",
   electricalSymbol: "outlet-mid",
   symbol: "outlet-mid",
+  material: "wood-herringbone",
   lightingSymbol: "spot-round",
   door: {
     width: DEFAULT_DOOR.width,
