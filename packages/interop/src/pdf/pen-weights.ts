@@ -17,11 +17,12 @@ const TABLE: readonly (readonly [number, Row])[] = [
   [25, { cut: 0.7, view: 0.35, object: 0.25, fine: 0.18 }],
   [50, { cut: 0.5, view: 0.25, object: 0.18, fine: 0.13 }],
   [100, { cut: 0.35, view: 0.18, object: 0.13, fine: 0.13 }],
-  [Number.POSITIVE_INFINITY, { cut: 0.25, view: 0.13, object: 0.13, fine: 0.13 }],
 ];
+/** Past 1:100 (implantação, situação). */
+const COARSE: Row = { cut: 0.25, view: 0.13, object: 0.13, fine: 0.13 };
 
 /** The width on paper of a `category` line in a view at 1:`scale`. */
 export const penWidth = (category: PenCategory, scale: number): number => {
-  const row = TABLE.find(([upTo]) => scale <= upTo) ?? TABLE[TABLE.length - 1];
-  return row === undefined ? 0.25 : row[1][category];
+  const row = TABLE.find(([upTo]) => scale <= upTo)?.[1] ?? COARSE;
+  return row[category];
 };

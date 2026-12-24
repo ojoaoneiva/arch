@@ -33,6 +33,9 @@ export default defineConfig({
         "**/*.test.{ts,tsx}",
         "packages/render2d/src/webgl/**",
         "packages/render3d/src/webgl/**",
+        // WebGPU path tracing (M5C.7): needs a GPU adapter, which CI lacks; the scene it traces
+        // is tested in photo-scene.test.ts.
+        "packages/render3d/src/photoreal/path-trace.ts",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",
