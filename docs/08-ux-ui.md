@@ -329,6 +329,12 @@ Padrão do Revit e do AutoCAD, para quem vem de um ou de outro não reaprender. 
 | Visibilidade da vista | VV (abre a visibilidade nas Propriedades da vista) |
 | Ajuda | F1 |
 
+**Atalhos sempre ativos [DECIDIDO pelo autor, 2026-12-24; M5C.2]:** Ctrl+Z, Ctrl+Y, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, Ctrl+A, Delete e Esc valem no desenho, nas vistas 2D, no 3D e nas pranchas, também logo depois de editar um campo das Propriedades (o campo devolve o foco ao confirmar). Dentro de um campo de texto em edição, o campo usa os seus próprios atalhos.
+
+**Barra da vista 3D [PROPOSTO, ADR-056 e ADR-057; M5C]:** ganha o botão Plano de corte (direção, alça arrastável, distância digitada, "Salvar como corte") e o seletor de estilo (Padrão, Maquete papel, Maquete madeira, Realista); o render fotorrealista sai em Arquivo › Exportar.
+
+**Escala gráfica [PROPOSTO, ADR-058; M5C.11]:** elemento selecionável; nas Propriedades, forma gráfica ou numérica ("1:50") e a escala, numa lista das escalas usuais.
+
 **Tab:** dentro de uma ferramenta, alterna campos ou inverte/gira o objeto (seção acima); fora dela, alterna entre objetos sobrepostos sob o cursor, como no Revit. [PROPOSTO]
 
 #### Como ficou no M1 (pontos reversíveis, o autor confirma) [PROPOSTO]

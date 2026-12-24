@@ -71,6 +71,13 @@ Linhas ocultas em elevações: abordagem inicial por ordenação de profundidade
 
 Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perpendicular, paralelo, tangente, bloqueio de eixo (X/Y/Z), rastreamento a partir de ponto. Código próprio, funções puras, muito testado. É decisivo para a sensação de precisão.
 
+### Vista 3D: estilos, arestas e plano de corte [PROPOSTO, ADR-056 e ADR-057; M5C]
+- **Arestas:** as malhas do mesmo material e nível são unidas (vértices soldados na tolerância) antes de calcular as arestas de feição, as que separam faces não coplanares. Assim duas paredes de alvenaria que se encontram não mostram linha no encontro; a silhueta do conjunto sai com traço mais grosso.
+- **Estilos:** padrão cinza (cor pela direção da normal, sem luz), maquete de papel e isopor, maquete de madeira, realista (PBR com sol, sombras suaves e oclusão de ambiente). Todos usam os mesmos sólidos derivados.
+- **Plano de corte:** planos de recorte da GPU (sem booleana, ADR-047); tampa do que foi cortado por máscara de estêncil, em #505050; o resto clareia para branco. Direção longitudinal, transversal ou horizontal; a posição é estado da vista.
+- **Seleção:** raio da câmera até o primeiro sólido visível (do lado não recortado), que devolve o elemento de origem.
+- **Fotorrealista (M5C.7):** path tracing progressivo em segundo plano; biblioteca candidata three-gpu-pathtracer (MIT), licença e CSP VERIFICAR antes de instalar.
+
 ## Render 2D: Three.js ortográfico [DECIDIDO, ADR-039]
 
 Decidido sem spike: Three.js com câmera ortográfica, o mesmo motor do 3D. A tabela abaixo fica como registro das opções avaliadas.

@@ -232,6 +232,51 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - Arquivos antigos abrem sem migração: os campos novos são opcionais e os enums só crescem. Arquivos com os elementos novos não abrem em versões anteriores.
 - Atualiza [05](05-geometry-and-rendering.md) (licenças), [12](12-implementation-plan.md) e [13](13-schedule.md).
 
+### ADR-055 - Pavimento tipo: elementos guardados uma vez, repetidos por nível (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-24 (M5C.8): pavimentos tipo que funcionem como um bloco, em que editar um muda todos, e a visão geral do edifício da referência. **Proposta:**
+- O nível ganha um campo opcional `repeats`: o id do nível de origem da série. Os elementos ficam só no nível de origem; um nível com `repeats` não tem elementos próprios do pavimento tipo.
+- Plantas, cortes, fachadas, sólidos do 3D e quantitativos **derivam** as repetições: cada nível da série desenha os elementos da origem, deslocados pela diferença de cota (regra 3: nada é copiado no arquivo).
+- Editar num nível da série edita os elementos da origem (os comandos apontam para eles; as coordenadas em planta são as mesmas). Selecionar num nível repetido devolve o elemento da origem.
+- "Desligar da série" é um comando que copia os elementos para o nível, com ids novos, e apaga o `repeats`; desfazer volta a série.
+- Campo opcional validado por Zod: arquivos antigos abrem iguais; o `schemaVersion` só muda se a migração for necessária (decidir na implementação, com teste de migração).
+
+**Consequências:** afeta [04](04-bim-data-model.md) (níveis), o Navegador (série com contagem) e os quantitativos (multiplicam pela série). Alternativa descartada: bloco 2D/3D inserido em cada nível, porque os elementos BIM (paredes hospedando portas, ambientes) não cabem num bloco.
+
+### ADR-056 - Estilos de render da vista 3D e render fotorrealista (Proposta; o autor revisa no PR)
+**Contexto:** M5C.4, M5C.5 e M5C.7; referências Ref3D, RefMaquete, RefRender e "A3 · Tela dividida com vista humanizada copy 2". **Proposta:**
+- O estilo é guardado na vista 3D: `grey` (padrão), `model-paper`, `model-wood` e `realistic`; os estilos atuais continuam lendo.
+- **Padrão cinza:** cor por direção da face (cobertura, fachada, lateral) calculada da normal, sem depender de luz; arestas de feição em preto fino sobre as malhas unidas por material e nível (encontro de paredes do mesmo material sem linha); silhueta mais grossa; vidro translúcido; sombra chapada no chão por mapa de sombra; fundo branco.
+- **Maquetes:** o mesmo modelo com paleta de materiais, luz e fundo próprios (papel e isopor; madeira). O terreno em camadas por curva de nível sai da triangulação do terreno (M5.1).
+- **Realista:** materiais PBR do three.js (já no projeto) com sol, sombras suaves, oclusão de ambiente em tela e céu.
+- **Fotorrealista (M5C.7):** path tracing numa vista 3D, progressivo, cancelável, sem rede. Candidata: three-gpu-pathtracer (MIT). **Licença, versão, dependências e CSP: VERIFICAR antes de instalar**; registrar no doc 05 e na checagem de licenças.
+
+**Consequências:** os renderizadores ficam em `render3d`, alimentados pelos mesmos sólidos derivados (regra 3). Atualiza [05](05-geometry-and-rendering.md).
+
+### ADR-057 - Plano de corte no 3D por planos de recorte, sem booleana (Proposta; o autor revisa no PR)
+**Contexto:** M5C.6, Ref3D e Corte3DMovel. **Proposta:**
+- O corte usa os planos de recorte da GPU do three.js: nada de booleana 3D (ADR-047), nada de dependência nova.
+- As tampas do que foi cortado (#505050 sólido) saem por máscara de estêncil por sólido; o restante clareia para branco; móveis e portas do interior ficam em linha fina cinza clara.
+- A vista 3D guarda o corte (`cut`: direção longitudinal, transversal ou horizontal, e distância); arrastar a alça ou digitar a distância muda só a vista, não o modelo.
+- "Salvar como corte" cria uma vista de corte (M3.1) na posição do plano.
+
+**Consequências:** a seleção no 3D (M5C.3) ignora o que está do lado recortado. Atualiza [05](05-geometry-and-rendering.md).
+
+### ADR-058 - Escala gráfica como elemento; textos e penas por escala (Proposta; valores VERIFICAR com o autor)
+**Contexto:** M5C.11 e M5C.15. O autor pediu escala gráfica que se selecione inteira e mude para numérica, e textos e penas que sigam a escala. Pesquisa de 2026-12-24: a série de penas da norma brasileira de linhas (hoje a NBR 16861, que substituiu a NBR 8403) segue a proporção 1:2:4 entre linhas estreitas, largas e extralargas; a prática de desenho usa 2,5 mm no papel para textos e cotas e 3,5 mm para subtítulos; pela ISO 3098, o traço da letra é a altura ÷ 10. Não foi achada tabela oficial de penas por escala. **Proposta:**
+- Elemento `scale-bar` (anotação da vista): forma `graphic` ou `numeric` e escala (por padrão a da vista); desenhado inteiro, selecionado e editado nas Propriedades.
+- Lista das escalas usuais: 1:1, 1:2, 1:5, 1:10, 1:20, 1:25, 1:50, 1:75, 1:100, 1:125, 1:200, 1:250, 1:500 e 1:1000.
+- Textos com altura fixa no papel: 2,5 mm (textos, cotas, áreas), 3,5 mm (nomes dos ambientes, subtítulos), 5 mm (títulos). No modelo, altura = altura no papel × escala.
+- Penas no papel por escala (HIPÓTESE, o autor confirma):
+
+| Escala | Corte | Vista e além | Esquadria e objeto | Cota, texto e hachura |
+|---|---|---|---|---|
+| 1:20 e 1:25 | 0,70 | 0,35 | 0,25 | 0,18 |
+| 1:50 | 0,50 | 0,25 | 0,18 | 0,13 |
+| 1:75 e 1:100 | 0,35 | 0,18 | 0,13 | 0,13 |
+| 1:200 ou menor | 0,25 | 0,13 | 0,13 | 0,13 |
+
+**Consequências:** as penas valem na tela, nas pranchas e no PDF; só valores próprios, sem reproduzir texto de norma (regra 9). Atualiza [08](08-ux-ui.md) e [07](07-domain.md).
+
 ### ADR-052 - SketchUp pelo OpenSKP em worker; objeto 3D importado como anexo de malha; instalador de teste (Aceita)
 **Decisão (2026-12-23, M4.11, M4.8, M4.10):**
 - **Adaptador:** `openskp` 1.11.0 fixado (MIT; earcut ISC, fflate MIT, flatbuffers Apache-2.0) só em `@grafita/interop/skp-io`, usado só pelo worker do main (mesmo executor do DXF: 1,5 GB e 60 s). Ler: até 64 MiB; a cena do OpenSKP (metros, Y para cima) vira milímetros com Z para cima, um grupo por material, no máximo 500 mil triângulos e 1 milhão de vértices. Gravar: formato 2021+, um grupo e um material por categoria (cores do estilo sombreado), cada triângulo uma face com arestas suaves, em polegadas. A resposta do worker é validada por Zod no main e de novo no renderer; o renderer não carrega o OpenSKP.

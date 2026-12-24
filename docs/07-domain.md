@@ -36,6 +36,8 @@ Predefinições:
 
 O usuário pode duplicar e personalizar estilos e salvá-los em templates.
 
+**Textos e penas por escala [PROPOSTO, ADR-058; valores VERIFICAR com o autor]:** textos com altura fixa no papel (2,5 mm textos e cotas; 3,5 mm nomes de ambiente e subtítulos; 5 mm títulos) e penas por categoria e escala conforme a tabela da ADR-058, aplicadas na tela, nas pranchas e no PDF.
+
 ### Referências de estilo do autor (Fase 4.0) [PROPOSTO]
 
 Seis referências de documentação viram **modelos de estilo** a perseguir. O que cada uma exige do produto:
