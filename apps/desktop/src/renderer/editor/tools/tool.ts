@@ -20,6 +20,8 @@ export interface ToolContext {
   readonly additive: boolean;
   /** What new building elements start with (wall type, height, furniture family). */
   readonly defaults: BimDefaults;
+  /** Text of the reference dimensions a tool shows, in the interface's units (M5B.13). */
+  readonly formatLength: (mm: number) => string;
 }
 
 /** What one input produced: the next hint, a preview and, optionally, a command or selection. */
@@ -35,6 +37,8 @@ export interface ToolStep {
   readonly anchor?: Vec2 | undefined;
   /** The tool waits for a line of text (the text tool): the interface shows a text field. */
   readonly textEntry?: boolean;
+  /** What the text field starts with (a room's current name, M5B.9). */
+  readonly textValue?: string;
   /** Selecionar: the element a click would pick, outlined under the cursor (M5B). */
   readonly hover?: ElementId | undefined;
 }
@@ -49,6 +53,8 @@ export interface Tool {
   readonly typed?: (context: ToolContext, value: number) => ToolStep | undefined;
   /** The text typed in the field opened by `textEntry`. */
   readonly text?: (context: ToolContext, value: string) => ToolStep;
+  /** Space: turns what the tool is about to place (an opening's side, M5B.12). */
+  readonly flip?: (context: ToolContext) => ToolStep | undefined;
   /**
    * The tool stays on after a finished edit (trim, extend: one pick after another). Others hand
    * back to Selecionar once what they insert is in (M5B): a step with a command and no anchor.

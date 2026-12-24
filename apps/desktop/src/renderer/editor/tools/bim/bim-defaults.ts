@@ -21,6 +21,8 @@ export interface BimDefaults {
   /** Symbol of the next electrical point and luminaire (M3.8). */
   readonly electricalSymbol: string;
   readonly lightingSymbol: string;
+  /** Symbol of the Símbolos tool (M5B.16), any system. */
+  readonly symbol: string;
   /** Size and kind of the next door and window, set in Properties before placing (M5B). */
   readonly door: DoorDefaults;
   readonly window: WindowDefaults;
@@ -41,6 +43,7 @@ export const INITIAL_DEFAULTS: BimDefaults = {
   family: "sofa",
   joinery: "kitchen-base",
   electricalSymbol: "outlet-mid",
+  symbol: "outlet-mid",
   lightingSymbol: "spot-round",
   door: {
     width: DEFAULT_DOOR.width,

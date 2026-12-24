@@ -27,5 +27,6 @@ export const useSessionSync = (
   }, [session, toolId]);
   useEffect(() => {
     session?.setSnapOptions({ objects: toggles.has("snap"), ortho: toggles.has("ortho") });
+    session?.setSeparators(toggles.has("separators"));
   }, [session, toggles]);
 };

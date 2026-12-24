@@ -10,6 +10,7 @@ import type { ElementId, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import {
   boundsOf,
+  depthRange,
   fitDistance,
   presetDirection,
   sphereOf,
@@ -17,6 +18,7 @@ import {
   type ViewPreset,
 } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
+import { cubeMatrix } from "../scene/cube-turn.ts";
 import { sunSetup } from "../scene/sun-light.ts";
 import type { Style3d } from "../scene/styles.ts";
 import { createStage, FOV, type Stage } from "./stage.ts";
@@ -36,7 +38,11 @@ export interface Renderer3d {
   readonly update: (solids: readonly Solid[], options: View3dOptions) => void;
   readonly resize: (width: number, height: number) => void;
   readonly showPreset: (preset: ViewPreset) => void;
+  /** Frames the whole model from where the camera looks now (zoom extents). */
+  readonly frame: () => void;
   readonly pick: (x: number, y: number) => ElementId | undefined;
+  /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
+  readonly photo: () => Uint8Array;
   readonly dispose: () => void;
 }
 
@@ -52,16 +58,39 @@ interface State {
   framed: boolean;
 }
 
+/**
+ * The axonometric box. Its depth range follows the model (M5B.6): a fixed ±10 km range left
+ * about one millimetre of depth precision, so faces a millimetre apart flickered.
+ */
 const fitOrtho = (stage: Stage, state: State): void => {
   const aspect = state.width / state.height;
   const half = state.sphere.radius * 1.1;
+  const depth = state.sphere.radius * 20;
   Object.assign(stage.ortho, {
     left: -half * aspect,
     right: half * aspect,
     top: half,
     bottom: -half,
+    near: -depth,
+    far: depth,
   });
   stage.ortho.updateProjectionMatrix();
+};
+
+/**
+ * Near and far planes of the perspective camera from its distance to the orbit target (M5B.6).
+ * A depth buffer is precise near the near plane and coarse far from it (precision falls with
+ * distance squared over near). With a fixed 1 cm near plane a wall 20 m away had about a
+ * millimetre of precision, so faces close together flickered; a near plane at 1/100 of the
+ * distance keeps far faces apart while still letting the camera come close to a wall.
+ */
+const fitDepth = (stage: Stage, state: State): void => {
+  if (state.camera !== stage.perspective) return;
+  const distance = stage.perspective.position.distanceTo(stage.controls.target);
+  const range = depthRange(distance, state.sphere.radius);
+  if (range.near === stage.perspective.near && range.far === stage.perspective.far) return;
+  Object.assign(stage.perspective, range);
+  stage.perspective.updateProjectionMatrix();
 };
 
 const look = (stage: Stage, state: State, direction: Vec3): void => {
@@ -89,6 +118,7 @@ const placeSun = (stage: Stage, state: State, direction: Vec3 | undefined): void
   sun.target.position.set(setup.target.x, setup.target.y, setup.target.z);
   const h = setup.halfSize;
   Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, far: setup.far });
+  Object.assign(sun.shadow, { bias: setup.bias, normalBias: setup.normalBias });
   sun.shadow.camera.updateProjectionMatrix();
 };
 
@@ -121,6 +151,12 @@ const resizeTo = (stage: Stage, state: State, width: number, height: number): vo
   fitOrtho(stage, state);
 };
 
+/** Bytes of a base64 data URL. */
+export const pngBytes = (dataUrl: string): Uint8Array => {
+  const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+};
+
 const initialState = (stage: Stage): State => ({
   camera: stage.perspective,
   objects: new Group(),
@@ -133,33 +169,49 @@ const initialState = (stage: Stage): State => ({
   framed: false,
 });
 
-export const createRenderer3d = (canvas: HTMLCanvasElement): Renderer3d => {
+interface Built {
+  readonly objects: Group;
+  readonly solids: readonly Solid[];
+  readonly style: Style3d;
+}
+
+const replace = (stage: Stage, state: State, built: Built): void => {
+  stage.scene.remove(state.objects);
+  disposeSceneObjects(state.objects);
+  stage.scene.add(built.objects);
+  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
+};
+
+const project = (stage: Stage, state: State, projection: Projection): void => {
+  const camera = cameraFor(stage, state, projection);
+  if (camera === state.camera) return;
+  Object.assign(state, { camera });
+  Object.assign(stage.controls, { object: camera });
+  fitOrtho(stage, state);
+  stage.controls.update();
+};
+
+/** Called after every frame with the view cube's CSS matrix (M5B.19), see cubeMatrix. */
+export type CubeTurnListener = (matrix: readonly number[]) => void;
+
+export const createRenderer3d = (
+  canvas: HTMLCanvasElement,
+  onTurn?: CubeTurnListener,
+): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
-  const replace = (objects: Group, solids: readonly Solid[], style: Style3d): void => {
-    stage.scene.remove(state.objects);
-    disposeSceneObjects(state.objects);
-    stage.scene.add(objects);
-    Object.assign(state, { objects, solids, style, sphere: sphereOf(boundsOf(solids)) });
-  };
-  const project = (projection: Projection): void => {
-    const camera = cameraFor(stage, state, projection);
-    if (camera === state.camera) return;
-    state.camera = camera;
-    stage.controls.object = camera;
-    fitOrtho(stage, state);
-    stage.controls.update();
-  };
   const draw = (): void => {
+    fitDepth(stage, state);
     stage.renderer.render(stage.scene, state.camera);
+    onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
   };
   stage.controls.addEventListener("change", draw);
   return {
     update: (solids, options) => {
       const objects = rebuilt(state, solids, options.style);
-      if (objects !== undefined) replace(objects, solids, options.style);
+      if (objects !== undefined) replace(stage, state, { objects, solids, style: options.style });
       state.north = options.north;
-      project(options.projection);
+      project(stage, state, options.projection);
       placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
       if (!state.framed && solids.length > 0) {
         state.framed = true;
@@ -175,7 +227,16 @@ export const createRenderer3d = (canvas: HTMLCanvasElement): Renderer3d => {
       look(stage, state, presetDirection(preset, state.north));
       draw();
     },
+    frame: () => {
+      const d = state.camera.position.clone().sub(stage.controls.target).normalize();
+      look(stage, state, { x: d.x, y: d.y, z: d.z });
+      draw();
+    },
     pick: (x, y) => pickAt(state, x, y),
+    photo: () => {
+      draw();
+      return pngBytes(stage.renderer.domElement.toDataURL("image/png"));
+    },
     dispose: () => {
       stage.controls.dispose();
       disposeSceneObjects(state.objects);

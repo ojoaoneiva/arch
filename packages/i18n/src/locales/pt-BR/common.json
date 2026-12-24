@@ -5,7 +5,8 @@
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
     "locale": "pt-BR",
-    "language": "Idioma da interface"
+    "language": "Idioma da interface",
+    "modelProject": "Planta baixa – tipo (2 aptos por andar)"
   },
   "command": {
     "undo": "Desfazer",
@@ -23,7 +24,8 @@
     "exportSheets": "Exportar pranchas (PDF)…",
     "importSkp": "Importar SketchUp (.skp)",
     "exportSkp": "Exportar SketchUp (.skp)",
-    "saveCleanCopy": "Salvar cópia limpa…"
+    "saveCleanCopy": "Salvar cópia limpa…",
+    "openModel": "Projeto modelo"
   },
   "units": {
     "mm": "mm",
@@ -109,11 +111,11 @@
       "shapes": "Formas",
       "dimensions": "Cota",
       "texts": "Texto",
-      "symbols": "Símbolos",
       "views": "Vista",
       "schedules": "Tabelas",
       "surfaces": "Lajes e pisos",
-      "installations": "Instalações"
+      "installations": "Instalações",
+      "rooms": "Ambiente"
     },
     "slab": "Laje",
     "outlet": "Ponto elétrico",
@@ -121,7 +123,9 @@
     "comment": "Comentário",
     "grid-axis": "Eixo",
     "level-mark": "Cota de nível",
-    "projectCheck": "Verificação do projeto"
+    "projectCheck": "Verificação do projeto",
+    "symbols": "Símbolos",
+    "roomSeparator": "Separador de ambientes"
   },
   "modify": {
     "label": "Modificar",
@@ -142,7 +146,8 @@
     "comments": "Comentários",
     "extend": "Estender",
     "delete": "Apagar",
-    "calibrate": "Calibrar imagem"
+    "calibrate": "Calibrar imagem",
+    "separators": "Linhas ocultas"
   },
   "views": {
     "label": "Vistas abertas",
@@ -293,8 +298,6 @@
     "polylineNext": "Clique no próximo ponto. Enter ou Esc termina; clique no início para fechar.",
     "modifyPick": "Selecione os objetos primeiro, ou clique num objeto.",
     "rotateCenter": "Clique no centro da rotação.",
-    "rotateReference": "Clique na direção de referência.",
-    "rotateTarget": "Clique na nova direção.",
     "scaleReference": "Clique no ponto de referência.",
     "scaleTarget": "Clique onde o ponto de referência deve ficar.",
     "mirrorFirst": "Clique no primeiro ponto do eixo de espelho.",
@@ -351,7 +354,17 @@
     "terrainStart": "Clique no primeiro canto do lote",
     "terrainNext": "Clique no próximo canto; Enter ou o primeiro canto fecha o lote",
     "terrainSpot": "Clique dentro do lote para um ponto cotado",
-    "terrainHeight": "Digite a cota do ponto em metros e Enter"
+    "terrainHeight": "Digite a cota do ponto em metros e Enter",
+    "rotatePick": "Clique no elemento para girar em torno do centro dele, ou fora dele para escolher o centro.",
+    "rotateAngle": "Mova o cursor ou digite o ângulo. Clique para confirmar. Esc cancela.",
+    "symbolPlace": "Escolha o símbolo em Propriedades e clique para colocá-lo.",
+    "separatorStart": "Clique numa face de parede para começar a linha que divide o ambiente.",
+    "separatorEnd": "Clique na face oposta. A linha fica oculta; Linhas ocultas a mostra.",
+    "roomLabelMove": "Leve o nome para outro ponto do ambiente e clique. Esc cancela.",
+    "roomLabelOutside": "O nome fica dentro do ambiente.",
+    "roomRename": "Digite o novo nome do ambiente e Enter.",
+    "railingStart": "Clique no início do guarda-corpo.",
+    "railingEnd": "Clique no fim do guarda-corpo."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -384,7 +397,10 @@
     "wall": {
       "masonry15": "Alvenaria 15 cm",
       "masonry25": "Alvenaria 25 cm",
-      "drywall10": "Drywall 10 cm"
+      "drywall10": "Drywall 10 cm",
+      "masonry30": "Alvenaria 30 cm",
+      "masonry22": "Alvenaria 22 cm",
+      "masonry13": "Alvenaria 13 cm"
     }
   },
   "properties": {
@@ -541,7 +557,12 @@
       "true": "Oculto"
     },
     "interval": "Equidistância das curvas",
-    "setback": "Recuo"
+    "setback": "Recuo",
+    "infill": "Fechamento",
+    "railingInfills": {
+      "glass": "Vidro",
+      "bars": "Barras verticais"
+    }
   },
   "furniture": {
     "sofa": "Sofá",
@@ -618,7 +639,8 @@
       "south": "S",
       "east": "L",
       "west": "O"
-    }
+    },
+    "photo": "Fotografar vista"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",
@@ -824,6 +846,13 @@
   },
   "language": {
     "pt-BR": "Português (Brasil)",
-    "en": "English"
+    "en": "English",
+    "es": "Español"
+  },
+  "symbols": {
+    "group": {
+      "electrical": "Elétrica",
+      "lighting": "Luminotécnica e forro"
+    }
   }
 }

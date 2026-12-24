@@ -15,11 +15,13 @@ import type { LineBuffers, Rgb } from "./line-buffers.ts";
 export type FillTheme = Readonly<Record<FillTone, Rgb>>;
 
 export const DEFAULT_FILL_THEME: FillTheme = {
-  cut: [0.42, 0.45, 0.44],
+  // The drawing standard of the design (board "Planta baixa · padrão de desenho"): walls #494949,
+  // rooms #f7f7f7, furniture white (M5B.8).
+  cut: [0.286, 0.286, 0.286],
   "cut-light": [0.72, 0.74, 0.73],
-  room: [0.97, 0.97, 0.96],
+  room: [0.969, 0.969, 0.969],
   surface: [0.93, 0.94, 0.93],
-  object: [0.95, 0.95, 0.95],
+  object: [1, 1, 1],
   paper: [1, 1, 1],
   electrical: [0.11, 0.31, 0.72],
   note: [0.75, 0.15, 0.11],

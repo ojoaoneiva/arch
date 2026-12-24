@@ -16,6 +16,8 @@ export interface ViewActions {
   /** Changes what new building elements start with. */
   readonly setDefaults: (patch: Partial<BimDefaults>) => void;
   readonly setSnapOptions: (options: SnapOptions) => void;
+  /** Shows or hides the room separators on the plan (M5B.9). */
+  readonly setSeparators: (shown: boolean) => void;
 }
 
 type Derive = () => Pick<Working, "primitives" | "pickable" | "images">;
@@ -40,6 +42,12 @@ export const viewActions = (
   },
   setDefaults: (patch) => {
     store.set({ defaults: { ...store.get().defaults, ...patch } });
+    driver.apply(store.get().step);
+  },
+  setSeparators: (separators) => {
+    if (store.get().separators === separators) return;
+    store.set({ separators });
+    store.set(derive());
     driver.apply(store.get().step);
   },
   setSnapOptions: (options) => {

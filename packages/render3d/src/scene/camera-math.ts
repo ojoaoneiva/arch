@@ -43,6 +43,15 @@ export interface Sphere {
   readonly radius: number;
 }
 
+/**
+ * Near and far planes for a perspective camera `distance` mm from what it orbits (M5B.6): near
+ * at 1/100 of the distance (at least 5 mm), far beyond the whole model seen from there.
+ */
+export const depthRange = (distance: number, radius: number): { near: number; far: number } => ({
+  near: Math.max(5, distance / 100),
+  far: distance + radius * 4,
+});
+
 /** The sphere around the bounds; a 10 m sphere at the origin for an empty model. */
 export const sphereOf = (bounds: Bounds | undefined): Sphere => {
   if (bounds === undefined) return { center: vec3(0, 0, 0), radius: 5000 };

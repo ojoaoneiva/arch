@@ -1,6 +1,7 @@
 /** Standard Ctrl shortcuts for the document (doc 08, section 2.2): undo, redo, select all and file actions. */
 
-export type EditAction = "undo" | "redo" | "save" | "saveAs" | "open" | "new" | "selectAll";
+export type EditAction =
+  "undo" | "redo" | "save" | "saveAs" | "open" | "new" | "openModel" | "selectAll";
 
 export interface KeyChord {
   readonly key: string;

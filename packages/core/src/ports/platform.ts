@@ -77,7 +77,7 @@ export interface ProjectHistory {
  * Formats the interface can export (M1.6, M1.8, M4.11). DXF and PDF bytes are built in the
  * renderer; SketchUp files are written by the platform from a MeshExport.
  */
-export type ExportFormat = "dxf" | "pdf" | "skp" | "csv" | "xlsx";
+export type ExportFormat = "dxf" | "pdf" | "skp" | "csv" | "xlsx" | "png";
 
 /** The model's 3D as named triangle groups, for the SketchUp export (M4.11). */
 export interface MeshExport {

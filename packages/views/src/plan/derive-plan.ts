@@ -3,7 +3,15 @@
  * Elements on hidden layers are left out. Block contents are drawn through the same registry,
  * at most MAX_BLOCK_DEPTH levels deep, so a block that contains itself cannot loop forever.
  */
-import type { BlockPart, Element, ElementId, LevelId, Model, Phase } from "@grafita/core";
+import {
+  ROOM_SEPARATOR,
+  type BlockPart,
+  type Element,
+  type ElementId,
+  type LevelId,
+  type Model,
+  type Phase,
+} from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRegistry, PlanScope } from "./plan-registry.ts";
 
@@ -28,6 +36,8 @@ export interface PlanFilter {
   readonly phases?: ReadonlySet<Phase> | undefined;
   /** Elements a saved view shows (M3.2: categories); all when absent. */
   readonly include?: ((element: Element) => boolean) | undefined;
+  /** Room separators are drawn only when asked (M5B.9): the editor's toggle, never sheets. */
+  readonly separators?: boolean | undefined;
 }
 
 /** What a renovation removes is drawn in the demolition style, without its fills. */
@@ -43,11 +53,12 @@ export const derivePlan = (
   filter: PlanFilter = {},
 ): readonly DrawingPrimitive[] => {
   const scope = scopeAt(model, registry, 0);
-  const { phases, include } = filter;
+  const { phases, include, separators = false } = filter;
   return [...model.elements.values()]
     .filter((element) => element.levelId === levelId && isOnVisibleLayer(model, element))
     .filter((element) => phases === undefined || phases.has(element.phase ?? "new"))
     .filter((element) => include === undefined || include(element))
+    .filter((element) => separators || element.kind !== ROOM_SEPARATOR)
     .flatMap((element) => {
       const drawn = registry.draw(element, scope);
       return element.phase === "demolished" ? asDemolished(drawn) : drawn;

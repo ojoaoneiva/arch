@@ -15,6 +15,8 @@ export interface CommandLineHandlers {
   readonly value: (text: string) => void;
   readonly confirm: () => void;
   readonly cancel: () => void;
+  /** Space on an empty bar, before it confirms: true when something was flipped (M5B.12). */
+  readonly flip?: () => boolean;
 }
 
 const dispatch = (effect: LineEffect, handlers: CommandLineHandlers): void => {
@@ -27,6 +29,29 @@ const dispatch = (effect: LineEffect, handlers: CommandLineHandlers): void => {
 /** Function keys and Delete map straight to commands, without the bar. */
 const DIRECT_KEYS: Readonly<Record<string, string>> = { F3: "snap", F8: "ortho", Delete: "delete" };
 
+interface Line {
+  readonly text: string;
+  readonly handlers: CommandLineHandlers;
+}
+
+/** One key: a direct command, a flip (Space on an empty bar) or the bar; the new text. */
+const keyOf = (registry: CommandRegistry, event: KeyboardEvent, current: Line): string => {
+  const direct = registry.get(DIRECT_KEYS[event.key] ?? "");
+  if (direct !== undefined) {
+    event.preventDefault();
+    current.handlers.run(direct);
+    return current.text;
+  }
+  if (event.key === " " && current.text === "" && current.handlers.flip?.() === true) {
+    event.preventDefault();
+    return current.text;
+  }
+  const step = feedLine(registry, current.text, event.key);
+  if (event.key === " " || event.key === "Backspace") event.preventDefault();
+  dispatch(step.effect, current.handlers);
+  return step.text;
+};
+
 export const useCommandLine = (
   registry: CommandRegistry,
   handlers: CommandLineHandlers,
@@ -38,17 +63,10 @@ export const useCommandLine = (
     const listener = (event: KeyboardEvent): void => {
       if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
       const current = latest.current;
-      const direct = registry.get(DIRECT_KEYS[event.key] ?? "");
-      if (direct !== undefined) {
-        event.preventDefault();
-        current.handlers.run(direct);
-        return;
-      }
-      const step = feedLine(registry, current.text, event.key);
-      if (event.key === " " || event.key === "Backspace") event.preventDefault();
-      latest.current = { ...current, text: step.text };
-      setText(step.text);
-      dispatch(step.effect, current.handlers);
+      const text = keyOf(registry, event, current);
+      if (text === current.text) return;
+      latest.current = { ...current, text };
+      setText(text);
     };
     window.addEventListener("keydown", listener);
     return () => {

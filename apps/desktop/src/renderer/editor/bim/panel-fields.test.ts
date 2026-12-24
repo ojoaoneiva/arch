@@ -73,6 +73,17 @@ describe("field layout", () => {
 });
 
 describe("tool panel", () => {
+  it("lists every symbol in blocks for the Símbolos tool (M5B.16)", () => {
+    const symbols = toolPanel("symbols", model, INITIAL_DEFAULTS, levelId);
+    const picker = symbols?.fields[0];
+    expect(picker).toMatchObject({ key: "symbol", picker: true, value: "outlet-mid" });
+    const groups = new Set(picker?.options?.map((o) => o.group));
+    expect([...groups]).toEqual(["symbols.group.electrical", "symbols.group.lighting"]);
+    expect(toolChange("symbols", INITIAL_DEFAULTS, "symbol", "pendant")).toEqual({
+      symbol: "pendant",
+    });
+  });
+
   it("shows what the next wall, door and cabinet will be, and edits the defaults", () => {
     const panel = toolPanel("wall", model, INITIAL_DEFAULTS, levelId);
     expect(panel?.titleKey).toBe("toolbar.wall");

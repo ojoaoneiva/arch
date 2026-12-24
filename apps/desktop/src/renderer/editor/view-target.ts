@@ -35,6 +35,7 @@ export interface Shown {
   readonly levelId: LevelId;
   readonly phases: ReadonlySet<Phase> | undefined;
   readonly target: ViewTarget;
+  readonly separators?: boolean;
 }
 
 /** A target whose view or sheet was deleted falls back to the level plan. */
@@ -72,7 +73,10 @@ export const shownPrimitives = (
   }
   const view = target.kind === "view" ? model.views.get(target.id) : undefined;
   if (view !== undefined) return deriveView(model, view, setup, setup.format);
-  return derivePlan(model, shown.levelId, setup.plans, { phases: shown.phases });
+  return derivePlan(model, shown.levelId, setup.plans, {
+    phases: shown.phases,
+    separators: shown.separators,
+  });
 };
 
 /** Every sheet laid out, in number order (E01, E02...), for the PDF set (M3.6). */

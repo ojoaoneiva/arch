@@ -5,7 +5,8 @@
     "windowTitle": "{{project}} · {{view}}",
     "windowTitleSuffix": " — Grafita",
     "locale": "en",
-    "language": "Interface language"
+    "language": "Interface language",
+    "modelProject": "Typical floor plan (2 units per floor)"
   },
   "command": {
     "undo": "Undo",
@@ -23,7 +24,8 @@
     "exportSheets": "Export sheets (PDF)…",
     "importSkp": "Import SketchUp (.skp)",
     "exportSkp": "Export SketchUp (.skp)",
-    "saveCleanCopy": "Save clean copy…"
+    "saveCleanCopy": "Save clean copy…",
+    "openModel": "Model project"
   },
   "units": {
     "mm": "mm",
@@ -109,11 +111,11 @@
       "shapes": "Shapes",
       "dimensions": "Dimension",
       "texts": "Text",
-      "symbols": "Symbols",
       "views": "View",
       "schedules": "Schedules",
       "surfaces": "Slabs and floors",
-      "installations": "Installations"
+      "installations": "Installations",
+      "rooms": "Room"
     },
     "slab": "Slab",
     "outlet": "Electrical point",
@@ -121,7 +123,9 @@
     "comment": "Comment",
     "grid-axis": "Grid axis",
     "level-mark": "Level mark",
-    "projectCheck": "Project check"
+    "projectCheck": "Project check",
+    "symbols": "Symbols",
+    "roomSeparator": "Room separator"
   },
   "modify": {
     "label": "Modify",
@@ -142,7 +146,8 @@
     "comments": "Comments",
     "extend": "Extend",
     "delete": "Delete",
-    "calibrate": "Calibrate image"
+    "calibrate": "Calibrate image",
+    "separators": "Hidden lines"
   },
   "views": {
     "label": "Open views",
@@ -293,8 +298,6 @@
     "polylineNext": "Click the next point. Enter or Esc ends; click the start to close.",
     "modifyPick": "Select the objects first, or click an object.",
     "rotateCenter": "Click the center of rotation.",
-    "rotateReference": "Click the reference direction.",
-    "rotateTarget": "Click the new direction.",
     "scaleReference": "Click the reference point.",
     "scaleTarget": "Click where the reference point should go.",
     "mirrorFirst": "Click the first point of the mirror axis.",
@@ -351,7 +354,17 @@
     "terrainStart": "Click the first corner of the lot",
     "terrainNext": "Click the next corner; Enter or the first corner closes the lot",
     "terrainSpot": "Click inside the lot for a spot elevation",
-    "terrainHeight": "Type the spot height in metres and press Enter"
+    "terrainHeight": "Type the spot height in metres and press Enter",
+    "rotatePick": "Click the element to turn it around its centre, or elsewhere to pick the centre.",
+    "rotateAngle": "Move the cursor or type the angle. Click to confirm. Esc cancels.",
+    "symbolPlace": "Pick the symbol in Properties and click to place it.",
+    "separatorStart": "Click a wall face to start the line that splits the room.",
+    "separatorEnd": "Click the opposite face. The line hides; Hidden lines shows it.",
+    "roomLabelMove": "Take the name to another point of the room and click. Esc cancels.",
+    "roomLabelOutside": "The name stays inside the room.",
+    "roomRename": "Type the room's new name and press Enter.",
+    "railingStart": "Click where the railing starts.",
+    "railingEnd": "Click where the railing ends."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -384,7 +397,10 @@
     "wall": {
       "masonry15": "Masonry 15 cm",
       "masonry25": "Masonry 25 cm",
-      "drywall10": "Drywall 10 cm"
+      "drywall10": "Drywall 10 cm",
+      "masonry30": "Masonry 30 cm",
+      "masonry22": "Masonry 22 cm",
+      "masonry13": "Masonry 13 cm"
     }
   },
   "properties": {
@@ -541,7 +557,12 @@
       "true": "Hidden"
     },
     "interval": "Contour interval",
-    "setback": "Setback"
+    "setback": "Setback",
+    "infill": "Infill",
+    "railingInfills": {
+      "glass": "Glass",
+      "bars": "Vertical bars"
+    }
   },
   "furniture": {
     "sofa": "Sofa",
@@ -618,7 +639,8 @@
       "south": "S",
       "east": "E",
       "west": "W"
-    }
+    },
+    "photo": "Photograph the view"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",
@@ -824,6 +846,13 @@
   },
   "language": {
     "pt-BR": "Português (Brasil)",
-    "en": "English"
+    "en": "English",
+    "es": "Español"
+  },
+  "symbols": {
+    "group": {
+      "electrical": "Electrical",
+      "lighting": "Lighting and ceiling"
+    }
   }
 }

@@ -39,6 +39,8 @@ export * from "./bim/wall.ts";
 export * from "./bim/openings.ts";
 export * from "./bim/surfaces.ts";
 export * from "./bim/room.ts";
+export * from "./bim/room-separator.ts";
+export * from "./bim/railing.ts";
 export * from "./bim/furniture.ts";
 export * from "./bim/joinery.ts";
 export * from "./bim/object3d.ts";

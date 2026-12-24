@@ -26,16 +26,24 @@ const geometryOf = (solid: Solid): BufferGeometry => {
   return geometry;
 };
 
+/**
+ * How far each surface is pushed back in depth, so its edges draw on top of it. A slab is
+ * pushed further (M5B.6): a floor finish shares the slab's top face, and two faces at the same
+ * depth flicker; the finish, nearer in depth, is the one seen.
+ */
+const depthPush = (material: Solid["material"]): number => (material === "slab" ? 4 : 1);
+
 const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
+  const push = depthPush(solid.material);
   return new MeshLambertMaterial({
     color: look.color,
     transparent: look.opacity < 1,
     opacity: look.opacity,
     side: DoubleSide,
     polygonOffset: true,
-    polygonOffsetFactor: 1,
-    polygonOffsetUnits: 1,
+    polygonOffsetFactor: push,
+    polygonOffsetUnits: push,
   });
 };
 

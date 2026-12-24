@@ -4,7 +4,9 @@
  * 1. object snaps near the cursor, by priority: endpoint, intersection, midpoint, center,
  *    perpendicular (from the anchor), nearest;
  * 2. otherwise, from the anchor: Orto locks to the horizontal or vertical, and without Orto a
- *    cursor close to either axis is pulled onto it, with a guide line (#9F2A2E, the preview).
+ *    cursor close to either axis is pulled onto it, with a guide line (#9F2A2E, the preview);
+ * 3. alignments with points already drawn, and the stronger pull of wall nodes (M5B.14,
+ *    snap-align.ts).
  */
 import { vec2, type ElementId, type Vec2 } from "@grafita/core";
 import type { DrawingPrimitive, LinePrimitive } from "../primitives/primitives.ts";
@@ -16,6 +18,7 @@ import {
   type SnapKind,
   type SnapPoint,
 } from "./snap-points.ts";
+import { aligned, alignmentGuides, alignments, nodeMagnet } from "./snap-align.ts";
 
 export interface SnapOptions {
   readonly objects: boolean;
@@ -94,18 +97,69 @@ const marker = (p: Vec2, size: number): LinePrimitive[] => {
   return corners.map((c, i) => guide(c, corners[(i + 1) % 4] as Vec2));
 };
 
+/** Within this angle of the horizontal or vertical the line locks onto it (design: 4°). */
+const LOCK_ANGLE = Math.tan((3 * Math.PI) / 180);
+
+interface Locked extends SnapResult {
+  /** The coordinate the lock fixes (y for a horizontal line). */
+  readonly holds: "x" | "y";
+}
+
 const axisLock = (
   anchor: Vec2,
   cursor: Vec2,
   tolerance: number,
   ortho: boolean,
-): SnapResult | undefined => {
+): Locked | undefined => {
   const dx = Math.abs(cursor.x - anchor.x);
   const dy = Math.abs(cursor.y - anchor.y);
   const horizontal = dy <= dx;
-  if (!ortho && Math.min(dx, dy) > tolerance) return undefined;
+  const off = Math.min(dx, dy);
+  if (!ortho && off > tolerance && off > Math.max(dx, dy) * LOCK_ANGLE) return undefined;
   const point = horizontal ? vec2(cursor.x, anchor.y) : vec2(anchor.x, cursor.y);
-  return { point, guides: [guide(anchor, point)] };
+  return { point, guides: [guide(anchor, point)], holds: horizontal ? "y" : "x" };
+};
+
+/**
+ * The axis lock and the alignments together (M5B.14): drawing the last wall of a U, the lock
+ * keeps it horizontal and the alignment stops it where the first wall started.
+ */
+const inferred = (
+  primitives: readonly DrawingPrimitive[],
+  cursor: Vec2,
+  tolerance: number,
+  locked: Locked | undefined,
+): SnapResult | undefined => {
+  const base = locked?.point ?? cursor;
+  const found = alignments(primitives, base, tolerance);
+  if (found.x === undefined && found.y === undefined) return locked;
+  const point = aligned(base, found, locked?.holds);
+  const lock = locked?.guides.map((g) => guide(g.a, point)) ?? [];
+  return { point, guides: [...lock, ...alignmentGuides(point, found, guide)] };
+};
+
+/** With object snaps on: nodes, drawn points, then the axis lock and alignments. */
+const objectSnap = (
+  primitives: readonly DrawingPrimitive[],
+  cursor: Vec2,
+  tolerance: number,
+  { anchor, options }: { readonly anchor: Vec2 | undefined; readonly options: SnapOptions },
+): SnapResult => {
+  const node = nodeMagnet(primitives, cursor, tolerance);
+  if (node !== undefined)
+    return { point: node, kind: "endpoint", guides: marker(node, tolerance / 2) };
+  const close = nearby(primitives, cursor, tolerance);
+  const best = bestSnap(candidates(close, cursor, anchor), cursor, tolerance);
+  if (best !== undefined && best.kind !== "nearest") {
+    return { point: best.point, kind: best.kind, guides: marker(best.point, tolerance / 2) };
+  }
+  const locked =
+    anchor === undefined ? undefined : axisLock(anchor, cursor, tolerance, options.ortho);
+  const tracked = inferred(primitives, cursor, tolerance, locked);
+  if (tracked !== undefined) return tracked;
+  if (best !== undefined)
+    return { point: best.point, kind: best.kind, guides: marker(best.point, tolerance / 3) };
+  return { point: cursor, guides: [] };
 };
 
 export const snapPoint = (
@@ -115,19 +169,7 @@ export const snapPoint = (
   context: { readonly anchor: Vec2 | undefined; readonly options: SnapOptions },
 ): SnapResult => {
   const { anchor, options } = context;
-  if (options.objects) {
-    const close = nearby(primitives, cursor, tolerance);
-    const best = bestSnap(candidates(close, cursor, anchor), cursor, tolerance);
-    if (best !== undefined && best.kind !== "nearest") {
-      return { point: best.point, kind: best.kind, guides: marker(best.point, tolerance / 2) };
-    }
-    const locked =
-      anchor === undefined ? undefined : axisLock(anchor, cursor, tolerance, options.ortho);
-    if (locked !== undefined) return locked;
-    if (best !== undefined)
-      return { point: best.point, kind: best.kind, guides: marker(best.point, tolerance / 3) };
-    return { point: cursor, guides: [] };
-  }
+  if (options.objects) return objectSnap(primitives, cursor, tolerance, context);
   const locked =
     anchor === undefined || !options.ortho ? undefined : axisLock(anchor, cursor, tolerance, true);
   return locked ?? { point: cursor, guides: [] };

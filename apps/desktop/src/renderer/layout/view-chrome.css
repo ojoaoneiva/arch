@@ -18,6 +18,12 @@
   gap: 2px;
   padding: 4px;
 }
+.app-glass-divider {
+  align-self: stretch;
+  background: rgb(20 28 30 / 0.14);
+  margin: 4px 3px;
+  width: 1px;
+}
 .app-workspace-controls {
   display: flex;
   gap: 8px;
@@ -141,12 +147,22 @@
   width: 104px;
   z-index: 2;
 }
-.app-view-cube::before {
-  border: 7px solid rgb(225 229 228 / 0.85);
-  border-radius: 50%;
-  content: "";
-  inset: 6px;
+/* The cube's frame (x east, y south, z up), turned by the camera: a 52 px cube at the centre. */
+.app-cube-turn {
+  height: 52px;
+  left: 26px;
   position: absolute;
+  top: 26px;
+  transform: rotateX(55deg) rotateZ(-45deg);
+  transform-style: preserve-3d;
+  width: 52px;
+}
+.app-cube-ring {
+  border: 6px solid rgb(225 229 228 / 0.85);
+  border-radius: 50%;
+  inset: -20px;
+  position: absolute;
+  transform: translateZ(-26px);
 }
 .app-cube-point {
   background: none;
@@ -155,78 +171,85 @@
   font: inherit;
   font-size: 10px;
   font-weight: var(--ui-weight-semibold);
-  padding: 2px;
+  height: 16px;
+  line-height: 16px;
+  margin: -8px 0 0 -8px;
+  padding: 0;
   position: absolute;
+  width: 16px;
 }
 .app-cube-point[data-point="north"] {
   color: var(--ui-text);
-  right: 0;
-  top: 8px;
-}
-.app-cube-point[data-point="west"] {
-  left: 0;
-  top: 8px;
+  left: 50%;
+  top: -3px;
 }
 .app-cube-point[data-point="south"] {
-  bottom: 8px;
-  left: 0;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: rotate(180deg);
 }
 .app-cube-point[data-point="east"] {
-  bottom: 8px;
-  right: 0;
+  left: calc(100% + 3px);
+  top: 50%;
+  transform: rotate(90deg);
 }
-.app-cube {
-  height: 56px;
-  left: 24px;
-  position: absolute;
-  top: 24px;
-  width: 56px;
+.app-cube-point[data-point="west"] {
+  left: -3px;
+  top: 50%;
+  transform: rotate(-90deg);
 }
 .app-cube-face {
+  backface-visibility: hidden;
   background: #fafbfb;
-  border: 1px solid #d7dcdb;
+  border: 1px solid #c9cfce;
   color: #5d6463;
   font: inherit;
-  font-size: 7px;
+  font-size: 8px;
+  height: 52px;
   letter-spacing: 0.04em;
   padding: 0;
   position: absolute;
   text-transform: uppercase;
+  width: 52px;
 }
 .app-cube-face:hover {
   background: #e9eef6;
 }
 .app-cube-face[data-face="top"] {
-  height: 28px;
-  left: 14px;
-  top: 0;
-  transform: rotate(-30deg) skewX(30deg) scaleY(0.86);
-  width: 28px;
+  transform: translateZ(26px);
+}
+.app-cube-face[data-face="bottom"] {
+  transform: rotateX(180deg) translateZ(26px);
 }
 .app-cube-face[data-face="front"] {
-  height: 28px;
-  left: 2px;
-  top: 22px;
-  transform: skewY(30deg) scaleX(0.86);
-  width: 26px;
+  transform: rotateX(-90deg) translateZ(26px);
+}
+.app-cube-face[data-face="back"] {
+  transform: rotateX(90deg) rotateZ(180deg) translateZ(26px);
 }
 .app-cube-face[data-face="right"] {
-  height: 28px;
-  left: 28px;
-  top: 22px;
-  transform: skewY(-30deg) scaleX(0.86);
-  width: 26px;
+  transform: rotateY(90deg) rotateZ(-90deg) translateZ(26px);
+}
+.app-cube-face[data-face="left"] {
+  transform: rotateY(-90deg) rotateZ(90deg) translateZ(26px);
 }
 .app-cube-home {
   background: none;
   border: 0;
   border-radius: 50%;
-  height: 10px;
-  left: 23px;
+  bottom: 0;
+  height: 16px;
   padding: 0;
   position: absolute;
-  top: 23px;
-  width: 10px;
+  right: 0;
+  width: 16px;
+}
+.app-cube-home::before {
+  border: 1.5px solid #8a9190;
+  border-radius: 3px;
+  content: "";
+  inset: 4px;
+  position: absolute;
 }
 .app-cube-home:hover {
   background: rgb(120 163 219 / 0.5);

@@ -5,7 +5,7 @@
  *
  * Every one of them is an affine transform built from the clicked points (transform2 in core):
  * - move/copy: translation by target − base;
- * - rotate: around the center, by the angle from the reference direction to the target one;
+ * - rotate: rotate-tool.ts (M5B.11: the element's own centre, then the angle);
  * - scale: around the center, by |target − center| / |reference − center|;
  * - mirror: reflection across the line through two points (the original stays: a mirrored copy).
  */
@@ -13,7 +13,6 @@ import {
   copyElements,
   distance2,
   reflection,
-  rotation,
   scaling,
   sub2,
   transformElements,
@@ -22,7 +21,13 @@ import {
   type ElementId,
   type Vec2,
 } from "@grafita/core";
-import { pickElement, transformedPrimitives } from "@grafita/views";
+import {
+  boundsOf,
+  pickElement,
+  transformedPrimitives,
+  type DrawingPrimitive,
+} from "@grafita/views";
+import { clearanceDimensions, gapsAround } from "./bim/clearance.ts";
 import { createPointsTool, type Committed } from "./points-tool.ts";
 import {
   hintOnly,
@@ -38,8 +43,6 @@ export const MODIFY_HINTS = {
   base: "hint.moveBase",
   target: "hint.moveTarget",
   center: "hint.rotateCenter",
-  reference: "hint.rotateReference",
-  angle: "hint.rotateTarget",
   scaleReference: "hint.scaleReference",
   scaleTarget: "hint.scaleTarget",
   mirrorFirst: "hint.mirrorFirst",
@@ -68,7 +71,20 @@ interface TransformSpec {
   readonly transform: (points: readonly Vec2[]) => Affine2 | undefined;
   readonly copy: boolean;
   readonly keep?: (points: readonly Vec2[]) => readonly Vec2[];
+  /** Move and copy show the gaps from the moved box to the walls (M5B.13). */
+  readonly clearances?: true;
 }
+
+/** The moved drawing, with the gaps from its box to the walls around it. */
+const withClearances = (
+  context: ToolContext,
+  moved: readonly DrawingPrimitive[],
+): readonly DrawingPrimitive[] => {
+  const box = boundsOf(moved.filter((p) => p.kind !== "text"));
+  return box === undefined
+    ? moved
+    : [...moved, ...clearanceDimensions(context, box, gapsAround(context, box, context.selection))];
+};
 
 const commitTransform = (
   context: ToolContext,
@@ -88,7 +104,9 @@ const createTransformTool = (spec: TransformSpec): Tool =>
     preview: (context, points, cursor) => {
       const m = spec.transform([...points, cursor]);
       const guide = previewLine(points.at(-1) as Vec2, cursor);
-      return m === undefined ? [guide] : [guide, ...preview(context, m)];
+      if (m === undefined) return [guide];
+      const moved = preview(context, m);
+      return [guide, ...(spec.clearances === true ? withClearances(context, moved) : moved)];
     },
     commit: (context, points) => commitTransform(context, spec.transform(points), spec.copy),
     ...(spec.keep === undefined ? {} : { keep: spec.keep }),
@@ -96,14 +114,6 @@ const createTransformTool = (spec: TransformSpec): Tool =>
 
 const translate = ([base, target]: readonly Vec2[]): Affine2 | undefined =>
   target === undefined ? undefined : translation(sub2(target, base as Vec2));
-
-const angleOf = (center: Vec2, p: Vec2): number => Math.atan2(p.y - center.y, p.x - center.x);
-
-const rotate = ([center, reference, target]: readonly Vec2[]): Affine2 | undefined => {
-  if (center === undefined || reference === undefined) return undefined;
-  if (target === undefined) return undefined;
-  return rotation(center, angleOf(center, target) - angleOf(center, reference));
-};
 
 const scale = ([center, reference, target]: readonly Vec2[]): Affine2 | undefined => {
   if (center === undefined || reference === undefined || target === undefined) return undefined;
@@ -117,7 +127,12 @@ const mirror = ([p, q]: readonly Vec2[]): Affine2 | undefined =>
 const H = MODIFY_HINTS;
 
 export const createMoveTool = (): Tool =>
-  createTransformTool({ hints: [H.base, H.target], transform: translate, copy: false });
+  createTransformTool({
+    hints: [H.base, H.target],
+    transform: translate,
+    copy: false,
+    clearances: true,
+  });
 
 /** Copy keeps its base point: every further click drops another copy (Esc ends). */
 export const createCopyTool = (): Tool =>
@@ -126,10 +141,8 @@ export const createCopyTool = (): Tool =>
     transform: translate,
     copy: true,
     keep: (points) => points.slice(0, 1),
+    clearances: true,
   });
-
-export const createRotateTool = (): Tool =>
-  createTransformTool({ hints: [H.center, H.reference, H.angle], transform: rotate, copy: false });
 
 export const createScaleTool = (): Tool =>
   createTransformTool({

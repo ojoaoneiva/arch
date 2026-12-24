@@ -17,7 +17,7 @@ import {
   type TypeId,
   type WallAlignment,
 } from "@grafita/core";
-import { JOINERY_PRESETS } from "@grafita/views";
+import { JOINERY_PRESETS, TECHNICAL_SYMBOLS } from "@grafita/views";
 import type { BimDefaults } from "../tools/bim/bim-defaults.ts";
 import { elementFields } from "./element-fields.ts";
 import type { Field } from "./field.ts";
@@ -81,6 +81,19 @@ const presetField = (d: BimDefaults): Field => ({
     value: p.id,
     label: `joinery.preset.${p.id}`,
     group: `joinery.groups.${p.group}`,
+  })),
+});
+
+/** Every technical symbol, in blocks by system like the furniture list (M5B.16). */
+const symbolField = (d: BimDefaults): Field => ({
+  key: "symbol",
+  labelKey: "properties.symbol",
+  kind: "select",
+  value: d.symbol,
+  options: TECHNICAL_SYMBOLS.map((s) => ({
+    value: s.id,
+    label: `symbol.${s.id}`,
+    group: `symbols.group.${s.system}`,
   })),
 });
 
@@ -168,6 +181,14 @@ const TOOLS: Readonly<Record<string, ToolSpec>> = {
   },
   outlet: device("electrical"),
   luminaire: device("lighting"),
+  symbols: {
+    kind: "device",
+    props: () => ({}),
+    keys: [],
+    change: (_d, key, value) => (key === "symbol" ? { symbol: value } : undefined),
+    titleKey: (d) => `symbol.${d.symbol}`,
+    fields: (d) => [symbolField(d)],
+  },
 };
 
 const prototype = (spec: ToolSpec, d: BimDefaults, levelId: LevelId): Element => ({

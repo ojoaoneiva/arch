@@ -38,7 +38,7 @@ const wall = (n: number, start: Vec2, end: Vec2): Element => ({
   },
 });
 
-const at = (n: number, kind: string, props: object): Element => ({
+export const at = (n: number, kind: string, props: object): Element => ({
   id: id(n),
   kind,
   levelId: LEVEL,

@@ -20,6 +20,7 @@ import {
 import { hatchSegments } from "@grafita/geometry";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import type { DrawingPrimitive, LinePrimitive } from "../primitives/primitives.ts";
+import { metres } from "../view/view-format.ts";
 
 const line = (
   source: ElementId,
@@ -70,6 +71,7 @@ const readable = (u: Vec2): number => {
   return angle > Math.PI / 2 + 1e-9 || angle <= -Math.PI / 2 ? angle + Math.PI : angle;
 };
 
+/** Whole millimetres: joinery drawings are dimensioned in mm (doc 07). */
 export const formatLength = (mm: number): string => String(Math.round(mm));
 
 const along = (f: Frame, q: Vec2): number => (q.x - f.o.x) * f.u.x + (q.y - f.o.y) * f.u.y;
@@ -93,12 +95,14 @@ const pointMarks = (source: ElementId, f: Frame, q: Vec2, p: DimensionProps): Li
   ];
 };
 
-const spanTexts = (
-  source: ElementId,
-  f: Frame,
-  ts: readonly number[],
-  p: DimensionProps,
-): DrawingPrimitive[] => {
+interface Span {
+  readonly f: Frame;
+  readonly ts: readonly number[];
+  readonly p: DimensionProps;
+  readonly length: (mm: number) => string;
+}
+
+const spanTexts = (source: ElementId, { f, ts, p, length }: Span): DrawingPrimitive[] => {
   const side = p.offset >= 0 ? 1 : -1;
   const sorted = [...ts].sort((a, b) => a - b);
   return sorted.slice(1).flatMap((t, i) => {
@@ -109,7 +113,7 @@ const spanTexts = (
         kind: "text" as const,
         source,
         position: at(f, (from + t) / 2, p.offset + side * p.textHeight * 0.5),
-        text: formatLength(t - from),
+        text: length(t - from),
         height: p.textHeight,
         rotation: readable(f.u),
         align: "center" as const,
@@ -119,7 +123,15 @@ const spanTexts = (
   });
 };
 
-export const dimensionPrimitives = (source: ElementId, p: DimensionProps): DrawingPrimitive[] => {
+/**
+ * A dimension chain. Plans write metres (M5B.15, the caller passes the interface's format);
+ * joinery details pass whole millimetres.
+ */
+export const dimensionPrimitives = (
+  source: ElementId,
+  p: DimensionProps,
+  format: (mm: number) => string = metres,
+): DrawingPrimitive[] => {
   const first = p.points[0] as Vec2;
   const last = p.points.at(-1) as Vec2;
   const length = Math.hypot(last.x - first.x, last.y - first.y);
@@ -136,14 +148,18 @@ export const dimensionPrimitives = (source: ElementId, p: DimensionProps): Drawi
   return [
     dimensionLine,
     ...p.points.flatMap((q) => pointMarks(source, f, q, p)),
-    ...spanTexts(source, f, ts, p),
+    ...spanTexts(source, { f, ts, p, length: format }),
   ];
 };
 
-export const dimensionPlan: PlanRepresentation = {
+/** Dimensions written with `length` (the interface's metres or feet, M5B.15). */
+export const createDimensionPlan = (length: (mm: number) => string): PlanRepresentation => ({
   kind: DIMENSION,
-  draw: (element) => dimensionPrimitives(element.id, element.props as unknown as DimensionProps),
-};
+  draw: (element) =>
+    dimensionPrimitives(element.id, element.props as unknown as DimensionProps, length),
+});
+
+export const dimensionPlan: PlanRepresentation = createDimensionPlan(metres);
 
 export const hatchPlan: PlanRepresentation = {
   kind: HATCH,

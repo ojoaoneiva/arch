@@ -1,6 +1,11 @@
 import { vec2, type ElementId } from "@grafita/core";
 import { describe, expect, it } from "vitest";
-import { dimensionPrimitives, formatLength, hatchPlan } from "./annotation-plans.ts";
+import {
+  createDimensionPlan,
+  dimensionPrimitives,
+  formatLength,
+  hatchPlan,
+} from "./annotation-plans.ts";
 
 describe("dimension chain", () => {
   it("draws a line, extension lines, ticks and one length per span", () => {
@@ -11,7 +16,25 @@ describe("dimension chain", () => {
       textHeight: 100,
     });
     const texts = prims.flatMap((p) => (p.kind === "text" ? [p.text] : []));
-    expect(texts).toEqual(["1200", "1800"]);
+    expect(texts).toEqual(["1.20", "1.80"]);
+    const mm = dimensionPrimitives(
+      source,
+      { points: [vec2(0, 0), vec2(1200, 0)], offset: 1, textHeight: 1 },
+      formatLength,
+    );
+    expect(mm.flatMap((p) => (p.kind === "text" ? [p.text] : []))).toEqual(["1200"]);
+    const plan = createDimensionPlan((v) => `${String(v / 10)} cm`);
+    const element = {
+      id: source,
+      kind: "dimension",
+      levelId: "l",
+      props: { points: [vec2(0, 0), vec2(500, 0)], offset: 1, textHeight: 1 },
+    };
+    expect(
+      plan
+        .draw(element as never, undefined as never)
+        .some((p) => p.kind === "text" && p.text === "50 cm"),
+    ).toBe(true);
     expect(prims.filter((p) => p.kind === "line")).toHaveLength(1 + 3 * 2);
     const text = prims.find((p) => p.kind === "text");
     expect(text?.kind === "text" && text.position.y).toBeGreaterThan(500);

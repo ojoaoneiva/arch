@@ -4,7 +4,10 @@
  * - hinged door: the leaf, open at a right angle, and the quarter arc its edge sweeps;
  * - double door: two half leaves from both jambs; pivot: a leaf turning about its middle;
  * - sliding door or window: the leaves as thin lines side by side in the thickness;
- * - window: the two faces of the frame and the glass line between them.
+ * - window: the sill at both faces, the frame at both ends, the glass as two close lines and a
+ *   mullion between leaves.
+ * Since M5B.8 the parts have their thickness (opening-parts.ts): white gap and jambs, the leaf
+ * as a thin rectangle.
  */
 import {
   DOOR,
@@ -19,6 +22,20 @@ import {
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation, PlanScope } from "../plan/plan-registry.ts";
 import { levelWalls, wallPoint, type WallInfo } from "./wall-model.ts";
+import {
+  box,
+  DOOR_JAMB,
+  gapFill,
+  glazing,
+  jambs,
+  LEAF,
+  middleOf,
+  WINDOW_DEPTH,
+  WINDOW_JAMB,
+} from "./opening-parts.ts";
+
+/** A sliding leaf's thickness in plan. */
+const SLIDING_LEAF = 25;
 
 type Opening = DoorProps | WindowProps;
 
@@ -71,7 +88,9 @@ const swingLeaf = (f: Frame, hinge: number, towards: number, width: number): Dra
     sweep: Math.abs(turn),
     style: "hatch",
   };
-  return [line(f.source, pivot, tip), arc];
+  const toward = Math.sign(towards - hinge) || 1;
+  const leaf = box(f, [hinge, hinge + toward * LEAF], [f.face, f.face + f.side * width]);
+  return [...leaf, arc];
 };
 
 const slidingLeaves = (f: Frame, leaves: number): DrawingPrimitive[] => {
@@ -83,12 +102,15 @@ const slidingLeaves = (f: Frame, leaves: number): DrawingPrimitive[] => {
       (f.info.left - f.info.right) / 2;
     const a = f.from + i * width - (i > 0 ? width * 0.05 : 0);
     const b = f.from + (i + 1) * width + (i < leaves - 1 ? width * 0.05 : 0);
-    out.push(line(f.source, wallPoint(f.info, a, offset), wallPoint(f.info, b, offset)));
+    out.push(...box(f, [a, b], [offset - SLIDING_LEAF / 2, offset + SLIDING_LEAF / 2]));
   }
   return out;
 };
 
-const doorSymbol = (f: Frame, door: DoorProps): DrawingPrimitive[] => {
+const doorSymbol = (f: Frame, door: DoorProps): DrawingPrimitive[] =>
+  door.operation === "opening" ? [] : [gapFill(f), ...jambs(f, DOOR_JAMB), ...doorLeaves(f, door)];
+
+const doorLeaves = (f: Frame, door: DoorProps): DrawingPrimitive[] => {
   const width = f.to - f.from;
   const [hinge, other] = door.hinge === "start" ? [f.from, f.to] : [f.to, f.from];
   switch (door.operation) {
@@ -107,12 +129,14 @@ const doorSymbol = (f: Frame, door: DoorProps): DrawingPrimitive[] => {
 
 const windowSymbol = (f: Frame, window: WindowProps): DrawingPrimitive[] => {
   const { info } = f;
-  const mid = (info.left - info.right) / 2;
-  const faces = [info.left, -info.right, mid].map((offset) =>
+  const mid = middleOf(info);
+  // The sill under the cut, at both faces; the frame at both ends of the glass.
+  const sill = [info.left, -info.right].map((offset) =>
     line(f.source, wallPoint(info, f.from, offset), wallPoint(info, f.to, offset)),
   );
-  if (window.operation === "sliding")
-    return [...faces.slice(0, 2), ...slidingLeaves(f, window.leaves)];
+  const frame = jambs(f, WINDOW_JAMB, [mid - WINDOW_DEPTH / 2, mid + WINDOW_DEPTH / 2]);
+  const faces = [gapFill(f), ...sill, ...frame];
+  if (window.operation === "sliding") return [...faces, ...slidingLeaves(f, window.leaves)];
   if (window.operation === "casement") {
     const leaf = (f.to - f.from) / window.leaves;
     const swings = Array.from({ length: window.leaves }, (_, i) => {
@@ -120,9 +144,9 @@ const windowSymbol = (f: Frame, window: WindowProps): DrawingPrimitive[] => {
       const towards = i % 2 === 0 ? hinge + leaf : hinge - leaf;
       return swingLeaf(f, hinge, towards, leaf);
     });
-    return [...faces, ...swings.flat()];
+    return [...faces, ...glazing(f, window.leaves), ...swings.flat()];
   }
-  return faces;
+  return [...faces, ...glazing(f, window.leaves)];
 };
 
 const hostFrame = (element: Element, scope: PlanScope): Frame | undefined => {

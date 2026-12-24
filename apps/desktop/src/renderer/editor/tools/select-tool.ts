@@ -2,11 +2,20 @@
  * Select (doc 08): a click picks the nearest element within tolerance; Shift adds or removes.
  * A click on empty space starts a selection window and a second click closes it, AutoCAD style:
  * dragged to the right it is a *window* (only what lies fully inside), to the left a *crossing*
- * (anything it touches). Groups are selected whole by the session.
+ * (anything it touches). Groups are selected whole by the session. A selected room's name moves
+ * and a double click renames the room (M5B.9, room-label.ts).
  */
 import { vec2, type ElementId, type Vec2 } from "@grafita/core";
 import { pickElement, segmentsOf, type DrawingPrimitive } from "@grafita/views";
-import { hintOnly, PREVIEW_SOURCE, previewPath, type Tool, type ToolContext } from "./tool.ts";
+import { createLabelMover } from "./room-label.ts";
+import {
+  hintOnly,
+  PREVIEW_SOURCE,
+  previewPath,
+  type Tool,
+  type ToolContext,
+  type ToolStep,
+} from "./tool.ts";
 
 export const SELECT_HINT = "hint.select";
 export const WINDOW_HINT = "hint.selectWindow";
@@ -75,19 +84,40 @@ const toggled = (selection: ReadonlySet<ElementId>, ids: Iterable<ElementId>): S
 const choose = (context: ToolContext, ids: ReadonlySet<ElementId>): ReadonlySet<ElementId> =>
   context.additive ? toggled(context.selection, ids) : ids;
 
-export const createSelectTool = (): Tool => {
+/** The window following the cursor: solid to the right, dashed (crossing) to the left. */
+const windowStep = (corner: Vec2, point: Vec2): ToolStep => {
+  const { min, max } = boxOf(corner, point);
+  const outline = previewPath([min, vec2(max.x, min.y), max, vec2(min.x, max.y)], true);
+  const style = point.x < corner.x ? "guide" : "preview";
+  return {
+    ...hintOnly(WINDOW_HINT),
+    preview: outline.map((line) => ({ ...line, source: PREVIEW_SOURCE, style })),
+  };
+};
+
+/** The second click of a selection window. */
+const closeWindow = (context: ToolContext, corner: Vec2, point: Vec2): ToolStep => {
+  const ids = selectInBox(context.primitives, boxOf(corner, point), point.x < corner.x);
+  return { ...hintOnly(SELECT_HINT), selection: choose(context, ids) };
+};
+
+export const createSelectTool = (clock: () => number = () => performance.now()): Tool => {
   let corner: Vec2 | undefined;
+  const label = createLabelMover(SELECT_HINT, clock);
   return {
     start: () => {
       corner = undefined;
+      label.reset();
       return hintOnly(SELECT_HINT);
     },
+    text: (context, value) => label.text(context, value) ?? hintOnly(SELECT_HINT),
     pointerDown: (context, point) => {
+      const moved = corner === undefined ? label.down(context, point) : undefined;
+      if (moved !== undefined) return moved;
       if (corner !== undefined) {
-        const crossing = point.x < corner.x;
-        const ids = selectInBox(context.primitives, boxOf(corner, point), crossing);
+        const closed = closeWindow(context, corner, point);
         corner = undefined;
-        return { ...hintOnly(SELECT_HINT), selection: choose(context, ids) };
+        return closed;
       }
       const id = pickElement(context.primitives, point, context.toleranceMm);
       if (id !== undefined)
@@ -101,21 +131,18 @@ export const createSelectTool = (): Tool => {
       };
     },
     pointerMove: (context, point) => {
+      const moving = label.move(context, point);
+      if (moving !== undefined) return moving;
       if (corner === undefined)
         return {
           ...hintOnly(SELECT_HINT),
           hover: pickElement(context.primitives, point, context.toleranceMm),
         };
-      const { min, max } = boxOf(corner, point);
-      const outline = previewPath([min, vec2(max.x, min.y), max, vec2(min.x, max.y)], true);
-      const style = point.x < corner.x ? "guide" : "preview";
-      return {
-        ...hintOnly(WINDOW_HINT),
-        preview: outline.map((line) => ({ ...line, source: PREVIEW_SOURCE, style })),
-      };
+      return windowStep(corner, point);
     },
     finish: () => {
       corner = undefined;
+      label.reset();
       return hintOnly(SELECT_HINT);
     },
   };

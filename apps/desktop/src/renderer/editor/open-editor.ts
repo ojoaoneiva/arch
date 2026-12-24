@@ -24,6 +24,7 @@ import {
 import {
   BIM_SOLIDS,
   bimPlans,
+  createDimensionPlan,
   createMarkerPlans,
   createTerrainPlan,
   createPlanRegistry,
@@ -93,6 +94,7 @@ export const openEditor = (
   };
   const plans = createPlanRegistry([
     ...PLAN_REPRESENTATIONS,
+    createDimensionPlan(format.length),
     ...bimPlans(area, labels),
     ...createMarkerPlans(level),
     createTerrainPlan(level),

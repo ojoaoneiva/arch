@@ -92,6 +92,16 @@ describe("documentation in the editor (M3)", () => {
     expect(light?.props["position"]).toEqual({ x: 1000, y: 1000 });
   });
 
+  it("places any symbol with Símbolos, its system taken from the symbol (M5B.16)", () => {
+    const session = open();
+    session.setDefaults({ symbol: "pendant" });
+    session.activateTool("symbols");
+    expect(session.state().hintKey).toBe("hint.symbolPlace");
+    click(session, 1000, 1000);
+    const [light] = devices(session);
+    expect(light?.props).toMatchObject({ system: "lighting", symbol: "pendant", height: 2600 });
+  });
+
   it("draws a section with two clicks and shows it read-only", () => {
     const session = open();
     drawWall(session);

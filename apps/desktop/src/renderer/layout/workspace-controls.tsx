@@ -1,6 +1,7 @@
 /**
- * The plan's floating controls, top right (design board "Direção A6 · F2"): frame the drawing,
- * and a separate "3D" that opens the 3D view beside the plan. Presentational.
+ * The plan's floating controls, top right (design boards "Direção A6 · F2" and "3 · Navegador,
+ * templates e vista 3D", M5B.19): one glass pill, frame the drawing | 3D, the 3D opening the
+ * 3D view beside the plan. Presentational.
  */
 import type { JSX } from "react";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -29,8 +30,7 @@ export const WorkspaceControls = ({ mode, onMode, onFit }: WorkspaceControlsProp
         >
           <LineIcon name="fit" size={16} />
         </button>
-      </div>
-      <div className="app-glass">
+        <span aria-hidden className="app-glass-divider" />
         <button
           aria-pressed={mode !== "plan"}
           className="app-pill-button app-pill-mode"

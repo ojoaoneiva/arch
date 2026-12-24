@@ -49,14 +49,23 @@ const placement = (
     : { position: anchor.position, rotation: anchor.rotation };
 };
 
+/** "any" is the Símbolos tool (M5B.16): its symbol decides the system. */
+type Which = DeviceSystem | "any";
+
+const chosen = (context: ToolContext, which: Which): readonly [DeviceSystem, string] => {
+  const { defaults } = context;
+  if (which === "lighting") return [which, defaults.lightingSymbol];
+  if (which === "electrical") return [which, defaults.electricalSymbol];
+  return [technicalSymbol(defaults.symbol)?.system ?? "electrical", defaults.symbol];
+};
+
 const deviceAt = (
   context: ToolContext,
-  system: DeviceSystem,
+  which: Which,
   point: Vec2,
   id: ElementId,
 ): Element | undefined => {
-  const symbol =
-    system === "lighting" ? context.defaults.lightingSymbol : context.defaults.electricalSymbol;
+  const [system, symbol] = chosen(context, which);
   const place = placement(context, symbol, point);
   if (place === undefined) return undefined;
   return {
@@ -74,8 +83,9 @@ const deviceAt = (
   };
 };
 
-export const createDeviceTool = (system: DeviceSystem): Tool => {
-  const waiting = (): ToolStep => hintOnly(DEVICE_HINTS[system]);
+export const createDeviceTool = (system: Which): Tool => {
+  const waiting = (): ToolStep =>
+    hintOnly(system === "any" ? "hint.symbolPlace" : DEVICE_HINTS[system]);
   return {
     start: waiting,
     pointerDown: (context, point) => {

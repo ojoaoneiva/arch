@@ -14,6 +14,7 @@ import {
 import { parseTyped, typedPoint } from "./typed-input.ts";
 import { hintOnly } from "./tools/tool.ts";
 import { createInsertBlockTool } from "./tools/block-tools.ts";
+import { flipOpenings } from "./bim/opening-flip.ts";
 import { isLocked, type Driver, type SessionSetup, type WorkingStore } from "./session-working.ts";
 
 export interface SessionActions {
@@ -25,7 +26,26 @@ export interface SessionActions {
   readonly selectAll: () => void;
   /** The line typed in the text field (text tool). */
   readonly enterText: (value: string) => void;
+  /**
+   * Space on an empty bar (M5B.12): the active tool flips what it places, or the selected doors
+   * and windows turn to their next side; false when there is nothing to flip.
+   */
+  readonly flip: () => boolean;
 }
+
+/** Space: the tool's own flip, else the selected openings (M5B.12). */
+const flipper = (driver: Driver, store: WorkingStore, setup: SessionSetup) => (): boolean => {
+  const { tool, selection } = store.get();
+  const own = tool.flip?.(driver.context());
+  if (own !== undefined) {
+    driver.apply(own);
+    return true;
+  }
+  const command = flipOpenings(setup.document.model(), selection);
+  if (command === undefined) return false;
+  driver.apply({ ...store.get().step, command });
+  return true;
+};
 
 export const keyboardActions = (
   driver: Driver,
@@ -63,6 +83,7 @@ export const keyboardActions = (
     const command = removeElements([...dependants, ...ids]);
     driver.apply({ ...store.get().step, command, selection: new Set() });
   },
+  flip: flipper(driver, store, setup),
   enterText: (value) => {
     const { tool } = store.get();
     if (tool.text !== undefined) driver.apply(tool.text(driver.context(), value));

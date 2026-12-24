@@ -32,6 +32,8 @@ export interface RoomProps {
   /** Ceiling height above the finished floor (pé-direito), in millimetres. */
   readonly ceilingHeight?: number | undefined;
   readonly ceilingFinish?: (typeof CEILING_FINISHES)[number] | undefined;
+  /** Where the name and area are written (M5B.9); at the seed when absent. */
+  readonly label?: Vec2 | undefined;
 }
 
 const code = plainText(10).optional();
@@ -44,6 +46,7 @@ export const roomSchema = z.object({
   floorLevel: z.number().min(-100_000).max(100_000).optional(),
   ceilingHeight: z.number().positive().max(100_000).optional(),
   ceilingFinish: z.enum(CEILING_FINISHES).optional(),
+  label: pointSchema.optional(),
 });
 
 export const roomDefinition: ElementDefinition = {
@@ -51,6 +54,7 @@ export const roomDefinition: ElementDefinition = {
   schema: roomSchema,
   transform: (props, m) => {
     const room = props as unknown as RoomProps;
-    return { ...room, seed: applyAffine(m, room.seed) };
+    const label = room.label === undefined ? {} : { label: applyAffine(m, room.label) };
+    return { ...room, seed: applyAffine(m, room.seed), ...label };
   },
 };

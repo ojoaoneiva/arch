@@ -75,6 +75,12 @@ describe("V1 tools in the editor", () => {
     click(session, 0, 3000);
     click(session, 5000, 3000);
     expect(ofKind(session, "ramp")[0]?.props).toMatchObject({ end: vec2(5000, 3000) });
+    session.activateTool("railing");
+    click(session, 0, 6000);
+    click(session, 5000, 6000);
+    const railing = ofKind(session, "railing")[0]?.props;
+    expect(railing).toMatchObject({ end: vec2(5000, 6000), height: 1100, infill: "glass" });
+    expect((railing?.["start"] as { x: number }).x).toBeCloseTo(0, 6);
   });
 
   it("opens a vão in a wall", () => {
@@ -174,6 +180,7 @@ describe("V1 panels and properties", () => {
     expect(keys("stair", { shape: "straight" })).not.toContain("turn");
     expect(keys("stair", { shape: "u" })).toContain("turn");
     expect(keys("ramp", {})).toEqual(["width", "rise"]);
+    expect(keys("railing", { infill: "glass" })).toEqual(["height", "baseOffset", "infill"]);
     expect(keys("grid-axis", {})).toEqual(["label"]);
     expect(keys("level-mark", {})).toEqual(["level"]);
     expect(keys("terrain", {})).toEqual(["interval", "setback"]);

@@ -140,16 +140,21 @@ describe("tool refusals", () => {
     line(session, [0, 0], [100, 0]);
     session.activateTool("select");
     session.pointerDown(vec2(50, 0), 1);
-    for (const tool of ["rotate", "scale"]) {
-      session.activateTool(tool);
-      walk(session, [
-        [0, 0],
-        [0, 0],
-        [10, 10],
-      ]);
-      walk(session, [[0, 0]]);
-      session.escape();
-    }
+    // Rotate: a click on the centre gives no direction, so nothing turns (M5B.11).
+    session.activateTool("rotate");
+    walk(session, [
+      [50, 0],
+      [50, 0],
+    ]);
+    session.escape();
+    session.activateTool("scale");
+    walk(session, [
+      [0, 0],
+      [0, 0],
+      [10, 10],
+    ]);
+    walk(session, [[0, 0]]);
+    session.escape();
     session.activateTool("select");
     session.pointerDown(vec2(0, 0), 1);
     session.activateTool("array");

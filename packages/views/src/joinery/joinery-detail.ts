@@ -16,7 +16,7 @@ import {
   type View,
   type Vec2,
 } from "@grafita/core";
-import { dimensionPrimitives } from "../elements/annotation-plans.ts";
+import { dimensionPrimitives, formatLength } from "../elements/annotation-plans.ts";
 import type { DrawingPrimitive, LineStyle, TextAlign } from "../primitives/primitives.ts";
 import type { ViewFormat } from "../view/view-format.ts";
 import {
@@ -60,11 +60,11 @@ const chain = (paper: Paper, points: readonly Vec2[], offset: number): DrawingPr
       i === 0 || Math.hypot(p.x - (points[i - 1]?.x ?? 0), p.y - (points[i - 1]?.y ?? 0)) > 0.5,
   );
   if (unique.length < 2) return [];
-  return dimensionPrimitives(paper.source, {
-    points: unique,
-    offset: offset * paper.k,
-    textHeight: 2.5 * paper.k,
-  });
+  return dimensionPrimitives(
+    paper.source,
+    { points: unique, offset: offset * paper.k, textHeight: 2.5 * paper.k },
+    formatLength,
+  );
 };
 
 const shift = (at: Vec2, points: readonly Vec2[]): Vec2[] =>

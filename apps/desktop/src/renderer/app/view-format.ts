@@ -2,7 +2,7 @@
  * The interface language as views and sheets need it (M3): decimal marks, room areas, the
  * words drawn on plans and the title-block date. Views stay free of i18n (rule 6).
  */
-import { formatNumber } from "@grafita/i18n";
+import { defaultLengthSystem, formatDimension, formatNumber } from "@grafita/i18n";
 import type { ViewFormat } from "@grafita/views";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
@@ -23,5 +23,6 @@ export const viewFormat = (t: Translate): ViewFormat => {
     area: (squareMetres) => t("units.squareMetres", { value: decimal(squareMetres, 2) }),
     text: (key) => t(key),
     date: (iso) => localDate(iso, locale),
+    length: (mm) => formatDimension(mm, locale, defaultLengthSystem(locale)),
   };
 };

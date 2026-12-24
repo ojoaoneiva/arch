@@ -1,5 +1,6 @@
 /** The building tools (M2), keyed by interface command (rule 4: registered, no switch). */
 import type { ToolFactory } from "../tool.ts";
+import { createRoomSeparatorTool } from "./room-separator-tool.ts";
 import { createDeviceTool } from "./device-tool.ts";
 import { createFurnitureTool } from "./furniture-tool.ts";
 import { createJoineryTool } from "./joinery-tool.ts";
@@ -31,10 +32,12 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["floor", () => createSurfaceTool("floor")],
     ["ceiling", () => createSurfaceTool("ceiling")],
     ["room", () => createRoomTool(names.room)],
+    ["roomSeparator", createRoomSeparatorTool],
     ["furniture", createFurnitureTool],
     ["cabinet", () => createJoineryTool(names.translate)],
     ["outlet", () => createDeviceTool("electrical")],
     ["luminaire", () => createDeviceTool("lighting")],
+    ["symbols", () => createDeviceTool("any")],
     ["section", () => createSectionTool("section", names.translate)],
     ["elevation", () => createSectionTool("elevation", names.translate)],
   ]);

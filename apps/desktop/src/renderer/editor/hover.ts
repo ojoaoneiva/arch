@@ -1,24 +1,20 @@
 /**
  * What Selecionar shows under the cursor (M5B): the element it would pick, outlined in the hover
- * colour, and the cursor of the canvas (an arrow, a hand over something pickable, a cross for
- * tools that draw). Pure, so it is tested without the canvas.
+ * colour, and the cursor of the canvas: always the arrow of the Selecionar icon (M5B.7: the hover
+ * outline alone says what a click picks), a cross for tools that draw. Pure, so it is tested
+ * without the canvas.
  */
 import type { ElementId } from "@grafita/core";
 import { HOVER_SOURCE } from "@grafita/render2d";
 import type { DrawingPrimitive } from "@grafita/views";
 
-export type CanvasCursor = "default" | "pointer" | "crosshair";
+export type CanvasCursor = "default" | "crosshair";
 
 /** Selecionar and the modify tools pick what is there; the others draw. */
 const PICKING_TOOLS: ReadonlySet<string> = new Set(["select"]);
 
-export const canvasCursor = (
-  toolId: string | undefined,
-  hover: ElementId | undefined,
-): CanvasCursor => {
-  if (toolId !== undefined && !PICKING_TOOLS.has(toolId)) return "crosshair";
-  return hover === undefined ? "default" : "pointer";
-};
+export const canvasCursor = (toolId: string | undefined): CanvasCursor =>
+  toolId !== undefined && !PICKING_TOOLS.has(toolId) ? "crosshair" : "default";
 
 let last:
   | {

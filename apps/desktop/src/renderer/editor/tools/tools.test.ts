@@ -33,6 +33,7 @@ const context = (selection: ReadonlySet<ElementId> = new Set()): ToolContext => 
   toleranceMm: 10,
   additive: false,
   defaults: INITIAL_DEFAULTS,
+  formatLength: String,
 });
 
 describe("line tool", () => {
