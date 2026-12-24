@@ -22,10 +22,11 @@ describe("model project (M5B.8)", () => {
     const model = session.document.model();
     const count = (kind: string) => [...model.elements.values()].filter((e) => e.kind === kind);
     expect(onCommandError).not.toHaveBeenCalled();
-    expect(count("wall").length).toBe(2 + 2 * 11);
+    // The units' walls, then the core's seven on the ground floor and seven on the tipo.
+    expect(count("wall").length).toBe(2 + 2 * 11 + 2 * 7);
     expect(count("door").length).toBe(2 * 9);
     expect(count("window").length).toBe(2 * 7);
-    expect(count("slab")).toHaveLength(1);
+    expect(count("slab")).toHaveLength(3);
     expect(count("grid-axis").map((a) => a.props["label"])).toEqual([
       "A",
       "B",
@@ -96,6 +97,8 @@ describe("model project (M5B.8)", () => {
       "elevation",
       "3d",
       "plan",
+      "3d",
+      "3d",
     ]);
     for (const view of views.filter((v) => v.kind !== "3d")) {
       session.openView({ kind: "view", id: view.id });
@@ -119,6 +122,30 @@ describe("model project (M5B.8)", () => {
     session.pointerMove({ x: 3276, y: 1400 }, 50);
     expect(session.state().scene.preview).toHaveLength(0);
     expect(session.state().snapKind).toBeUndefined();
+  });
+
+  it("stands in a building: site, pilotis, seven typical floors and the roof (M5C.10)", () => {
+    const { session } = open();
+    const model = session.document.model();
+    const levels = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation);
+    expect(levels.map((l) => l.name)).toEqual([
+      "Implantação",
+      "Térreo",
+      "1º pavimento (tipo)",
+      ...[2, 3, 4, 5, 6, 7].map((n) => `${String(n)}º pavimento`),
+      "Cobertura",
+    ]);
+    const tipo = levels[2];
+    expect(levels.filter((l) => l.repeats === tipo?.id)).toHaveLength(6);
+    expect(session.levelId).toBe(tipo?.id);
+    const kinds = [...model.elements.values()].map((e) => e.kind);
+    const count = (kind: string) => kinds.filter((k) => k === kind).length;
+    expect([count("elevator"), count("stair"), count("ramp"), count("terrain")]).toEqual([
+      2, 2, 1, 1,
+    ]);
+    expect(count("column")).toBe(20);
+    const roof = [...model.elements.values()].find((e) => e.levelId === levels.at(-1)?.id);
+    expect(roof?.props["parapet"]).toBe(1100);
   });
 
   it("holds two sheets whose viewports name its views", () => {

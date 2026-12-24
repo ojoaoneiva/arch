@@ -747,7 +747,10 @@
     "cutPosition": "Position",
     "cutDistance": "Plane position in metres",
     "metres": "m",
-    "cutSave": "Save as section"
+    "cutSave": "Save as section",
+    "levels": "Levels",
+    "levelsTogether": "Together",
+    "levelsExploded": "Exploded"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

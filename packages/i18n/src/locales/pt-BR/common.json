@@ -747,7 +747,10 @@
     "cutPosition": "Posição",
     "cutDistance": "Posição do plano em metros",
     "metres": "m",
-    "cutSave": "Salvar como corte"
+    "cutSave": "Salvar como corte",
+    "levels": "Pavimentos",
+    "levelsTogether": "Juntos",
+    "levelsExploded": "Explodidos"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

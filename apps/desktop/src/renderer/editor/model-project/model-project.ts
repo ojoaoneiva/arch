@@ -1,7 +1,8 @@
 /**
  * "Projeto modelo" (M5B.8): the design's base project as a model, opened from the File menu.
  * Two mirrored apartments (model-plan.ts) with walls of three types, doors, windows, rooms
- * named as on the board, the balcony railing, the floor slab, axes A–E and 1–4 and furniture. Built as a
+ * named as on the board, the balcony railing, the floor slab, axes A–E and 1–4 and furniture;
+ * since M5C.10 inside a building of seven typical floors (model-building.ts). Built as a
  * snapshot, so it opens like any project and goes through the same schema.
  */
 import {
@@ -30,17 +31,13 @@ import {
   type WallKind,
 } from "./model-plan.ts";
 import { modelAnnotations } from "./model-annotations.ts";
+import { add, LEVEL, newBuilder, point, uuid, type Builder } from "./model-builder.ts";
+import { building, buildingLevels, FOOTPRINT } from "./model-building.ts";
 import { modelSheets } from "./model-sheets.ts";
 import { modelViews } from "./model-views.ts";
 
-type Element = ModelSnapshot["elements"][number];
-
-const uuid = (group: number, n: number): string =>
-  `00000000-0000-4000-8${String(group).padStart(3, "0")}-${n.toString(16).padStart(12, "0")}`;
-
 const PROJECT = uuid(1, 1);
 const view = (n: number): string => uuid(4, n);
-const LEVEL = uuid(1, 2);
 const TYPES: Readonly<Record<WallKind, string>> = {
   outer: uuid(2, 30),
   party: uuid(2, 22),
@@ -71,19 +68,6 @@ const WALL_TYPES: ModelSnapshot["types"] = [
     props: { layers: layers(100, 15) },
   },
 ];
-
-const point = (x: number, y: number) => ({ x, y });
-
-interface Builder {
-  readonly elements: Element[];
-  readonly next: () => string;
-}
-
-const add = (b: Builder, kind: string, props: object): string => {
-  const id = b.next();
-  b.elements.push({ id, kind, levelId: LEVEL, props: props as Record<string, unknown> });
-  return id;
-};
 
 const flipSide = (side: "left" | "right") => (side === "left" ? "right" : "left");
 
@@ -180,19 +164,9 @@ const contents = (b: Builder, mirror: boolean): void => {
   }
 };
 
-/** The floor slab under both units, to the outer faces of the outer walls (150 mm walls). */
+/** The floor slab under both units and the core, to the outer faces of the outer walls. */
 const slab = (b: Builder): void => {
-  const out = 150;
-  add(b, "slab", {
-    boundary: [
-      point(-out, -out),
-      point(WIDTH + out, -out),
-      point(WIDTH + out, DEPTH + out),
-      point(-out, DEPTH + out),
-    ],
-    thickness: 150,
-    offset: 0,
-  });
+  add(b, "slab", { boundary: FOOTPRINT, thickness: 150, offset: 0 });
 };
 
 const axes = (b: Builder): void => {
@@ -205,24 +179,18 @@ const axes = (b: Builder): void => {
 
 /** The model project; `name` is the project's name in the interface language. */
 export const modelProject = (name: string): ModelSnapshot => {
-  let n = 0;
-  const b: Builder = {
-    elements: [],
-    next: () => {
-      n += 1;
-      return uuid(3, n);
-    },
-  };
+  const b = newBuilder();
   const hosts = new Map(SHARED_WALLS.map((w) => [w.id, wallOf(b, w, false)]));
   unit(b, hosts, false);
   unit(b, hosts, true);
   slab(b);
   axes(b);
+  building(b, TYPES.party);
   for (const a of modelAnnotations(name)) add(b, a.kind, a.props);
   return {
     version: SNAPSHOT_VERSION,
     project: { id: PROJECT, name },
-    levels: [{ id: LEVEL, name: "Pavimento tipo", elevation: 0 }],
+    levels: buildingLevels(),
     layers: [],
     blocks: [],
     assets: [],

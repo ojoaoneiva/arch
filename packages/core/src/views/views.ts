@@ -36,6 +36,8 @@ export interface Scene3d {
   readonly hour: number;
   /** The cut plane (M5C.6, ADR-057): what lies on its near side is hidden. */
   readonly cut?: SceneCut | undefined;
+  /** Pavimentos explodidos (M5C.10): each level raised this much more than the one below. */
+  readonly explode?: number | undefined;
 }
 
 export const SCENE_CUT_DIRECTIONS = ["longitudinal", "transversal", "horizontal"] as const;

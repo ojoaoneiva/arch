@@ -32,6 +32,15 @@ describe("pavimento tipo in the derived views (M5C.8)", () => {
     expect(new Set(series.map((s) => s.source))).toEqual(new Set(once.map((s) => s.source)));
   });
 
+  it("raises each level by its rank times the gap when the levels are exploded", () => {
+    const model = repeated(modelOf(houseElements()), 2);
+    const registry = createSolidRegistry(BIM_SOLIDS);
+    const topOf = (solids: ReturnType<typeof deriveSolids>) =>
+      Math.max(...solids.flatMap((s) => s.mesh.positions.filter((_, i) => i % 3 === 2)));
+    const together = topOf(deriveSolids(model, registry));
+    expect(topOf(deriveSolids(model, registry, { explode: 5000 }))).toBeCloseTo(together + 10_000);
+  });
+
   it("draws the source's plan on a repeated level", () => {
     const model = repeated(modelOf(houseElements()), 1);
     const dot = {

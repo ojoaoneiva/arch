@@ -747,7 +747,10 @@
     "cutPosition": "Posición",
     "cutDistance": "Posición del plano en metros",
     "metres": "m",
-    "cutSave": "Guardar como corte"
+    "cutSave": "Guardar como corte",
+    "levels": "Plantas",
+    "levelsTogether": "Juntas",
+    "levelsExploded": "Separadas"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

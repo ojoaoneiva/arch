@@ -167,7 +167,11 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
-  const solids = useMemo(() => deriveSolids(model, SOLIDS, { phases }), [model, phases]);
+  const { explode } = settings;
+  const solids = useMemo(
+    () => deriveSolids(model, SOLIDS, { phases, explode }),
+    [model, phases, explode],
+  );
   useEffect(() => {
     renderer.current?.update(solids, {
       style: settings.style,

@@ -38,6 +38,7 @@ const settingsOf = (scene: Scene3d): View3dSettings => ({
   month: scene.month,
   hour: scene.hour,
   cut: scene.cut,
+  explode: scene.explode,
 });
 
 const hourText = (hour: number): string =>

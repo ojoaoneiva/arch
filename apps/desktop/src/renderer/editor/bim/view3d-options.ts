@@ -25,6 +25,8 @@ export interface View3dSettings {
   readonly hour: number;
   /** The cut plane (M5C.6); none shows the whole model. */
   readonly cut?: SceneCut | undefined;
+  /** Pavimentos explodidos (M5C.10): the gap added between levels; none keeps them together. */
+  readonly explode?: number | undefined;
 }
 
 export const INITIAL_VIEW3D: View3dSettings = {
@@ -34,6 +36,9 @@ export const INITIAL_VIEW3D: View3dSettings = {
   month: 6,
   hour: 10,
 };
+
+/** The gap between exploded levels (M5C.10), in millimetres. */
+export const EXPLODE_GAP = 6000;
 
 /** Day of the year in the middle of `month` (1 to 12). */
 export const midMonthDay = (month: number): number => Math.round((month - 0.5) * (365 / 12));

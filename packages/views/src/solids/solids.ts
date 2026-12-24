@@ -45,6 +45,8 @@ export interface SolidFilter {
   readonly levels?: ReadonlySet<LevelId> | undefined;
   /** Phases to show; elements without a phase are new. All when absent. */
   readonly phases?: ReadonlySet<Phase> | undefined;
+  /** Pavimentos explodidos (M5C.10): the n-th level from the bottom rises n times this. */
+  readonly explode?: number | undefined;
 }
 
 const lifted = (solid: Solid, dz: number): Solid => {
@@ -66,12 +68,19 @@ const drawnOn = (model: Model, levelId: LevelId): readonly LevelId[] => [
  * Every solid of the model, at its level's elevation; the elements of a series' source again
  * on each level that repeats it, still with the source element's id (a click there picks it).
  */
+/** How high each level's solids stand: its elevation, plus the exploded gap for its rank. */
+const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, number> => {
+  const levels = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation);
+  return new Map(levels.map((level, rank) => [level.id, level.elevation + rank * explode]));
+};
+
 export const deriveSolids = (
   model: Model,
   registry: SolidRegistry,
   filter: SolidFilter = {},
 ): readonly Solid[] => {
   const out: Solid[] = [];
+  const heights = levelHeights(model, filter.explode);
   for (const element of model.elements.values()) {
     if (filter.phases !== undefined && !filter.phases.has(element.phase ?? "new")) continue;
     const levels = drawnOn(model, element.levelId).filter(
@@ -80,8 +89,8 @@ export const deriveSolids = (
     if (levels.length === 0) continue;
     const solids = registry.solids(element, model);
     for (const id of levels) {
-      const elevation = model.levels.get(id)?.elevation ?? 0;
-      out.push(...solids.map((solid) => lifted(solid, elevation)));
+      const height = heights.get(id) ?? 0;
+      out.push(...solids.map((solid) => lifted(solid, height)));
     }
   }
   return out;
