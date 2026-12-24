@@ -29,6 +29,7 @@ import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
 import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
+import { VEGETATION_SOLIDS } from "../vegetation/vegetation-model.ts";
 import { ELEVATOR_SOLIDS } from "../circulation/elevator-model.ts";
 import { parapetStrips } from "../bim/parapet.ts";
 import { ROOM_SOLIDS } from "./room-finish-solids.ts";
@@ -138,4 +139,5 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ...TERRAIN_SOLIDS,
   ...CIRCULATION_SOLIDS,
   ...RAILING_SOLIDS,
+  VEGETATION_SOLIDS,
 ];

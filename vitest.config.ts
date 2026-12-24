@@ -36,6 +36,9 @@ export default defineConfig({
         // WebGPU path tracing (M5C.7): needs a GPU adapter, which CI lacks; the scene it traces
         // is tested in photo-scene.test.ts.
         "packages/render3d/src/photoreal/path-trace.ts",
+        // The realistic render (M5C.16) draws on the GPU (WebGPU or WebGL 2), which CI lacks; its
+        // geometry, textures, grass and tree placement are tested in realistic/*.test.ts.
+        "packages/render3d/src/realistic/gpu/**",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",

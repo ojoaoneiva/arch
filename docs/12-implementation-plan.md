@@ -312,6 +312,28 @@ Pedido do autor em 2026-12-24, depois do PR #38. Entra antes do M6, como o M5B, 
 - [ ] M5C.14 **Corte completo** (resto do M5B.8): cotas verticais dos dois lados (parciais por pavimento e total por fora), letras dos eixos em cima e embaixo, nomes dos ambientes principais em maiúsculas, título e escala gráfica embaixo à esquerda; com o edifício (M5C.10), todos os pavimentos e a cobertura. (Parcial 2026-12-24, PR feat/plan-fidelity: cotas verticais dos dois lados; letras dos eixos em cima e embaixo, onde os eixos da planta cruzam a linha do corte; níveis com nome em maiúsculas, triângulo vazado e cota; título (nome da vista em maiúsculas) e escala gráfica embaixo à esquerda; casa de máquinas na cobertura e poço do elevador abaixo do térreo; Corte A passa pela escada e Corte B pelo lance, que aparece cortado e cheio. Pendente: nomes dos ambientes principais no corte, linha grossa do terreno no lugar do terreno modelado, fundações sob os eixos e portas em vista com o sentido de abertura tracejado.)
 - [ ] M5C.15 **Espessuras e textos por escala** (ADR-058): pena por categoria e por escala, aplicada nas vistas 2D, nas pranchas e no PDF; textos com altura fixa no papel. (Parcial 2026-12-24: pena por categoria e por escala no PDF (vistas e pranchas), textos pela escala da vista. Pendente: espessura por escala na tela (hoje 1 px); tabela de penas HIPÓTESE (ADR-058).)
 
+
+**Render realista e vegetação** (pedido do autor em 2026-12-24, depois do PR #40: "quero um render realista estilo do lumion [...] quero com vegetação realista tambem, mas talvez importando de uma biblioteca que permita isso. luz do sol realista. materiais realistas [...] uma renderização que não seja tão pesada e demorada [...] pesquise e já implemente tudo e documente". A imagem de exemplo citada não veio na mensagem; o ajuste fino espera por ela. ADR-059.)
+- [x] M5C.16 **Render realista rápido** no botão da vista 3D, ao lado do fotorrealista:
+  - céu físico com nuvens, que também ilumina a cena (PMREM);
+  - sol com sombra suave e oclusão de ambiente (GTAO);
+  - gramado até o horizonte com névoa leve;
+  - supersampling 2×; PNG 1200×900 em segundos;
+  - roda em WebGPU ou WebGL 2. (Feito 2026-12-24: 2 a 5 s no notebook do autor com o projeto modelo.)
+- [x] M5C.17 **Vegetação**: novo elemento `vegetation` (ferramenta Terreno › Vegetação; espécie, altura, copa, semente e deslocamento nas Propriedades).
+  - Planta: símbolo de copa.
+  - 3D de trabalho: volume simples.
+  - Render realista: árvores geradas pelo ez-tree (MIT) e tufos de grama no terreno.
+  - O projeto modelo ganhou jardim: carvalhos, freixo e pinheiro no fundo, álamos a leste, arbustos na entrada.
+  - (Feito 2026-12-24. O fotorrealista ainda usa o volume simples.)
+- [x] M5C.18 **Materiais PBR** do render realista: reboco, concreto, tábuas, metal, tecido e gramado, com mapas de cor, rugosidade e normal procedurais. O acabamento da biblioteca dá a cor. (Feito 2026-12-24.)
+- [x] M5C.19 **Política de ativos e licenças**: pesquisa de Poly Haven, TextureCan, Fab/Megascans, BlenderKit, Sketchfab, Unreal/Twinmotion e Blender (ADR-059, doc 07). Só CC0/MIT embutidos, nada baixado em uso. (Feito 2026-12-24.)
+- [ ] M5C.20 **Ajuste pela imagem de referência** do autor (pendente: a imagem não chegou):
+  - fundo de cidade ou HDRI CC0;
+  - pessoas e carros, água;
+  - reflexos em tela (SSR);
+  - árvores glTF importadas;
+  - vegetação no fotorrealista.
 - **Aceite**: cada item com teste automático (unitário e, onde há interação, e2e) e captura do app comparada à prancha de referência no PR; o autor revisa as capturas.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)

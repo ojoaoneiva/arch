@@ -23,6 +23,7 @@ export const PORCELAIN: Palette = {
   furniture: { color: 0xfafafa, opacity: 1 },
   structure: { color: 0xeeeeeb, opacity: 1 },
   terrain: { color: 0xeef0ea, opacity: 1 },
+  vegetation: { color: 0xf0f0ec, opacity: 1 },
 };
 
 export const SHADED: Palette = {
@@ -35,6 +36,7 @@ export const SHADED: Palette = {
   furniture: { color: 0xd9d4ca, opacity: 1 },
   structure: { color: 0xa9a9a4, opacity: 1 },
   terrain: { color: 0xa7b48a, opacity: 1 },
+  vegetation: { color: 0x7f9a6a, opacity: 1 },
 };
 
 /** Ref3D: one light grey for every volume, the light giving the tone of each face. */
@@ -48,6 +50,7 @@ export const GREY: Palette = {
   furniture: { color: 0xe4e4e4, opacity: 1 },
   structure: { color: 0xd2d2d2, opacity: 1 },
   terrain: { color: 0xd0d0d0, opacity: 1 },
+  vegetation: { color: 0xd8d8d8, opacity: 1 },
 };
 
 /** RefMaquete A: white card, balsa frames, acrylic panes, foam terrain. */
@@ -61,6 +64,7 @@ export const PAPER: Palette = {
   furniture: { color: 0xfbf9f4, opacity: 1 },
   structure: { color: 0xefebe2, opacity: 1 },
   terrain: { color: 0xe8e4da, opacity: 1 },
+  vegetation: { color: 0xeceadf, opacity: 1 },
 };
 
 /** RefMaquete B: dark wood standing, light wood lying, no glass. */
@@ -74,6 +78,7 @@ export const WOOD: Palette = {
   furniture: { color: 0xc9a273, opacity: 1 },
   structure: { color: 0x6f472d, opacity: 1 },
   terrain: { color: 0xe0c49c, opacity: 1 },
+  vegetation: { color: 0xb89468, opacity: 1 },
 };
 
 /** RefRender: exposed concrete, light floor, wood, linen; glass that reflects a little. */
@@ -87,4 +92,5 @@ export const REALISTIC: Palette = {
   furniture: { color: 0xcdb79b, opacity: 1, roughness: 0.7 },
   structure: { color: 0x9e9a92, opacity: 1, roughness: 0.85 },
   terrain: { color: 0x8e9a6e, opacity: 1, roughness: 1 },
+  vegetation: { color: 0x5d7a45, opacity: 1, roughness: 0.9 },
 };

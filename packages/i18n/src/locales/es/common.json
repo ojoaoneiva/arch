@@ -117,7 +117,8 @@
       "schedules": "Cuadros",
       "surfaces": "Superficies",
       "installations": "Instalac.",
-      "rooms": "Ambiente"
+      "rooms": "Ambiente",
+      "site": "Terreno"
     },
     "slab": "Losa",
     "outlet": "Toma",
@@ -128,7 +129,8 @@
     "projectCheck": "Revisión del proyecto",
     "symbols": "Símbolos",
     "roomSeparator": "Separador de ambientes",
-    "elevator": "Ascensor"
+    "elevator": "Ascensor",
+    "vegetation": "Vegetación"
   },
   "modify": {
     "label": "Modificar",
@@ -649,6 +651,16 @@
     "scaleBarForms": {
       "graphic": "Gráfica",
       "numeric": "Numérica"
+    },
+    "species": "Especie",
+    "canopy": "Copa (diámetro)",
+    "seed": "Variación de la forma",
+    "vegetationSpecies": {
+      "oak": "Roble",
+      "ash": "Fresno",
+      "aspen": "Álamo temblón",
+      "pine": "Pino",
+      "bush": "Arbusto"
     }
   },
   "furniture": {
@@ -764,6 +776,7 @@
     "levels": "Plantas",
     "levelsTogether": "Juntas",
     "levelsExploded": "Separadas",
+    "renderRealistic": "Render realista",
     "photoreal": "Render fotorrealista",
     "photorealProgress": "Progreso del render",
     "percent": "{{value}} %",

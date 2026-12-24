@@ -118,6 +118,14 @@ Base técnica: o **motor de componentes paramétricos** do MVP (também usado po
 
 - **MVP**: biblioteca base pequena e curada: esquadrias paramétricas, louças e metais, mobília básica, texturas de acabamentos. A maior parte é **paramétrica própria** (sem direitos de terceiros).
 - Ativos prontos só com licença clara (domínio público/CC0 ou autoria própria). Cada ativo registra sua licença no manifesto do pacote. Fontes candidatas de conteúdo aberto: Poly Haven, ambientCG (texturas) [VERIFICAR termos].
+- **Política de ativos [PROPOSTO, ADR-059; o autor revisa no PR]:**
+  - Dentro do app só entram ativos CC0 ou MIT, embutidos no pacote e registrados no doc 05:
+    - texturas procedurais próprias;
+    - árvores do ez-tree (MIT), com casca CC0 de Poly Haven e TextureCan.
+  - Nada é baixado em tempo de uso.
+  - Quixel Megascans/Fab, BlenderKit e Sketchfab ficam fora do pacote: as licenças deles não deixam claro, ou proíbem, a redistribuição dentro de outro produto.
+  - O usuário pode importar o que tiver licenciado (glTF/SKP).
+  - **Vegetação v1:** carvalho, freixo, álamo, pinheiro e arbusto, com tamanhos usuais por espécie e semente para variar a forma.
 - **V1**: pacotes de conteúdo entregues pelo servidor; catálogos de fornecedores nacionais somente com acordo formal.
 - Usuário pode criar e salvar seus próprios componentes e importar glTF/OBJ/SKP.
 

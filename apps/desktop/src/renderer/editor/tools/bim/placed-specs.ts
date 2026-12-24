@@ -6,12 +6,14 @@
 import {
   COLUMN,
   DEFAULT_ELEVATOR,
+  DEFAULT_VEGETATION,
   DEFAULT_RAILING,
   ELEVATOR,
   FOUNDATION,
   RAILING,
   RAMP,
   STAIR,
+  VEGETATION,
 } from "@grafita/core";
 
 export type Gesture = "point" | "direction" | "line";
@@ -69,6 +71,13 @@ export const PLACED: Readonly<Record<string, PlacedSpec>> = {
     kind: ELEVATOR,
     gesture: "point",
     props: { ...DEFAULT_ELEVATOR },
+    hints: ["hint.placePoint", "hint.placePoint"],
+  },
+  /** A tree or bush (M5C.17); the species and sizes are changed in Properties. */
+  vegetation: {
+    kind: VEGETATION,
+    gesture: "point",
+    props: { ...DEFAULT_VEGETATION },
     hints: ["hint.placePoint", "hint.placePoint"],
   },
 };

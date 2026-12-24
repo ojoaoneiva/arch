@@ -10,3 +10,5 @@ export * from "./scene/cut-plane.ts";
 export { pngBytes } from "./webgl/pick.ts";
 export * from "./photoreal/path-trace.ts";
 export { photoSolids } from "./photoreal/photo-scene.ts";
+export * from "./realistic/gpu/realistic-render.ts";
+export type { TreeRequest } from "./realistic/tree-placement.ts";

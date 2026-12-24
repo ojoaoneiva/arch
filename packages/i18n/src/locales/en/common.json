@@ -117,7 +117,8 @@
       "schedules": "Schedules",
       "surfaces": "Slabs and floors",
       "installations": "Installations",
-      "rooms": "Room"
+      "rooms": "Room",
+      "site": "Site"
     },
     "slab": "Slab",
     "outlet": "Electrical point",
@@ -128,7 +129,8 @@
     "projectCheck": "Project check",
     "symbols": "Symbols",
     "roomSeparator": "Room separator",
-    "elevator": "Elevator"
+    "elevator": "Elevator",
+    "vegetation": "Vegetation"
   },
   "modify": {
     "label": "Modify",
@@ -649,6 +651,16 @@
     "scaleBarForms": {
       "graphic": "Graphic",
       "numeric": "Numeric"
+    },
+    "species": "Species",
+    "canopy": "Canopy (diameter)",
+    "seed": "Shape variation",
+    "vegetationSpecies": {
+      "oak": "Oak",
+      "ash": "Ash",
+      "aspen": "Aspen",
+      "pine": "Pine",
+      "bush": "Bush"
     }
   },
   "furniture": {
@@ -764,6 +776,7 @@
     "levels": "Levels",
     "levelsTogether": "Together",
     "levelsExploded": "Exploded",
+    "renderRealistic": "Realistic render",
     "photoreal": "Photorealistic render",
     "photorealProgress": "Render progress",
     "percent": "{{value}} %",
