@@ -730,7 +730,17 @@
     "grey": "Predeterminado (gris)",
     "modelPaper": "Maqueta de papel",
     "modelWood": "Maqueta de madera",
-    "realistic": "Realista"
+    "realistic": "Realista",
+    "cut": "Plano de corte",
+    "cutHint": "Arrastre el control o escriba la posición. El edificio se corta a medida que avanza el plano.",
+    "cutDirection": "Dirección del corte",
+    "cutLongitudinal": "Longitudinal",
+    "cutTransversal": "Transversal",
+    "cutHorizontal": "Horizontal",
+    "cutPosition": "Posición",
+    "cutDistance": "Posición del plano en metros",
+    "metres": "m",
+    "cutSave": "Guardar como corte"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

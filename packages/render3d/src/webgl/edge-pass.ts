@@ -20,9 +20,11 @@ import {
   type Camera,
   type Group,
   type Material,
+  type Plane,
   type WebGLRenderer,
 } from "three";
 import { EDGE_COLOR } from "../scene/styles.ts";
+import { CAP_STENCIL } from "./cut-caps.ts";
 import {
   COMPOSITE_FRAGMENT,
   COMPOSITE_VERTEX,
@@ -42,7 +44,13 @@ export interface EdgeLook {
 }
 
 export interface EdgePass {
-  readonly render: (objects: Group, camera: Camera, edges: EdgeLook) => void;
+  /** Draws the groups (the solids and the cut faces), cut by the planes when any. */
+  readonly render: (
+    groups: readonly Group[],
+    camera: Camera,
+    edges: EdgeLook,
+    planes: readonly Plane[] | null,
+  ) => void;
   readonly resize: (width: number, height: number) => void;
   readonly dispose: () => void;
 }
@@ -53,9 +61,10 @@ interface Targets {
 }
 
 const createTargets = (): Targets => ({
-  color: new WebGLRenderTarget(1, 1, { samples: 4 }),
+  color: new WebGLRenderTarget(1, 1, { samples: 4, stencilBuffer: true }),
   surface: new WebGLRenderTarget(1, 1, {
     type: FloatType,
+    stencilBuffer: true,
     minFilter: NearestFilter,
     magFilter: NearestFilter,
   }),
@@ -93,13 +102,20 @@ const compositeMaterial = (uniforms: CompositeUniforms): ShaderMaterial =>
     uniforms,
   });
 
-/** Surface materials, one per material id and depth push (kept so faces win as in colour). */
-const surfaceMaterials = (): ((id: number, push: number) => ShaderMaterial) & {
+interface SurfaceMaterials {
+  /** The material for a surface id and depth push; a cap takes the cut square's stencil. */
+  readonly get: (id: number, push: number, cap: boolean) => ShaderMaterial;
+  /** Cuts every material but the caps by the planes (M5C.6). */
+  readonly clip: (planes: readonly Plane[] | null) => void;
   readonly all: () => Iterable<ShaderMaterial>;
-} => {
+}
+
+/** Surface materials, one per material id and depth push (kept so faces win as in colour). */
+const surfaceMaterials = (): SurfaceMaterials => {
   const cache = new Map<string, ShaderMaterial>();
-  const get = (id: number, push: number): ShaderMaterial => {
-    const key = `${String(id)}:${String(push)}`;
+  let planes: Plane[] | null = null;
+  const get = (id: number, push: number, cap: boolean): ShaderMaterial => {
+    const key = `${String(id)}:${String(push)}:${String(cap)}`;
     const found = cache.get(key);
     if (found !== undefined) return found;
     const made = new ShaderMaterial({
@@ -107,31 +123,41 @@ const surfaceMaterials = (): ((id: number, push: number) => ShaderMaterial) & {
       fragmentShader: GBUFFER_FRAGMENT,
       uniforms: { uId: { value: id } },
       clipping: true,
+      clippingPlanes: cap ? null : planes,
       polygonOffset: push > 0,
       polygonOffsetFactor: push,
       polygonOffsetUnits: push,
+      ...(cap ? CAP_STENCIL : {}),
     });
     cache.set(key, made);
     return made;
   };
-  return Object.assign(get, { all: () => cache.values() });
+  const clip = (next: readonly Plane[] | null): void => {
+    planes = next === null ? null : [...next];
+    for (const [key, material] of cache)
+      if (!key.endsWith(":true")) Object.assign(material, { clippingPlanes: planes });
+  };
+  return { get, clip, all: () => cache.values() };
 };
 
 type Swap = { readonly mesh: Mesh; readonly material: Material | Material[] };
 
-/** Puts the surface materials on the meshes (glass and edge lines hidden); returns the undo. */
-const swapIn = (objects: Group, materials: ReturnType<typeof surfaceMaterials>): (() => void) => {
+/** Puts the surface materials on the meshes (glass and edge lines hidden, the stencil copies
+ * of the cut kept); returns the undo. */
+const swapIn = (groups: readonly Group[], materials: SurfaceMaterials): (() => void) => {
   const swaps: Swap[] = [];
   const hidden: { visible: boolean }[] = [];
-  for (const child of objects.children) {
-    if (!child.visible) continue;
+  for (const child of groups.flatMap((g) => g.children)) {
+    if (!child.visible || child.userData["keep"] === true) continue;
     const id = child.userData["surfaceId"] as number | undefined;
     if (!(child instanceof Mesh) || id === undefined) {
       hidden.push(child);
       continue;
     }
-    swaps.push({ mesh: child as Mesh, material: (child as Mesh).material });
-    child.material = materials(id, (child.userData["push"] as number | undefined) ?? 0);
+    const mesh = child as Mesh;
+    const push = (mesh.userData["push"] as number | undefined) ?? 0;
+    swaps.push({ mesh, material: mesh.material });
+    mesh.material = materials.get(id, push, mesh.userData["cap"] === true);
   }
   for (const h of hidden) h.visible = false;
   return () => {
@@ -170,13 +196,14 @@ export const createEdgePass = (renderer: WebGLRenderer, scene: Scene): EdgePass 
   const screenCamera = new OrthographicCamera();
   const materials = surfaceMaterials();
   return {
-    render: (objects, camera, edges) => {
+    render: (groups, camera, edges, planes) => {
+      materials.clip(planes);
       uniforms.uEdge.value.setHex(edges.color);
       uniforms.uStrength.value = edges.strength;
       renderer.setRenderTarget(targets.color);
       renderer.clear();
       renderer.render(scene, camera);
-      const undo = swapIn(objects, materials);
+      const undo = swapIn(groups, materials);
       renderSurfaces(renderer, scene, camera, targets.surface);
       undo();
       const perspective = camera instanceof OrthographicCamera ? 0 : 1;

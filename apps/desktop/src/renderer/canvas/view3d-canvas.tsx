@@ -4,7 +4,14 @@
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
-import { createRenderer3d, type CameraPose, type Renderer3d } from "@grafita/render3d";
+import {
+  boundsOf,
+  createRenderer3d,
+  cutPlaneOf,
+  type Bounds,
+  type CameraPose,
+  type Renderer3d,
+} from "@grafita/render3d";
 import type { ElementId } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
@@ -52,6 +59,8 @@ export interface View3dCanvasProps {
   /** Raised by one to read the camera, handed to `onCapture` (the Câmera button). */
   readonly capture?: number;
   readonly onCapture?: ((pose: CameraPose) => void) | undefined;
+  /** The model's extent whenever the solids change, for the cut plane's range (M5C.6). */
+  readonly onBounds?: ((bounds: Bounds | undefined) => void) | undefined;
 }
 
 const useRenderer3d = (
@@ -167,7 +176,12 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
       north: model.project.north ?? 0,
     });
     renderer.current?.select(selection);
+    renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
   }, [renderer, solids, settings, model, selection]);
+  const { onBounds } = props;
+  useEffect(() => {
+    onBounds?.(boundsOf(solids));
+  }, [solids, onBounds]);
   return (
     <div className="app-view3d">
       <canvas

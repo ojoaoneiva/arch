@@ -730,7 +730,17 @@
     "grey": "Default (grey)",
     "modelPaper": "Paper model",
     "modelWood": "Wooden model",
-    "realistic": "Realistic"
+    "realistic": "Realistic",
+    "cut": "Cut plane",
+    "cutHint": "Drag the control or type the position. The building is cut as the plane moves.",
+    "cutDirection": "Cut direction",
+    "cutLongitudinal": "Longitudinal",
+    "cutTransversal": "Transversal",
+    "cutHorizontal": "Horizontal",
+    "cutPosition": "Position",
+    "cutDistance": "Plane position in metres",
+    "metres": "m",
+    "cutSave": "Save as section"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

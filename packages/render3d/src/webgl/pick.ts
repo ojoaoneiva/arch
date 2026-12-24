@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Picking and photos of the 3D view (M2.7, M5C.3). */
-import { Raycaster, Vector2, type Camera, type Group } from "three";
+import { Raycaster, Vector2, type Camera, type Group, type Plane } from "three";
 import type { ElementId } from "@grafita/core";
 import { pickable } from "../scene/selection-look.ts";
 import type { Stage } from "./stage.ts";
@@ -13,13 +13,20 @@ export interface PickFrame {
 }
 
 /** The element under the point (CSS pixels from the canvas corner), skipping paint skins. */
-export const pickAt = (frame: PickFrame, x: number, y: number): ElementId | undefined => {
+export const pickAt = (
+  frame: PickFrame,
+  x: number,
+  y: number,
+  plane?: Plane,
+): ElementId | undefined => {
   const raycaster = new Raycaster();
   const ndc = new Vector2((x / frame.width) * 2 - 1, -(y / frame.height) * 2 + 1);
   raycaster.setFromCamera(ndc, frame.camera);
-  return raycaster.intersectObjects(pickable(frame.objects), false)[0]?.object.userData[
-    "source"
-  ] as ElementId | undefined;
+  // What the cut plane hides is not hit (M5C.6): the first hit on its kept side.
+  const hit = raycaster
+    .intersectObjects(pickable(frame.objects), false)
+    .find((h) => plane === undefined || plane.distanceToPoint(h.point) >= 0);
+  return hit?.object.userData["source"] as ElementId | undefined;
 };
 
 /** Bytes of a base64 data URL. */

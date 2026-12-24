@@ -21,6 +21,8 @@ export interface View3dBarProps {
   /** The sun dial and hour bar are shown (M5B.4). */
   readonly sunOpen: boolean;
   readonly onSun: (open: boolean) => void;
+  /** Shows or takes away the cut plane (M5C.6). */
+  readonly onCut: () => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -137,6 +139,12 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
             props.onSun(!props.sunOpen);
           }}
           pressed={props.sunOpen}
+        />
+        <GlassButton
+          icon="section"
+          label={t("view3d.cut")}
+          onClick={props.onCut}
+          pressed={settings.cut !== undefined}
         />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />

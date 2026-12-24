@@ -98,6 +98,9 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
   return mesh;
 };
 
+/** The furniture's lines while the cut plane is on (Ref3D). */
+const GHOST_COLOR = 0xb4b9ba;
+
 /**
  * A group with one mesh per solid, keeping the element for picking. The edges of the shaded
  * styles come from the edge pass (M5C.4), so walls of one material that meet show no joint;
@@ -106,13 +109,25 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
 export const buildSceneObjects = (solids: readonly Solid[], style: Style3d): Group => {
   const group = new Group();
   const edgeMaterial = new LineBasicMaterial({ color: EDGE_COLOR });
+  const ghostMaterial = new LineBasicMaterial({ color: GHOST_COLOR });
   for (const solid of solids) {
     if (solid.mesh.indices.length === 0) continue;
     const geometry = geometryOf(solid);
-    group.add(meshOf(solid, geometry, style));
-    if (style !== "wireframe") continue;
-    const edges = new LineSegments(new EdgesGeometry(geometry, EDGE_ANGLE_DEG), edgeMaterial);
+    const mesh = meshOf(solid, geometry, style);
+    group.add(mesh);
+    const ghost = style !== "wireframe" && solid.material === "furniture";
+    if (style !== "wireframe" && !ghost) continue;
+    const edges = new LineSegments(
+      new EdgesGeometry(geometry, EDGE_ANGLE_DEG),
+      ghost ? ghostMaterial : edgeMaterial,
+    );
     edges.userData["source"] = solid.source;
+    if (ghost) {
+      // Furniture seen through a cut is drawn in thin light-grey lines (M5C.6, cut-view.ts).
+      Object.assign(edges, { visible: false });
+      edges.userData["ghostOf"] = solid.source;
+      mesh.userData["ghosted"] = true;
+    }
     group.add(edges);
   }
   return group;

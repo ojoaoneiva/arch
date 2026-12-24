@@ -730,7 +730,17 @@
     "grey": "Padrão (cinza)",
     "modelPaper": "Maquete de papel",
     "modelWood": "Maquete de madeira",
-    "realistic": "Realista"
+    "realistic": "Realista",
+    "cut": "Plano de corte",
+    "cutHint": "Arraste o controle ou digite a posição. O prédio é cortado conforme o plano avança.",
+    "cutDirection": "Direção do corte",
+    "cutLongitudinal": "Longitudinal",
+    "cutTransversal": "Transversal",
+    "cutHorizontal": "Horizontal",
+    "cutPosition": "Posição",
+    "cutDistance": "Posição do plano em metros",
+    "metres": "m",
+    "cutSave": "Salvar como corte"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

@@ -46,7 +46,9 @@ const sunLight = (): DirectionalLight => {
 };
 
 export const createStage = (canvas: HTMLCanvasElement): Stage => {
-  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  // The stencil buffer fills the cut faces of the cut plane (M5C.6).
+  const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true });
+  renderer.localClippingEnabled = true;
   renderer.setClearColor(0xf3f4f3);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;

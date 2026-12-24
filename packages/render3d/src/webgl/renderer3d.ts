@@ -5,28 +5,31 @@
  * views and picking. The camera is interface state, never model data (rule 1); saved views come
  * with M3.
  */
-import { Group, type OrthographicCamera, type PerspectiveCamera } from "three";
+import { Group, type Plane } from "three";
+import type { CutPlane } from "../scene/cut-plane.ts";
+import { applyCut, planeOf, type CutScene } from "./cut-view.ts";
 import type { ElementId, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
-import {
-  boundsOf,
-  depthRange,
-  fitDistance,
-  presetDirection,
-  sphereOf,
-  type Sphere,
-  type ViewPreset,
-} from "../scene/camera-math.ts";
+import { boundsOf, presetDirection, sphereOf, type ViewPreset } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
 import { cubeMatrix } from "../scene/cube-turn.ts";
-import { sunSetup } from "../scene/sun-light.ts";
 import { styleLook, type Style3d } from "../scene/styles.ts";
 import { applyLook, placeKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
 import { pickAt, photoOf } from "./pick.ts";
-import { createStage, FOV, type Stage } from "./stage.ts";
+import { clearCaps } from "./cut-caps.ts";
+import { createStage, type Stage } from "./stage.ts";
+import {
+  cameraFor,
+  fitDepth,
+  fitOrtho,
+  look,
+  placeSun,
+  type Framing,
+  type Projection,
+} from "./camera-fit.ts";
 
-export type Projection = "perspective" | "orthographic";
+export type { Projection } from "./camera-fit.ts";
 
 export interface View3dOptions {
   readonly style: Style3d;
@@ -44,6 +47,8 @@ export interface Renderer3d {
   /** Frames the whole model from where the camera looks now (zoom extents). */
   readonly frame: () => void;
   readonly pick: (x: number, y: number) => ElementId | undefined;
+  /** Puts the cut plane (M5C.6) on the view, or takes it away; kept across rebuilds. */
+  readonly cut: (cut: CutPlane | undefined) => void;
   /** Tints the selected elements (M5C.3); kept across rebuilds of the scene. */
   readonly select: (ids: ReadonlySet<ElementId>) => void;
   /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
@@ -60,89 +65,17 @@ export interface CameraPose {
   readonly target: Vec3;
 }
 
-interface State {
-  camera: PerspectiveCamera | OrthographicCamera;
+interface State extends Framing {
   objects: Group;
   solids: readonly Solid[] | undefined;
   style: Style3d | undefined;
-  sphere: Sphere;
   north: number;
-  width: number;
-  height: number;
   framed: boolean;
   selection: ReadonlySet<ElementId>;
+  /** The cut plane (M5C.6) and the cut faces it fills. */
+  plane: Plane | undefined;
+  caps: Group;
 }
-
-/**
- * The axonometric box. Its depth range follows the model (M5B.6): a fixed ±10 km range left
- * about one millimetre of depth precision, so faces a millimetre apart flickered.
- */
-const fitOrtho = (stage: Stage, state: State): void => {
-  const aspect = state.width / state.height;
-  const half = state.sphere.radius * 1.1;
-  const depth = state.sphere.radius * 20;
-  Object.assign(stage.ortho, {
-    left: -half * aspect,
-    right: half * aspect,
-    top: half,
-    bottom: -half,
-    near: -depth,
-    far: depth,
-  });
-  stage.ortho.updateProjectionMatrix();
-};
-
-/**
- * Near and far planes of the perspective camera from its distance to the orbit target (M5B.6).
- * A depth buffer is precise near the near plane and coarse far from it (precision falls with
- * distance squared over near). With a fixed 1 cm near plane a wall 20 m away had about a
- * millimetre of precision, so faces close together flickered; a near plane at 1/100 of the
- * distance keeps far faces apart while still letting the camera come close to a wall.
- */
-const fitDepth = (stage: Stage, state: State): void => {
-  if (state.camera !== stage.perspective) return;
-  const distance = stage.perspective.position.distanceTo(stage.controls.target);
-  const range = depthRange(distance, state.sphere.radius);
-  if (range.near === stage.perspective.near && range.far === stage.perspective.far) return;
-  Object.assign(stage.perspective, range);
-  stage.perspective.updateProjectionMatrix();
-};
-
-const look = (stage: Stage, state: State, direction: Vec3): void => {
-  const { center } = state.sphere;
-  const distance = fitDistance(state.sphere, FOV, state.width / state.height) * 1.05;
-  state.camera.position.set(
-    center.x + direction.x * distance,
-    center.y + direction.y * distance,
-    center.z + direction.z * distance,
-  );
-  stage.controls.target.set(center.x, center.y, center.z);
-  fitOrtho(stage, state);
-  stage.controls.update();
-};
-
-const placeSun = (stage: Stage, state: State, direction: Vec3 | undefined): void => {
-  const { sun } = stage;
-  if (direction === undefined) {
-    sun.visible = false;
-    return;
-  }
-  const setup = sunSetup(direction, state.sphere);
-  sun.visible = setup.visible;
-  sun.position.set(setup.position.x, setup.position.y, setup.position.z);
-  sun.target.position.set(setup.target.x, setup.target.y, setup.target.z);
-  const h = setup.halfSize;
-  Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, far: setup.far });
-  Object.assign(sun.shadow, { bias: setup.bias, normalBias: setup.normalBias });
-  sun.shadow.camera.updateProjectionMatrix();
-};
-
-/** The camera for `projection`, placed where the current one is. */
-const cameraFor = (stage: Stage, state: State, projection: Projection): State["camera"] => {
-  const next = projection === "perspective" ? stage.perspective : stage.ortho;
-  if (next !== state.camera) next.position.copy(state.camera.position);
-  return next;
-};
 
 /** New scene objects when the solids or the style changed. */
 const rebuilt = (state: State, solids: readonly Solid[], style: Style3d): Group | undefined =>
@@ -170,7 +103,19 @@ const initialState = (stage: Stage): State => ({
   height: 1,
   framed: false,
   selection: new Set(),
+  plane: undefined,
+  caps: Object.assign(new Group(), { name: "cut-caps" }),
 });
+
+const cutScene = (state: State): CutScene => ({
+  objects: state.objects,
+  caps: state.caps,
+  sphere: state.sphere,
+  ghost: state.style === "grey",
+});
+
+/** The grey style's edges while cut: lighter, as the building turns white (Ref3D). */
+const CUT_EDGES = { color: 0x6f7475, strength: 0.85 };
 
 interface Built {
   readonly objects: Group;
@@ -184,6 +129,7 @@ const replace = (stage: Stage, state: State, built: Built): void => {
   applySelection(built.objects, state.selection);
   stage.scene.add(built.objects);
   Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
+  applyCut(cutScene(state), state.plane);
 };
 
 const project = (stage: Stage, state: State, projection: Projection): void => {
@@ -211,6 +157,7 @@ const disposeAll = (stage: Stage, state: State): void => {
   stage.controls.dispose();
   stage.edges.dispose();
   disposeSceneObjects(state.objects);
+  clearCaps(state.caps);
   stage.renderer.dispose();
 };
 
@@ -249,14 +196,25 @@ const updateScene = (
 const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefined): void => {
   fitDepth(stage, state);
   placeKey(stage, state.camera);
-  const edges = state.style === undefined ? undefined : styleLook(state.style).edges;
+  const look = state.style === undefined ? undefined : styleLook(state.style).edges;
+  const edges = look !== undefined && cutScene(state).ghost && state.plane ? CUT_EDGES : look;
+  const planes = state.plane === undefined ? null : [state.plane];
   if (edges === undefined) stage.renderer.render(stage.scene, state.camera);
-  else stage.edges.render(state.objects, state.camera, edges);
+  else stage.edges.render([state.objects, state.caps], state.camera, edges, planes);
   onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
 };
 
 /** Called after every frame with the view cube's CSS matrix (M5B.19), see cubeMatrix. */
 export type CubeTurnListener = (matrix: readonly number[]) => void;
+
+/** Wraps a change so that it draws the view again after it runs. */
+const redrawing =
+  (draw: () => void) =>
+  <A extends unknown[]>(change: (...args: A) => void) =>
+  (...args: A): void => {
+    change(...args);
+    draw();
+  };
 
 export const createRenderer3d = (
   canvas: HTMLCanvasElement,
@@ -264,43 +222,43 @@ export const createRenderer3d = (
 ): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
+  stage.scene.add(state.caps);
   const draw = (): void => {
     drawFrame(stage, state, onTurn);
   };
   stage.controls.addEventListener("change", draw);
+  const redraw = redrawing(draw);
   return {
-    update: (solids, options) => {
+    update: redraw((solids: readonly Solid[], options: View3dOptions) => {
       updateScene(stage, state, solids, options);
-      draw();
-    },
-    resize: (width, height) => {
+    }),
+    resize: redraw((width: number, height: number) => {
       resizeTo(stage, state, width, height);
-      draw();
-    },
-    showPreset: (preset) => {
+    }),
+    showPreset: redraw((preset: ViewPreset) => {
       look(stage, state, presetDirection(preset, state.north));
-      draw();
-    },
-    frame: () => {
+    }),
+    frame: redraw(() => {
       look(stage, state, viewDirection(stage, state));
-      draw();
-    },
-    pick: (x, y) => pickAt(state, x, y),
-    select: (ids) => {
+    }),
+    pick: (x, y) => pickAt(state, x, y, state.plane),
+    cut: redraw((cut: CutPlane | undefined) => {
+      state.plane = planeOf(cut);
+      applyCut(cutScene(state), state.plane);
+    }),
+    select: redraw((ids: ReadonlySet<ElementId>) => {
       state.selection = ids;
       applySelection(state.objects, ids);
-      draw();
-    },
+    }),
     photo: () => {
       draw();
       return photoOf(stage);
     },
     camera: () => poseOf(stage, state),
-    setCamera: (pose) => {
+    setCamera: redraw((pose: CameraPose) => {
       state.framed = true;
       setPose(stage, state, pose);
-      draw();
-    },
+    }),
     dispose: () => {
       disposeAll(stage, state);
     },

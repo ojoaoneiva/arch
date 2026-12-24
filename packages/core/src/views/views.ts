@@ -34,6 +34,20 @@ export interface Scene3d {
   readonly month: number;
   /** Solar hour, 6 to 18. */
   readonly hour: number;
+  /** The cut plane (M5C.6, ADR-057): what lies on its near side is hidden. */
+  readonly cut?: SceneCut | undefined;
+}
+
+export const SCENE_CUT_DIRECTIONS = ["longitudinal", "transversal", "horizontal"] as const;
+
+/**
+ * A 3D view's cut plane: longitudinal planes run along x and keep larger y, transversal ones
+ * run along y and keep larger x, a horizontal one keeps what is below; `position` is where the
+ * plane crosses its axis, in millimetres.
+ */
+export interface SceneCut {
+  readonly direction: (typeof SCENE_CUT_DIRECTIONS)[number];
+  readonly position: number;
 }
 
 /** Plan and ceiling look down at a level; section and elevation look across a line. */
