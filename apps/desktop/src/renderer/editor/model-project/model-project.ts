@@ -30,6 +30,7 @@ import {
   type WallKind,
 } from "./model-plan.ts";
 import { modelAnnotations } from "./model-annotations.ts";
+import { modelSheets } from "./model-sheets.ts";
 import { modelViews } from "./model-views.ts";
 
 type Element = ModelSnapshot["elements"][number];
@@ -38,6 +39,7 @@ const uuid = (group: number, n: number): string =>
   `00000000-0000-4000-8${String(group).padStart(3, "0")}-${n.toString(16).padStart(12, "0")}`;
 
 const PROJECT = uuid(1, 1);
+const view = (n: number): string => uuid(4, n);
 const LEVEL = uuid(1, 2);
 const TYPES: Readonly<Record<WallKind, string>> = {
   outer: uuid(2, 30),
@@ -226,7 +228,11 @@ export const modelProject = (name: string): ModelSnapshot => {
     assets: [],
     types: [...STANDARD_TYPES, ...WALL_TYPES],
     elements: b.elements,
-    views: modelViews((n) => uuid(4, n), LEVEL),
-    sheets: [],
+    views: modelViews(view, LEVEL),
+    sheets: modelSheets((n) => uuid(5, n), {
+      plan: view(7),
+      sections: [view(1), view(2)],
+      elevations: [view(3), view(4), view(5)],
+    }),
   };
 };

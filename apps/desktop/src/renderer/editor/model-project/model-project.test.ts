@@ -95,11 +95,21 @@ describe("model project (M5B.8)", () => {
       "elevation",
       "elevation",
       "3d",
+      "plan",
     ]);
     for (const view of views.filter((v) => v.kind !== "3d")) {
       session.openView({ kind: "view", id: view.id });
       expect(session.state().scene.primitives.length).toBeGreaterThan(50);
     }
     expect(onCommandError).not.toHaveBeenCalled();
+  });
+
+  it("holds two sheets whose viewports name its views", () => {
+    const { session } = open();
+    const model = session.document.model();
+    const sheets = [...model.sheets.values()];
+    expect(sheets.map((s) => s.number)).toEqual(["A01", "A02"]);
+    for (const sheet of sheets)
+      for (const viewport of sheet.viewports) expect(model.views.has(viewport.view)).toBe(true);
   });
 });
