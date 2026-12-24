@@ -99,3 +99,41 @@
   padding: 7px;
   width: 100%;
 }
+
+/* The window configurator (board JanelasDivididas): front preview and one card per leaf. */
+.app-window-preview {
+  display: block;
+  margin: 4px auto 8px;
+  max-height: 160px;
+  width: 100%;
+}
+.app-window-frame {
+  fill: none;
+  stroke: #1c2322;
+  stroke-width: 3;
+}
+.app-window-glass {
+  fill: #ebeff0;
+  stroke: #4f4f4f;
+  stroke-width: 1.5;
+}
+.app-window-symbol {
+  fill: none;
+  stroke: #7c7c7c;
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+.app-window-arrow {
+  fill: none;
+  stroke: #4f4f4f;
+  stroke-width: 1.2;
+}
+.app-window-leaf {
+  padding: 6px 9px;
+}
+.app-window-leaf-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}

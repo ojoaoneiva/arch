@@ -525,7 +525,8 @@
       "finishes": "Acabamentos",
       "phase": "Fase",
       "organization": "Organização",
-      "composition": "Composição · {{n}} camadas"
+      "composition": "Composição · {{n}} camadas",
+      "leaves": "Folhas ({{n}})"
     },
     "preset": "Modelo de marcenaria",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -625,7 +626,15 @@
     "backToType": "Voltar ao tipo",
     "savedTypeName": "{{name}} (personalizada)",
     "finishCode": "Código",
-    "finishSpec": "Especificação"
+    "finishSpec": "Especificação",
+    "leafN": "Folha {{n}}",
+    "leafOperation": "Abertura",
+    "leafWidth": "Largura (vazio: automática)",
+    "transom": "Bandeira",
+    "transomHeight": "Altura da bandeira",
+    "addTransom": "+ Bandeira",
+    "addLeaf": "+ Adicionar folha",
+    "plainLeaves": "Folhas iguais"
   },
   "furniture": {
     "sofa": "Sofá",

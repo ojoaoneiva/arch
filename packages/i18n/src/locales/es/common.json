@@ -525,7 +525,8 @@
       "finishes": "Acabados",
       "phase": "Fase",
       "organization": "Organización",
-      "composition": "Composición · {{n}} capas"
+      "composition": "Composición · {{n}} capas",
+      "leaves": "Hojas ({{n}})"
     },
     "preset": "Diseño de carpintería",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -625,7 +626,15 @@
     "backToType": "Volver al tipo",
     "savedTypeName": "{{name}} (personalizado)",
     "finishCode": "Código",
-    "finishSpec": "Especificación"
+    "finishSpec": "Especificación",
+    "leafN": "Hoja {{n}}",
+    "leafOperation": "Apertura",
+    "leafWidth": "Ancho (vacío: automático)",
+    "transom": "Montante",
+    "transomHeight": "Altura del montante",
+    "addTransom": "+ Montante",
+    "addLeaf": "+ Añadir hoja",
+    "plainLeaves": "Hojas iguales"
   },
   "furniture": {
     "sofa": "Sofá",

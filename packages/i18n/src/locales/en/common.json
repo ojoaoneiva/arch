@@ -525,7 +525,8 @@
       "finishes": "Finishes",
       "phase": "Phase",
       "organization": "Organisation",
-      "composition": "Composition · {{n}} layers"
+      "composition": "Composition · {{n}} layers",
+      "leaves": "Leaves ({{n}})"
     },
     "preset": "Joinery preset",
     "typeCount": "{{shown}} of {{total}} types",
@@ -625,7 +626,15 @@
     "backToType": "Back to type",
     "savedTypeName": "{{name}} (custom)",
     "finishCode": "Code",
-    "finishSpec": "Specification"
+    "finishSpec": "Specification",
+    "leafN": "Leaf {{n}}",
+    "leafOperation": "Operation",
+    "leafWidth": "Width (empty: automatic)",
+    "transom": "Transom",
+    "transomHeight": "Transom height",
+    "addTransom": "+ Transom",
+    "addLeaf": "+ Add leaf",
+    "plainLeaves": "Equal leaves"
   },
   "furniture": {
     "sofa": "Sofa",

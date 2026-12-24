@@ -15,6 +15,7 @@ import { ProjectSettings } from "../layout/project-settings.tsx";
 import { PropertiesForm, type FormField } from "../layout/properties-form.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { WallCompositionPanel } from "./wall-composition-panel.tsx";
+import { WindowLeavesPanel } from "./window-leaves-panel.tsx";
 import { ProjectDataPanel } from "./view-panels.tsx";
 
 type Props = { readonly session: EditorSession };
@@ -37,13 +38,15 @@ const DetailJoinery = ({ session, run }: Props & { readonly run: Element }): JSX
   );
 };
 
-/** What a kind adds under its fields: the wall's composition, the joinery's detail. */
+/** What a kind adds under its fields: the wall's composition, the joinery's detail, the
+ * window's leaves. */
 const Extra = ({
   session,
   single,
 }: Props & { readonly single: Element | undefined }): JSX.Element | null => {
   if (single?.kind === "wall") return <WallCompositionPanel session={session} wall={single} />;
   if (single?.kind === "joinery") return <DetailJoinery run={single} session={session} />;
+  if (single?.kind === "window") return <WindowLeavesPanel session={session} window={single} />;
   return null;
 };
 
