@@ -623,7 +623,9 @@
     "addLayer": "+ Adicionar camada",
     "saveAsType": "Salvar como tipo",
     "backToType": "Voltar ao tipo",
-    "savedTypeName": "{{name}} (personalizada)"
+    "savedTypeName": "{{name}} (personalizada)",
+    "finishCode": "Código",
+    "finishSpec": "Especificação"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -741,7 +743,11 @@
     "supply": "Ponto de luz",
     "track": "Trilho eletrificado",
     "led-strip": "Fita de LED",
-    "profile": "Perfil de LED"
+    "profile": "Perfil de LED",
+    "finish-floor": "Piso",
+    "finish-wall": "Revestimento de parede",
+    "finish-ceiling": "Forro",
+    "finish-baseboard": "Rodapé"
   },
   "ceiling": {
     "gypsum": "Forro de gesso",
@@ -937,7 +943,8 @@
   "symbols": {
     "group": {
       "electrical": "Elétrica",
-      "lighting": "Luminotécnica e forro"
+      "lighting": "Luminotécnica e forro",
+      "finish": "Revestimento"
     }
   },
   "materials": {

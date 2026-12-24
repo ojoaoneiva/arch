@@ -5,7 +5,7 @@
 import { DEVICE, type DeviceProps, type Element } from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
-import { drawSymbol, technicalSymbol } from "./symbols.ts";
+import { drawSymbol, technicalSymbol, type SymbolTone } from "./symbols.ts";
 
 /** Circuit labels: 1.4 mm at 1:50. */
 export const CIRCUIT_HEIGHT = 70;
@@ -20,17 +20,25 @@ export const deviceLabelPoint = (device: DeviceProps): { x: number; y: number } 
   };
 };
 
+const toneOf = (device: DeviceProps): SymbolTone => {
+  if (device.system === "finish") return "black";
+  return device.voltage === 220 ? "red" : "blue";
+};
+
 export const drawDevice = (element: Element): readonly DrawingPrimitive[] => {
   const device = element.props as unknown as DeviceProps;
-  const tone = device.voltage === 220 ? "red" : "blue";
+  const finish = device.system === "finish";
+  const tone = toneOf(device);
   const symbol = drawSymbol(device.symbol, {
     source: element.id,
     position: device.position,
     rotation: device.rotation,
     tone,
     length: device.length,
+    // A finish tag writes its code inside; the others print the circuit beside.
+    ...(finish ? { code: device.circuit } : {}),
   });
-  if (device.circuit === "") return symbol;
+  if (device.circuit === "" || finish) return symbol;
   const label: DrawingPrimitive = {
     kind: "text",
     source: element.id,

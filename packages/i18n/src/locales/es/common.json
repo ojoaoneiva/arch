@@ -623,7 +623,9 @@
     "addLayer": "+ Añadir capa",
     "saveAsType": "Guardar como tipo",
     "backToType": "Volver al tipo",
-    "savedTypeName": "{{name}} (personalizado)"
+    "savedTypeName": "{{name}} (personalizado)",
+    "finishCode": "Código",
+    "finishSpec": "Especificación"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -741,7 +743,11 @@
     "supply": "Punto de luz",
     "track": "Riel",
     "led-strip": "Tira LED",
-    "profile": "Perfil LED"
+    "profile": "Perfil LED",
+    "finish-floor": "Piso",
+    "finish-wall": "Revestimiento de muro",
+    "finish-ceiling": "Cielorraso",
+    "finish-baseboard": "Zócalo"
   },
   "ceiling": {
     "gypsum": "Cielo de yeso",
@@ -937,7 +943,8 @@
   "symbols": {
     "group": {
       "electrical": "Eléctrica",
-      "lighting": "Iluminación y cielorraso"
+      "lighting": "Iluminación y cielorraso",
+      "finish": "Revestimiento"
     }
   },
   "materials": {

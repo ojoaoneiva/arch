@@ -20,6 +20,7 @@ export const DEVICE_HINTS = {
   electrical: "hint.devicePlace",
   lighting: "hint.luminairePlace",
   wall: "hint.deviceWall",
+  finish: "hint.symbolPlace",
 } as const;
 
 /** How far from a wall face a wall symbol still finds it, in millimetres. */
@@ -35,7 +36,11 @@ const HEIGHTS: Readonly<Record<string, number>> = {
   ac: 2200,
   panel: 1500,
 };
-const SYSTEM_HEIGHT: Readonly<Record<DeviceSystem, number>> = { electrical: 1100, lighting: 2600 };
+const SYSTEM_HEIGHT: Readonly<Record<DeviceSystem, number>> = {
+  electrical: 1100,
+  lighting: 2600,
+  finish: 0,
+};
 
 const placement = (
   context: ToolContext,

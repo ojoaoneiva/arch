@@ -127,16 +127,28 @@ const roomFields = (_model: Model, e: Element): Field[] => [
   ...finishCodeFields(e),
 ];
 
-const deviceFields = (_model: Model, e: Element): Field[] => [
-  {
-    key: "symbol",
-    labelKey: "properties.symbol",
-    kind: "select",
-    value: String(e.props["symbol"]),
-    options: TECHNICAL_SYMBOLS.filter((symbol) => symbol.system === e.props["system"]).map(
-      (symbol) => ({ value: symbol.id, label: `symbol.${symbol.id}` }),
-    ),
-  },
+const symbolOf = (e: Element): Field => ({
+  key: "symbol",
+  labelKey: "properties.symbol",
+  kind: "select",
+  value: String(e.props["symbol"]),
+  options: TECHNICAL_SYMBOLS.filter((symbol) => symbol.system === e.props["system"]).map(
+    (symbol) => ({ value: symbol.id, label: `symbol.${symbol.id}` }),
+  ),
+});
+
+/** A finish tag (block Revestimento): its code, written inside, and the specification. */
+const finishTagFields = (e: Element): Field[] => [
+  symbolOf(e),
+  { ...textField(e, "circuit"), labelKey: "properties.finishCode" },
+  { ...textField(e, "note"), labelKey: "properties.finishSpec" },
+];
+
+const deviceFields = (_model: Model, e: Element): Field[] =>
+  e.props["system"] === "finish" ? finishTagFields(e) : electricalFields(e);
+
+const electricalFields = (e: Element): Field[] => [
+  symbolOf(e),
   numberField(e, "height"),
   textField(e, "circuit"),
   {

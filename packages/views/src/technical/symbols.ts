@@ -5,6 +5,7 @@
  */
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import { kitFor, v, type Kit } from "./symbol-kit.ts";
+import { FINISH_SYMBOLS } from "./finish-symbols.ts";
 import { LIGHTING_SYMBOLS } from "./lighting-symbols.ts";
 import type { SymbolInput, TechnicalSymbol } from "./symbol-types.ts";
 
@@ -182,7 +183,10 @@ const SYMBOLS: readonly TechnicalSymbol[] = [
     },
   },
   ...LIGHTING_SYMBOLS,
+  ...FINISH_SYMBOLS,
 ];
+
+const TONE_STYLE = { red: "note", blue: "electrical", black: "detail" } as const;
 
 const BY_ID = new Map(SYMBOLS.map((symbol) => [symbol.id, symbol]));
 
@@ -192,7 +196,7 @@ export const technicalSymbol = (id: string): TechnicalSymbol | undefined => BY_I
 
 /** The symbol drawn at its placement; an unknown id draws a small question box. */
 export const drawSymbol = (id: string, input: SymbolInput): readonly DrawingPrimitive[] => {
-  const k = kitFor(input, input.tone === "red" ? "note" : "electrical");
+  const k = kitFor(input, TONE_STYLE[input.tone]);
   const symbol = BY_ID.get(id);
   if (symbol !== undefined) return symbol.draw(k, input);
   return [

@@ -78,7 +78,11 @@ describe("tool panel", () => {
     const picker = symbols?.fields[0];
     expect(picker).toMatchObject({ key: "symbol", picker: true, value: "outlet-mid" });
     const groups = new Set(picker?.options?.map((o) => o.group));
-    expect([...groups]).toEqual(["symbols.group.electrical", "symbols.group.lighting"]);
+    expect([...groups]).toEqual([
+      "symbols.group.electrical",
+      "symbols.group.lighting",
+      "symbols.group.finish",
+    ]);
     expect(toolChange("symbols", INITIAL_DEFAULTS, "symbol", "pendant")).toEqual({
       symbol: "pendant",
     });

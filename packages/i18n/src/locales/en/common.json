@@ -623,7 +623,9 @@
     "addLayer": "+ Add layer",
     "saveAsType": "Save as type",
     "backToType": "Back to type",
-    "savedTypeName": "{{name}} (custom)"
+    "savedTypeName": "{{name}} (custom)",
+    "finishCode": "Code",
+    "finishSpec": "Specification"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -741,7 +743,11 @@
     "supply": "Light point",
     "track": "Track",
     "led-strip": "LED strip",
-    "profile": "LED profile"
+    "profile": "LED profile",
+    "finish-floor": "Floor",
+    "finish-wall": "Wall finish",
+    "finish-ceiling": "Ceiling",
+    "finish-baseboard": "Skirting"
   },
   "ceiling": {
     "gypsum": "Plasterboard ceiling",
@@ -937,7 +943,8 @@
   "symbols": {
     "group": {
       "electrical": "Electrical",
-      "lighting": "Lighting and ceiling"
+      "lighting": "Lighting and ceiling",
+      "finish": "Finishes"
     }
   },
   "materials": {
