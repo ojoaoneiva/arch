@@ -117,7 +117,8 @@
       "schedules": "Tabelas",
       "surfaces": "Lajes e pisos",
       "installations": "Instalações",
-      "rooms": "Ambiente"
+      "rooms": "Ambiente",
+      "site": "Terreno"
     },
     "slab": "Laje",
     "outlet": "Ponto elétrico",
@@ -128,7 +129,8 @@
     "projectCheck": "Verificação do projeto",
     "symbols": "Símbolos",
     "roomSeparator": "Separador de ambientes",
-    "elevator": "Elevador"
+    "elevator": "Elevador",
+    "vegetation": "Vegetação"
   },
   "modify": {
     "label": "Modificar",
@@ -649,6 +651,16 @@
     "scaleBarForms": {
       "graphic": "Gráfica",
       "numeric": "Numérica"
+    },
+    "species": "Espécie",
+    "canopy": "Copa (diâmetro)",
+    "seed": "Variação da forma",
+    "vegetationSpecies": {
+      "oak": "Carvalho",
+      "ash": "Freixo",
+      "aspen": "Álamo",
+      "pine": "Pinheiro",
+      "bush": "Arbusto"
     }
   },
   "furniture": {
@@ -764,6 +776,7 @@
     "levels": "Pavimentos",
     "levelsTogether": "Juntos",
     "levelsExploded": "Explodidos",
+    "renderRealistic": "Render realista",
     "photoreal": "Render fotorrealista",
     "photorealProgress": "Progresso do render",
     "percent": "{{value}} %",

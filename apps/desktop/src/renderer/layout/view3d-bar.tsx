@@ -28,8 +28,8 @@ export interface View3dBarProps {
   readonly onSun: (open: boolean) => void;
   /** Shows or takes away the cut plane (M5C.6). */
   readonly onCut: () => void;
-  /** Starts the photorealistic render (M5C.7). */
-  readonly onRender: () => void;
+  /** Starts a render: realista (fast, M5C.16) or fotorrealista (path traced, M5C.7). */
+  readonly onRender: (level: "realistic" | "photoreal") => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -134,6 +134,29 @@ const GlassButton = ({ label, icon, onClick, pressed, expanded }: GlassButtonPro
   </button>
 );
 
+/** Render realista (seconds, M5C.16) and render fotorrealista (path traced, M5C.7). */
+const RenderButtons = ({ onRender }: Pick<View3dBarProps, "onRender">): JSX.Element => {
+  const t = useTranslate();
+  return (
+    <>
+      <GlassButton
+        icon="landscape"
+        label={t("view3d.renderRealistic")}
+        onClick={() => {
+          onRender("realistic");
+        }}
+      />
+      <GlassButton
+        icon="render"
+        label={t("view3d.photoreal")}
+        onClick={() => {
+          onRender("photoreal");
+        }}
+      />
+    </>
+  );
+};
+
 export const View3dBar = (props: View3dBarProps): JSX.Element => {
   const t = useTranslate();
   const { settings, onChange } = props;
@@ -173,7 +196,7 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
         />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
-        <GlassButton icon="render" label={t("view3d.photoreal")} onClick={props.onRender} />
+        <RenderButtons onRender={props.onRender} />
       </div>
       {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
     </div>

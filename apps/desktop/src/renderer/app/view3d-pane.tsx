@@ -19,6 +19,7 @@ import { useEditorValue } from "./use-editor-value.ts";
 import { SunDialContainer } from "./sun-dial-container.tsx";
 import { CutPane, cutToggle } from "./cut-pane.tsx";
 import { PhotorealCard, usePhotorealJob } from "./photoreal-pane.tsx";
+import type { RenderLevel } from "../canvas/use-photoreal.ts";
 import type { Bounds } from "@grafita/render3d";
 
 export interface View3dPaneProps {
@@ -150,7 +151,7 @@ interface BarProps {
   readonly onCapture: () => void;
   readonly sunOpen: boolean;
   readonly onSun: (open: boolean) => void;
-  readonly onRender: () => void;
+  readonly onRender: (level: RenderLevel) => void;
 }
 
 const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun, onRender }: BarProps) => (

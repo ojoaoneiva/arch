@@ -187,7 +187,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
     renderer.current?.select(selection);
     renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
   }, [renderer, solids, settings, model, selection]);
-  usePhotoreal(renderer, { solids, settings, sun: sunVector(model, settings) }, props.photoreal);
+  usePhotoreal(renderer, { solids, settings, model, phases }, props.photoreal);
   const { onBounds } = props;
   useEffect(() => {
     onBounds?.(boundsOf(solids));
