@@ -527,7 +527,8 @@
       "phase": "Fase",
       "organization": "Organización",
       "composition": "Composición · {{n}} capas",
-      "leaves": "Hojas ({{n}})"
+      "leaves": "Hojas ({{n}})",
+      "series": "Planta tipo"
     },
     "preset": "Diseño de carpintería",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -985,5 +986,12 @@
     "white-paint": "Pintura blanca",
     "texture-paint": "Textura",
     "ceramic-30x60": "Cerámica 30 × 60 cm"
+  },
+  "levels": {
+    "repeats": "Repite el nivel",
+    "repeatsNone": "Ninguno (nivel propio)",
+    "seriesCount": "Planta tipo: repetida en {{count}} niveles. Editar aquí cambia todas.",
+    "detach": "Separar de la serie",
+    "repeatsDetail": "{{metres}} · repite {{name}}"
   }
 }

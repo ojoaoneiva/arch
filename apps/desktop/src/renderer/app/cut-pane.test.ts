@@ -15,11 +15,9 @@ describe("cut plane in the 3D pane (M5C.6)", () => {
   it("saves a vertical cut as a section looking at what the plane keeps", () => {
     // A section looks to the left of a -> b: +x looks north (+y), -y looks east (+x).
     const along = sectionLine({ direction: "longitudinal", position: 3000 }, bounds);
-    expect(along?.a.y).toBe(3000);
-    expect((along?.b.x ?? 0) > (along?.a.x ?? 0)).toBe(true);
+    expect(along).toEqual({ a: { x: -1000, y: 3000 }, b: { x: 11000, y: 3000 } });
     const across = sectionLine({ direction: "transversal", position: 4000 }, bounds);
-    expect(across?.a.x).toBe(4000);
-    expect((across?.b.y ?? 0) < (across?.a.y ?? 0)).toBe(true);
+    expect(across).toEqual({ a: { x: 4000, y: 7000 }, b: { x: 4000, y: -1000 } });
     expect(sectionLine({ direction: "horizontal", position: 1200 }, bounds)).toBeUndefined();
   });
 });

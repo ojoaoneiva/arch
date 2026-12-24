@@ -37,6 +37,7 @@ export const levelSchema = z.object({
     .min(-1_000_000)
     .max(1_000_000)
     .transform((v) => v as Millimeters),
+  repeats: uuid.transform((v) => v as LevelId).optional(),
 });
 
 export const elementSchema = z.object({

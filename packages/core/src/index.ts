@@ -12,6 +12,7 @@ export * from "./registry/registry.ts";
 export * from "./commands/changes.ts";
 export * from "./commands/command.ts";
 export * from "./commands/level-commands.ts";
+export * from "./commands/level-series.ts";
 export * from "./commands/element-commands.ts";
 export * from "./commands/bulk-element-commands.ts";
 export * from "./commands/transform-commands.ts";

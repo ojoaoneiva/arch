@@ -4,6 +4,7 @@
  */
 import {
   dependantsOf,
+  seriesSource,
   removeElements,
   type BlockId,
   type ElementId,
@@ -91,7 +92,7 @@ export const keyboardActions = (
   selectAll: () => {
     const model = setup.document.model();
     const onLevel = [...model.elements.values()].filter(
-      (e) => e.levelId === store.get().levelId && !isLocked(model, e.id),
+      (e) => e.levelId === seriesSource(model, store.get().levelId) && !isLocked(model, e.id),
     );
     driver.apply({ ...store.get().step, selection: new Set(onLevel.map((e) => e.id)) });
   },

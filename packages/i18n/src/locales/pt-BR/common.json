@@ -527,7 +527,8 @@
       "phase": "Fase",
       "organization": "Organização",
       "composition": "Composição · {{n}} camadas",
-      "leaves": "Folhas ({{n}})"
+      "leaves": "Folhas ({{n}})",
+      "series": "Pavimento tipo"
     },
     "preset": "Modelo de marcenaria",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -985,5 +986,12 @@
     "white-paint": "Pintura branca",
     "texture-paint": "Textura",
     "ceramic-30x60": "Cerâmica 30 × 60 cm"
+  },
+  "levels": {
+    "repeats": "Repete o pavimento",
+    "repeatsNone": "Nenhum (pavimento próprio)",
+    "seriesCount": "Pavimento tipo: repetido em {{count}} níveis. Editar aqui muda todos.",
+    "detach": "Desligar da série",
+    "repeatsDetail": "{{metres}} · repete {{name}}"
   }
 }

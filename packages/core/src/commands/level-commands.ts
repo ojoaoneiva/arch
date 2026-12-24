@@ -33,6 +33,8 @@ export const removeLevel = (id: LevelId): Command => ({
       if (element.levelId === id) return err({ code: "level-in-use", id });
     }
     if (levelHasViews(model, id)) return err({ code: "level-in-use", id });
+    for (const level of model.levels.values())
+      if (level.repeats === id) return err({ code: "level-in-use", id });
     return ok({
       model: { ...model, levels: withoutEntry(model.levels, id) },
       changes: levelChange("removed", id),

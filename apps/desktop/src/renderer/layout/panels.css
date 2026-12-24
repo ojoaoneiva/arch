@@ -258,3 +258,9 @@
   color: var(--ui-text-muted);
   padding: var(--ui-space-4) 0;
 }
+/* A line of text under a properties form (the pavimento tipo's series, M5C.8). */
+.app-panel-note {
+  color: #5d6463;
+  font-size: 12px;
+  margin: 4px 16px 8px;
+}

@@ -527,7 +527,8 @@
       "phase": "Phase",
       "organization": "Organisation",
       "composition": "Composition · {{n}} layers",
-      "leaves": "Leaves ({{n}})"
+      "leaves": "Leaves ({{n}})",
+      "series": "Typical floor"
     },
     "preset": "Joinery preset",
     "typeCount": "{{shown}} of {{total}} types",
@@ -985,5 +986,12 @@
     "white-paint": "White paint",
     "texture-paint": "Textured paint",
     "ceramic-30x60": "Ceramic 30 × 60 cm"
+  },
+  "levels": {
+    "repeats": "Repeats the level",
+    "repeatsNone": "None (own level)",
+    "seriesCount": "Typical floor: repeated on {{count}} levels. Editing here changes them all.",
+    "detach": "Detach from the series",
+    "repeatsDetail": "{{metres}} · repeats {{name}}"
   }
 }

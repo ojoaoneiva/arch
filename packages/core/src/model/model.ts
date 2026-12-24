@@ -39,6 +39,11 @@ export interface Level {
   readonly name: string;
   /** Elevation of the level above project zero, in millimetres. */
   readonly elevation: Millimeters;
+  /**
+   * The level this one repeats (pavimento tipo, M5C.8, ADR-055): it has no elements of its
+   * own and every view draws the source level's elements here, at this elevation.
+   */
+  readonly repeats?: LevelId | undefined;
 }
 
 /**
