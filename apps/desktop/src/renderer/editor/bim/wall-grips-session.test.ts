@@ -125,24 +125,3 @@ describe("a new wall type from the type card (M5B.17)", () => {
     expect(typeOf()).toBe(wall.props["typeId"]);
   });
 });
-
-describe("the wall's composition (M5B.17)", () => {
-  it("lists its layers and edits a layer of the type", () => {
-    const { session, id } = boxWithWall();
-    const wall = session.document.model().elements.get(id as never);
-    if (wall === undefined) throw new Error("no wall");
-    const layers = elementFields(session.document.model(), wall).filter(
-      (f) => f.section === "composition",
-    );
-    expect(layers.length).toBeGreaterThan(0);
-    const [first] = layers;
-    if (first === undefined) throw new Error("no layer");
-    const command = fieldCommand(wall, first, "35");
-    if (command === undefined) throw new Error("no command");
-    session.document.execute(command);
-    const type = session.document.model().types.get(wall.props["typeId"] as never);
-    const props = type?.props as { layers: { thickness: number }[] };
-    expect(props.layers[0]?.thickness).toBe(35);
-    expect(fieldCommand(wall, first, "0")).toBeUndefined();
-  });
-});

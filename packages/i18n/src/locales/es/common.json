@@ -599,7 +599,31 @@
       "stone": "Piedra",
       "glass": "Vidrio",
       "generic": "Genérico"
-    }
+    },
+    "customComposition": "Personalizada en este muro",
+    "layerRoles": {
+      "core": "Núcleo",
+      "finish": "Acabado",
+      "insulation": "Aislamiento"
+    },
+    "layerFills": {
+      "solid": "Sólido",
+      "hatch": "Rayado",
+      "dots": "Punteado",
+      "none": "Vacío"
+    },
+    "layerName": "Nombre",
+    "layerRole": "Función",
+    "layerMaterial": "Material (3D y cantidades)",
+    "layerFill": "Relleno en corte",
+    "totalThickness": "Espesor total",
+    "layerUp": "Subir",
+    "layerDown": "Bajar",
+    "layerRemove": "Eliminar",
+    "addLayer": "+ Añadir capa",
+    "saveAsType": "Guardar como tipo",
+    "backToType": "Volver al tipo",
+    "savedTypeName": "{{name}} (personalizado)"
   },
   "furniture": {
     "sofa": "Sofá",

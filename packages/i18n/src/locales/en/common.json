@@ -599,7 +599,31 @@
       "stone": "Stone",
       "glass": "Glass",
       "generic": "Generic"
-    }
+    },
+    "customComposition": "Custom in this wall",
+    "layerRoles": {
+      "core": "Core",
+      "finish": "Finish",
+      "insulation": "Insulation"
+    },
+    "layerFills": {
+      "solid": "Solid",
+      "hatch": "Hatch",
+      "dots": "Dotted",
+      "none": "Empty"
+    },
+    "layerName": "Name",
+    "layerRole": "Function",
+    "layerMaterial": "Material (3D and quantities)",
+    "layerFill": "Cut fill",
+    "totalThickness": "Total thickness",
+    "layerUp": "Up",
+    "layerDown": "Down",
+    "layerRemove": "Delete",
+    "addLayer": "+ Add layer",
+    "saveAsType": "Save as type",
+    "backToType": "Back to type",
+    "savedTypeName": "{{name}} (custom)"
   },
   "furniture": {
     "sofa": "Sofa",

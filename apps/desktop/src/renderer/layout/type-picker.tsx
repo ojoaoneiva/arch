@@ -7,6 +7,7 @@
 import { useState, type JSX } from "react";
 import { LineIcon } from "../icons/line-icon.tsx";
 import { useTranslate, type Translate } from "../i18n/i18n-context.tsx";
+import { LayerThumb } from "./layer-strip.tsx";
 import { NEW_TYPE, optionLabel, type FormField, type FormOption } from "./form-field.ts";
 
 export interface TypePickerProps {
@@ -30,13 +31,20 @@ const groupsOf = (options: readonly FormOption[]): string[] => [
 
 interface NameProps {
   readonly option: FormOption | undefined;
+  /** i18n key of a line that replaces the option's detail. */
+  readonly detailKey?: string | undefined;
 }
 
-const Name = ({ option }: NameProps): JSX.Element => {
+const Thumb = ({ option }: { readonly option: FormOption | undefined }): JSX.Element | null =>
+  option?.layers === undefined ? null : <LayerThumb layers={option.layers} />;
+
+const Name = ({ option, detailKey }: NameProps): JSX.Element => {
   const t = useTranslate();
-  const detail = option === undefined ? undefined : detailOf(t, option);
+  const own = option === undefined ? undefined : detailOf(t, option);
+  const detail = detailKey === undefined ? own : t(detailKey);
   return (
-    <span className="app-type-text">
+    <span className="app-type-text" data-thumb={option?.layers !== undefined}>
+      <Thumb option={option} />
       <span className="app-type-name">{option === undefined ? "—" : optionLabel(t, option)}</span>
       {detail === undefined ? null : <span className="app-type-detail">{detail}</span>}
     </span>
@@ -191,7 +199,7 @@ export const TypePicker = ({ field, onPick }: TypePickerProps): JSX.Element => {
         }}
         type="button"
       >
-        <Name option={current} />
+        <Name detailKey={field.cardDetailKey} option={current} />
         <LineIcon name={open ? "collapse" : "unfold"} size={14} strokeWidth={1.6} />
       </button>
       {open ? (

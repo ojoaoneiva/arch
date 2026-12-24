@@ -1,4 +1,5 @@
 /** One field of a properties form and its options (shared by the form and the type card). */
+import type { WallLayer } from "@grafita/core";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
 export interface FormOption {
@@ -8,6 +9,7 @@ export interface FormOption {
   readonly group?: string;
   readonly detailKey?: string;
   readonly detailValues?: Readonly<Record<string, string>>;
+  readonly layers?: readonly WallLayer[];
 }
 
 export { NEW_TYPE } from "../editor/bim/element-fields.ts";
@@ -24,6 +26,7 @@ export interface FormField {
   readonly unit?: string;
   readonly picker?: true;
   readonly creates?: true;
+  readonly cardDetailKey?: string;
 }
 
 /** An option's label: translated, unless it is a literal (a type name the user gave). */

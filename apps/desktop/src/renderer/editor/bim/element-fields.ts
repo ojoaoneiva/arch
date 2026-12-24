@@ -34,7 +34,6 @@ import type { Field, FieldOption } from "./field.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
-import { compositionFields } from "./wall-composition.ts";
 import { wallTypeField } from "./wall-type-field.ts";
 
 export type { Field, FieldOption } from "./field.ts";
@@ -194,7 +193,6 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
     pointField(e, "start", "y"),
     pointField(e, "end", "x"),
     pointField(e, "end", "y"),
-    ...compositionFields(model, e),
   ],
   door: (_model, e) => [
     numberField(e, "width"),
@@ -237,7 +235,6 @@ export const fieldCommand = (element: Element, field: Field, raw: string): Comma
   if (raw.startsWith(NEW_TYPE)) return field.create?.(raw.slice(NEW_TYPE.length));
   const value = parsed(field, raw);
   if (value === undefined) return undefined;
-  if (field.command !== undefined) return field.command(value);
   return propsCommand(element, field, value);
 };
 

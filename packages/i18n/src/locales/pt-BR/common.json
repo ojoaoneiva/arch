@@ -599,7 +599,31 @@
       "stone": "Pedra",
       "glass": "Vidro",
       "generic": "Genérico"
-    }
+    },
+    "customComposition": "Personalizada nesta parede",
+    "layerRoles": {
+      "core": "Núcleo",
+      "finish": "Acabamento",
+      "insulation": "Isolamento"
+    },
+    "layerFills": {
+      "solid": "Sólido",
+      "hatch": "Hachura",
+      "dots": "Pontilhado",
+      "none": "Vazio"
+    },
+    "layerName": "Nome",
+    "layerRole": "Função",
+    "layerMaterial": "Material (3D e quantitativos)",
+    "layerFill": "Preenchimento em corte",
+    "totalThickness": "Espessura total",
+    "layerUp": "Subir",
+    "layerDown": "Descer",
+    "layerRemove": "Excluir",
+    "addLayer": "+ Adicionar camada",
+    "saveAsType": "Salvar como tipo",
+    "backToType": "Voltar ao tipo",
+    "savedTypeName": "{{name}} (personalizada)"
   },
   "furniture": {
     "sofa": "Sofá",
