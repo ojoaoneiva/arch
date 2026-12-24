@@ -1,0 +1,45 @@
+import type { Element } from "@grafita/core";
+import { describe, expect, it } from "vitest";
+import { houseElements, id, modelOf } from "../bim/house.fixture.ts";
+import { BIM_SOLIDS } from "./bim-solids.ts";
+import { createSolidRegistry } from "./solids.ts";
+
+const registry = createSolidRegistry(BIM_SOLIDS);
+
+const roomWith = (props: Record<string, unknown>): Element[] =>
+  houseElements().map((e) => (e.kind === "room" ? { ...e, props: { ...e.props, ...props } } : e));
+
+const solidsOf = (elements: readonly Element[]) => {
+  const model = modelOf(elements);
+  const room = model.elements.get(id(30));
+  if (room === undefined) throw new Error("no room");
+  return registry.solids(room, model);
+};
+
+const heights = (zs: readonly number[]): [number, number] => [Math.min(...zs), Math.max(...zs)];
+
+describe("room finishes in 3D (M5B.21)", () => {
+  it("adds nothing for a room without library finishes", () => {
+    expect(solidsOf(houseElements())).toHaveLength(0);
+  });
+
+  it("lays the floor and paints the walls in the library's colours", () => {
+    const solids = solidsOf(
+      roomWith({ floorMaterial: "tile-48", wallMaterial: "white-paint", ceilingHeight: 2500 }),
+    );
+    const floor = solids.find((s) => s.material === "floor");
+    const wall = solids.find((s) => s.material === "wall");
+    expect(floor?.color).toEqual([0.9, 0.89, 0.86]);
+    const z = (s: typeof floor) => heights((s?.mesh.positions ?? []).filter((_, i) => i % 3 === 2));
+    expect(z(floor)).toEqual([0, 6]);
+    expect(z(wall)).toEqual([6, 2500]);
+  });
+
+  it("leaves a gap in the paint where a door passes", () => {
+    const solids = solidsOf(roomWith({ wallMaterial: "white-paint" }));
+    const wall = solids.find((s) => s.material === "wall");
+    // One skin per stretch: four edges, the door's and the window's walls in two pieces each.
+    const boxes = (wall?.mesh.positions.length ?? 0) / 3 / 8;
+    expect(boxes).toBeGreaterThanOrEqual(6);
+  });
+});

@@ -14,6 +14,8 @@ export interface Solid {
   readonly source: Element["id"];
   readonly mesh: Mesh;
   readonly material: SolidMaterial;
+  /** A library finish's colour (sRGB, 0 to 1), over the material's in the shaded style. */
+  readonly color?: readonly [number, number, number];
 }
 
 export interface SolidRepresentation {
