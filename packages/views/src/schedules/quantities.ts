@@ -8,6 +8,7 @@
  */
 import {
   TERRAIN,
+  wallLayers,
   type ColumnProps,
   type Element,
   type FoundationProps,
@@ -37,7 +38,7 @@ const length = (p: WallProps): number => Math.hypot(p.end.x - p.start.x, p.end.y
 
 const thicknessOf = (model: Model, p: WallProps): number => {
   const type = model.types.get(p.typeId)?.props as unknown as WallTypeProps | undefined;
-  return type?.layers.reduce((total, layer) => total + layer.thickness, 0) ?? 0;
+  return wallLayers(p, type)?.reduce((total, layer) => total + layer.thickness, 0) ?? 0;
 };
 
 const columnVolume = (p: ColumnProps): number =>
@@ -58,6 +59,24 @@ const wallRows = (model: Model, walls: readonly Element[]): Row[] => {
   ];
 };
 
+/** Volume of each layer material over every wall (board rule 6: sums by layer material). */
+const layerRows = (model: Model, walls: readonly Element[]): Row[] => {
+  const volumes = new Map<string, number>();
+  for (const e of walls) {
+    const p = e.props as unknown as WallProps;
+    const type = model.types.get(p.typeId)?.props as unknown as WallTypeProps | undefined;
+    for (const layer of wallLayers(p, type) ?? []) {
+      const volume = length(p) * p.height * layer.thickness;
+      volumes.set(layer.material, (volumes.get(layer.material) ?? 0) + volume);
+    }
+  }
+  return [...volumes].map(([material, volume]): Row => [
+    `schedule.item.layer.${material}`,
+    volume / 1e9,
+    "m³",
+  ]);
+};
+
 const COUNTED = ["door", "window", "opening", "stair", "ramp", "furniture", "device", "joinery"];
 /** The label of a count: the toolbar name of what is placed. */
 const COUNT_LABEL: Readonly<Record<string, string>> = {
@@ -73,6 +92,7 @@ export const quantities = (model: Model): Schedule => {
   const footings = of("foundation");
   const rows: Row[] = [
     ...(walls.length > 0 ? wallRows(model, walls) : []),
+    ...layerRows(model, walls),
     ...(["slab", "floor", "ceiling"] as const).map((kind): Row => [
       `schedule.item.${kind}Area`,
       sum(of(kind), surfaceArea) / 1e6,

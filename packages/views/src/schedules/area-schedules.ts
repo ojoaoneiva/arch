@@ -5,6 +5,7 @@
  * (M3.8) over every level.
  */
 import {
+  DEFAULT_WALL_HEIGHT,
   DOOR,
   FINISH_KINDS,
   ROOM,
@@ -74,6 +75,30 @@ export const openingSchedule = (model: Model): Schedule => {
   return { id: "openingSchedule", columns, rows };
 };
 
+/**
+ * The library materials the rooms take (M5B.21): the floor by the room's area, the wall finish
+ * by its perimeter times the ceiling height (openings not deducted, as in Quantitativos).
+ */
+const libraryRows = (model: Model): ScheduleCell[][] => {
+  const totals = new Map<string, number>();
+  const add = (key: string, value: number): void => {
+    totals.set(key, (totals.get(key) ?? 0) + value);
+  };
+  for (const room of ofKind(model, new Set([ROOM]))) {
+    const p = room.props as unknown as RoomProps;
+    const region = roomRegion(model, room);
+    if (region === undefined) continue;
+    if (p.floorMaterial !== undefined) add(`floor:${p.floorMaterial}`, area(region) / 1e6);
+    const height = p.ceilingHeight ?? DEFAULT_WALL_HEIGHT;
+    if (p.wallMaterial !== undefined)
+      add(`wall:${p.wallMaterial}`, (perimeter(region) * height) / 1e6);
+  }
+  return [...totals].map(([key, value]) => {
+    const [kind = "", id = ""] = key.split(":");
+    return ["", label(`finish.${kind}`), label(`materials.${id}`), round2(value), "m²"];
+  });
+};
+
 export const finishSchedule = (model: Model): Schedule => {
   const totals = new Map<string, number>();
   for (const levelId of model.levels.keys()) {
@@ -90,5 +115,5 @@ export const finishSchedule = (model: Model): Schedule => {
       return [code, label(`finish.${kind}`), names.get(key) ?? "", round2(value), unit];
     });
   const columns = ["code", "kind", "name", "quantity", "unit"].map(column);
-  return { id: "finishSchedule", columns, rows };
+  return { id: "finishSchedule", columns, rows: [...rows, ...libraryRows(model)] };
 };

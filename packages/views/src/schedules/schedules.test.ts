@@ -112,6 +112,43 @@ describe("schedules", () => {
     expect(rows[1]).toEqual(["R1", { key: "finish.baseboard" }, "", 17.4, "m"]);
   });
 
+  it("adds the library floor and wall finish of the rooms (M5B.21)", () => {
+    const elements = houseElements().map((e) =>
+      e.kind === "room"
+        ? {
+            ...e,
+            props: {
+              ...e.props,
+              floorMaterial: "tile-48",
+              wallMaterial: "white-paint",
+              ceilingHeight: 2500,
+            },
+          }
+        : e,
+    );
+    const rows = buildSchedule(modelOf(elements), "finishSchedule").rows;
+    expect(rows).toContainEqual([
+      "",
+      { key: "finish.floor" },
+      { key: "materials.tile-48" },
+      18.67,
+      "m²",
+    ]);
+    // 17.4 m of perimeter × 2.5 m.
+    expect(rows).toContainEqual([
+      "",
+      { key: "finish.wall" },
+      { key: "materials.white-paint" },
+      43.5,
+      "m²",
+    ]);
+  });
+
+  it("sums the volume of each layer material over the walls (M5B.17)", () => {
+    const masonry = valueOf(house(), "quantities", "schedule.item.layer.masonry");
+    expect(Number(masonry)).toBeGreaterThan(0);
+  });
+
   it("fills the lot sheet of a flat lot without setback", () => {
     const lot = [vec2(0, 0), vec2(10_000, 0), vec2(10_000, 10_000), vec2(0, 10_000)];
     const model = modelOf([

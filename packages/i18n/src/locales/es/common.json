@@ -875,7 +875,18 @@
       "lowest": "Cota más baja",
       "highest": "Cota más alta",
       "heightDifference": "Desnivel",
-      "devices": "Puntos eléctricos y luminarias"
+      "devices": "Puntos eléctricos y luminarias",
+      "layer": {
+        "masonry": "Capas: mampostería",
+        "concrete": "Capas: hormigón",
+        "plaster": "Capas: revoque",
+        "drywall": "Capas: drywall",
+        "insulation": "Capas: aislamiento",
+        "wood": "Capas: madera",
+        "stone": "Capas: piedra",
+        "glass": "Capas: vidrio",
+        "generic": "Capas: genérico"
+      }
     }
   },
   "check": {

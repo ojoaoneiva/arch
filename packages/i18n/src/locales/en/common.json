@@ -875,7 +875,18 @@
       "lowest": "Lowest point",
       "highest": "Highest point",
       "heightDifference": "Height difference",
-      "devices": "Electrical points and luminaires"
+      "devices": "Electrical points and luminaires",
+      "layer": {
+        "masonry": "Layers: masonry",
+        "concrete": "Layers: concrete",
+        "plaster": "Layers: plaster",
+        "drywall": "Layers: drywall",
+        "insulation": "Layers: insulation",
+        "wood": "Layers: wood",
+        "stone": "Layers: stone",
+        "glass": "Layers: glass",
+        "generic": "Layers: generic"
+      }
     }
   },
   "check": {

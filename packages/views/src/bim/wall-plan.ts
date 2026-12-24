@@ -2,12 +2,13 @@
  * The wall in plan (M2.2, doc 08): the cut is filled dark; its faces are drawn except where
  * another wall arrives (a T) or an opening passes; free ends close with their cap; jambs close
  * each opening. The cut reads as one solid poché, as the design's drawing standard draws it
- * (M5B.8); the layers show in the wall's properties and in sections.
+ * (M5B.8), unless its layers have fills of their own (M5B.17, wall-layer-plan.ts).
  */
 import { WALL, type Element, type ElementId, type Vec2 } from "@grafita/core";
 import { clipBand, type Interval } from "@grafita/geometry";
 import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
+import { drawsLayers, layerFills, layerJoints } from "./wall-layer-plan.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "./wall-model.ts";
 
 const line = (
@@ -85,24 +86,31 @@ const outlineLines = (info: WallInfo): DrawingPrimitive[] => {
   return lines;
 };
 
-const fills = (info: WallInfo): DrawingPrimitive[] =>
-  solidSpans(info).flatMap((span) => {
-    const ring = clipBand(info.shape.outline, {
-      origin: info.props.start,
-      dir: info.dir,
-      from: span.from,
-      to: span.to,
-    });
-    if (ring.length < 3) return [];
-    const fill: DrawingPrimitive = {
-      kind: "fill",
-      source: info.element.id,
-      ring,
-      tone: "cut",
-      style: "detail",
-    };
-    return [fill];
-  });
+/** The cut, one ring per stretch between openings. */
+const cutRings = (info: WallInfo): (readonly Vec2[])[] =>
+  solidSpans(info)
+    .map((span) =>
+      clipBand(info.shape.outline, {
+        origin: info.props.start,
+        dir: info.dir,
+        from: span.from,
+        to: span.to,
+      }),
+    )
+    .filter((ring) => ring.length >= 3);
+
+/** One solid poché, or each layer with its own fill when the layers say so. */
+const fills = (info: WallInfo): DrawingPrimitive[] => {
+  const rings = cutRings(info);
+  if (drawsLayers(info)) return [...layerFills(info, rings), ...layerJoints(info, rings)];
+  return rings.map((ring) => ({
+    kind: "fill",
+    source: info.element.id,
+    ring,
+    tone: "cut",
+    style: "detail",
+  }));
+};
 
 export const drawWall = (info: WallInfo): readonly DrawingPrimitive[] => [
   ...fills(info),

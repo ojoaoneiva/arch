@@ -875,7 +875,18 @@
       "lowest": "Cota mais baixa",
       "highest": "Cota mais alta",
       "heightDifference": "Desnível",
-      "devices": "Pontos elétricos e luminárias"
+      "devices": "Pontos elétricos e luminárias",
+      "layer": {
+        "masonry": "Camadas: alvenaria",
+        "concrete": "Camadas: concreto",
+        "plaster": "Camadas: reboco",
+        "drywall": "Camadas: drywall",
+        "insulation": "Camadas: isolamento",
+        "wood": "Camadas: madeira",
+        "stone": "Camadas: pedra",
+        "glass": "Camadas: vidro",
+        "generic": "Camadas: genérico"
+      }
     }
   },
   "check": {

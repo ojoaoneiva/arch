@@ -6,6 +6,7 @@
 import {
   HOSTED_KINDS,
   WALL,
+  wallLayers,
   wallThickness,
   type Element,
   type ElementId,
@@ -67,7 +68,7 @@ const describe = (model: Model, levelId: LevelId): ReadonlyMap<ElementId, WallIn
   const base = walls.map((element) => {
     const props = element.props as unknown as WallProps;
     const type = model.types.get(props.typeId)?.props as WallTypeProps | undefined;
-    const layers = type?.layers ?? FALLBACK_LAYERS;
+    const layers = wallLayers(props, type) ?? FALLBACK_LAYERS;
     const thickness = wallThickness({ layers });
     const v = { x: props.end.x - props.start.x, y: props.end.y - props.start.y };
     const length = Math.hypot(v.x, v.y);
