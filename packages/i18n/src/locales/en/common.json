@@ -164,14 +164,16 @@
       "section": "Section {{mark}}",
       "elevation": "Elevation {{mark}}",
       "demolition": "Demolition plan",
-      "construction": "Construction plan"
+      "construction": "Construction plan",
+      "3d": "3D view · {{mark}}"
     },
     "kind": {
       "plan": "Plan",
       "ceiling": "Ceiling",
       "section": "Section",
       "elevation": "Elevation",
-      "joinery": "Joinery detail"
+      "joinery": "Joinery detail",
+      "3d": "3D view"
     },
     "template": {
       "general": "General",
@@ -272,7 +274,8 @@
     "details": "Details",
     "filterEmpty": "Hide empty folders",
     "collapseAll": "Collapse all",
-    "projectData": "Project data"
+    "projectData": "Project data",
+    "views3d": "3D views"
   },
   "errors": {
     "panelCrashed": "This panel hit an error. The rest of the app keeps working and your work is preserved.",
@@ -633,7 +636,7 @@
     "expand": "Expand or reduce",
     "styleMenu": "Projection and style",
     "shadows": "Shadows",
-    "sunCaption": "Sun at {{hour}} · drag to change the hour",
+    "sunCaption": "Drag the sun, or the ring to turn north",
     "from": {
       "north": "Look from the north",
       "south": "Look from the south",
@@ -646,7 +649,20 @@
       "east": "E",
       "west": "W"
     },
-    "photo": "Photograph the view"
+    "photo": "Camera: save this view",
+    "created": "View created",
+    "picture": "Save picture",
+    "closeNotice": "Close notice",
+    "live": "3D view",
+    "scenes": "Saved 3D views",
+    "sunDial": "Sun and north",
+    "northRing": "North ring",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "northShort": "N",
+    "south": "S",
+    "east": "E",
+    "west": "W"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

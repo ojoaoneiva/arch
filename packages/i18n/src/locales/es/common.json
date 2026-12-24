@@ -164,14 +164,16 @@
       "section": "Corte {{mark}}",
       "elevation": "Alzado {{mark}}",
       "demolition": "Planta de demolición",
-      "construction": "Planta de construcción"
+      "construction": "Planta de construcción",
+      "3d": "Vista 3D · {{mark}}"
     },
     "kind": {
       "plan": "Planta",
       "ceiling": "Cielo",
       "section": "Corte",
       "elevation": "Alzado",
-      "joinery": "Detalle de carpintería"
+      "joinery": "Detalle de carpintería",
+      "3d": "Vista 3D"
     },
     "template": {
       "general": "General",
@@ -272,7 +274,8 @@
     "details": "Detalles",
     "filterEmpty": "Ocultar carpetas vacías",
     "collapseAll": "Contraer todo",
-    "projectData": "Datos del proyecto"
+    "projectData": "Datos del proyecto",
+    "views3d": "Vistas 3D"
   },
   "errors": {
     "panelCrashed": "Este panel tuvo un error. El resto de la aplicación sigue funcionando y tu trabajo está guardado.",
@@ -633,7 +636,7 @@
     "expand": "Expandir o reducir",
     "styleMenu": "Proyección y estilo",
     "shadows": "Sombras",
-    "sunCaption": "Sol a las {{hour}} · arrastra para cambiar la hora",
+    "sunCaption": "Arrastre el sol, o el anillo para girar el norte",
     "from": {
       "north": "Vista desde el norte",
       "south": "Vista desde el sur",
@@ -646,7 +649,20 @@
       "east": "E",
       "west": "O"
     },
-    "photo": "Fotografiar la vista"
+    "photo": "Cámara: guardar esta vista",
+    "created": "Vista creada",
+    "picture": "Guardar imagen",
+    "closeNotice": "Cerrar aviso",
+    "live": "Vista 3D",
+    "scenes": "Vistas 3D guardadas",
+    "sunDial": "Sol y norte",
+    "northRing": "Anillo del norte",
+    "morning": "Mañana",
+    "afternoon": "Tarde",
+    "northShort": "N",
+    "south": "S",
+    "east": "E",
+    "west": "O"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

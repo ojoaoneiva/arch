@@ -258,3 +258,129 @@
 .app-workspace:has(.app-workspace-views[data-mode="split"]) .app-workspace-hint {
   top: 58px;
 }
+
+/* M5B.3: the saved 3D views, top centre, and the notice a new one leaves. */
+.app-scene-switch {
+  display: flex;
+  gap: 2px;
+  left: 50%;
+  padding: 3px;
+  position: absolute;
+  top: 60px;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.app-scene-option {
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ui-text-muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.app-scene-option[aria-checked="true"] {
+  background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  color: var(--ui-text);
+  font-weight: var(--ui-weight-semibold);
+}
+
+.app-scene-notice {
+  align-items: center;
+  bottom: 16px;
+  display: flex;
+  gap: 14px;
+  left: 16px;
+  padding: 14px 16px;
+  position: absolute;
+  z-index: 2;
+}
+
+.app-scene-notice-text p {
+  margin: 0;
+}
+
+.app-scene-notice-title {
+  color: var(--ui-success);
+  font-size: 11px;
+}
+
+.app-scene-notice-name {
+  font-size: 13px;
+  font-weight: var(--ui-weight-semibold);
+}
+
+.app-scene-notice-detail {
+  color: var(--ui-text-muted);
+  font-size: 11px;
+}
+
+.app-scene-notice-action {
+  background: transparent;
+  border: 0;
+  color: var(--ui-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  margin-top: 4px;
+  padding: 0;
+}
+
+/* M5B.4: the sun dial over the 3D view; only the sun and the ring take the pointer. */
+.app-sun-dial {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+}
+
+.app-sun-arc {
+  fill: none;
+  stroke: #e9a23b;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.app-sun-ring {
+  fill: none;
+  stroke: var(--ui-text-muted);
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.app-sun-ring-handle {
+  cursor: grab;
+  fill: none;
+  pointer-events: stroke;
+  stroke: transparent;
+  stroke-width: 22;
+}
+
+.app-sun-cardinal {
+  fill: var(--ui-text-muted);
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.app-sun-handle {
+  cursor: grab;
+  pointer-events: all;
+}
+
+.app-sun-handle circle {
+  fill: #fff7e8;
+  stroke: #e9a23b;
+  stroke-width: 3;
+}
+
+.app-sun-label {
+  fill: var(--ui-text);
+  font-size: 14px;
+  font-weight: 600;
+}

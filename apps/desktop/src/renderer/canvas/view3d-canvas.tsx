@@ -4,7 +4,7 @@
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
-import { createRenderer3d, type Renderer3d } from "@grafita/render3d";
+import { createRenderer3d, type CameraPose, type Renderer3d } from "@grafita/render3d";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
@@ -31,6 +31,11 @@ export interface View3dCanvasProps {
   /** Raised by one to take a photo of the view (M5B.19), handed to `onPhoto`. */
   readonly photo?: number;
   readonly onPhoto?: ((png: Uint8Array) => void) | undefined;
+  /** A saved view's camera (M5B.3), put back whenever it changes. */
+  readonly pose?: CameraPose | undefined;
+  /** Raised by one to read the camera, handed to `onCapture` (the Câmera button). */
+  readonly capture?: number;
+  readonly onCapture?: ((pose: CameraPose) => void) | undefined;
 }
 
 const useRenderer3d = (
@@ -81,6 +86,23 @@ const usePhoto = (
   }, [renderer, photo, onPhoto]);
 };
 
+/** Reads the camera whenever `capture` goes up, and puts a saved pose back when it changes. */
+const useCamera = (
+  renderer: React.RefObject<Renderer3d | undefined>,
+  { pose, capture = 0, onCapture }: Pick<View3dCanvasProps, "pose" | "capture" | "onCapture">,
+): void => {
+  const taken = useRef(capture);
+  useEffect(() => {
+    if (capture === taken.current) return;
+    taken.current = capture;
+    const now = renderer.current?.camera();
+    if (now !== undefined) onCapture?.(now);
+  }, [renderer, capture, onCapture]);
+  useEffect(() => {
+    if (pose !== undefined) renderer.current?.setCamera(pose);
+  }, [renderer, pose]);
+};
+
 type CanvasHandlers = Pick<React.DOMAttributes<HTMLCanvasElement>, "onPointerDown" | "onClick">;
 
 /** A click picks (unless the press dragged the camera); a double middle click frames all. */
@@ -108,18 +130,14 @@ const useCanvasClicks = (
   };
 };
 
-export const View3dCanvas = ({
-  session,
-  settings,
-  onRendererError,
-  photo = 0,
-  onPhoto,
-}: View3dCanvasProps): JSX.Element => {
+export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
+  const { session, settings, onRendererError, photo = 0, onPhoto } = props;
   const t = useTranslate();
   const canvas = useRef<HTMLCanvasElement>(null);
   const cube = useRef<HTMLDivElement>(null);
   const renderer = useRenderer3d(canvas, cube, onRendererError);
   usePhoto(renderer, photo, onPhoto);
+  useCamera(renderer, props);
   const clicks = useCanvasClicks(session, renderer);
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);

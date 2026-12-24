@@ -91,10 +91,10 @@ describe("project tree", () => {
       ["elevations", 0],
     ]);
     expect(row(nodes, 1, 0, 0).detail).toBe("1:50");
-    expect(row(nodes, 2, 0)).toMatchObject({ label: "Balcão", count: 2, current: true });
-    expect(row(nodes, 2, 0, 1).label).toBe("properties.section.module:2 · 600");
-    expect(row(nodes, 2, 1)).toMatchObject({ label: "toolbar.cabinet", count: 0 });
-    expect(row(nodes, 3, 0).detail).toBe("A1");
+    expect(row(nodes, 3, 0)).toMatchObject({ label: "Balcão", count: 2, current: true });
+    expect(row(nodes, 3, 0, 1).label).toBe("properties.section.module:2 · 600");
+    expect(row(nodes, 3, 1)).toMatchObject({ label: "toolbar.cabinet", count: 0 });
+    expect(row(nodes, 4, 0).detail).toBe("A1");
   });
 
   it("marks the open view or sheet", () => {
@@ -105,7 +105,7 @@ describe("project tree", () => {
     const byView = opened(model, { kind: "view", id: view.id });
     expect(row(byView, 0, 0).current).toBe(false);
     expect(row(byView, 1, 0, 0).current).toBe(true);
-    expect(row(opened(model, { kind: "sheet", id: sheet.id }), 3, 0).current).toBe(true);
+    expect(row(opened(model, { kind: "sheet", id: sheet.id }), 4, 0).current).toBe(true);
     expect(() => row(byView, 9)).toThrow();
   });
 
@@ -118,6 +118,31 @@ describe("project tree", () => {
       views: new Map([[view.id, { ...view, kind: "joinery" as const }]]),
     };
     expect(tree(details)[1]?.children?.map((f) => f.id)).toContain("details");
+  });
+
+  it("lists saved 3D views in their own folder, out of the 2D views (M5B.3)", () => {
+    const model = withContent();
+    const [view] = model.views.values();
+    if (view === undefined) throw new Error("fixture");
+    const scene = { eye: { x: 1, y: 1, z: 1 }, target: { x: 0, y: 0, z: 0 } };
+    const saved = {
+      ...view,
+      id: "5f0e3e55-0000-4000-8000-000000000003" as typeof view.id,
+      name: "Vista 3D · 01",
+      kind: "3d" as const,
+      scene: {
+        ...scene,
+        projection: "perspective" as const,
+        style: "porcelain" as const,
+        sun: true,
+        month: 6,
+        hour: 9,
+      },
+    };
+    const nodes = tree({ ...model, views: new Map([...model.views, [saved.id, saved]]) });
+    expect(row(nodes, 1).count).toBe(2);
+    expect(row(nodes, 2)).toMatchObject({ id: "views3d", count: 1 });
+    expect(row(nodes, 2, 0)).toMatchObject({ label: "Vista 3D · 01", icon: "cube" });
   });
 
   it("lists the comments by their first line, only when there are any", () => {
@@ -134,12 +159,12 @@ describe("project tree", () => {
       ...model,
       elements: new Map([...model.elements, [note.id, note], [odd.id, odd]]),
     };
-    expect(row(tree(withNotes), 4, 0)).toMatchObject({
+    expect(row(tree(withNotes), 5, 0)).toMatchObject({
       label: "Conferir vão",
       detail: "Térreo",
       open: { kind: "element", id: note.id },
     });
-    expect(row(tree(withNotes), 4, 1)).toMatchObject({ label: "", detail: "" });
+    expect(row(tree(withNotes), 5, 1)).toMatchObject({ label: "", detail: "" });
   });
 });
 

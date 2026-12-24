@@ -164,14 +164,16 @@
       "section": "Corte {{mark}}",
       "elevation": "Vista {{mark}}",
       "demolition": "Planta de demolir",
-      "construction": "Planta de construir"
+      "construction": "Planta de construir",
+      "3d": "Vista 3D · {{mark}}"
     },
     "kind": {
       "plan": "Planta",
       "ceiling": "Forro",
       "section": "Corte",
       "elevation": "Elevação",
-      "joinery": "Detalhe de marcenaria"
+      "joinery": "Detalhe de marcenaria",
+      "3d": "Vista 3D"
     },
     "template": {
       "general": "Geral",
@@ -272,7 +274,8 @@
     "details": "Detalhes",
     "filterEmpty": "Ocultar pastas vazias",
     "collapseAll": "Recolher tudo",
-    "projectData": "Dados do projeto"
+    "projectData": "Dados do projeto",
+    "views3d": "Vistas 3D"
   },
   "errors": {
     "panelCrashed": "Este painel encontrou um erro. O resto do app continua funcionando e seu trabalho está preservado.",
@@ -633,7 +636,7 @@
     "expand": "Expandir ou reduzir",
     "styleMenu": "Projeção e estilo",
     "shadows": "Sombras",
-    "sunCaption": "Sol às {{hour}} · arraste para mudar a hora",
+    "sunCaption": "Arraste o sol, ou o anel para girar o norte",
     "from": {
       "north": "Olhar do norte",
       "south": "Olhar do sul",
@@ -646,7 +649,20 @@
       "east": "L",
       "west": "O"
     },
-    "photo": "Fotografar vista"
+    "photo": "Câmera: salvar esta vista",
+    "created": "Vista criada",
+    "picture": "Salvar imagem",
+    "closeNotice": "Fechar aviso",
+    "live": "Vista 3D",
+    "scenes": "Vistas 3D salvas",
+    "sunDial": "Sol e norte",
+    "northRing": "Anel do norte",
+    "morning": "Manhã",
+    "afternoon": "Tarde",
+    "northShort": "N",
+    "south": "S",
+    "east": "L",
+    "west": "O"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

@@ -2,17 +2,15 @@
  * The workspace bound to the editor: the active tool's hint and the command bar over the plan,
  * the 3D view or both side by side (M2.7), each with its own floating controls (M5B).
  */
-import { useState, type JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 import { PlanCanvas } from "../canvas/plan-canvas.tsx";
-import { View3dCanvas } from "../canvas/view3d-canvas.tsx";
-import { INITIAL_VIEW3D, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { TextEntry } from "../layout/text-entry.tsx";
-import { View3dBar } from "../layout/view3d-bar.tsx";
 import { Workspace } from "../layout/workspace.tsx";
 import { WorkspaceControls, type WorkspaceMode } from "../layout/workspace-controls.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
+import { useOpenScene, View3dPane } from "./view3d-pane.tsx";
 
 export interface EditorWorkspaceProps {
   readonly session: EditorSession | undefined;
@@ -51,45 +49,20 @@ const PlanPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.E
   );
 };
 
-const View3dPane = (props: ViewsProps): JSX.Element => {
-  const { session, mode, onMode } = props;
-  const [settings, setSettings] = useState<View3dSettings>(INITIAL_VIEW3D);
-  const [photo, setPhoto] = useState(0);
+const Views = (props: ViewsProps): JSX.Element => {
+  // Opening a saved 3D view (navigator, tab, Câmera) shows the 3D view (M5B.3).
+  const scene = useOpenScene(props.session);
+  const { onMode } = props;
+  useEffect(() => {
+    if (scene !== undefined) onMode("3d");
+  }, [scene?.id, onMode]);
   return (
-    <div className="app-workspace-pane">
-      <View3dCanvas
-        onPhoto={props.onPhoto}
-        onRendererError={props.onRendererError}
-        photo={photo}
-        session={session}
-        settings={settings}
-      />
-      <View3dBar
-        full={mode === "3d"}
-        onChange={(patch) => {
-          setSettings((current) => ({ ...current, ...patch }));
-        }}
-        onClose={() => {
-          onMode("plan");
-        }}
-        onExpand={() => {
-          onMode(mode === "3d" ? "split" : "3d");
-        }}
-        onPhoto={() => {
-          setPhoto((n) => n + 1);
-        }}
-        settings={settings}
-      />
+    <div className="app-workspace-views" data-mode={props.mode}>
+      {props.mode === "3d" ? null : <PlanPane {...props} />}
+      {props.mode === "plan" ? null : <View3dPane {...props} />}
     </div>
   );
 };
-
-const Views = (props: ViewsProps): JSX.Element => (
-  <div className="app-workspace-views" data-mode={props.mode}>
-    {props.mode === "3d" ? null : <PlanPane {...props} />}
-    {props.mode === "plan" ? null : <View3dPane {...props} />}
-  </div>
-);
 
 export const EditorWorkspace = ({
   session,

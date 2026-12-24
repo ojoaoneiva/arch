@@ -1,7 +1,7 @@
 /**
  * The chrome of the 3D view (design boards "Vista 3D", "Vista 3D · sol", M5B.19): one glass bar
- * top left, close and expand | projection and style menu, sun | photograph the view, and the
- * sun's hour, month and shadows along the bottom while the sun button is on. Presentational:
+ * top left, close and expand | projection and style menu, sun | save the view (Câmera). The sun
+ * button shows the sun dial (sun-dial.tsx). Presentational:
  * settings come from the container.
  */
 import { useState, type JSX } from "react";
@@ -16,8 +16,11 @@ export interface View3dBarProps {
   readonly full: boolean;
   readonly onClose: () => void;
   readonly onExpand: () => void;
-  /** Saves a picture of the view as it is drawn. */
+  /** Câmera: saves the view as it is (M5B.3). */
   readonly onPhoto: () => void;
+  /** The sun dial and hour bar are shown (M5B.4). */
+  readonly sunOpen: boolean;
+  readonly onSun: (open: boolean) => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -80,58 +83,6 @@ const StyleMenu = ({ settings, onChange }: Pick<View3dBarProps, "settings" | "on
   );
 };
 
-const hourLabel = (hour: number): string =>
-  `${String(Math.floor(hour)).padStart(2, "0")}:${hour % 1 === 0 ? "00" : "30"}`;
-
-/** The hour of the sun, 06:00 to 18:00, and its month. */
-const SunBar = ({ settings, onChange }: Pick<View3dBarProps, "settings" | "onChange">) => {
-  const t = useTranslate();
-  return (
-    <div className="app-sun-bar">
-      <p className="app-sun-caption">
-        {t("view3d.sunCaption", { hour: hourLabel(settings.hour) })}
-      </p>
-      <div className="app-glass app-sun-track">
-        <span>06:00</span>
-        <input
-          aria-label={t("view3d.hour", { hour: hourLabel(settings.hour) })}
-          max={18}
-          min={6}
-          onChange={(event) => {
-            onChange({ hour: Number(event.currentTarget.value) });
-          }}
-          step={0.5}
-          type="range"
-          value={settings.hour}
-        />
-        <span>18:00</span>
-        <label className="app-sun-shadows">
-          <input
-            checked={settings.sun}
-            onChange={(event) => {
-              onChange({ sun: event.currentTarget.checked });
-            }}
-            type="checkbox"
-          />
-          {t("view3d.shadows")}
-        </label>
-        <input
-          disabled={!settings.sun}
-          aria-label={t("view3d.month", { month: String(settings.month) })}
-          className="app-sun-month"
-          max={12}
-          min={1}
-          onChange={(event) => {
-            onChange({ month: Number(event.currentTarget.value) });
-          }}
-          type="range"
-          value={settings.month}
-        />
-      </div>
-    </div>
-  );
-};
-
 interface GlassButtonProps {
   readonly label: string;
   readonly icon: Parameters<typeof LineIcon>[0]["name"];
@@ -158,41 +109,37 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
   const t = useTranslate();
   const { settings, onChange } = props;
   const [menu, setMenu] = useState(false);
-  const [sunOpen, setSunOpen] = useState(false);
   return (
-    <>
-      <div aria-label={t("view3d.bar")} className="app-view3d-bar" role="toolbar">
-        <div className="app-glass">
-          <GlassButton icon="close" label={t("view3d.close")} onClick={props.onClose} />
-          <GlassButton
-            icon={props.full ? "collapse" : "expand"}
-            label={t("view3d.expand")}
-            onClick={props.onExpand}
-            pressed={props.full}
-          />
-          <span aria-hidden className="app-glass-divider" />
-          <GlassButton
-            expanded={menu}
-            icon="projection"
-            label={t("view3d.styleMenu")}
-            onClick={() => {
-              setMenu((open) => !open);
-            }}
-          />
-          <GlassButton
-            icon="sun"
-            label={t("view3d.sun")}
-            onClick={() => {
-              setSunOpen((open) => !open);
-            }}
-            pressed={sunOpen}
-          />
-          <span aria-hidden className="app-glass-divider" />
-          <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
-        </div>
-        {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
+    <div aria-label={t("view3d.bar")} className="app-view3d-bar" role="toolbar">
+      <div className="app-glass">
+        <GlassButton icon="close" label={t("view3d.close")} onClick={props.onClose} />
+        <GlassButton
+          icon={props.full ? "collapse" : "expand"}
+          label={t("view3d.expand")}
+          onClick={props.onExpand}
+          pressed={props.full}
+        />
+        <span aria-hidden className="app-glass-divider" />
+        <GlassButton
+          expanded={menu}
+          icon="projection"
+          label={t("view3d.styleMenu")}
+          onClick={() => {
+            setMenu((open) => !open);
+          }}
+        />
+        <GlassButton
+          icon="sun"
+          label={t("view3d.sun")}
+          onClick={() => {
+            props.onSun(!props.sunOpen);
+          }}
+          pressed={props.sunOpen}
+        />
+        <span aria-hidden className="app-glass-divider" />
+        <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
       </div>
-      {sunOpen ? <SunBar onChange={onChange} settings={settings} /> : null}
-    </>
+      {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
+    </div>
   );
 };
