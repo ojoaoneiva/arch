@@ -30,6 +30,9 @@ export interface View3dBarProps {
   readonly onCut: () => void;
   /** Starts a render: realista (fast, M5C.16) or fotorrealista (path traced, M5C.7). */
   readonly onRender: (level: "realistic" | "photoreal") => void;
+  /** Walking through the model (M7.2) instead of orbiting it. */
+  readonly walking: boolean;
+  readonly onWalk: () => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -157,6 +160,35 @@ const RenderButtons = ({ onRender }: Pick<View3dBarProps, "onRender">): JSX.Elem
   );
 };
 
+/** Walk, sun and cut: how the scene is looked at. */
+const SceneButtons = (props: View3dBarProps): JSX.Element => {
+  const t = useTranslate();
+  return (
+    <>
+      <GlassButton
+        icon="walk"
+        label={t("view3d.navigate")}
+        onClick={props.onWalk}
+        pressed={props.walking}
+      />
+      <GlassButton
+        icon="sun"
+        label={t("view3d.sun")}
+        onClick={() => {
+          props.onSun(!props.sunOpen);
+        }}
+        pressed={props.sunOpen}
+      />
+      <GlassButton
+        icon="section"
+        label={t("view3d.cut")}
+        onClick={props.onCut}
+        pressed={props.settings.cut !== undefined}
+      />
+    </>
+  );
+};
+
 export const View3dBar = (props: View3dBarProps): JSX.Element => {
   const t = useTranslate();
   const { settings, onChange } = props;
@@ -180,20 +212,7 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
             setMenu((open) => !open);
           }}
         />
-        <GlassButton
-          icon="sun"
-          label={t("view3d.sun")}
-          onClick={() => {
-            props.onSun(!props.sunOpen);
-          }}
-          pressed={props.sunOpen}
-        />
-        <GlassButton
-          icon="section"
-          label={t("view3d.cut")}
-          onClick={props.onCut}
-          pressed={settings.cut !== undefined}
-        />
+        <SceneButtons {...props} />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
         <RenderButtons onRender={props.onRender} />

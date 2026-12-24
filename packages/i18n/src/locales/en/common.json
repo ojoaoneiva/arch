@@ -785,6 +785,22 @@
     "photorealFailed": {
       "unavailable": "This computer has no WebGPU for the render.",
       "failed": "The render failed."
+    },
+    "navigate": "Walk",
+    "walk": {
+      "title": "Walk",
+      "help": {
+        "move": "W A S D or arrows: walk",
+        "look": "Drag: look around",
+        "run": "Shift: run",
+        "height": "Q and E: eye height",
+        "speed": "Mouse wheel: speed",
+        "exit": "Esc: back to orbit"
+      },
+      "height": "Eye height",
+      "fly": "Free flight (no collision)",
+      "orbit": "Back to orbit",
+      "metres": "{{value}} m"
     }
   },
   "symbol": {

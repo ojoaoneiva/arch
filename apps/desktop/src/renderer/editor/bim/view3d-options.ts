@@ -5,6 +5,8 @@
  */
 import {
   DEFAULT_LATITUDE,
+  DOOR,
+  type ElementId,
   type Model,
   type SCENE_STYLES,
   type SceneCut,
@@ -51,3 +53,7 @@ export const sunVector = (model: Model, settings: View3dSettings): Vec3 | undefi
   const direction = sunDirection(position, model.project.north ?? 0);
   return direction.z > 0 ? direction : undefined;
 };
+
+/** The elements a walk passes through (M7.1): door leaves, open or not. */
+export const passableOf = (model: Model): ReadonlySet<ElementId> =>
+  new Set([...model.elements.values()].filter((e) => e.kind === DOOR).map((e) => e.id));

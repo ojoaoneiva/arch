@@ -19,6 +19,8 @@ import { applySelection } from "../scene/selection-look.ts";
 import { pickAt, photoOf } from "./pick.ts";
 import { clearCaps } from "./cut-caps.ts";
 import { createStage, type Stage } from "./stage.ts";
+import type { NavigationMode, NavigationState, Navigator, WalkOptions } from "./navigator.ts";
+import { gliding, poseOf, setPose, stageNavigator, viewDirection } from "./stage-navigation.ts";
 import {
   cameraFor,
   fitDepth,
@@ -30,6 +32,7 @@ import {
 } from "./camera-fit.ts";
 
 export type { Projection } from "./camera-fit.ts";
+export type { NavigationMode, NavigationState, WalkOptions } from "./navigator.ts";
 
 export interface View3dOptions {
   readonly style: Style3d;
@@ -57,6 +60,9 @@ export interface Renderer3d {
   readonly camera: () => CameraPose;
   /** Puts the camera back where a saved view had it; the model is no longer framed over it. */
   readonly setCamera: (pose: CameraPose) => void;
+  /** Orbit or walk (M7.2); walking collides with the solids, except the `passable` elements'. */
+  readonly navigate: (mode: NavigationMode) => void;
+  readonly walk: (options: WalkOptions, passable: ReadonlySet<ElementId>) => void;
   readonly dispose: () => void;
 }
 
@@ -148,31 +154,12 @@ const framedOnce = (stage: Stage, state: State, solids: number): boolean => {
   return true;
 };
 
-const viewDirection = (stage: Stage, state: State): Vec3 => {
-  const d = state.camera.position.clone().sub(stage.controls.target).normalize();
-  return { x: d.x, y: d.y, z: d.z };
-};
-
 const disposeAll = (stage: Stage, state: State): void => {
   stage.controls.dispose();
   stage.edges.dispose();
   disposeSceneObjects(state.objects);
   clearCaps(state.caps);
   stage.renderer.dispose();
-};
-
-const poseOf = (stage: Stage, state: State): CameraPose => {
-  const { x, y, z } = state.camera.position;
-  const t = stage.controls.target;
-  return { eye: { x, y, z }, target: { x: t.x, y: t.y, z: t.z } };
-};
-
-/** Puts the camera where a saved view stood; the caller marks the model framed, so the next
- * update does not frame it again. */
-const setPose = (stage: Stage, state: State, { eye, target }: CameraPose): void => {
-  state.camera.position.set(eye.x, eye.y, eye.z);
-  stage.controls.target.set(target.x, target.y, target.z);
-  stage.controls.update();
 };
 
 const updateScene = (
@@ -216,9 +203,41 @@ const redrawing =
     draw();
   };
 
+type Moves = Pick<Renderer3d, "showPreset" | "frame" | "navigate" | "walk">;
+
+/** The camera moves that go through the navigator (M7.2): gliding presets, framing, walking. */
+const movesOf = (stage: Stage, state: State, navigator: Navigator): Moves => {
+  let passable: ReadonlySet<ElementId> = new Set();
+  const glide = (change: () => void): void => {
+    gliding(stage, state, navigator, change);
+  };
+  return {
+    showPreset: (preset: ViewPreset) => {
+      glide(() => {
+        look(stage, state, presetDirection(preset, state.north));
+      });
+    },
+    frame: () => {
+      glide(() => {
+        look(stage, state, viewDirection(stage, state));
+      });
+    },
+    navigate: (mode) => {
+      navigator.setSolids(state.solids ?? [], passable);
+      navigator.setMode(mode);
+    },
+    walk: (options, through) => {
+      passable = through;
+      navigator.setSolids(state.solids ?? [], passable);
+      navigator.setWalk(options);
+    },
+  };
+};
+
 export const createRenderer3d = (
   canvas: HTMLCanvasElement,
   onTurn?: CubeTurnListener,
+  onNavigation?: (state: NavigationState) => void,
 ): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
@@ -228,18 +247,15 @@ export const createRenderer3d = (
   };
   stage.controls.addEventListener("change", draw);
   const redraw = redrawing(draw);
+  const navigator = stageNavigator(stage, state, onNavigation);
+  const moves = movesOf(stage, state, navigator);
   return {
+    ...moves,
     update: redraw((solids: readonly Solid[], options: View3dOptions) => {
       updateScene(stage, state, solids, options);
     }),
     resize: redraw((width: number, height: number) => {
       resizeTo(stage, state, width, height);
-    }),
-    showPreset: redraw((preset: ViewPreset) => {
-      look(stage, state, presetDirection(preset, state.north));
-    }),
-    frame: redraw(() => {
-      look(stage, state, viewDirection(stage, state));
     }),
     pick: (x, y) => pickAt(state, x, y, state.plane),
     cut: redraw((cut: CutPlane | undefined) => {
@@ -260,6 +276,7 @@ export const createRenderer3d = (
       setPose(stage, state, pose);
     }),
     dispose: () => {
+      navigator.dispose();
       disposeAll(stage, state);
     },
   };

@@ -21,6 +21,7 @@ import { CutPane, cutToggle } from "./cut-pane.tsx";
 import { PhotorealCard, usePhotorealJob } from "./photoreal-pane.tsx";
 import type { RenderLevel } from "../canvas/use-photoreal.ts";
 import type { Bounds } from "@grafita/render3d";
+import { INITIAL_WALK, WalkPanel, type WalkSettings } from "../layout/walk-panel.tsx";
 
 export interface View3dPaneProps {
   readonly session: EditorSession;
@@ -152,10 +153,25 @@ interface BarProps {
   readonly sunOpen: boolean;
   readonly onSun: (open: boolean) => void;
   readonly onRender: (level: RenderLevel) => void;
+  readonly walk: Walk;
 }
 
-const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun, onRender }: BarProps) => (
+const Bar = ({
+  scene,
+  bounds,
+  mode,
+  onMode,
+  onCapture,
+  sunOpen,
+  onSun,
+  onRender,
+  walk,
+}: BarProps) => (
   <View3dBar
+    onWalk={() => {
+      walk.change({ mode: walk.settings.mode === "walk" ? "orbit" : "walk" });
+    }}
+    walking={walk.settings.mode === "walk"}
     full={mode === "3d"}
     onChange={scene.change}
     onClose={() => {
@@ -175,6 +191,43 @@ const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun, onRender 
   />
 );
 
+/** Orbit or walk (M7.2); walking looks through a perspective camera. */
+const useWalk = (scene: ReturnType<typeof useScene>) => {
+  const [settings, setSettings] = useState<WalkSettings>(INITIAL_WALK);
+  const change = (patch: Partial<WalkSettings>): void => {
+    setSettings((current) => ({ ...current, ...patch }));
+    if (patch.mode === "walk" && scene.settings.projection !== "perspective")
+      scene.change({ projection: "perspective" });
+  };
+  const setMode = (mode: WalkSettings["mode"]): void => {
+    change({ mode });
+  };
+  return { settings, change, setMode };
+};
+type Walk = ReturnType<typeof useWalk>;
+
+interface OverlayProps {
+  readonly session: EditorSession;
+  readonly scene: ReturnType<typeof useScene>;
+  readonly walk: Walk;
+  readonly bounds: Bounds | undefined;
+  readonly sunOpen: boolean;
+}
+
+/** The cards over the 3D view: walk, cut, saved views and the sun dial. */
+const Overlays = ({ session, scene, walk, bounds, sunOpen }: OverlayProps): JSX.Element => (
+  <>
+    {walk.settings.mode === "walk" ? (
+      <WalkPanel onChange={walk.change} walk={walk.settings} />
+    ) : null}
+    <CutPane {...{ bounds, session }} onChange={scene.change} settings={scene.settings} />
+    <Switch current={scene.open?.id} session={session} />
+    {sunOpen ? (
+      <SunDialContainer onChange={scene.change} session={session} settings={scene.settings} />
+    ) : null}
+  </>
+);
+
 export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const { session, mode, onMode } = props;
   const [photo, setPhoto] = useState(0);
@@ -182,6 +235,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const [capture, setCapture] = useState(0);
   const [sunOpen, setSunOpen] = useState(false);
   const scene = useScene(session);
+  const walk = useWalk(scene);
   const [bounds, setBounds] = useState<Bounds | undefined>(undefined);
   const photoreal = usePhotorealJob(props.onPhoto);
   return (
@@ -197,12 +251,10 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         photoreal={photoreal.job}
         session={session}
         settings={scene.settings}
+        walk={walk.settings}
+        onWalkMode={walk.setMode}
       />
-      <CutPane {...{ bounds, session }} onChange={scene.change} settings={scene.settings} />
-      <Switch current={scene.open?.id} session={session} />
-      {sunOpen ? (
-        <SunDialContainer onChange={scene.change} session={session} settings={scene.settings} />
-      ) : null}
+      <Overlays {...{ session, scene, walk, bounds, sunOpen }} />
       <Bar
         bounds={bounds}
         mode={mode}
@@ -214,6 +266,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         onSun={setSunOpen}
         scene={scene}
         sunOpen={sunOpen}
+        walk={walk}
       />
       <PhotorealCard photoreal={photoreal} />
       <Notice

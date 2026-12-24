@@ -12,10 +12,11 @@ import {
   type CameraPose,
   type Renderer3d,
 } from "@grafita/render3d";
-import type { ElementId, Phase } from "@grafita/core";
+import type { ElementId, Model, Phase } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
-import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { passableOf, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import type { WalkSettings } from "../layout/walk-panel.tsx";
 import { usePhotoreal, type PhotorealJob } from "./use-photoreal.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -64,26 +65,41 @@ export interface View3dCanvasProps {
   readonly onBounds?: ((bounds: Bounds | undefined) => void) | undefined;
   /** A photorealistic render to run (M5C.7). */
   readonly photoreal?: PhotorealJob | undefined;
+  /** Orbit or walk (M7.2), and the walk's eye height and free flight. */
+  readonly walk?: WalkSettings | undefined;
+  /** The navigation left the walk by itself (Esc). */
+  readonly onWalkMode?: ((mode: WalkSettings["mode"]) => void) | undefined;
+}
+
+interface RendererEvents {
+  readonly onError: (message: string) => void;
+  readonly onWalkMode?: ((mode: WalkSettings["mode"]) => void) | undefined;
 }
 
 const useRenderer3d = (
   canvas: React.RefObject<HTMLCanvasElement | null>,
   cube: React.RefObject<HTMLDivElement | null>,
-  onError: (message: string) => void,
+  events: RendererEvents,
 ): React.RefObject<Renderer3d | undefined> => {
   const renderer = useRef<Renderer3d | undefined>(undefined);
-  const reportError = useRef(onError);
-  reportError.current = onError;
+  const latest = useRef(events);
+  latest.current = events;
   useEffect(() => {
     const element = canvas.current;
     if (element === null) return undefined;
     try {
-      renderer.current = createRenderer3d(element, (matrix) => {
-        // CSSOM, not a style attribute: allowed by the CSP (no inline styles in markup).
-        cube.current?.style.setProperty("transform", cubeTransform(matrix));
-      });
+      renderer.current = createRenderer3d(
+        element,
+        (matrix) => {
+          // CSSOM, not a style attribute: allowed by the CSP (no inline styles in markup).
+          cube.current?.style.setProperty("transform", cubeTransform(matrix));
+        },
+        (navigation) => {
+          latest.current.onWalkMode?.(navigation.mode);
+        },
+      );
     } catch (error) {
-      reportError.current(error instanceof Error ? error.message : "webgl unavailable");
+      latest.current.onError(error instanceof Error ? error.message : "webgl unavailable");
     }
     const observer = new ResizeObserver(([entry]) => {
       if (entry !== undefined)
@@ -158,6 +174,42 @@ const useCanvasClicks = (
   };
 };
 
+/** Puts the navigation mode and the walk's settings on the renderer whenever they change. */
+const useWalk = (
+  renderer: React.RefObject<Renderer3d | undefined>,
+  model: Parameters<typeof passableOf>[0],
+  walk: WalkSettings | undefined,
+): void => {
+  const passable = useMemo(() => passableOf(model), [model]);
+  useEffect(() => {
+    if (walk === undefined) return;
+    renderer.current?.walk({ height: walk.height, fly: walk.fly }, passable);
+    renderer.current?.navigate(walk.mode);
+  }, [renderer, walk, passable]);
+};
+
+/** Hands the solids, settings, selection and cut to the renderer whenever one changes. */
+const useScene = (
+  renderer: React.RefObject<Renderer3d | undefined>,
+  solids: ReturnType<typeof deriveSolids>,
+  {
+    settings,
+    model,
+    selection,
+  }: { settings: View3dSettings; model: Model; selection: ReadonlySet<ElementId> },
+): void => {
+  useEffect(() => {
+    renderer.current?.update(solids, {
+      style: settings.style,
+      projection: settings.projection,
+      sun: sunVector(model, settings),
+      north: model.project.north ?? 0,
+    });
+    renderer.current?.select(selection);
+    renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
+  }, [renderer, solids, settings, model, selection]);
+};
+
 const useSolids = (
   model: Parameters<typeof deriveSolids>[0],
   phases: ReadonlySet<Phase> | undefined,
@@ -169,7 +221,10 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const t = useTranslate();
   const canvas = useRef<HTMLCanvasElement>(null);
   const cube = useRef<HTMLDivElement>(null);
-  const renderer = useRenderer3d(canvas, cube, onRendererError);
+  const renderer = useRenderer3d(canvas, cube, {
+    onError: onRendererError,
+    onWalkMode: props.onWalkMode,
+  });
   usePhoto(renderer, photo, onPhoto);
   useCamera(renderer, props);
   const clicks = useCanvasClicks(session, renderer);
@@ -177,17 +232,9 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   const solids = useSolids(model, phases, settings.explode);
-  useEffect(() => {
-    renderer.current?.update(solids, {
-      style: settings.style,
-      projection: settings.projection,
-      sun: sunVector(model, settings),
-      north: model.project.north ?? 0,
-    });
-    renderer.current?.select(selection);
-    renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
-  }, [renderer, solids, settings, model, selection]);
+  useScene(renderer, solids, { settings, model, selection });
   usePhotoreal(renderer, { solids, settings, model, phases }, props.photoreal);
+  useWalk(renderer, model, props.walk);
   const { onBounds } = props;
   useEffect(() => {
     onBounds?.(boundsOf(solids));

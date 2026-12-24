@@ -15,7 +15,7 @@ import { commonPhase, elementFields, fieldCommand, phaseCommand } from "./elemen
 import { elevationMetres, newLevelCommand, sortedLevels, STOREY_HEIGHT } from "./levels.ts";
 import { PHASE_FILTERS, phasesOf } from "./phase-filter.ts";
 import { propertyChange } from "./property-change.ts";
-import { INITIAL_VIEW3D, midMonthDay, sunVector } from "./view3d-options.ts";
+import { INITIAL_VIEW3D, midMonthDay, passableOf, sunVector } from "./view3d-options.ts";
 
 const levelId = "level" as LevelId;
 const model = createModel({ id: newProjectId(), name: "Casa" }, STANDARD_TYPES);
@@ -135,6 +135,15 @@ describe("3D view settings and phase filters", () => {
     expect(sunVector(model, { ...INITIAL_VIEW3D, sun: false })).toBeUndefined();
     const north = { ...model, project: { ...model.project, latitude: 80, north: 1 } };
     expect(sunVector(north, { ...INITIAL_VIEW3D, month: 12, hour: 6 })).toBeUndefined();
+  });
+
+  it("walks through doors only", () => {
+    const door = element("door", {});
+    const elements = new Map([
+      [wall.id, wall],
+      [door.id, door],
+    ]);
+    expect([...passableOf({ ...model, elements })]).toEqual([door.id]);
   });
 
   it("maps each filter to the phases it shows", () => {

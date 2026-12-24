@@ -785,6 +785,22 @@
     "photorealFailed": {
       "unavailable": "Este equipo no tiene WebGPU para el render.",
       "failed": "El render falló."
+    },
+    "navigate": "Caminar",
+    "walk": {
+      "title": "Caminar",
+      "help": {
+        "move": "W A S D o flechas: caminar",
+        "look": "Arrastrar: mirar alrededor",
+        "run": "Shift: correr",
+        "height": "Q y E: altura de los ojos",
+        "speed": "Rueda del ratón: velocidad",
+        "exit": "Esc: volver a orbitar"
+      },
+      "height": "Altura de los ojos",
+      "fly": "Vuelo libre (sin colisión)",
+      "orbit": "Volver a orbitar",
+      "metres": "{{value}} m"
     }
   },
   "symbol": {
