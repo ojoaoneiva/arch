@@ -26,7 +26,7 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | M3 | Documentação: cortes, elevações, estilos, anotações, pranchas, PDF vetorial | 2026-12-24 | 2026-12-29 | 2026-12-23 (cenas, materiais e foto do 3D pendentes; ver doc 12) | -1 dia |
 | **M4 = MVP** | Marcenaria paramétrica e modular, detalhamento automático, templates, biblioteca v1, SketchUp, polimento | **2026-12-26** | **2026-12-31** | 2026-12-23 (M4.6 e M4.7 pendentes; beta e arquivos reais com o autor) | -3 dias |
 | **M5 = V1** | Terreno, tabelas e quantitativos, ferramentas que faltam, escadas, humanizado, EN/ES, comentários, estrutura | **2026-12-29** | **2027-01-05** | 2026-12-23 (parcial: M5.6 PDF base e carimbo, M5.8 ES, M5.9, M5.12, M5.13 e M5.15 pendentes; ADR-054) | |
-| M5B | Correções e testes: itens que o autor anota no uso, testes com arquivos e usuários reais (ver doc 12) | — | — | M5B.1 em 2026-12-23 (paridade com o design); M5B.6–22 em 2026-12-23 (M5B.8 e M5B.21 parciais, M5B.17 pendente) | |
+| M5B | Correções e testes: itens que o autor anota no uso, testes com arquivos e usuários reais (ver doc 12) | — | — | M5B.1 em 2026-12-23 (paridade com o design); M5B.6–22 em 2026-12-23; M5B.2–5 em 2026-12-24 (M5B.8, M5B.17 e M5B.21 parciais, o que falta está no doc 12) | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
 | V2 | IA com normas (depois do lançamento) | — | — | | |
 
