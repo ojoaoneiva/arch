@@ -21,7 +21,7 @@ const FILL_INK: Partial<Record<FillTone, PdfColor>> = {
 
 const sheetPen = (style: LineStyle): Pen => {
   if (style === "dimension") return "dimension";
-  return style === "hatch" || style === "beyond" ? "hatch" : "detail";
+  return ["hatch", "beyond", "object", "floor"].includes(style) ? "hatch" : "detail";
 };
 
 const inkOf = (p: DrawingPrimitive): PdfColor | undefined =>

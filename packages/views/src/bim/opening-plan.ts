@@ -55,7 +55,7 @@ const line = (source: ElementId, a: Vec2, b: Vec2): DrawingPrimitive => ({
   source,
   a,
   b,
-  style: "detail",
+  style: "opening",
 });
 
 const frameOf = (info: WallInfo, opening: Opening, source: ElementId): Frame => {

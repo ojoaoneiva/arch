@@ -11,13 +11,13 @@ import {
   type RoomSeparatorProps,
 } from "@grafita/core";
 import { area } from "@grafita/geometry";
-import type { DrawingPrimitive } from "../primitives/primitives.ts";
+import type { DrawingPrimitive, TextPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { roomRegion } from "./room-region.ts";
 
-/** Room labels: 2.5 mm names and 2 mm areas at 1:50. */
+/** Room labels (design standard, M5B.8): bold 2.5 mm names and 2.3 mm areas at 1:50. */
 const NAME_HEIGHT = 125;
-const AREA_HEIGHT = 100;
+const AREA_HEIGHT = 115;
 
 export const createRoomPlan = (
   formatArea: (squareMetres: number) => string,
@@ -28,7 +28,7 @@ export const createRoomPlan = (
     const region = roomRegion(scope.model, element);
     const at = room.label ?? room.seed;
     const label = room.number === "" ? room.name : `${room.number} ${room.name}`;
-    const text = (y: number, value: string, height: number): DrawingPrimitive => ({
+    const text = (y: number, value: string, height: number): TextPrimitive => ({
       kind: "text",
       source: element.id,
       position: { x: at.x, y: at.y + y },
@@ -38,7 +38,9 @@ export const createRoomPlan = (
       align: "center",
       style: "detail",
     });
-    const out: DrawingPrimitive[] = [text(NAME_HEIGHT * 0.4, label, NAME_HEIGHT)];
+    const out: DrawingPrimitive[] = [
+      { ...text(NAME_HEIGHT * 0.4, label.toLocaleUpperCase(), NAME_HEIGHT), bold: true },
+    ];
     if (region === undefined) return out;
     const fill: DrawingPrimitive = {
       kind: "fill",

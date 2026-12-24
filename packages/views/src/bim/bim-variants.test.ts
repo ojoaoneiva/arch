@@ -48,7 +48,7 @@ describe("rooms and surfaces", () => {
   it("labels a numbered room and leaves out the fill outside walls", () => {
     const numbered = replace(30, { props: { seed: vec2(2500, 2000), name: "Sala", number: "01" } });
     const texts = drawnBy(numbered, 30).filter((p) => p.kind === "text");
-    expect(texts[0]?.kind === "text" && texts[0].text).toBe("01 Sala");
+    expect(texts[0]?.kind === "text" && texts[0].text).toBe("01 SALA");
     const outside = replace(30, { props: { seed: vec2(9000, 9000), name: "Fora", number: "" } });
     expect(drawnBy(outside, 30).map((p) => p.kind)).toEqual(["text"]);
   });
