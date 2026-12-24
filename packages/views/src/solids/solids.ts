@@ -16,6 +16,11 @@ export interface Solid {
   readonly material: SolidMaterial;
   /** A library finish's colour (sRGB, 0 to 1), over the material's in the shaded style. */
   readonly color?: readonly [number, number, number];
+  /** A skin a click passes through to what it covers (a room's wall paint covers the wall). */
+  readonly pickThrough?: true;
+  /** A finish a few millimetres thick over another solid: it shows its colour, but its edges
+   * are the covered solid's (its own thin sides would draw broken lines, M5C.4). */
+  readonly skin?: true;
 }
 
 export interface SolidRepresentation {

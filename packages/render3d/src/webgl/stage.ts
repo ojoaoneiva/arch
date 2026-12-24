@@ -18,6 +18,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SHADOW_MAP_SIZE } from "../scene/sun-light.ts";
+import { createEdgePass, type EdgePass } from "./edge-pass.ts";
 
 export const FOV = 45;
 
@@ -28,6 +29,8 @@ export interface Stage {
   readonly ortho: OrthographicCamera;
   readonly sun: DirectionalLight;
   readonly controls: OrbitControls;
+  /** Draws the shaded styles with their edges (M5C.4). */
+  readonly edges: EdgePass;
 }
 
 const sunLight = (): DirectionalLight => {
@@ -53,5 +56,6 @@ export const createStage = (canvas: HTMLCanvasElement): Stage => {
   // OrbitControls turns a pan into an orbit while Shift is held.
   controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: MOUSE.PAN };
   controls.zoomToCursor = true;
-  return { renderer, scene, perspective, ortho, sun, controls };
+  const edges = createEdgePass(renderer, scene);
+  return { renderer, scene, perspective, ortho, sun, controls, edges };
 };

@@ -5,7 +5,7 @@
  * views and picking. The camera is interface state, never model data (rule 1); saved views come
  * with M3.
  */
-import { Group, Raycaster, Vector2, type OrthographicCamera, type PerspectiveCamera } from "three";
+import { Group, type OrthographicCamera, type PerspectiveCamera } from "three";
 import type { ElementId, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import {
@@ -21,6 +21,8 @@ import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.t
 import { cubeMatrix } from "../scene/cube-turn.ts";
 import { sunSetup } from "../scene/sun-light.ts";
 import type { Style3d } from "../scene/styles.ts";
+import { applySelection } from "../scene/selection-look.ts";
+import { pickAt, photoOf } from "./pick.ts";
 import { createStage, FOV, type Stage } from "./stage.ts";
 
 export type Projection = "perspective" | "orthographic";
@@ -41,6 +43,8 @@ export interface Renderer3d {
   /** Frames the whole model from where the camera looks now (zoom extents). */
   readonly frame: () => void;
   readonly pick: (x: number, y: number) => ElementId | undefined;
+  /** Tints the selected elements (M5C.3); kept across rebuilds of the scene. */
+  readonly select: (ids: ReadonlySet<ElementId>) => void;
   /** The view as PNG bytes, drawn again first (the drawing buffer is not kept between frames). */
   readonly photo: () => Uint8Array;
   /** Where the camera stands and looks (M5B.3), to save the view. */
@@ -65,6 +69,7 @@ interface State {
   width: number;
   height: number;
   framed: boolean;
+  selection: ReadonlySet<ElementId>;
 }
 
 /**
@@ -142,28 +147,15 @@ const cameraFor = (stage: Stage, state: State, projection: Projection): State["c
 const rebuilt = (state: State, solids: readonly Solid[], style: Style3d): Group | undefined =>
   solids === state.solids && style === state.style ? undefined : buildSceneObjects(solids, style);
 
-const pickAt = (state: State, x: number, y: number): ElementId | undefined => {
-  const raycaster = new Raycaster();
-  const ndc = new Vector2((x / state.width) * 2 - 1, -(y / state.height) * 2 + 1);
-  raycaster.setFromCamera(ndc, state.camera);
-  const meshes = state.objects.children.filter((o) => o.type === "Mesh");
-  return raycaster.intersectObjects(meshes, false)[0]?.object.userData["source"] as
-    ElementId | undefined;
-};
-
 const resizeTo = (stage: Stage, state: State, width: number, height: number): void => {
   Object.assign(state, { width: Math.max(1, width), height: Math.max(1, height) });
   stage.renderer.setPixelRatio(globalThis.devicePixelRatio);
   stage.renderer.setSize(state.width, state.height, false);
+  const ratio = stage.renderer.getPixelRatio();
+  stage.edges.resize(Math.round(state.width * ratio), Math.round(state.height * ratio));
   Object.assign(stage.perspective, { aspect: state.width / state.height });
   stage.perspective.updateProjectionMatrix();
   fitOrtho(stage, state);
-};
-
-/** Bytes of a base64 data URL. */
-export const pngBytes = (dataUrl: string): Uint8Array => {
-  const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
 };
 
 const initialState = (stage: Stage): State => ({
@@ -176,6 +168,7 @@ const initialState = (stage: Stage): State => ({
   width: 1,
   height: 1,
   framed: false,
+  selection: new Set(),
 });
 
 interface Built {
@@ -187,6 +180,7 @@ interface Built {
 const replace = (stage: Stage, state: State, built: Built): void => {
   stage.scene.remove(state.objects);
   disposeSceneObjects(state.objects);
+  applySelection(built.objects, state.selection);
   stage.scene.add(built.objects);
   Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
 };
@@ -207,9 +201,6 @@ const framedOnce = (stage: Stage, state: State, solids: number): boolean => {
   return true;
 };
 
-const photoOf = (stage: Stage): Uint8Array =>
-  pngBytes(stage.renderer.domElement.toDataURL("image/png"));
-
 const viewDirection = (stage: Stage, state: State): Vec3 => {
   const d = state.camera.position.clone().sub(stage.controls.target).normalize();
   return { x: d.x, y: d.y, z: d.z };
@@ -217,6 +208,7 @@ const viewDirection = (stage: Stage, state: State): Vec3 => {
 
 const disposeAll = (stage: Stage, state: State): void => {
   stage.controls.dispose();
+  stage.edges.dispose();
   disposeSceneObjects(state.objects);
   stage.renderer.dispose();
 };
@@ -235,6 +227,27 @@ const setPose = (stage: Stage, state: State, { eye, target }: CameraPose): void 
   stage.controls.update();
 };
 
+const updateScene = (
+  stage: Stage,
+  state: State,
+  solids: readonly Solid[],
+  options: View3dOptions,
+): void => {
+  const objects = rebuilt(state, solids, options.style);
+  if (objects !== undefined) replace(stage, state, { objects, solids, style: options.style });
+  Object.assign(state, { north: options.north });
+  project(stage, state, options.projection);
+  placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
+  Object.assign(state, { framed: framedOnce(stage, state, solids.length) });
+};
+
+const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefined): void => {
+  fitDepth(stage, state);
+  if (state.style === "wireframe") stage.renderer.render(stage.scene, state.camera);
+  else stage.edges.render(state.objects, state.camera);
+  onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
+};
+
 /** Called after every frame with the view cube's CSS matrix (M5B.19), see cubeMatrix. */
 export type CubeTurnListener = (matrix: readonly number[]) => void;
 
@@ -245,19 +258,12 @@ export const createRenderer3d = (
   const stage = createStage(canvas);
   const state = initialState(stage);
   const draw = (): void => {
-    fitDepth(stage, state);
-    stage.renderer.render(stage.scene, state.camera);
-    onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
+    drawFrame(stage, state, onTurn);
   };
   stage.controls.addEventListener("change", draw);
   return {
     update: (solids, options) => {
-      const objects = rebuilt(state, solids, options.style);
-      if (objects !== undefined) replace(stage, state, { objects, solids, style: options.style });
-      state.north = options.north;
-      project(stage, state, options.projection);
-      placeSun(stage, state, options.style === "wireframe" ? undefined : options.sun);
-      state.framed = framedOnce(stage, state, solids.length);
+      updateScene(stage, state, solids, options);
       draw();
     },
     resize: (width, height) => {
@@ -273,6 +279,11 @@ export const createRenderer3d = (
       draw();
     },
     pick: (x, y) => pickAt(state, x, y),
+    select: (ids) => {
+      state.selection = ids;
+      applySelection(state.objects, ids);
+      draw();
+    },
     photo: () => {
       draw();
       return photoOf(stage);

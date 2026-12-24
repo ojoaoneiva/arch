@@ -5,6 +5,7 @@
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
 import { createRenderer3d, type CameraPose, type Renderer3d } from "@grafita/render3d";
+import type { ElementId } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
@@ -23,6 +24,21 @@ export const dragged = (
   at: { readonly clientX: number; readonly clientY: number },
 ): boolean =>
   press !== undefined && Math.hypot(at.clientX - press.x, at.clientY - press.y) > CLICK_SLOP;
+
+/**
+ * The selection after a click in 3D (M5C.3): the element hit alone, or nothing on empty space;
+ * with Shift the element joins the selection, or leaves it if it was there, and empty space
+ * keeps the selection as it is.
+ */
+export const clickSelection = (
+  current: ReadonlySet<ElementId>,
+  hit: ElementId | undefined,
+  additive: boolean,
+): readonly ElementId[] => {
+  if (!additive) return hit === undefined ? [] : [hit];
+  if (hit === undefined) return [...current];
+  return current.has(hit) ? [...current].filter((id) => id !== hit) : [...current, hit];
+};
 
 export interface View3dCanvasProps {
   readonly session: EditorSession;
@@ -125,7 +141,7 @@ const useCanvasClicks = (
       if (dragged(press.current, event)) return;
       const box = event.currentTarget.getBoundingClientRect();
       const id = renderer.current?.pick(event.clientX - box.left, event.clientY - box.top);
-      session.select(id === undefined ? [] : [id]);
+      session.select(clickSelection(session.state().selection, id, event.shiftKey));
     },
   };
 };
@@ -141,6 +157,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const clicks = useCanvasClicks(session, renderer);
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
+  const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   const solids = useMemo(() => deriveSolids(model, SOLIDS, { phases }), [model, phases]);
   useEffect(() => {
     renderer.current?.update(solids, {
@@ -149,7 +166,8 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
       sun: sunVector(model, settings),
       north: model.project.north ?? 0,
     });
-  }, [renderer, solids, settings, model]);
+    renderer.current?.select(selection);
+  }, [renderer, solids, settings, model, selection]);
   return (
     <div className="app-view3d">
       <canvas

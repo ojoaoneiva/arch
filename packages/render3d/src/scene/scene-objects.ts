@@ -55,20 +55,52 @@ const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   });
 };
 
-/** A group with one mesh (unless wireframe) and one edge set per solid. */
+const SOLID_MATERIALS: readonly Solid["material"][] = [
+  "wall",
+  "slab",
+  "floor",
+  "ceiling",
+  "glass",
+  "frame",
+  "furniture",
+  "structure",
+  "terrain",
+];
+
+/** The id the edge pass tells materials apart by (1 and up; 0 is the background). */
+export const surfaceIdOf = (material: Solid["material"]): number =>
+  SOLID_MATERIALS.indexOf(material) + 1;
+
+const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh => {
+  const mesh = new Mesh(geometry, surfaceMaterial(style, solid));
+  Object.assign(mesh.userData, {
+    source: solid.source,
+    push: depthPush(solid.material),
+    pickThrough: solid.pickThrough === true,
+  });
+  // Glass and finish skins leave the surface pass: their edges are those of what is behind.
+  if (solid.material !== "glass" && solid.skin !== true)
+    mesh.userData["surfaceId"] = surfaceIdOf(solid.material);
+  mesh.castShadow = solid.material !== "glass";
+  mesh.receiveShadow = true;
+  // Wireframe draws no faces, but its meshes stay for picking (a hidden mesh is still hit).
+  mesh.visible = style !== "wireframe";
+  return mesh;
+};
+
+/**
+ * A group with one mesh per solid, keeping the element for picking. The edges of the shaded
+ * styles come from the edge pass (M5C.4), so walls of one material that meet show no joint;
+ * wireframe has no faces to find edges on, so it keeps one edge set per solid.
+ */
 export const buildSceneObjects = (solids: readonly Solid[], style: Style3d): Group => {
   const group = new Group();
   const edgeMaterial = new LineBasicMaterial({ color: EDGE_COLOR });
   for (const solid of solids) {
     if (solid.mesh.indices.length === 0) continue;
     const geometry = geometryOf(solid);
-    if (style !== "wireframe") {
-      const mesh = new Mesh(geometry, surfaceMaterial(style, solid));
-      mesh.userData["source"] = solid.source;
-      mesh.castShadow = solid.material !== "glass";
-      mesh.receiveShadow = true;
-      group.add(mesh);
-    }
+    group.add(meshOf(solid, geometry, style));
+    if (style !== "wireframe") continue;
     const edges = new LineSegments(new EdgesGeometry(geometry, EDGE_ANGLE_DEG), edgeMaterial);
     edges.userData["source"] = solid.source;
     group.add(edges);
@@ -85,6 +117,8 @@ export const disposeSceneObjects = (group: Group): void => {
       drawn.geometry.dispose();
       const material = drawn.material;
       for (const m of Array.isArray(material) ? material : [material]) materials.add(m);
+      const base = object.userData["baseMaterial"] as Material | undefined;
+      if (base !== undefined) materials.add(base);
     }
   });
   for (const material of materials) material.dispose();

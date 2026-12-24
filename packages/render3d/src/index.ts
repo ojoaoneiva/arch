@@ -5,3 +5,5 @@ export * from "./scene/sun-light.ts";
 export * from "./scene/scene-objects.ts";
 export * from "./webgl/renderer3d.ts";
 export * from "./scene/cube-turn.ts";
+export * from "./scene/selection-look.ts";
+export { pngBytes } from "./webgl/pick.ts";
