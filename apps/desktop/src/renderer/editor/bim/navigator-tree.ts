@@ -3,7 +3,16 @@
  * by kind, cabinet runs with their modules, sheets and comments (M5.10), each folder with its count. Pure: it reads
  * the model and says what a row opens; the container turns that into session calls.
  */
-import type { Element, ElementId, LevelId, Model, SheetId, View, ViewId } from "@grafita/core";
+import type {
+  Element,
+  ElementId,
+  Level,
+  LevelId,
+  Model,
+  SheetId,
+  View,
+  ViewId,
+} from "@grafita/core";
 import type { Translate } from "../../i18n/i18n-context.tsx";
 import type { ViewTarget } from "../view-target.ts";
 import { elevationMetres, sortedLevels } from "./levels.ts";
@@ -48,6 +57,13 @@ const folder = (id: string, label: string, children: readonly TreeNode[], count?
   children,
 });
 
+/** The elevation, and for a pavimento tipo (M5C.8) the level it repeats. */
+const levelDetail = (c: TreeContext, level: Level): string => {
+  const metres = c.metres(elevationMetres(level));
+  const source = level.repeats === undefined ? undefined : c.model.levels.get(level.repeats);
+  return source === undefined ? metres : c.t("levels.repeatsDetail", { metres, name: source.name });
+};
+
 const levels = (c: TreeContext): TreeNode =>
   folder(
     "levels",
@@ -56,7 +72,7 @@ const levels = (c: TreeContext): TreeNode =>
       id: level.id,
       label: level.name,
       icon: "level",
-      detail: c.metres(elevationMetres(level)),
+      detail: levelDetail(c, level),
       current: c.target.kind === "level" && c.levelId === level.id,
       open: { kind: "level", id: level.id },
     })),

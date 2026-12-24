@@ -6,6 +6,7 @@
 import type { PdfColor, PdfItem, PdfSheet, Pen } from "@grafita/interop";
 import type { DrawingPrimitive, FillTone, LineStyle, SheetLayout } from "@grafita/views";
 import { INTERFACE_ONLY, shapeOf } from "./export-drawing.ts";
+import { penCategory } from "./pen-categories.ts";
 
 export const NOTE_INK: PdfColor = [0.75, 0.15, 0.11];
 export const ELECTRICAL_INK: PdfColor = [0.11, 0.31, 0.72];
@@ -27,14 +28,28 @@ const sheetPen = (style: LineStyle): Pen => {
 const inkOf = (p: DrawingPrimitive): PdfColor | undefined =>
   p.kind === "fill" ? FILL_INK[p.tone] : LINE_INK[p.style];
 
-export const sheetPdfItems = (primitives: readonly DrawingPrimitive[]): PdfItem[] =>
+/**
+ * The sheet's items; a line drawn by a viewport prints with the pen of its kind at its view's
+ * scale (M5C.15), the sheet's own lines (frame, title block) with their fixed pens.
+ */
+export const sheetPdfItems = (
+  primitives: readonly DrawingPrimitive[],
+  scales: ReadonlyMap<string, number> = new Map(),
+): PdfItem[] =>
   primitives
     .filter((p) => !INTERFACE_ONLY.has(p.style))
-    .map((p) => ({ shape: shapeOf(p), pen: sheetPen(p.style), color: inkOf(p) }));
+    .map((p) => {
+      const scale = scales.get(p.source);
+      const item = { shape: shapeOf(p), pen: sheetPen(p.style), color: inkOf(p) };
+      return scale === undefined ? item : { ...item, category: penCategory(p), scale };
+    });
 
 export const pdfSheets = (layouts: readonly SheetLayout[]): PdfSheet[] =>
   layouts.map((layout) => ({
     width: layout.width,
     height: layout.height,
-    items: sheetPdfItems(layout.primitives),
+    items: sheetPdfItems(
+      layout.primitives,
+      new Map(layout.viewports.map((v) => [v.view as string, v.scale])),
+    ),
   }));

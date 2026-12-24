@@ -45,13 +45,15 @@ export const resolveTarget = (model: Model, target: ViewTarget): ViewTarget => {
   return target;
 };
 
-/** Whether tools may draw on what is shown: plan coordinates on a level. */
+/** Whether tools may draw on what is shown: plan coordinates on a level (a plan, a ceiling
+ * plan, or the plan a 3D view shows beside it). */
 export const drawable = (model: Model, target: ViewTarget): boolean => {
   const resolved = resolveTarget(model, target);
   if (resolved.kind === "level") return true;
   if (resolved.kind === "sheet") return false;
   const kind = model.views.get(resolved.id)?.kind;
-  return kind === "plan" || kind === "ceiling";
+  // A 3D view shows its level's plan in the 2D pane (M5C.1): drawn on and picked like it.
+  return kind === "plan" || kind === "ceiling" || kind === "3d";
 };
 
 /** The level tools draw on once a target opens: a plan view's own level. */

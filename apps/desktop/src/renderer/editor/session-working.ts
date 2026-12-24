@@ -4,6 +4,7 @@
  */
 import {
   onLayer,
+  seriesSource,
   withGroupMates,
   type CommandError,
   type ElementId,
@@ -153,7 +154,8 @@ export const createDriver = (
 ): Driver => {
   const { document } = setup;
   const context = (): ToolContext => ({
-    levelId: store.get().levelId,
+    // On a repeated level (pavimento tipo, M5C.8) tools work on the series' source.
+    levelId: seriesSource(document.model(), store.get().levelId),
     model: document.model(),
     plans: setup.plans,
     primitives: store.get().pickable,
@@ -197,6 +199,11 @@ export const snapper =
   (store: WorkingStore) =>
   (raw: Vec2, tolerance: number): Vec2 => {
     store.set({ tolerance, cursor: raw });
+    // A section, an elevation or a sheet picks nothing: no snap marks where nothing responds.
+    if (store.get().pickable.length === 0) {
+      store.set({ guides: NO_PREVIEW, snapKind: undefined });
+      return raw;
+    }
     const result = snapPoint(store.get().primitives, raw, tolerance, {
       anchor: store.get().step.anchor,
       options: store.get().options,

@@ -36,34 +36,71 @@ const depthAt = (tri: Tri, s: number, z: number): number | undefined => {
   return l1 * a.t + l2 * b.t + l3 * c.t;
 };
 
-export const createOccluders = (triangles: readonly Tri[], cuts: readonly Vec2[][]): Occluders => {
-  const grid = new Map<string, Tri[]>();
+/** The cells a box from (s0, z0) to (s1, z1) spans. */
+const cellsOf = (s0: number, s1: number, z0: number, z1: number): string[] => {
+  const keys: string[] = [];
+  for (let i = Math.floor(s0 / CELL); i <= Math.floor(s1 / CELL); i += 1)
+    for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j += 1)
+      keys.push(cellKey(i, j));
+  return keys;
+};
+
+const put = <T>(grid: Map<string, T[]>, keys: readonly string[], item: T): void => {
+  for (const k of keys) {
+    const cell = grid.get(k);
+    if (cell === undefined) grid.set(k, [item]);
+    else cell.push(item);
+  }
+};
+
+const ringCells = (ring: readonly Vec2[]): string[] => {
+  const xs = ring.map((p) => p.x);
+  const ys = ring.map((p) => p.y);
+  return cellsOf(Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys));
+};
+
+/**
+ * Triangles and cut rings are both kept in a grid of cells (M5C.10: a whole building has
+ * hundreds of cut rings, and testing every one at every sample took seconds per section).
+ */
+interface Indexed {
+  readonly tri: Tri;
+  /** The triangle's nearest depth: a cell is searched front to back and stops past it. */
+  readonly near: number;
+}
+
+const triangleGrid = (triangles: readonly Tri[]): Map<string, Indexed[]> => {
+  const grid = new Map<string, Indexed[]>();
   for (const tri of triangles) {
     const ss = tri.map((p) => p.s);
     const zs = tri.map((p) => p.z);
-    for (
-      let i = Math.floor(Math.min(...ss) / CELL);
-      i <= Math.floor(Math.max(...ss) / CELL);
-      i += 1
-    ) {
-      for (
-        let j = Math.floor(Math.min(...zs) / CELL);
-        j <= Math.floor(Math.max(...zs) / CELL);
-        j += 1
-      ) {
-        const k = cellKey(i, j);
-        grid.set(k, [...(grid.get(k) ?? []), tri]);
-      }
-    }
+    const item = { tri, near: Math.min(...tri.map((p) => p.t)) };
+    put(grid, cellsOf(Math.min(...ss), Math.max(...ss), Math.min(...zs), Math.max(...zs)), item);
   }
+  for (const cell of grid.values()) cell.sort((a, b) => a.near - b.near);
+  return grid;
+};
+
+/** Whether a triangle of the cell lies in front of p, nearest first. */
+const covered = (cell: readonly Indexed[], p: Point3): boolean => {
+  for (const { tri, near } of cell) {
+    if (near >= p.t - EPS) return false;
+    const depth = depthAt(tri, p.s, p.z);
+    if (depth !== undefined && depth < p.t - EPS) return true;
+  }
+  return false;
+};
+
+export const createOccluders = (triangles: readonly Tri[], cuts: readonly Vec2[][]): Occluders => {
+  const grid = triangleGrid(triangles);
+  const rings = new Map<string, Vec2[][]>();
+  for (const ring of cuts) put(rings, ringCells(ring), ring);
   return {
     hidden: (p) => {
-      if (p.t > EPS && cuts.some((ring) => pointInRing({ x: p.s, y: p.z }, ring))) return true;
-      const cell = grid.get(cellKey(Math.floor(p.s / CELL), Math.floor(p.z / CELL))) ?? [];
-      return cell.some((tri) => {
-        const depth = depthAt(tri, p.s, p.z);
-        return depth !== undefined && depth < p.t - EPS;
-      });
+      const key = cellKey(Math.floor(p.s / CELL), Math.floor(p.z / CELL));
+      const inCut = (ring: Vec2[]) => pointInRing({ x: p.s, y: p.z }, ring);
+      if (p.t > EPS && (rings.get(key) ?? []).some(inCut)) return true;
+      return covered(grid.get(key) ?? [], p);
     },
   };
 };

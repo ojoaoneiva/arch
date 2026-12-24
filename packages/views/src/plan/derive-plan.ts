@@ -5,6 +5,7 @@
  */
 import {
   ROOM_SEPARATOR,
+  seriesSource,
   type BlockPart,
   type Element,
   type ElementId,
@@ -54,8 +55,10 @@ export const derivePlan = (
 ): readonly DrawingPrimitive[] => {
   const scope = scopeAt(model, registry, 0);
   const { phases, include, separators = false } = filter;
+  // A repeated level (pavimento tipo, M5C.8) draws its source level's elements.
+  const source = seriesSource(model, levelId);
   return [...model.elements.values()]
-    .filter((element) => element.levelId === levelId && isOnVisibleLayer(model, element))
+    .filter((element) => element.levelId === source && isOnVisibleLayer(model, element))
     .filter((element) => phases === undefined || phases.has(element.phase ?? "new"))
     .filter((element) => include === undefined || include(element))
     .filter((element) => separators || element.kind !== ROOM_SEPARATOR)

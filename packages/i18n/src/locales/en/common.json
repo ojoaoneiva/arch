@@ -127,7 +127,8 @@
     "level-mark": "Level mark",
     "projectCheck": "Project check",
     "symbols": "Symbols",
-    "roomSeparator": "Room separator"
+    "roomSeparator": "Room separator",
+    "elevator": "Elevator"
   },
   "modify": {
     "label": "Modify",
@@ -527,7 +528,8 @@
       "phase": "Phase",
       "organization": "Organisation",
       "composition": "Composition · {{n}} layers",
-      "leaves": "Leaves ({{n}})"
+      "leaves": "Leaves ({{n}})",
+      "series": "Typical floor"
     },
     "preset": "Joinery preset",
     "typeCount": "{{shown}} of {{total}} types",
@@ -635,7 +637,18 @@
     "transomHeight": "Transom height",
     "addTransom": "+ Transom",
     "addLeaf": "+ Add leaf",
-    "plainLeaves": "Equal leaves"
+    "plainLeaves": "Equal leaves",
+    "shaftWall": "Shaft wall",
+    "doorWidth": "Door width",
+    "doorHeight": "Door height",
+    "parapet": "Parapet height",
+    "parapetThickness": "Parapet thickness",
+    "form": "Form",
+    "scale": "Scale",
+    "scaleBarForms": {
+      "graphic": "Graphic",
+      "numeric": "Numeric"
+    }
   },
   "furniture": {
     "sofa": "Sofa",
@@ -726,7 +739,33 @@
     "northShort": "N",
     "south": "S",
     "east": "E",
-    "west": "W"
+    "west": "W",
+    "grey": "Default (grey)",
+    "modelPaper": "Paper model",
+    "modelWood": "Wooden model",
+    "realistic": "Realistic",
+    "cut": "Cut plane",
+    "cutHint": "Drag the control or type the position. The building is cut as the plane moves.",
+    "cutDirection": "Cut direction",
+    "cutLongitudinal": "Longitudinal",
+    "cutTransversal": "Transversal",
+    "cutHorizontal": "Horizontal",
+    "cutPosition": "Position",
+    "cutDistance": "Plane position in metres",
+    "metres": "m",
+    "cutSave": "Save as section",
+    "levels": "Levels",
+    "levelsTogether": "Together",
+    "levelsExploded": "Exploded",
+    "photoreal": "Photorealistic render",
+    "photorealProgress": "Render progress",
+    "percent": "{{value}} %",
+    "photorealCancel": "Cancel",
+    "photorealClose": "Close",
+    "photorealFailed": {
+      "unavailable": "This computer has no WebGPU for the render.",
+      "failed": "The render failed."
+    }
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",
@@ -971,5 +1010,12 @@
     "white-paint": "White paint",
     "texture-paint": "Textured paint",
     "ceramic-30x60": "Ceramic 30 × 60 cm"
+  },
+  "levels": {
+    "repeats": "Repeats the level",
+    "repeatsNone": "None (own level)",
+    "seriesCount": "Typical floor: repeated on {{count}} levels. Editing here changes them all.",
+    "detach": "Detach from the series",
+    "repeatsDetail": "{{metres}} · repeats {{name}}"
   }
 }

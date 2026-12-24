@@ -82,6 +82,7 @@ const roomSolids = (element: Element, model: Model): readonly Solid[] => {
       mesh: extrude(region, base, base + SKIN.floor),
       material: "floor",
       color: floor.color,
+      skin: true,
     });
   if (wall !== undefined) {
     const z = { from: base + SKIN.floor, to: base + (p.ceilingHeight ?? DEFAULT_WALL_HEIGHT) };
@@ -91,6 +92,8 @@ const roomSolids = (element: Element, model: Model): readonly Solid[] => {
       mesh: mergeMeshes(edgeSkins(region, walls, z)),
       material: "wall",
       color: wall.color,
+      pickThrough: true,
+      skin: true,
     });
   }
   return out;

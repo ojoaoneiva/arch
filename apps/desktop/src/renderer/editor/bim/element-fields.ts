@@ -220,7 +220,6 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
     selectField(e, "operation", WINDOW_OPERATIONS, "properties.windowOperations"),
     numberField(e, "leaves"),
   ],
-  slab: surfaceFields,
   floor: surfaceFields,
   ceiling: surfaceFields,
   room: roomFields,

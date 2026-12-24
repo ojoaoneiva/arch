@@ -4,10 +4,19 @@
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
-import { createRenderer3d, type CameraPose, type Renderer3d } from "@grafita/render3d";
+import {
+  boundsOf,
+  createRenderer3d,
+  cutPlaneOf,
+  type Bounds,
+  type CameraPose,
+  type Renderer3d,
+} from "@grafita/render3d";
+import type { ElementId, Phase } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { usePhotoreal, type PhotorealJob } from "./use-photoreal.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { cubeTransform, ViewCube } from "../layout/view-cube.tsx";
@@ -24,6 +33,21 @@ export const dragged = (
 ): boolean =>
   press !== undefined && Math.hypot(at.clientX - press.x, at.clientY - press.y) > CLICK_SLOP;
 
+/**
+ * The selection after a click in 3D (M5C.3): the element hit alone, or nothing on empty space;
+ * with Shift the element joins the selection, or leaves it if it was there, and empty space
+ * keeps the selection as it is.
+ */
+export const clickSelection = (
+  current: ReadonlySet<ElementId>,
+  hit: ElementId | undefined,
+  additive: boolean,
+): readonly ElementId[] => {
+  if (!additive) return hit === undefined ? [] : [hit];
+  if (hit === undefined) return [...current];
+  return current.has(hit) ? [...current].filter((id) => id !== hit) : [...current, hit];
+};
+
 export interface View3dCanvasProps {
   readonly session: EditorSession;
   readonly settings: View3dSettings;
@@ -36,6 +60,10 @@ export interface View3dCanvasProps {
   /** Raised by one to read the camera, handed to `onCapture` (the Câmera button). */
   readonly capture?: number;
   readonly onCapture?: ((pose: CameraPose) => void) | undefined;
+  /** The model's extent whenever the solids change, for the cut plane's range (M5C.6). */
+  readonly onBounds?: ((bounds: Bounds | undefined) => void) | undefined;
+  /** A photorealistic render to run (M5C.7). */
+  readonly photoreal?: PhotorealJob | undefined;
 }
 
 const useRenderer3d = (
@@ -125,10 +153,16 @@ const useCanvasClicks = (
       if (dragged(press.current, event)) return;
       const box = event.currentTarget.getBoundingClientRect();
       const id = renderer.current?.pick(event.clientX - box.left, event.clientY - box.top);
-      session.select(id === undefined ? [] : [id]);
+      session.select(clickSelection(session.state().selection, id, event.shiftKey));
     },
   };
 };
+
+const useSolids = (
+  model: Parameters<typeof deriveSolids>[0],
+  phases: ReadonlySet<Phase> | undefined,
+  explode: number | undefined,
+) => useMemo(() => deriveSolids(model, SOLIDS, { phases, explode }), [model, phases, explode]);
 
 export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const { session, settings, onRendererError, photo = 0, onPhoto } = props;
@@ -141,7 +175,8 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const clicks = useCanvasClicks(session, renderer);
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
-  const solids = useMemo(() => deriveSolids(model, SOLIDS, { phases }), [model, phases]);
+  const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
+  const solids = useSolids(model, phases, settings.explode);
   useEffect(() => {
     renderer.current?.update(solids, {
       style: settings.style,
@@ -149,7 +184,14 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
       sun: sunVector(model, settings),
       north: model.project.north ?? 0,
     });
-  }, [renderer, solids, settings, model]);
+    renderer.current?.select(selection);
+    renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
+  }, [renderer, solids, settings, model, selection]);
+  usePhotoreal(renderer, { solids, settings, sun: sunVector(model, settings) }, props.photoreal);
+  const { onBounds } = props;
+  useEffect(() => {
+    onBounds?.(boundsOf(solids));
+  }, [solids, onBounds]);
   return (
     <div className="app-view3d">
       <canvas

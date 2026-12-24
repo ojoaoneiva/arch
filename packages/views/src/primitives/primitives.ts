@@ -73,7 +73,19 @@ export interface TextPrimitive {
  * blue and red; `ceiling` marks a lowered ceiling (sanca, rebaixo).
  */
 export type FillTone =
-  "cut" | "cut-light" | "room" | "surface" | "object" | "paper" | "electrical" | "note" | "ceiling";
+  | "cut"
+  | "cut-light"
+  | "room"
+  | "surface"
+  | "object"
+  | "paper"
+  | "electrical"
+  | "note"
+  | "ceiling"
+  // M5C.13, the faces of an elevation: walls, glass and frames.
+  | "facade"
+  | "glass"
+  | "frame";
 
 /** A filled area with no stroke: outlines are drawn as separate lines. */
 export interface FillPrimitive {

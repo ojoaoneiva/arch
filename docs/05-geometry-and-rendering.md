@@ -11,7 +11,8 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Operações 2D em polígonos (união, diferença) | polygon-clipping 0.15.7 (+ robust-predicates 3.0.3: Unlicense; splaytree 3.2.4: MIT) | MIT (verificado 2026-12-22) | No lugar do Clipper2, cujos ports JS são BSL-1.0 (ADR-047). Ambientes, mobiliário em planta |
 | Triangulação de polígonos com furos | earcut 3.3.0 | ISC (verificado 2026-12-22) | Traz os próprios tipos |
 | Triangulação de Delaunay (terreno, TIN) | delaunator 5.1.0 (+ robust-predicates 3.0.3: Unlicense) | ISC (verificado 2026-12-23) | `geometry/terrain`; M5.1, ADR-028. Traz os próprios tipos |
-| Seleção rápida em 3D | three-mesh-bvh | MIT | |
+| Seleção rápida em 3D; aceleração do path tracer | three-mesh-bvh 0.10.1 | MIT (verificado 2026-12-24) | Versão fixada: o path tracer depende da API dela (M5C.7) |
+| Render fotorrealista (path tracing) | three-gpu-pathtracer 0.0.31 (`/webgpu`; react e @react-three/fiber são opcionais e não entram) | MIT (verificado 2026-12-24) | Só WebGPU; nada de rede, `eval` ou worker no código usado; versão fixada; M5C.7, ADR-056 |
 | Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
 | Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |
 | SketchUp (ler e gravar) | openskp 1.11.0 (+ earcut 3: ISC; fflate 0.8: MIT; flatbuffers 25: Apache-2.0) | MIT (verificado 2026-12-23) | Só no worker do main, versão fixada; ADR-052 |
@@ -70,6 +71,13 @@ Linhas ocultas em elevações: abordagem inicial por ordenação de profundidade
 ### Inferências e snaps [PROPOSTO]
 
 Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perpendicular, paralelo, tangente, bloqueio de eixo (X/Y/Z), rastreamento a partir de ponto. Código próprio, funções puras, muito testado. É decisivo para a sensação de precisão.
+
+### Vista 3D: estilos, arestas e plano de corte [PROPOSTO, ADR-056 e ADR-057; M5C]
+- **Arestas:** as malhas do mesmo material e nível são unidas (vértices soldados na tolerância) antes de calcular as arestas de feição, as que separam faces não coplanares. Assim duas paredes de alvenaria que se encontram não mostram linha no encontro; a silhueta do conjunto sai com traço mais grosso.
+- **Estilos:** padrão cinza (cor pela direção da normal, sem luz), maquete de papel e isopor, maquete de madeira, realista (PBR com sol, sombras suaves e oclusão de ambiente). Todos usam os mesmos sólidos derivados.
+- **Plano de corte:** planos de recorte da GPU (sem booleana, ADR-047); tampa do que foi cortado por máscara de estêncil, em #505050; o resto clareia para branco. Direção longitudinal, transversal ou horizontal; a posição é estado da vista.
+- **Seleção:** raio da câmera até o primeiro sólido visível (do lado não recortado), que devolve o elemento de origem.
+- **Fotorrealista (M5C.7):** path tracing progressivo com three-gpu-pathtracer 0.0.31 (MIT, verificado 2026-12-24), que nesta versão só roda em WebGPU: um `WebGPURenderer` num canvas próprio, fora da tela, uma rodada de amostras por quadro (o app continua respondendo), progresso pela contagem média de amostras por pixel e cancelamento imediato. Materiais físicos do estilo realista, céu em gradiente como ambiente e o sol da vista. O plano de corte não recorta raios: o render deixa de fora o que fica inteiro do lado cortado. Saída: PNG 1200 × 900 (4:3), 96 amostras por pixel. Sem WebGPU (ou sem adaptador), avisa e não roda. CSP: os shaders são WGSL compilados pela GPU, sem `eval`.
 
 ## Render 2D: Three.js ortográfico [DECIDIDO, ADR-039]
 

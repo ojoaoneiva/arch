@@ -3,7 +3,7 @@
  * in model millimetres (Z up, above project zero). The 3D renderer only draws them; nothing
  * here or there is stored. Registered per kind, like plan representations (rule 4).
  */
-import type { Element, LevelId, Model, Phase } from "@grafita/core";
+import { seriesOf, type Element, type LevelId, type Model, type Phase } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
 
 /** What a surface looks like in the 3D styles; colours belong to the renderer. */
@@ -16,6 +16,11 @@ export interface Solid {
   readonly material: SolidMaterial;
   /** A library finish's colour (sRGB, 0 to 1), over the material's in the shaded style. */
   readonly color?: readonly [number, number, number];
+  /** A skin a click passes through to what it covers (a room's wall paint covers the wall). */
+  readonly pickThrough?: true;
+  /** A finish a few millimetres thick over another solid: it shows its colour, but its edges
+   * are the covered solid's (its own thin sides would draw broken lines, M5C.4). */
+  readonly skin?: true;
 }
 
 export interface SolidRepresentation {
@@ -40,6 +45,8 @@ export interface SolidFilter {
   readonly levels?: ReadonlySet<LevelId> | undefined;
   /** Phases to show; elements without a phase are new. All when absent. */
   readonly phases?: ReadonlySet<Phase> | undefined;
+  /** Pavimentos explodidos (M5C.10): the n-th level from the bottom rises n times this. */
+  readonly explode?: number | undefined;
 }
 
 const lifted = (solid: Solid, dz: number): Solid => {
@@ -48,18 +55,43 @@ const lifted = (solid: Solid, dz: number): Solid => {
   return { ...solid, mesh: { ...solid.mesh, positions } };
 };
 
-/** Every solid of the model, at its level's elevation. */
+/**
+ * The levels an element on `levelId` is drawn on: its own and, for the source of a pavimento
+ * tipo series (M5C.8, ADR-055), every level that repeats it.
+ */
+const drawnOn = (model: Model, levelId: LevelId): readonly LevelId[] => [
+  levelId,
+  ...seriesOf(model, levelId),
+];
+
+/**
+ * Every solid of the model, at its level's elevation; the elements of a series' source again
+ * on each level that repeats it, still with the source element's id (a click there picks it).
+ */
+/** How high each level's solids stand: its elevation, plus the exploded gap for its rank. */
+const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, number> => {
+  const levels = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation);
+  return new Map(levels.map((level, rank) => [level.id, level.elevation + rank * explode]));
+};
+
 export const deriveSolids = (
   model: Model,
   registry: SolidRegistry,
   filter: SolidFilter = {},
 ): readonly Solid[] => {
   const out: Solid[] = [];
+  const heights = levelHeights(model, filter.explode);
   for (const element of model.elements.values()) {
-    if (filter.levels !== undefined && !filter.levels.has(element.levelId)) continue;
     if (filter.phases !== undefined && !filter.phases.has(element.phase ?? "new")) continue;
-    const elevation = model.levels.get(element.levelId)?.elevation ?? 0;
-    out.push(...registry.solids(element, model).map((solid) => lifted(solid, elevation)));
+    const levels = drawnOn(model, element.levelId).filter(
+      (id) => filter.levels === undefined || filter.levels.has(id),
+    );
+    if (levels.length === 0) continue;
+    const solids = registry.solids(element, model);
+    for (const id of levels) {
+      const height = heights.get(id) ?? 0;
+      out.push(...solids.map((solid) => lifted(solid, height)));
+    }
   }
   return out;
 };

@@ -13,6 +13,7 @@ import {
   VIEW_STYLES,
   SCENE_PROJECTIONS,
   SCENE_STYLES,
+  SCENE_CUT_DIRECTIONS,
   type SheetSize,
 } from "./views.ts";
 
@@ -39,6 +40,8 @@ const sceneSchema = z.object({
   sun: z.boolean(),
   month: z.number().int().min(1).max(12),
   hour: z.number().min(0).max(24),
+  cut: z.object({ direction: z.enum(SCENE_CUT_DIRECTIONS), position: coordinate }).optional(),
+  explode: z.number().min(0).max(100_000).optional(),
 });
 
 export const viewSchema = z

@@ -127,7 +127,8 @@
     "level-mark": "Cota de nível",
     "projectCheck": "Verificação do projeto",
     "symbols": "Símbolos",
-    "roomSeparator": "Separador de ambientes"
+    "roomSeparator": "Separador de ambientes",
+    "elevator": "Elevador"
   },
   "modify": {
     "label": "Modificar",
@@ -527,7 +528,8 @@
       "phase": "Fase",
       "organization": "Organização",
       "composition": "Composição · {{n}} camadas",
-      "leaves": "Folhas ({{n}})"
+      "leaves": "Folhas ({{n}})",
+      "series": "Pavimento tipo"
     },
     "preset": "Modelo de marcenaria",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -635,7 +637,18 @@
     "transomHeight": "Altura da bandeira",
     "addTransom": "+ Bandeira",
     "addLeaf": "+ Adicionar folha",
-    "plainLeaves": "Folhas iguais"
+    "plainLeaves": "Folhas iguais",
+    "shaftWall": "Parede do poço",
+    "doorWidth": "Largura da porta",
+    "doorHeight": "Altura da porta",
+    "parapet": "Platibanda (altura)",
+    "parapetThickness": "Espessura da platibanda",
+    "form": "Forma",
+    "scale": "Escala",
+    "scaleBarForms": {
+      "graphic": "Gráfica",
+      "numeric": "Numérica"
+    }
   },
   "furniture": {
     "sofa": "Sofá",
@@ -726,7 +739,33 @@
     "northShort": "N",
     "south": "S",
     "east": "L",
-    "west": "O"
+    "west": "O",
+    "grey": "Padrão (cinza)",
+    "modelPaper": "Maquete de papel",
+    "modelWood": "Maquete de madeira",
+    "realistic": "Realista",
+    "cut": "Plano de corte",
+    "cutHint": "Arraste o controle ou digite a posição. O prédio é cortado conforme o plano avança.",
+    "cutDirection": "Direção do corte",
+    "cutLongitudinal": "Longitudinal",
+    "cutTransversal": "Transversal",
+    "cutHorizontal": "Horizontal",
+    "cutPosition": "Posição",
+    "cutDistance": "Posição do plano em metros",
+    "metres": "m",
+    "cutSave": "Salvar como corte",
+    "levels": "Pavimentos",
+    "levelsTogether": "Juntos",
+    "levelsExploded": "Explodidos",
+    "photoreal": "Render fotorrealista",
+    "photorealProgress": "Progresso do render",
+    "percent": "{{value}} %",
+    "photorealCancel": "Cancelar",
+    "photorealClose": "Fechar",
+    "photorealFailed": {
+      "unavailable": "Este computador não tem WebGPU para o render.",
+      "failed": "O render falhou."
+    }
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",
@@ -971,5 +1010,12 @@
     "white-paint": "Pintura branca",
     "texture-paint": "Textura",
     "ceramic-30x60": "Cerâmica 30 × 60 cm"
+  },
+  "levels": {
+    "repeats": "Repete o pavimento",
+    "repeatsNone": "Nenhum (pavimento próprio)",
+    "seriesCount": "Pavimento tipo: repetido em {{count}} níveis. Editar aqui muda todos.",
+    "detach": "Desligar da série",
+    "repeatsDetail": "{{metres}} · repete {{name}}"
   }
 }

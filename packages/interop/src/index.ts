@@ -9,6 +9,7 @@ export * from "./image/image-size.ts";
 export * from "./pdf/pdf-layout.ts";
 export * from "./pdf/pdf-write.ts";
 export * from "./pdf/pdf-sheets.ts";
+export * from "./pdf/pen-weights.ts";
 export * from "./skp/skp-types.ts";
 export * from "./skp/skp-outline.ts";
 export * from "./table/table-types.ts";

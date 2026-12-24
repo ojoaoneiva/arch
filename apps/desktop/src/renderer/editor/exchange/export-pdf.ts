@@ -6,6 +6,7 @@ import { MESH_MIME, type Model } from "@grafita/core";
 import type { Pen, PdfImage, PdfItem } from "@grafita/interop";
 import type { DrawingPrimitive, ImagePlacement, LineStyle } from "@grafita/views";
 import { INTERFACE_ONLY, shapeOf } from "./export-drawing.ts";
+import { penCategory } from "./pen-categories.ts";
 
 const THIN: ReadonlySet<LineStyle> = new Set(["hatch", "object", "floor"]);
 
@@ -17,7 +18,7 @@ const penOf = (style: LineStyle): Pen => {
 export const pdfItems = (primitives: readonly DrawingPrimitive[]): PdfItem[] =>
   primitives
     .filter((p) => !INTERFACE_ONLY.has(p.style))
-    .map((p) => ({ shape: shapeOf(p), pen: penOf(p.style) }));
+    .map((p) => ({ shape: shapeOf(p), pen: penOf(p.style), category: penCategory(p) }));
 
 export const pdfImages = (model: Model, images: readonly ImagePlacement[]): PdfImage[] =>
   images.flatMap((image) => {

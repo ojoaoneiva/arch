@@ -18,7 +18,16 @@ export interface SurfaceProps {
   readonly boundary: readonly Vec2[];
   readonly thickness: number;
   readonly offset: number;
+  /**
+   * A slab's parapet (platibanda, M5C.9): a low wall along the edge, standing on the slab's
+   * top face this high; none when absent or 0. A roof slab usually has one of 1.10 m.
+   */
+  readonly parapet?: number | undefined;
+  /** The parapet's thickness, inwards from the edge (150 mm when absent). */
+  readonly parapetThickness?: number | undefined;
 }
+
+export const DEFAULT_PARAPET_THICKNESS = 150;
 
 /** Twice the signed area of a closed polygon (shoelace formula); zero when degenerate. */
 export const signedArea2 = (points: readonly Vec2[]): number => {
@@ -39,6 +48,8 @@ export const surfaceSchema = z.object({
     .refine((points) => Math.abs(signedArea2(points)) > 1, { error: "degenerate boundary" }),
   thickness: z.number().positive().max(10_000),
   offset: z.number().min(-100_000).max(100_000),
+  parapet: z.number().min(0).max(10_000).optional(),
+  parapetThickness: z.number().positive().max(2_000).optional(),
 });
 
 const surfaceDefinition = (kind: string): ElementDefinition => ({

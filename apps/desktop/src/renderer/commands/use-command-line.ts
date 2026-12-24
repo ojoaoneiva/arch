@@ -6,6 +6,17 @@ import { useEffect, useRef, useState } from "react";
 import { feedLine, type LineEffect } from "./command-line.ts";
 import type { AppCommand, CommandRegistry } from "./command-registry.ts";
 
+/**
+ * Whether the text keys (undo, copy, paste...) belong to the focused field: a text area or an
+ * editable block, or a text input whose text changed since it was shown. A list, a choice, a
+ * button or a confirmed input leaves them to the project.
+ */
+export const isEditingText = (target: EventTarget | null): boolean => {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true;
+  return target instanceof HTMLInputElement && target.value !== target.defaultValue;
+};
+
 export const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));

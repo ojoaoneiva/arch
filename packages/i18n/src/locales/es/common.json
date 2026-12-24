@@ -127,7 +127,8 @@
     "level-mark": "Cota de nivel",
     "projectCheck": "Revisión del proyecto",
     "symbols": "Símbolos",
-    "roomSeparator": "Separador de ambientes"
+    "roomSeparator": "Separador de ambientes",
+    "elevator": "Ascensor"
   },
   "modify": {
     "label": "Modificar",
@@ -527,7 +528,8 @@
       "phase": "Fase",
       "organization": "Organización",
       "composition": "Composición · {{n}} capas",
-      "leaves": "Hojas ({{n}})"
+      "leaves": "Hojas ({{n}})",
+      "series": "Planta tipo"
     },
     "preset": "Diseño de carpintería",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -635,7 +637,18 @@
     "transomHeight": "Altura del montante",
     "addTransom": "+ Montante",
     "addLeaf": "+ Añadir hoja",
-    "plainLeaves": "Hojas iguales"
+    "plainLeaves": "Hojas iguales",
+    "shaftWall": "Muro del hueco",
+    "doorWidth": "Ancho de la puerta",
+    "doorHeight": "Altura de la puerta",
+    "parapet": "Pretil (altura)",
+    "parapetThickness": "Espesor del pretil",
+    "form": "Forma",
+    "scale": "Escala",
+    "scaleBarForms": {
+      "graphic": "Gráfica",
+      "numeric": "Numérica"
+    }
   },
   "furniture": {
     "sofa": "Sofá",
@@ -726,7 +739,33 @@
     "northShort": "N",
     "south": "S",
     "east": "E",
-    "west": "O"
+    "west": "O",
+    "grey": "Predeterminado (gris)",
+    "modelPaper": "Maqueta de papel",
+    "modelWood": "Maqueta de madera",
+    "realistic": "Realista",
+    "cut": "Plano de corte",
+    "cutHint": "Arrastre el control o escriba la posición. El edificio se corta a medida que avanza el plano.",
+    "cutDirection": "Dirección del corte",
+    "cutLongitudinal": "Longitudinal",
+    "cutTransversal": "Transversal",
+    "cutHorizontal": "Horizontal",
+    "cutPosition": "Posición",
+    "cutDistance": "Posición del plano en metros",
+    "metres": "m",
+    "cutSave": "Guardar como corte",
+    "levels": "Plantas",
+    "levelsTogether": "Juntas",
+    "levelsExploded": "Separadas",
+    "photoreal": "Render fotorrealista",
+    "photorealProgress": "Progreso del render",
+    "percent": "{{value}} %",
+    "photorealCancel": "Cancelar",
+    "photorealClose": "Cerrar",
+    "photorealFailed": {
+      "unavailable": "Este equipo no tiene WebGPU para el render.",
+      "failed": "El render falló."
+    }
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",
@@ -971,5 +1010,12 @@
     "white-paint": "Pintura blanca",
     "texture-paint": "Textura",
     "ceramic-30x60": "Cerámica 30 × 60 cm"
+  },
+  "levels": {
+    "repeats": "Repite el nivel",
+    "repeatsNone": "Ninguno (nivel propio)",
+    "seriesCount": "Planta tipo: repetida en {{count}} niveles. Editar aquí cambia todas.",
+    "detach": "Separar de la serie",
+    "repeatsDetail": "{{metres}} · repite {{name}}"
   }
 }

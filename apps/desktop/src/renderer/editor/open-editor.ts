@@ -62,13 +62,28 @@ const definitions = createDefinitionRegistry([
 
 const solids = createSolidRegistry(BIM_SOLIDS);
 
+/**
+ * The level a project opens on: the one with the most elements (where the work is, M5C.10: the
+ * pavimento tipo of a building, not its site), the lowest of those that tie.
+ */
+const busiestLevel = (model: Model): LevelId | undefined => {
+  const counts = new Map<LevelId, number>();
+  for (const e of model.elements.values()) counts.set(e.levelId, (counts.get(e.levelId) ?? 0) + 1);
+  const levels = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation);
+  const most = (id: LevelId) => counts.get(id) ?? 0;
+  return levels.reduce<LevelId | undefined>(
+    (best, level) => (best === undefined || most(level.id) > most(best) ? level.id : best),
+    undefined,
+  );
+};
+
 const withGroundLevel = (
   model: Model,
   name: string,
   context: CommandContext,
 ): Result<{ readonly model: Model; readonly levelId: LevelId }, OpenEditorError> => {
-  const lowest = [...model.levels.values()].sort((a, b) => a.elevation - b.elevation)[0];
-  if (lowest !== undefined) return ok({ model, levelId: lowest.id });
+  const busiest = busiestLevel(model);
+  if (busiest !== undefined) return ok({ model, levelId: busiest });
   const level = { id: newLevelId(), name, elevation: mm(0) };
   const added = addLevel(level).apply(model, context);
   return added.ok

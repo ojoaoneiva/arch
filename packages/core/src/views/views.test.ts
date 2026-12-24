@@ -123,6 +123,30 @@ describe("views and sheets", () => {
     expect(!onPlan.ok && onPlan.error.code).toBe("invalid-input");
   });
 
+  it("keeps the new styles and the cut plane of a 3D scene (M5C.5, M5C.6)", () => {
+    const model = seeded();
+    const cut = { direction: "transversal", position: 4200 } as const;
+    const scene3d: View = {
+      ...plan,
+      id: uid(13) as ViewId,
+      kind: "3d",
+      scene: {
+        eye: { x: 9000, y: -9000, z: 7000 },
+        target: { x: 0, y: 0, z: 0 },
+        projection: "orthographic",
+        style: "model-wood",
+        sun: false,
+        month: 6,
+        hour: 9,
+        cut,
+      },
+    };
+    const kept = putView(scene3d).apply(model, testContext());
+    if (!kept.ok) throw new Error("cut");
+    const back = fromSnapshot(JSON.parse(JSON.stringify(toSnapshot(kept.value.model))));
+    expect(back.ok && back.value.views.get(scene3d.id)?.scene?.cut).toEqual(cut);
+  });
+
   it("replaces a view and a sheet, with an inverse that restores them", () => {
     const model = seeded();
     const ctx = testContext();

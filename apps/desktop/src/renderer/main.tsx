@@ -19,6 +19,7 @@ import "./layout/type-picker.css";
 import "./layout/composition.css";
 import "./layout/navigator.css";
 import "./layout/view-chrome.css";
+import "./layout/cut-panel.css";
 
 const platform = electronPlatform() ?? browserPlatform();
 const storage = typeof window === "undefined" ? undefined : window.localStorage;

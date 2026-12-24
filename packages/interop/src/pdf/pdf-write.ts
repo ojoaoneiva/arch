@@ -27,6 +27,7 @@ import {
 import { applyAffine, compose, type Affine2, type ImageMime, type Vec2 } from "@grafita/core";
 import type { DxfShape } from "../dxf/dxf-write.ts";
 import { extentOf, layoutFor, PT_PER_MM, shapesPoints } from "./pdf-layout.ts";
+import { penWidth, type PenCategory } from "./pen-weights.ts";
 
 /** Pen width per kind of line, in paper millimetres. */
 export const PEN_MM = { detail: 0.25, dimension: 0.18, hatch: 0.13 } as const;
@@ -40,6 +41,10 @@ export interface PdfItem {
   readonly pen: Pen;
   /** Ink of lines, texts and fills (M3: blue and red annotations); grey by pen when absent. */
   readonly color?: PdfColor | undefined;
+  /** The kind of line, for a width by scale (M5C.15); the pen's fixed width when absent. */
+  readonly category?: PenCategory | undefined;
+  /** The scale of the view the item comes from; the page's when absent. */
+  readonly scale?: number | undefined;
 }
 
 export interface PdfImage {
@@ -116,22 +121,36 @@ const inkOf = (item: PdfItem): PdfColor => {
   return item.color ?? [shade, shade, shade];
 };
 
-/** Strokes grouped by pen and ink, one graphics state per group. */
-export const drawLines = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
-  const groups = new Map<string, { pen: Pen; ink: PdfColor; items: PdfItem[] }>();
+/** The item's width on paper: by its kind and scale, or its pen's. */
+const widthOf = (item: PdfItem, scale: number | undefined): number => {
+  const at = item.scale ?? scale;
+  return item.category === undefined || at === undefined
+    ? PEN_MM[item.pen]
+    : penWidth(item.category, at);
+};
+
+/** Strokes grouped by width and ink, one graphics state per group; `scale`: the page's. */
+export const drawLines = (
+  page: PDFPage,
+  items: readonly PdfItem[],
+  m: Affine2,
+  scale?: number,
+): void => {
+  const groups = new Map<string, { width: number; ink: PdfColor; items: PdfItem[] }>();
   for (const item of items) {
     const ink = inkOf(item);
-    const key = `${item.pen}:${ink.join(",")}`;
-    const group = groups.get(key) ?? { pen: item.pen, ink, items: [] };
+    const width = widthOf(item, scale);
+    const key = `${String(width)}:${ink.join(",")}`;
+    const group = groups.get(key) ?? { width, ink, items: [] };
     group.items.push(item);
     groups.set(key, group);
   }
-  for (const { pen, ink, items: list } of groups.values()) {
+  for (const { width, ink, items: list } of groups.values()) {
     const ops = list.flatMap((item) => strokeOps(pathOf(item.shape), m));
     if (ops.length === 0) continue;
     page.pushOperators(
       pushGraphicsState(),
-      setLineWidth(PEN_MM[pen] * PT_PER_MM),
+      setLineWidth(width * PT_PER_MM),
       setStrokingRgbColor(...ink),
       ...ops,
       popGraphicsState(),
@@ -197,7 +216,7 @@ export const writePdf = async (input: PdfInput): Promise<Uint8Array> => {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   await drawImages(doc, page, input, layout.matrix);
   drawFills(page, input.items, layout.matrix);
-  drawLines(page, input.items, layout.matrix);
+  drawLines(page, input.items, layout.matrix, layout.scale);
   for (const item of input.items) drawText(page, font, item, layout.matrix);
   const caption = encodable(font, input.caption(layout.scale));
   const size = 9;

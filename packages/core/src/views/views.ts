@@ -8,7 +8,16 @@ import type { Phase } from "../model/phases.ts";
 import type { Vec2, Vec3 } from "../vector.ts";
 
 export const SCENE_PROJECTIONS = ["perspective", "orthographic"] as const;
-export const SCENE_STYLES = ["porcelain", "shaded", "wireframe"] as const;
+/** M5C.5 (ADR-056): grey, the two models and realistic; porcelain and shaded are the M2 styles. */
+export const SCENE_STYLES = [
+  "grey",
+  "model-paper",
+  "model-wood",
+  "realistic",
+  "wireframe",
+  "porcelain",
+  "shaded",
+] as const;
 
 /**
  * A saved 3D view (M5B.3, doc 08 "Câmera"): where the camera stands and looks, and the
@@ -25,6 +34,22 @@ export interface Scene3d {
   readonly month: number;
   /** Solar hour, 6 to 18. */
   readonly hour: number;
+  /** The cut plane (M5C.6, ADR-057): what lies on its near side is hidden. */
+  readonly cut?: SceneCut | undefined;
+  /** Pavimentos explodidos (M5C.10): each level raised this much more than the one below. */
+  readonly explode?: number | undefined;
+}
+
+export const SCENE_CUT_DIRECTIONS = ["longitudinal", "transversal", "horizontal"] as const;
+
+/**
+ * A 3D view's cut plane: longitudinal planes run along x and keep larger y, transversal ones
+ * run along y and keep larger x, a horizontal one keeps what is below; `position` is where the
+ * plane crosses its axis, in millimetres.
+ */
+export interface SceneCut {
+  readonly direction: (typeof SCENE_CUT_DIRECTIONS)[number];
+  readonly position: number;
 }
 
 /** Plan and ceiling look down at a level; section and elevation look across a line. */
@@ -88,7 +113,10 @@ export interface View {
   readonly scene?: Scene3d | undefined;
 }
 
-export const STANDARD_SCALES = [10, 20, 25, 50, 75, 100, 125, 200, 250, 500] as const;
+/** The usual scales of architecture drawings (ADR-058), as the denominator of 1:n. */
+export const STANDARD_SCALES = [
+  1, 2, 5, 10, 20, 25, 50, 75, 100, 125, 200, 250, 500, 1000,
+] as const;
 export const DEFAULT_VIEW_SCALE = 50;
 export const DEFAULT_VIEW_DEPTH = 10_000;
 

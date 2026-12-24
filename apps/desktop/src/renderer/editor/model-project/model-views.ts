@@ -5,7 +5,8 @@
  * runs west to east below the building and looks north. Names are the project's own text, in
  * Portuguese like its rooms.
  */
-import { DEFAULT_VIEW_SCALE, type ModelSnapshot } from "@grafita/core";
+import { DEFAULT_VIEW_SCALE, type ModelSnapshot, type Scene3d } from "@grafita/core";
+import { FLOOR_HEIGHT, TYPICAL_FLOORS } from "./model-building.ts";
 import { DEPTH, WIDTH } from "./model-plan.ts";
 
 type View = ModelSnapshot["views"][number];
@@ -35,23 +36,49 @@ const across = (
   depth,
 });
 
-/** The 3D view from the front right corner, high enough to see into the rooms. */
-const view3d = (view: ReturnType<typeof common>): View => ({
+/** The pavimento tipo's floor (model-building.ts: 50 cm site step plus the ground floor). */
+const TIPO = 500 + FLOOR_HEIGHT;
+const TOP = TIPO + TYPICAL_FLOORS * FLOOR_HEIGHT;
+type Scene = Scene3d;
+const SUN = { sun: true, month: 6, hour: 15 } as const;
+
+const view3d = (view: ReturnType<typeof common>, scene: Scene): View => ({
   ...view,
   kind: "3d",
-  scene: {
-    eye: { x: WIDTH * 1.15, y: -DEPTH * 0.95, z: 14_000 },
-    target: { x: WIDTH / 2, y: DEPTH / 2, z: 1_200 },
-    projection: "perspective",
-    style: "porcelain",
-    sun: true,
-    month: 6,
-    hour: 15,
-  },
+  scene,
 });
 
-/** The views, with ids from `id(n)` and drawn on `level`. */
-export const modelViews = (id: (n: number) => string, level: string): View[] => [
+/** Into the apartments from the front right corner, the floors above cut away at 1.50 m. */
+const intoTipo: Scene = {
+  eye: { x: WIDTH * 1.15, y: -DEPTH * 0.95, z: TIPO + 14_000 },
+  target: { x: WIDTH / 2, y: DEPTH / 2, z: TIPO + 1_200 },
+  projection: "perspective",
+  style: "grey",
+  ...SUN,
+  cut: { direction: "horizontal", position: TIPO + 1_500 },
+};
+
+/** Visão geral do edifício: the whole building on its site, from the street corner. */
+const overview: Scene = {
+  eye: { x: WIDTH * 2.1, y: -DEPTH * 2.6, z: TOP * 0.9 },
+  target: { x: WIDTH / 2, y: DEPTH / 2 + 2_500, z: TOP * 0.4 },
+  projection: "perspective",
+  style: "grey",
+  ...SUN,
+};
+
+/** Pavimentos explodidos: an axonometric with every level lifted 4 m apart. */
+const exploded: Scene = {
+  eye: { x: WIDTH * 3, y: -DEPTH * 3.5, z: TOP * 3 },
+  target: { x: WIDTH / 2, y: DEPTH / 2 + 2_500, z: TOP },
+  projection: "orthographic",
+  style: "grey",
+  ...SUN,
+  explode: 4_000,
+};
+
+/** The two sections and three elevations. */
+const drawings = (id: (n: number) => string, level: string): View[] => [
   across(
     common(id(1), level, "Corte A"),
     "section",
@@ -97,6 +124,13 @@ export const modelViews = (id: (n: number) => string, level: string): View[] => 
     ],
     WIDTH + 2 * OUT,
   ),
-  view3d(common(id(6), level, "Vista 3D · 01")),
+];
+
+/** The views, with ids from `id(n)` and drawn on `level`. */
+export const modelViews = (id: (n: number) => string, level: string): View[] => [
+  ...drawings(id, level),
+  view3d(common(id(6), level, "Vista 3D · 01"), intoTipo),
   { ...common(id(7), level, "Planta baixa – tipo"), kind: "plan" },
+  view3d(common(id(8), level, "Visão geral do edifício"), overview),
+  view3d(common(id(9), level, "Pavimentos explodidos"), exploded),
 ];

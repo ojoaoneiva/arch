@@ -55,9 +55,20 @@ describe("sections and elevations", () => {
 
   it("an elevation from outside cuts nothing and draws only seen edges", () => {
     const drawn = deriveSection(house(), view("elevation", -1000), solids);
-    expect(fills(drawn)).toHaveLength(0);
+    expect(fills(drawn).filter((f) => f.tone === "cut" || f.tone === "cut-light")).toHaveLength(0);
     expect(lines(drawn, "beyond").length).toBeGreaterThan(4);
     expect(deriveSection(house(), { ...view("section", 0), line: undefined }, solids)).toEqual([]);
+  });
+
+  it("paints an elevation's faces by material, the farthest first (M5C.13)", () => {
+    const drawn = deriveSection(house(), view("elevation", -1000), solids);
+    const faces = fills(drawn);
+    expect(faces.some((f) => f.tone === "facade")).toBe(true);
+    // Every painted face comes before the first line, so the edges are drawn over them.
+    const firstLine = drawn.findIndex((p) => p.kind === "line");
+    expect(drawn.findIndex((p) => p.kind === "fill" && p.tone === "facade")).toBeLessThan(
+      firstLine,
+    );
   });
 
   it("fills only what is built: a cut sofa keeps a thin grey outline", () => {

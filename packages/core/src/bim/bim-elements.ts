@@ -1,6 +1,7 @@
 /** Every building kind of the core (M2), for the composition root to register in one go. */
 import type { ElementDefinition } from "../registry/registry.ts";
 import { deviceDefinition } from "./device.ts";
+import { elevatorDefinition } from "./elevator.ts";
 import { furnitureDefinition } from "./furniture.ts";
 import { joineryDefinition } from "./joinery.ts";
 import { object3dDefinition } from "./object3d.ts";
@@ -34,4 +35,5 @@ export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   rampDefinition,
   railingDefinition,
   terrainDefinition,
+  elevatorDefinition,
 ];

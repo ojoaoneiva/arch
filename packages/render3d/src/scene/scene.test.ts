@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { LineSegments, Mesh } from "three";
+import { LineSegments, Mesh, MeshStandardMaterial } from "three";
 import { vec3, type ElementId } from "@grafita/core";
 import { box } from "@grafita/geometry";
 import type { Solid } from "@grafita/views";
 import { boundsOf, depthRange, fitDistance, presetDirection, sphereOf } from "./camera-math.ts";
 import { buildSceneObjects, colorOf, disposeSceneObjects } from "./scene-objects.ts";
 import { sunSetup } from "./sun-light.ts";
-import { lookOf } from "./styles.ts";
+import { applySelection, pickable, SELECTION_COLOR } from "./selection-look.ts";
+import { lookOf, styleLook, STYLES_3D } from "./styles.ts";
 
 const solid = (material: Solid["material"]): Solid => ({
   source: "w" as ElementId,
@@ -26,8 +27,11 @@ describe("3D scene", () => {
     expect(meshes).toHaveLength(2);
     expect(meshes[0]?.userData["source"]).toBe("w");
     expect(meshes[1]?.castShadow).toBe(false);
+    expect(group.children.some((o) => o instanceof LineSegments)).toBe(false);
     const wire = buildSceneObjects([solid("wall")], "wireframe");
-    expect(wire.children.every((o) => o instanceof LineSegments)).toBe(true);
+    expect(wire.children.filter((o) => o.visible).every((o) => o instanceof LineSegments)).toBe(
+      true,
+    );
     disposeSceneObjects(group);
     disposeSceneObjects(wire);
     expect(lookOf("shaded", "floor").color).not.toBe(lookOf("porcelain", "floor").color);
@@ -80,5 +84,53 @@ describe("finish colours (M5B.21)", () => {
     expect(colorOf("porcelain", solid)).toBe(
       colorOf("porcelain", { ...solid, color: undefined } as never),
     );
+  });
+});
+
+describe("selection in 3D (M5C.3)", () => {
+  const skin: Solid = { ...solid("wall"), source: "skin" as ElementId, pickThrough: true };
+  it("picks through paint skins and keeps a hidden mesh to pick in wireframe", () => {
+    const group = buildSceneObjects([solid("wall"), skin], "porcelain");
+    expect(pickable(group).map((m) => m.userData["source"] as string)).toEqual(["w"]);
+    const wire = buildSceneObjects([solid("wall")], "wireframe");
+    expect(pickable(wire)).toHaveLength(1);
+    disposeSceneObjects(group);
+    disposeSceneObjects(wire);
+  });
+
+  it("tints the selection, outlines it apart and puts it back", () => {
+    const group = buildSceneObjects([solid("wall")], "porcelain");
+    const mesh = group.children[0] as Mesh;
+    const base = mesh.material;
+    const id = mesh.userData["surfaceId"] as number;
+    applySelection(group, new Set(["w" as ElementId]));
+    expect(mesh.material).not.toBe(base);
+    expect(mesh.userData["surfaceId"]).not.toBe(id);
+    const color = (mesh.material as unknown as { color: { getHex: () => number } }).color;
+    expect(color.getHex()).not.toBe(lookOf("porcelain", "wall").color);
+    expect(color.getHex()).not.toBe(SELECTION_COLOR);
+    applySelection(group, new Set(["w" as ElementId]));
+    applySelection(group, new Set());
+    expect(mesh.material).toBe(base);
+    expect(mesh.userData["surfaceId"]).toBe(id);
+    disposeSceneObjects(group);
+  });
+});
+
+describe("render styles (M5C.5)", () => {
+  it("gives every style a look; the wooden model leaves glass out, realistic is physical", () => {
+    for (const style of STYLES_3D) expect(styleLook(style).palette.wall.opacity).toBe(1);
+    const wood = buildSceneObjects([solid("glass"), solid("wall")], "model-wood");
+    expect(wood.children[0]?.visible).toBe(false);
+    expect(pickable(wood)).toHaveLength(1);
+    const real = buildSceneObjects([solid("wall")], "realistic");
+    expect((real.children[0] as Mesh).material).toBeInstanceOf(MeshStandardMaterial);
+    expect(styleLook("realistic").edges).toBeUndefined();
+    expect(styleLook("grey").background).toEqual([0xffffff, 0xffffff]);
+    const finish = { ...solid("floor"), color: [1, 0, 0] as const };
+    expect(colorOf("realistic", finish)).toBe(0xff0000);
+    expect(colorOf("grey", finish)).toBe(lookOf("grey", "floor").color);
+    disposeSceneObjects(wood);
+    disposeSceneObjects(real);
   });
 });

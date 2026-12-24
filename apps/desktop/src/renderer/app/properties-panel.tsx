@@ -13,6 +13,7 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 import { PanelHeader } from "../layout/panel-header.tsx";
 import { PropertiesForm, type FormField } from "../layout/properties-form.tsx";
 import { BuildingProperties } from "./building-panels.tsx";
+import { LevelSeriesPanel } from "./level-series-panel.tsx";
 import { SelectionContainer } from "./use-drawing-panels.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { useShownTitle } from "./use-shown-title.ts";
@@ -104,7 +105,10 @@ const ShownView = ({ session }: Props): JSX.Element => {
     <>
       <PanelHeader subtitle={t("properties.viewIdle")} title={title} />
       {target.kind === "level" ? (
-        <LevelPlanProperties session={session} />
+        <>
+          <LevelPlanProperties session={session} />
+          <LevelSeriesPanel session={session} />
+        </>
       ) : (
         <ShownProperties session={session} />
       )}

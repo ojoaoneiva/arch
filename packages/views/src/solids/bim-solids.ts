@@ -29,11 +29,16 @@ import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
 import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
+import { ELEVATOR_SOLIDS } from "../circulation/elevator-model.ts";
+import { parapetStrips } from "../bim/parapet.ts";
 import { ROOM_SOLIDS } from "./room-finish-solids.ts";
 import { windowFrame } from "./window-frame-solids.ts";
 
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
   clipBand(info.shape.outline, { origin: info.props.start, dir: info.dir, from, to });
+
+/** How far the pieces around an opening overlap the piers, in millimetres. */
+const OVERLAP = 1;
 
 const sillOf = (opening: Element): number => {
   const sill = (opening.props as Partial<WindowProps>).sill;
@@ -45,7 +50,10 @@ const wallMesh = (info: WallInfo): Mesh => {
   const z1 = z0 + info.props.height;
   const solid = solidSpans(info).map((span) => extrude(band(info, span.from, span.to), z0, z1));
   const around = info.openings.flatMap(({ element, span }) => {
-    const ring = band(info, span.from, span.to);
+    // The pieces above and below an opening reach 1 mm into the piers beside it: where they
+    // only touched, the corners of one piece fell on the middle of the other's edge, and the
+    // GPU left one-pixel cracks there (dotted lines in the 3D view, M5C.4).
+    const ring = band(info, span.from - OVERLAP, span.to + OVERLAP);
     const sill = z0 + sillOf(element);
     const head = sill + Number(element.props["height"]);
     return [extrude(ring, z0, sill), extrude(ring, Math.min(head, z1), z1)];
@@ -91,7 +99,12 @@ const surfaceSolids =
     const [z0, z1] = below
       ? [s.offset - s.thickness, s.offset]
       : [s.offset, s.offset + s.thickness];
-    return [{ source: element.id, mesh: extrude(s.boundary, z0, z1), material }];
+    const slab: Solid = { source: element.id, mesh: extrude(s.boundary, z0, z1), material };
+    const strips = parapetStrips(s).map((ring) =>
+      extrude(ring, s.offset, s.offset + (s.parapet ?? 0)),
+    );
+    if (strips.length === 0) return [slab];
+    return [slab, { source: element.id, mesh: mergeMeshes(strips), material: "wall" }];
   };
 
 const furnitureSolids = (element: Element): readonly Solid[] => {
@@ -120,6 +133,7 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ROOM_SOLIDS,
   OBJECT3D_SOLIDS,
   ...STRUCTURE_SOLIDS,
+  ELEVATOR_SOLIDS,
   ...TERRAIN_SOLIDS,
   ...CIRCULATION_SOLIDS,
   ...RAILING_SOLIDS,

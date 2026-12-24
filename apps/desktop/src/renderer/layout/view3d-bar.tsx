@@ -5,7 +5,12 @@
  * settings come from the container.
  */
 import { useState, type JSX } from "react";
-import type { Projection, Style3d, View3dSettings } from "../editor/bim/view3d-options.ts";
+import {
+  EXPLODE_GAP,
+  type Projection,
+  type Style3d,
+  type View3dSettings,
+} from "../editor/bim/view3d-options.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LineIcon } from "../icons/line-icon.tsx";
 
@@ -21,6 +26,10 @@ export interface View3dBarProps {
   /** The sun dial and hour bar are shown (M5B.4). */
   readonly sunOpen: boolean;
   readonly onSun: (open: boolean) => void;
+  /** Shows or takes away the cut plane (M5C.6). */
+  readonly onCut: () => void;
+  /** Starts the photorealistic render (M5C.7). */
+  readonly onRender: () => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -28,10 +37,18 @@ const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }
   { value: "perspective", key: "view3d.perspective" },
 ];
 const STYLES: readonly { readonly value: Style3d; readonly key: string }[] = [
-  { value: "porcelain", key: "view3d.porcelain" },
-  { value: "shaded", key: "view3d.shaded" },
+  { value: "grey", key: "view3d.grey" },
+  { value: "model-paper", key: "view3d.modelPaper" },
+  { value: "model-wood", key: "view3d.modelWood" },
+  { value: "realistic", key: "view3d.realistic" },
   { value: "wireframe", key: "view3d.wireframe" },
 ];
+
+/** Pavimentos juntos or explodidos (M5C.10). */
+const LEVEL_MODES = [
+  { exploded: false, key: "view3d.levelsTogether" },
+  { exploded: true, key: "view3d.levelsExploded" },
+] as const;
 
 interface ItemProps {
   readonly label: string;
@@ -76,6 +93,18 @@ const StyleMenu = ({ settings, onChange }: Pick<View3dBarProps, "settings" | "on
           label={t(s.key)}
           onPick={() => {
             onChange({ style: s.value });
+          }}
+        />
+      ))}
+      <hr className="app-menu-divider" />
+      <p className="app-menu-heading">{t("view3d.levels")}</p>
+      {LEVEL_MODES.map((m) => (
+        <Item
+          checked={(settings.explode !== undefined) === m.exploded}
+          key={m.key}
+          label={t(m.key)}
+          onPick={() => {
+            onChange({ explode: m.exploded ? EXPLODE_GAP : undefined });
           }}
         />
       ))}
@@ -136,8 +165,15 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
           }}
           pressed={props.sunOpen}
         />
+        <GlassButton
+          icon="section"
+          label={t("view3d.cut")}
+          onClick={props.onCut}
+          pressed={settings.cut !== undefined}
+        />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
+        <GlassButton icon="render" label={t("view3d.photoreal")} onClick={props.onRender} />
       </div>
       {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
     </div>

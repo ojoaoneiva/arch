@@ -6,6 +6,7 @@
 import {
   NORTH_ARROW,
   SCALE_BAR,
+  SCALE_BAR_DEFAULT_SCALE,
   vec2,
   type Element,
   type NorthArrowProps,
@@ -24,12 +25,22 @@ const rotate = (c: Vec2, angle: number, p: Vec2): Vec2 => {
   return vec2(c.x + p.x * cos - p.y * sin, c.y + p.x * sin + p.y * cos);
 };
 
-const label = (source: Element["id"], at: Vec2, value: string, bold = false): DrawingPrimitive => ({
+interface LabelLook {
+  readonly bold?: boolean;
+  readonly height?: number;
+}
+
+const label = (
+  source: Element["id"],
+  at: Vec2,
+  value: string,
+  { bold = false, height = LABEL }: LabelLook = {},
+): DrawingPrimitive & { kind: "text" } => ({
   kind: "text",
   source,
   position: at,
   text: value,
-  height: LABEL,
+  height,
   rotation: 0,
   align: "center",
   style: "detail",
@@ -65,46 +76,69 @@ export const northArrowPlan: PlanRepresentation = {
         tone: "cut",
         style: "detail",
       },
-      label(element.id, at(0, RADIUS * 1.25), "N", true),
+      label(element.id, at(0, RADIUS * 1.25), "N", { bold: true }),
     ];
   },
 };
 
+/** Paper sizes are for 1:50; a bar for another scale grows or shrinks with it. */
+const sizeOf = (p: ScaleBarProps): number => (p.scale ?? SCALE_BAR_DEFAULT_SCALE) / 50;
+
+const barBlocks = (source: Element["id"], p: ScaleBarProps): DrawingPrimitive[] => {
+  const { position: o, marks } = p;
+  const bar = BAR * sizeOf(p);
+  const end = marks.at(-1) ?? 0;
+  const out: DrawingPrimitive[] = [];
+  marks.slice(1).forEach((to, i) => {
+    const from = marks[i] ?? 0;
+    const ring = [
+      vec2(o.x + from, o.y),
+      vec2(o.x + to, o.y),
+      vec2(o.x + to, o.y + bar),
+      vec2(o.x + from, o.y + bar),
+    ];
+    if (i % 2 === 0) out.push({ kind: "fill", source, ring, tone: "cut", style: "detail" });
+  });
+  for (const y of [o.y, o.y + bar])
+    out.push({ kind: "line", source, a: vec2(o.x, y), b: vec2(o.x + end, y), style: "detail" });
+  for (const m of marks)
+    out.push({
+      kind: "line",
+      source,
+      a: vec2(o.x + m, o.y),
+      b: vec2(o.x + m, o.y + bar),
+      style: "detail",
+    });
+  return out;
+};
+
+/**
+ * The scale bar (M5B.8; M5C.11, ADR-058): graphic, alternating blocks with their lengths in
+ * metres under the marks; or numeric, "1:50" written at the bar's start.
+ */
 export const createScaleBarPlan = (
   formatMetres: (metres: number) => string,
 ): PlanRepresentation => ({
   kind: SCALE_BAR,
   draw: (element) => {
-    const { position: o, marks } = element.props as unknown as ScaleBarProps;
-    const out: DrawingPrimitive[] = [];
-    const end = marks.at(-1) ?? 0;
-    marks.slice(1).forEach((to, i) => {
-      const from = marks[i] ?? 0;
-      const ring = [
-        vec2(o.x + from, o.y),
-        vec2(o.x + to, o.y),
-        vec2(o.x + to, o.y + BAR),
-        vec2(o.x + from, o.y + BAR),
+    const p = element.props as unknown as ScaleBarProps;
+    const k = sizeOf(p);
+    const { position: o, marks } = p;
+    if (p.form === "numeric") {
+      const scale = String(p.scale ?? SCALE_BAR_DEFAULT_SCALE);
+      const at = vec2(o.x, o.y);
+      return [
+        {
+          ...label(element.id, at, `1:${scale}`, { bold: true, height: LABEL * 1.5 * k }),
+          align: "left",
+        },
       ];
-      if (i % 2 === 0)
-        out.push({ kind: "fill", source: element.id, ring, tone: "cut", style: "detail" });
+    }
+    const labels = marks.map((m, i) => {
+      const value = formatMetres(m / 1000);
+      const text = i === marks.length - 1 ? `${value} m` : value;
+      return label(element.id, vec2(o.x + m, o.y - LABEL * 1.6 * k), text, { height: LABEL * k });
     });
-    for (const [a, b] of [
-      [vec2(o.x, o.y), vec2(o.x + end, o.y)],
-      [vec2(o.x, o.y + BAR), vec2(o.x + end, o.y + BAR)],
-    ] as const)
-      out.push({ kind: "line", source: element.id, a, b, style: "detail" });
-    marks.forEach((m, i) => {
-      out.push({
-        kind: "line",
-        source: element.id,
-        a: vec2(o.x + m, o.y),
-        b: vec2(o.x + m, o.y + BAR),
-        style: "detail",
-      });
-      const text = i === marks.length - 1 ? `${formatMetres(m / 1000)} m` : formatMetres(m / 1000);
-      out.push(label(element.id, vec2(o.x + m, o.y - LABEL * 1.6), text));
-    });
-    return out;
+    return [...barBlocks(element.id, p), ...labels];
   },
 });

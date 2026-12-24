@@ -64,6 +64,10 @@ const editActions = (
   undo: () => session?.undo(),
   redo: () => session?.redo(),
   selectAll: () => session?.selectAll(),
+  copy: () => session?.copySelection(),
+  cut: () => session?.cutSelection(),
+  paste: () => session?.paste(),
+  duplicate: () => session?.duplicateSelection(),
 });
 
 const titleOf = (view: ProjectView): string => view.title ?? view.snapshot.project.name;
