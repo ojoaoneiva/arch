@@ -25,6 +25,7 @@ describe("model project (M5B.8)", () => {
     expect(count("wall").length).toBe(2 + 2 * 11);
     expect(count("door").length).toBe(2 * 9);
     expect(count("window").length).toBe(2 * 7);
+    expect(count("slab")).toHaveLength(1);
     expect(count("grid-axis").map((a) => a.props["label"])).toEqual([
       "A",
       "B",

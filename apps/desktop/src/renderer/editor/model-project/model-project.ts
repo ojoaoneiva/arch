@@ -1,7 +1,7 @@
 /**
  * "Projeto modelo" (M5B.8): the design's base project as a model, opened from the File menu.
  * Two mirrored apartments (model-plan.ts) with walls of three types, doors, windows, rooms
- * named as on the board, the balcony railing, axes A–E and 1–4 and furniture. Built as a
+ * named as on the board, the balcony railing, the floor slab, axes A–E and 1–4 and furniture. Built as a
  * snapshot, so it opens like any project and goes through the same schema.
  */
 import {
@@ -178,6 +178,21 @@ const contents = (b: Builder, mirror: boolean): void => {
   }
 };
 
+/** The floor slab under both units, to the outer faces of the outer walls (150 mm walls). */
+const slab = (b: Builder): void => {
+  const out = 150;
+  add(b, "slab", {
+    boundary: [
+      point(-out, -out),
+      point(WIDTH + out, -out),
+      point(WIDTH + out, DEPTH + out),
+      point(-out, DEPTH + out),
+    ],
+    thickness: 150,
+    offset: 0,
+  });
+};
+
 const axes = (b: Builder): void => {
   const reach = 1500;
   for (const [label, x] of AXES_X)
@@ -199,6 +214,7 @@ export const modelProject = (name: string): ModelSnapshot => {
   const hosts = new Map(SHARED_WALLS.map((w) => [w.id, wallOf(b, w, false)]));
   unit(b, hosts, false);
   unit(b, hosts, true);
+  slab(b);
   axes(b);
   for (const a of modelAnnotations(name)) add(b, a.kind, a.props);
   return {

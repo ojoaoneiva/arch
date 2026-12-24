@@ -5,11 +5,12 @@
  * border): triangulation diagonals of a flat face are never drawn.
  */
 import type { ElementId, Model, Vec2, View } from "@grafita/core";
-import type { DrawingPrimitive } from "../primitives/primitives.ts";
+import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import { deriveSolids, type SolidRegistry, type Solid } from "../solids/solids.ts";
 import { chainRings, cutTriangle, type Segment } from "./section-cut.ts";
 import { clipDepth, sectionFrame, type Point3, type SectionFrame } from "./section-frame.ts";
 import { createOccluders, visibleParts } from "./section-hidden.ts";
+import { drawnInSection, isMassive, penOf } from "./section-pens.ts";
 
 type Tri = readonly [Point3, Point3, Point3];
 
@@ -77,9 +78,18 @@ const featureEdges = (
 };
 
 interface Collected {
-  readonly cuts: { readonly source: ElementId; readonly segment: Segment }[];
+  readonly cuts: {
+    readonly source: ElementId;
+    readonly segment: Segment;
+    readonly pen?: LineStyle;
+  }[];
   readonly occluders: Tri[];
-  readonly edges: { readonly source: ElementId; readonly p: Point3; readonly q: Point3 }[];
+  readonly edges: {
+    readonly source: ElementId;
+    readonly p: Point3;
+    readonly q: Point3;
+    readonly pen: LineStyle;
+  }[];
 }
 
 interface Scope {
@@ -88,9 +98,19 @@ interface Scope {
   readonly depth: number;
 }
 
+/** The part of a triangle within the depth, as occluder triangles. */
+const occlude = (tri: Tri, depth: number, out: Collected): void => {
+  const kept = clipDepth(tri, 0, depth);
+  for (let i = 1; i + 1 < kept.length; i += 1) {
+    out.occluders.push([kept[0] as Point3, kept[i] as Point3, kept[i + 1] as Point3]);
+  }
+};
+
 const collectSolid = (solid: Solid, scope: Scope, out: Collected): void => {
   const { mesh, source } = solid;
   const p = mesh.positions;
+  const pen = penOf(solid);
+  const cutPen = isMassive(solid) ? {} : { pen };
   const at = (i: number): Point3 =>
     scope.frame.project(coord(p, i, 0), coord(p, i, 1), coord(p, i, 2));
   for (let t = 0; t < mesh.indices.length; t += 3) {
@@ -100,15 +120,12 @@ const collectSolid = (solid: Solid, scope: Scope, out: Collected): void => {
       at(mesh.indices[t + 2] ?? 0),
     ];
     const segment = scope.cut ? cutTriangle(tri) : undefined;
-    if (segment !== undefined) out.cuts.push({ source, segment });
-    const kept = clipDepth(tri, 0, scope.depth);
-    for (let i = 1; i + 1 < kept.length; i += 1) {
-      out.occluders.push([kept[0] as Point3, kept[i] as Point3, kept[i + 1] as Point3]);
-    }
+    if (segment !== undefined) out.cuts.push({ source, segment, ...cutPen });
+    occlude(tri, scope.depth, out);
   }
   for (const [a, b] of featureEdges(p, mesh.indices)) {
     const clipped = clipSegment(at(a), at(b), 0, scope.depth);
-    if (clipped !== undefined) out.edges.push({ source, ...clipped });
+    if (clipped !== undefined) out.edges.push({ source, pen, ...clipped });
   }
 };
 
@@ -142,17 +159,22 @@ interface Cut {
 
 /** Cut rings and their outlines, element by element (so a cut wall can still be picked). */
 const cutOf = (cuts: Collected["cuts"]): Cut => {
-  const bySource = new Map<ElementId, Segment[]>();
-  for (const { source, segment } of cuts)
-    bySource.set(source, [...(bySource.get(source) ?? []), segment]);
+  const bySource = new Map<ElementId, { segments: Segment[]; pen?: LineStyle }>();
+  for (const { source, segment, pen } of cuts) {
+    const known = bySource.get(source) ?? { segments: [], ...(pen === undefined ? {} : { pen }) };
+    known.segments.push(segment);
+    bySource.set(source, known);
+  }
   const rings: Vec2[][] = [];
   const primitives: DrawingPrimitive[] = [];
-  for (const [source, segments] of bySource) {
+  for (const [source, { segments, pen }] of bySource) {
     for (const ring of chainRings(segments)) {
       rings.push(ring);
-      primitives.push({ kind: "fill", source, ring, tone: "cut", style: "detail" });
+      if (pen === undefined)
+        primitives.push({ kind: "fill", source, ring, tone: "cut", style: "detail" });
     }
-    for (const [a, b] of segments) primitives.push({ kind: "line", source, a, b, style: "detail" });
+    const style = pen ?? "detail";
+    for (const [a, b] of segments) primitives.push({ kind: "line", source, a, b, style });
   }
   return { rings, primitives };
 };
@@ -171,17 +193,17 @@ export const deriveSection = (
   const frame = sectionFrame(view.line);
   const filter = view.phases === undefined ? {} : { phases: new Set(view.phases) };
   const cut = view.kind === "section";
-  const all = deriveSolids(model, solids, filter);
+  const all = deriveSolids(model, solids, filter).filter((s) => drawnInSection(model, s));
   const collected = collect(all, { frame, cut, depth: view.depth ?? 10_000 });
   const cutDrawn = cutOf(collected.cuts);
   const occluders = createOccluders(collected.occluders, cutDrawn.rings);
-  const lines = collected.edges.flatMap(({ source: from, p, q }) =>
+  const lines = collected.edges.flatMap(({ source: from, p, q, pen }) =>
     visibleParts(p, q, occluders).map(([a, b]): DrawingPrimitive => ({
       kind: "line",
       source: from,
       a,
       b,
-      style: "beyond",
+      style: pen,
     })),
   );
   const drawn = [...cutDrawn.primitives, ...lines];
