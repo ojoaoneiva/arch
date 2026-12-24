@@ -147,7 +147,12 @@ const unit = (b: Builder, shared: ReadonlyMap<string, string>, mirror: boolean):
 const contents = (b: Builder, mirror: boolean): void => {
   const x = (v: number) => (mirror ? WIDTH - v : v);
   for (const room of ROOMS)
-    add(b, "room", { seed: point(x(room.seed[0]), room.seed[1]), name: room.name, number: "" });
+    add(b, "room", {
+      seed: point(x(room.seed[0]), room.seed[1]),
+      name: room.name,
+      number: "",
+      floorMaterial: room.floor,
+    });
   for (const edge of [BALCONY, LIVING_EDGE])
     add(b, "room-separator", {
       start: point(x(edge.from), edge.y),
@@ -162,7 +167,7 @@ const contents = (b: Builder, mirror: boolean): void => {
     const turn = ((f.turn ?? 0) * Math.PI) / 2;
     add(b, "furniture", {
       family: f.family,
-      params: {},
+      params: f.params ?? {},
       position: point(x(f.at[0]), f.at[1]),
       rotation: mirror ? Math.PI - turn : turn,
       mirrored: mirror,
