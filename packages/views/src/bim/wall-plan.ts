@@ -1,7 +1,8 @@
 /**
  * The wall in plan (M2.2, doc 08): the cut is filled dark; its faces are drawn except where
  * another wall arrives (a T) or an opening passes; free ends close with their cap; jambs close
- * each opening; thin lines separate the layers of the wall type.
+ * each opening. The cut reads as one solid poché, as the design's drawing standard draws it
+ * (M5B.8); the layers show in the wall's properties and in sections.
  */
 import { WALL, type Element, type ElementId, type Vec2 } from "@grafita/core";
 import { clipBand, type Interval } from "@grafita/geometry";
@@ -84,36 +85,6 @@ const outlineLines = (info: WallInfo): DrawingPrimitive[] => {
   return lines;
 };
 
-/** Thin lines between the layers, from the start cap to the end cap. */
-const layerLines = (info: WallInfo): DrawingPrimitive[] => {
-  const { shape } = info;
-  const sl = last(shape.startCap);
-  const sr = first(shape.startCap);
-  const el = first(shape.endCap);
-  const er = last(shape.endCap);
-  const lerp = (a: Vec2, b: Vec2, f: number): Vec2 => ({
-    x: a.x + (b.x - a.x) * f,
-    y: a.y + (b.y - a.y) * f,
-  });
-  const out: DrawingPrimitive[] = [];
-  let depth = 0;
-  for (const layer of info.layers.slice(0, -1)) {
-    depth += layer.thickness;
-    const f = depth / info.thickness;
-    const a = lerp(sl, sr, f);
-    const b = lerp(el, er, f);
-    for (const piece of faceLines(
-      info,
-      a,
-      b,
-      info.openings.map((o) => o.span),
-    )) {
-      out.push({ ...piece, style: "hatch" });
-    }
-  }
-  return out;
-};
-
 const fills = (info: WallInfo): DrawingPrimitive[] =>
   solidSpans(info).flatMap((span) => {
     const ring = clipBand(info.shape.outline, {
@@ -135,7 +106,6 @@ const fills = (info: WallInfo): DrawingPrimitive[] =>
 
 export const drawWall = (info: WallInfo): readonly DrawingPrimitive[] => [
   ...fills(info),
-  ...layerLines(info),
   ...outlineLines(info),
   // The axis, invisible, so snapping finds the wall's centre line and its ends.
   line(info.element.id, info.props.start, info.props.end, "axis"),
