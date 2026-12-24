@@ -115,6 +115,8 @@ export interface EditorSession extends SessionActions, PanelActions, ViewActions
   /** `additive` (Shift) adds to or removes from the selection instead of replacing it. */
   readonly pointerDown: (point: Vec2, toleranceMm: number, additive?: boolean) => void;
   readonly pointerMove: (point: Vec2, toleranceMm: number) => void;
+  /** The primary button released: ends a drag the tool began on the press (M5B.2, M5B.9). */
+  readonly pointerUp: (point: Vec2, toleranceMm: number) => void;
   /** Enter with an empty bar: commits what the tool has in progress; false when idle. */
   readonly finish: () => boolean;
   readonly undo: () => void;
@@ -206,6 +208,27 @@ const opener =
     after();
   };
 
+type Store = ReturnType<typeof createWorkingStore>;
+
+/** The pointer, snapped, handed to the active tool. */
+const pointerActions = (
+  driver: Driver,
+  store: Store,
+  snap: ReturnType<typeof snapper>,
+): Pick<EditorSession, "pointerDown" | "pointerMove" | "pointerUp"> => ({
+  pointerDown: (point, toleranceMm, additive = false) => {
+    store.set({ additive });
+    driver.apply(store.get().tool.pointerDown(driver.context(), snap(point, toleranceMm)));
+  },
+  pointerMove: (point, toleranceMm) => {
+    driver.apply(store.get().tool.pointerMove(driver.context(), snap(point, toleranceMm)));
+  },
+  pointerUp: (point, toleranceMm) => {
+    const step = store.get().tool.pointerUp?.(driver.context(), snap(point, toleranceMm));
+    if (step !== undefined) driver.apply(step);
+  },
+});
+
 export const createEditorSession = (setup: EditorSetup): EditorSession => {
   const { document } = setup;
   const notifier = createNotifier();
@@ -238,13 +261,7 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     state: () => state,
     subscribe: notifier.subscribe,
     activateTool: activate,
-    pointerDown: (point, toleranceMm, additive = false) => {
-      store.set({ additive });
-      driver.apply(store.get().tool.pointerDown(driver.context(), snap(point, toleranceMm)));
-    },
-    pointerMove: (point, toleranceMm) => {
-      driver.apply(store.get().tool.pointerMove(driver.context(), snap(point, toleranceMm)));
-    },
+    ...pointerActions(driver, store, snap),
     ...keyboardActions(driver, store, setup),
     ...panelActions(driver, store, setup),
     finish: () => {

@@ -9,7 +9,13 @@ import type { TypeId } from "../ids.ts";
 import type { ElementDefinition } from "../registry/registry.ts";
 import { applyAffine, mirrors } from "../transform2.ts";
 import { equals2, type Vec2 } from "../vector.ts";
-import { WALL_MATERIALS, type WallLayer } from "../model/standard-types.ts";
+import {
+  LAYER_FILLS,
+  LAYER_ROLES,
+  WALL_MATERIALS,
+  type WallLayer,
+} from "../model/standard-types.ts";
+import { plainText } from "../views/view-schemas.ts";
 import { pointSchema } from "../elements/plan-geometry.ts";
 
 export const WALL = "wall";
@@ -28,7 +34,22 @@ export interface WallProps {
   readonly height: number;
   readonly baseOffset: number;
   readonly alignment: WallAlignment;
+  /**
+   * A composition of its own (board "Parede com camadas", rule 1): edited in this wall, it
+   * replaces its type's layers until saved as a type or dropped ("Voltar ao tipo").
+   */
+  readonly layers?: readonly WallLayer[] | undefined;
 }
+
+export const wallLayerSchema = z.object({
+  material: z.enum(WALL_MATERIALS),
+  thickness: z.number().positive().max(5000),
+  role: z.enum(LAYER_ROLES).optional(),
+  name: plainText(40).optional(),
+  fill: z.enum(LAYER_FILLS).optional(),
+});
+
+const layersSchema = z.array(wallLayerSchema).min(1).max(WALL_MAX_LAYERS);
 
 export const wallSchema = z
   .object({
@@ -38,6 +59,7 @@ export const wallSchema = z
     height: z.number().positive().max(WALL_MAX_HEIGHT),
     baseOffset: z.number().min(-WALL_MAX_HEIGHT).max(WALL_MAX_HEIGHT),
     alignment: z.enum(WALL_ALIGNMENTS),
+    layers: layersSchema.optional(),
   })
   .refine((wall) => !equals2(wall.start, wall.end), { error: "zero-length wall" });
 
@@ -45,14 +67,13 @@ export interface WallTypeProps {
   readonly layers: readonly WallLayer[];
 }
 
-export const wallTypeSchema = z.object({
-  layers: z
-    .array(
-      z.object({ material: z.enum(WALL_MATERIALS), thickness: z.number().positive().max(5000) }),
-    )
-    .min(1)
-    .max(WALL_MAX_LAYERS),
-});
+export const wallTypeSchema = z.object({ layers: layersSchema });
+
+/** The layers a wall is built of: its own composition, or its type's. */
+export const wallLayers = (
+  props: WallProps,
+  type: WallTypeProps | undefined,
+): readonly WallLayer[] | undefined => props.layers ?? type?.layers;
 
 /** Total thickness of a wall type, in millimetres. */
 export const wallThickness = (type: WallTypeProps): number =>
@@ -76,6 +97,8 @@ export const wallDefinition: ElementDefinition = {
       start: applyAffine(m, wall.start),
       end: applyAffine(m, wall.end),
       alignment: mirrors(m) ? MIRRORED_ALIGNMENT[wall.alignment] : wall.alignment,
+      // Its own layers run from the left face, which a mirror turns into the right one.
+      ...(wall.layers !== undefined && mirrors(m) ? { layers: [...wall.layers].reverse() } : {}),
     };
   },
   references: (props) => ({ elements: [], types: [(props as unknown as WallProps).typeId] }),

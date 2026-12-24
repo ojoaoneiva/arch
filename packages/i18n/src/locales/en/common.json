@@ -25,7 +25,9 @@
     "importSkp": "Import SketchUp (.skp)",
     "exportSkp": "Export SketchUp (.skp)",
     "saveCleanCopy": "Save clean copy…",
-    "openModel": "Model project"
+    "openModel": "Model project",
+    "exportImage": "Export 3D view image (.png)",
+    "exportGroup": "Export"
   },
   "units": {
     "mm": "mm",
@@ -524,7 +526,8 @@
       "finishes": "Finishes",
       "phase": "Phase",
       "organization": "Organisation",
-      "composition": "Composition · {{n}} layers"
+      "composition": "Composition · {{n}} layers",
+      "leaves": "Leaves ({{n}})"
     },
     "preset": "Joinery preset",
     "typeCount": "{{shown}} of {{total}} types",
@@ -598,7 +601,41 @@
       "stone": "Stone",
       "glass": "Glass",
       "generic": "Generic"
-    }
+    },
+    "customComposition": "Custom in this wall",
+    "layerRoles": {
+      "core": "Core",
+      "finish": "Finish",
+      "insulation": "Insulation"
+    },
+    "layerFills": {
+      "solid": "Solid",
+      "hatch": "Hatch",
+      "dots": "Dotted",
+      "none": "Empty"
+    },
+    "layerName": "Name",
+    "layerRole": "Function",
+    "layerMaterial": "Material (3D and quantities)",
+    "layerFill": "Cut fill",
+    "totalThickness": "Total thickness",
+    "layerUp": "Up",
+    "layerDown": "Down",
+    "layerRemove": "Delete",
+    "addLayer": "+ Add layer",
+    "saveAsType": "Save as type",
+    "backToType": "Back to type",
+    "savedTypeName": "{{name}} (custom)",
+    "finishCode": "Code",
+    "finishSpec": "Specification",
+    "leafN": "Leaf {{n}}",
+    "leafOperation": "Operation",
+    "leafWidth": "Width (empty: automatic)",
+    "transom": "Transom",
+    "transomHeight": "Transom height",
+    "addTransom": "+ Transom",
+    "addLeaf": "+ Add leaf",
+    "plainLeaves": "Equal leaves"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -716,7 +753,11 @@
     "supply": "Light point",
     "track": "Track",
     "led-strip": "LED strip",
-    "profile": "LED profile"
+    "profile": "LED profile",
+    "finish-floor": "Floor",
+    "finish-wall": "Wall finish",
+    "finish-ceiling": "Ceiling",
+    "finish-baseboard": "Skirting"
   },
   "ceiling": {
     "gypsum": "Plasterboard ceiling",
@@ -874,7 +915,18 @@
       "lowest": "Lowest point",
       "highest": "Highest point",
       "heightDifference": "Height difference",
-      "devices": "Electrical points and luminaires"
+      "devices": "Electrical points and luminaires",
+      "layer": {
+        "masonry": "Layers: masonry",
+        "concrete": "Layers: concrete",
+        "plaster": "Layers: plaster",
+        "drywall": "Layers: drywall",
+        "insulation": "Layers: insulation",
+        "wood": "Layers: wood",
+        "stone": "Layers: stone",
+        "glass": "Layers: glass",
+        "generic": "Layers: generic"
+      }
     }
   },
   "check": {
@@ -901,7 +953,8 @@
   "symbols": {
     "group": {
       "electrical": "Electrical",
-      "lighting": "Lighting and ceiling"
+      "lighting": "Lighting and ceiling",
+      "finish": "Finishes"
     }
   },
   "materials": {

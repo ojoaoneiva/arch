@@ -4,7 +4,7 @@ import { vec3, type ElementId } from "@grafita/core";
 import { box } from "@grafita/geometry";
 import type { Solid } from "@grafita/views";
 import { boundsOf, depthRange, fitDistance, presetDirection, sphereOf } from "./camera-math.ts";
-import { buildSceneObjects, disposeSceneObjects } from "./scene-objects.ts";
+import { buildSceneObjects, colorOf, disposeSceneObjects } from "./scene-objects.ts";
 import { sunSetup } from "./sun-light.ts";
 import { lookOf } from "./styles.ts";
 
@@ -65,5 +65,20 @@ describe("3D scene", () => {
     // shadow themselves in crawling stripes.
     expect(up.bias).toBeLessThan(0);
     expect(up.normalBias).toBeCloseTo(((sphere.radius * 2.2) / 2048) * 1.5);
+  });
+});
+
+describe("finish colours (M5B.21)", () => {
+  const solid = {
+    source: "00000000-0000-4000-8000-000000000001" as never,
+    mesh: { positions: [], indices: [] },
+    material: "floor" as const,
+    color: [1, 0.5, 0] as const,
+  };
+  it("takes the finish's colour in the shaded style only", () => {
+    expect(colorOf("shaded", solid)).toBe(0xff8000);
+    expect(colorOf("porcelain", solid)).toBe(
+      colorOf("porcelain", { ...solid, color: undefined } as never),
+    );
   });
 });

@@ -46,6 +46,7 @@ test("draws an electrical plan, lays it on a sheet and exports the set", async (
   await saveScreenshot(page, "sheet.png");
 
   await page.getByRole("button", { name: "Arquivo" }).click();
+  await page.getByRole("menuitem", { name: "Exportar", exact: true }).click();
   await page.getByRole("menuitem", { name: "Exportar pranchas (PDF)…" }).click();
   await expect(page.getByText("Arquivo exportado.")).toBeVisible();
   const pdf = readFileSync(file);

@@ -53,6 +53,7 @@ test("places a cabinet, edits it, details it on a sheet and exports the PDF", as
   await saveScreenshot(page, "joinery-sheet.png");
 
   await page.getByRole("button", { name: "Arquivo" }).click();
+  await page.getByRole("menuitem", { name: "Exportar", exact: true }).click();
   await page.getByRole("menuitem", { name: "Exportar pranchas (PDF)…" }).click();
   await expect(page.getByText("Arquivo exportado.")).toBeVisible();
   const pdf = readFileSync(file);

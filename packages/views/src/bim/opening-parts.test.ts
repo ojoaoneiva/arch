@@ -28,9 +28,26 @@ describe("doors and windows with their thickness (M5B.8)", () => {
     expect(white).toHaveLength(4);
     // The wall runs along y (x = 5000): the glass lines are GLASS_GAP apart in x.
     const longLines = window.filter(
-      (p) => p.kind === "line" && Math.abs(p.a.y - p.b.y) > 500 && Math.abs(p.a.x - 5000) < 10,
+      (p) => p.kind === "line" && Math.abs(p.a.y - p.b.y) > 400 && Math.abs(p.a.x - 5000) < 10,
     );
     const xs = longLines.map((p) => (p.kind === "line" ? p.a.x : 0)).sort((a, b) => a - b);
     expect((xs.at(-1) ?? 0) - (xs[0] ?? 0)).toBeCloseTo(GLASS_GAP, 3);
+  });
+});
+
+describe("a configured window (M5B.17)", () => {
+  it("draws a fixed leaf with glass, two sliding leaves on tracks and a mullion between", () => {
+    const panels = [
+      { operation: "fixed", width: 400 },
+      { operation: "sliding" },
+      { operation: "sliding" },
+    ];
+    const elements = houseElements().map((e) =>
+      e.id === id(21) ? { ...e, props: { ...e.props, leaves: 3, panels } } : e,
+    );
+    const window = partsOf(21, modelOf(elements));
+    const white = window.filter((p) => p.kind === "fill" && p.tone === "paper");
+    // gap, two frame ends, two sliding leaves, one mullion between the groups
+    expect(white).toHaveLength(6);
   });
 });

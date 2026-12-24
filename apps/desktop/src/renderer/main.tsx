@@ -16,6 +16,7 @@ import "./app/shell.css";
 import "./layout/bars.css";
 import "./layout/panels.css";
 import "./layout/type-picker.css";
+import "./layout/composition.css";
 import "./layout/navigator.css";
 import "./layout/view-chrome.css";
 

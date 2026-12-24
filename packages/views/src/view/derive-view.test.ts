@@ -76,6 +76,13 @@ describe("saved plan views", () => {
     expect(texts(derive({}, withElevation))).toContain("AA");
     const drawn = deriveView(model, section, registries, PLAIN_FORMAT);
     expect(texts(drawn).some((t) => t.startsWith("Térreo"))).toBe(true);
+    // The level mark stands at the left of the building, and a ground band runs under it.
+    const level = drawn.find((p): p is TextPrimitive => p.kind === "text" && p.text === "Térreo");
+    expect(level?.position.x).toBeLessThan(0);
+    const ground = drawn.filter(
+      (p) => p.kind === "fill" && p.source === (LEVEL as never) && p.ring.length === 4,
+    );
+    expect(ground).toHaveLength(1);
   });
 
   it("insets a ring and writes level signs", () => {

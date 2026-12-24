@@ -12,7 +12,8 @@ import { angleSchema, lengthSchema, pointSchema } from "../elements/plan-geometr
 import { plainText } from "../views/view-schemas.ts";
 
 export const DEVICE = "device";
-export const DEVICE_SYSTEMS = ["electrical", "lighting"] as const;
+/** "finish": the finish tags of an interior plan (M5B.16), whose code is in `circuit`. */
+export const DEVICE_SYSTEMS = ["electrical", "lighting", "finish"] as const;
 export type DeviceSystem = (typeof DEVICE_SYSTEMS)[number];
 export const VOLTAGES = [127, 220] as const;
 

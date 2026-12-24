@@ -33,11 +33,19 @@ const geometryOf = (solid: Solid): BufferGeometry => {
  */
 const depthPush = (material: Solid["material"]): number => (material === "slab" ? 4 : 1);
 
+/** A finish's sRGB colour as the hex the material takes; the style's own when none or not shaded. */
+export const colorOf = (style: Style3d, solid: Solid): number => {
+  const look = lookOf(style, solid.material);
+  if (style !== "shaded" || solid.color === undefined) return look.color;
+  const [r, g, b] = solid.color.map((c) => Math.round(Math.min(Math.max(c, 0), 1) * 255));
+  return ((r ?? 0) << 16) | ((g ?? 0) << 8) | (b ?? 0);
+};
+
 const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
   const push = depthPush(solid.material);
   return new MeshLambertMaterial({
-    color: look.color,
+    color: colorOf(style, solid),
     transparent: look.opacity < 1,
     opacity: look.opacity,
     side: DoubleSide,

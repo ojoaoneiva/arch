@@ -1,7 +1,7 @@
 /**
  * "Projeto modelo" (M5B.8): the design's base project as a model, opened from the File menu.
  * Two mirrored apartments (model-plan.ts) with walls of three types, doors, windows, rooms
- * named as on the board, the balcony railing, axes A–E and 1–4 and furniture. Built as a
+ * named as on the board, the balcony railing, the floor slab, axes A–E and 1–4 and furniture. Built as a
  * snapshot, so it opens like any project and goes through the same schema.
  */
 import {
@@ -30,6 +30,7 @@ import {
   type WallKind,
 } from "./model-plan.ts";
 import { modelAnnotations } from "./model-annotations.ts";
+import { modelSheets } from "./model-sheets.ts";
 import { modelViews } from "./model-views.ts";
 
 type Element = ModelSnapshot["elements"][number];
@@ -38,6 +39,7 @@ const uuid = (group: number, n: number): string =>
   `00000000-0000-4000-8${String(group).padStart(3, "0")}-${n.toString(16).padStart(12, "0")}`;
 
 const PROJECT = uuid(1, 1);
+const view = (n: number): string => uuid(4, n);
 const LEVEL = uuid(1, 2);
 const TYPES: Readonly<Record<WallKind, string>> = {
   outer: uuid(2, 30),
@@ -178,6 +180,21 @@ const contents = (b: Builder, mirror: boolean): void => {
   }
 };
 
+/** The floor slab under both units, to the outer faces of the outer walls (150 mm walls). */
+const slab = (b: Builder): void => {
+  const out = 150;
+  add(b, "slab", {
+    boundary: [
+      point(-out, -out),
+      point(WIDTH + out, -out),
+      point(WIDTH + out, DEPTH + out),
+      point(-out, DEPTH + out),
+    ],
+    thickness: 150,
+    offset: 0,
+  });
+};
+
 const axes = (b: Builder): void => {
   const reach = 1500;
   for (const [label, x] of AXES_X)
@@ -199,6 +216,7 @@ export const modelProject = (name: string): ModelSnapshot => {
   const hosts = new Map(SHARED_WALLS.map((w) => [w.id, wallOf(b, w, false)]));
   unit(b, hosts, false);
   unit(b, hosts, true);
+  slab(b);
   axes(b);
   for (const a of modelAnnotations(name)) add(b, a.kind, a.props);
   return {
@@ -210,7 +228,11 @@ export const modelProject = (name: string): ModelSnapshot => {
     assets: [],
     types: [...STANDARD_TYPES, ...WALL_TYPES],
     elements: b.elements,
-    views: modelViews((n) => uuid(4, n), LEVEL),
-    sheets: [],
+    views: modelViews(view, LEVEL),
+    sheets: modelSheets((n) => uuid(5, n), {
+      plan: view(7),
+      sections: [view(1), view(2)],
+      elevations: [view(3), view(4), view(5)],
+    }),
   };
 };

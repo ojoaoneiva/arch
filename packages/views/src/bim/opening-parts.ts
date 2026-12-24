@@ -72,8 +72,18 @@ export const jambs = (
 /** The window's middle line across the wall. */
 export const middleOf = (info: WallInfo): number => (info.left - info.right) / 2;
 
-/** Glass between the frames as two close lines, and a mullion between leaves. */
-export const glazing = (s: Span, leaves: number): DrawingPrimitive[] => {
+/** A mullion across the frame depth at `at` along the wall. */
+export const mullion = (s: Span, at: number): DrawingPrimitive[] => {
+  const mid = middleOf(s.info);
+  return box(
+    s,
+    [at - WINDOW_JAMB / 2, at + WINDOW_JAMB / 2],
+    [mid - WINDOW_DEPTH / 2, mid + WINDOW_DEPTH / 2],
+  );
+};
+
+/** Glass between the frames as two close lines, and a mullion at each of `cuts`. */
+export const glazing = (s: Span, cuts: readonly number[]): DrawingPrimitive[] => {
   const mid = middleOf(s.info);
   const [from, to] = [s.from + WINDOW_JAMB, s.to - WINDOW_JAMB];
   const glass = [mid - GLASS_GAP / 2, mid + GLASS_GAP / 2].map((offset): DrawingPrimitive => ({
@@ -83,14 +93,5 @@ export const glazing = (s: Span, leaves: number): DrawingPrimitive[] => {
     b: wallPoint(s.info, to, offset),
     style: "opening",
   }));
-  const width = (to - from) / Math.max(1, leaves);
-  const mullions = Array.from({ length: Math.max(0, leaves - 1) }, (_, i) => {
-    const at = from + width * (i + 1);
-    return box(
-      s,
-      [at - WINDOW_JAMB / 2, at + WINDOW_JAMB / 2],
-      [mid - WINDOW_DEPTH / 2, mid + WINDOW_DEPTH / 2],
-    );
-  });
-  return [...glass, ...mullions.flat()];
+  return [...glass, ...cuts.flatMap((at) => mullion(s, at))];
 };

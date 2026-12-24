@@ -24,6 +24,7 @@ const option = (type: ElementType): FieldOption => {
     value: type.id,
     label: type.name,
     literal: !type.name.startsWith("types."),
+    layers: props.layers,
     detailKey: "properties.wallTypeDetail",
     detailValues: {
       thickness: String(Math.round(wallThickness(props))),
@@ -51,5 +52,8 @@ export const wallTypeField = (model: Model, element: Element): Field => ({
   value: String(element.props["typeId"]),
   options: [...model.types.values()].filter((type) => type.kind === "wall").map(option),
   creates: true,
+  ...(element.props["layers"] === undefined
+    ? {}
+    : { cardDetailKey: "properties.customComposition" }),
   create: (name) => copyType(model, element, name),
 });

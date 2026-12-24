@@ -1,0 +1,139 @@
+/* The wall's composition (board "Parede com camadas e esquadrias configuráveis"). */
+.app-composition .app-properties-form .app-properties-section {
+  border-top: 0;
+  padding: 0 0 6px;
+}
+.app-layer-strip {
+  border: 1px solid #e6e9e8;
+  border-radius: 6px;
+  display: block;
+  height: 40px;
+  margin: 4px 0 8px;
+  width: 100%;
+}
+.app-layer-core-label {
+  fill: #ffffff;
+  font-size: 9px;
+  font-weight: var(--ui-weight-semibold);
+}
+.app-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app-layer {
+  border: 1px solid #e6e9e8;
+  border-radius: 9px;
+}
+.app-layer[data-open="true"] {
+  border-color: #1c2322;
+}
+.app-layer-head {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--ui-text);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: 8px;
+  grid-template-columns: 14px 1fr auto auto;
+  padding: 7px 9px;
+  text-align: left;
+  width: 100%;
+}
+.app-layer-swatch {
+  height: 14px;
+  width: 14px;
+}
+.app-layer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-layer-core,
+.app-layer-thickness {
+  color: #8a9190;
+  font-size: 11px;
+}
+.app-layer-editor {
+  border-top: 1px solid #eceeed;
+  padding: 8px 9px;
+}
+.app-layer-actions,
+.app-layer-own {
+  display: flex;
+  gap: 6px;
+}
+.app-layer-own {
+  margin-bottom: 8px;
+}
+.app-layer-actions button,
+.app-layer-own button {
+  background: #fff;
+  border: 1px solid #e6e9e8;
+  border-radius: 7px;
+  color: var(--ui-text);
+  cursor: pointer;
+  flex: 1;
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 6px;
+}
+.app-layer-actions button:disabled {
+  color: #b9bebd;
+  cursor: default;
+}
+.app-layer-add {
+  background: transparent;
+  border: 1px dashed #c9cecd;
+  border-radius: 9px;
+  color: #6b7271;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  margin-top: 8px;
+  padding: 7px;
+  width: 100%;
+}
+
+/* The window configurator (board JanelasDivididas): front preview and one card per leaf. */
+.app-window-preview {
+  display: block;
+  margin: 4px auto 8px;
+  max-height: 160px;
+  width: 100%;
+}
+.app-window-frame {
+  fill: none;
+  stroke: #1c2322;
+  stroke-width: 3;
+}
+.app-window-glass {
+  fill: #ebeff0;
+  stroke: #4f4f4f;
+  stroke-width: 1.5;
+}
+.app-window-symbol {
+  fill: none;
+  stroke: #7c7c7c;
+  stroke-dasharray: 4 3;
+  stroke-width: 1;
+}
+.app-window-arrow {
+  fill: none;
+  stroke: #4f4f4f;
+  stroke-width: 1.2;
+}
+.app-window-leaf {
+  padding: 6px 9px;
+}
+.app-window-leaf-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}

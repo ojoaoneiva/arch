@@ -49,9 +49,6 @@ describe("element fields", () => {
       "start.y",
       "end.x",
       "end.y",
-      "layers.0",
-      "layers.1",
-      "layers.2",
     ]);
     expect(elementFields(model, wall)[0]?.options?.map((o) => o.label)).toContain(
       "types.wall.masonry15",

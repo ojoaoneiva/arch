@@ -24,6 +24,9 @@ export interface View3dPaneProps {
   readonly onMode: (mode: WorkspaceMode) => void;
   readonly onRendererError: (message: string) => void;
   readonly onPhoto?: ((png: Uint8Array) => void) | undefined;
+  /** A picture asked from the File menu waits; the pane takes it and reports it taken. */
+  readonly photoPending?: boolean | undefined;
+  readonly onPhotoTaken?: (() => void) | undefined;
 }
 
 const settingsOf = (scene: Scene3d): View3dSettings => ({
@@ -122,9 +125,22 @@ const Switch = (props: {
   );
 };
 
+const usePendingPhoto = (
+  pending: boolean | undefined,
+  onTaken: (() => void) | undefined,
+  take: (next: (n: number) => number) => void,
+): void => {
+  useEffect(() => {
+    if (pending !== true) return;
+    onTaken?.();
+    take((n) => n + 1);
+  }, [pending, onTaken, take]);
+};
+
 export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const { session, mode, onMode } = props;
   const [photo, setPhoto] = useState(0);
+  usePendingPhoto(props.photoPending, props.onPhotoTaken, setPhoto);
   const [capture, setCapture] = useState(0);
   const [sunOpen, setSunOpen] = useState(false);
   const scene = useScene(session);

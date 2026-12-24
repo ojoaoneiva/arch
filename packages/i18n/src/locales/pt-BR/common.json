@@ -25,7 +25,9 @@
     "importSkp": "Importar SketchUp (.skp)",
     "exportSkp": "Exportar SketchUp (.skp)",
     "saveCleanCopy": "Salvar cópia limpa…",
-    "openModel": "Projeto modelo"
+    "openModel": "Projeto modelo",
+    "exportImage": "Exportar imagem da vista 3D (.png)",
+    "exportGroup": "Exportar"
   },
   "units": {
     "mm": "mm",
@@ -524,7 +526,8 @@
       "finishes": "Acabamentos",
       "phase": "Fase",
       "organization": "Organização",
-      "composition": "Composição · {{n}} camadas"
+      "composition": "Composição · {{n}} camadas",
+      "leaves": "Folhas ({{n}})"
     },
     "preset": "Modelo de marcenaria",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -598,7 +601,41 @@
       "stone": "Pedra",
       "glass": "Vidro",
       "generic": "Genérico"
-    }
+    },
+    "customComposition": "Personalizada nesta parede",
+    "layerRoles": {
+      "core": "Núcleo",
+      "finish": "Acabamento",
+      "insulation": "Isolamento"
+    },
+    "layerFills": {
+      "solid": "Sólido",
+      "hatch": "Hachura",
+      "dots": "Pontilhado",
+      "none": "Vazio"
+    },
+    "layerName": "Nome",
+    "layerRole": "Função",
+    "layerMaterial": "Material (3D e quantitativos)",
+    "layerFill": "Preenchimento em corte",
+    "totalThickness": "Espessura total",
+    "layerUp": "Subir",
+    "layerDown": "Descer",
+    "layerRemove": "Excluir",
+    "addLayer": "+ Adicionar camada",
+    "saveAsType": "Salvar como tipo",
+    "backToType": "Voltar ao tipo",
+    "savedTypeName": "{{name}} (personalizada)",
+    "finishCode": "Código",
+    "finishSpec": "Especificação",
+    "leafN": "Folha {{n}}",
+    "leafOperation": "Abertura",
+    "leafWidth": "Largura (vazio: automática)",
+    "transom": "Bandeira",
+    "transomHeight": "Altura da bandeira",
+    "addTransom": "+ Bandeira",
+    "addLeaf": "+ Adicionar folha",
+    "plainLeaves": "Folhas iguais"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -716,7 +753,11 @@
     "supply": "Ponto de luz",
     "track": "Trilho eletrificado",
     "led-strip": "Fita de LED",
-    "profile": "Perfil de LED"
+    "profile": "Perfil de LED",
+    "finish-floor": "Piso",
+    "finish-wall": "Revestimento de parede",
+    "finish-ceiling": "Forro",
+    "finish-baseboard": "Rodapé"
   },
   "ceiling": {
     "gypsum": "Forro de gesso",
@@ -874,7 +915,18 @@
       "lowest": "Cota mais baixa",
       "highest": "Cota mais alta",
       "heightDifference": "Desnível",
-      "devices": "Pontos elétricos e luminárias"
+      "devices": "Pontos elétricos e luminárias",
+      "layer": {
+        "masonry": "Camadas: alvenaria",
+        "concrete": "Camadas: concreto",
+        "plaster": "Camadas: reboco",
+        "drywall": "Camadas: drywall",
+        "insulation": "Camadas: isolamento",
+        "wood": "Camadas: madeira",
+        "stone": "Camadas: pedra",
+        "glass": "Camadas: vidro",
+        "generic": "Camadas: genérico"
+      }
     }
   },
   "check": {
@@ -901,7 +953,8 @@
   "symbols": {
     "group": {
       "electrical": "Elétrica",
-      "lighting": "Luminotécnica e forro"
+      "lighting": "Luminotécnica e forro",
+      "finish": "Revestimento"
     }
   },
   "materials": {

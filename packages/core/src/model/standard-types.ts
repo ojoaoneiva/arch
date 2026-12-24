@@ -25,11 +25,37 @@ export const WALL_MATERIALS = [
 ] as const;
 export type WallMaterial = (typeof WALL_MATERIALS)[number];
 
+/** What a layer does (board "Parede com camadas"): the core carries the wall and is kept. */
+export const LAYER_ROLES = ["core", "finish", "insulation"] as const;
+export type LayerRole = (typeof LAYER_ROLES)[number];
+
+/**
+ * How a layer's cut is filled in plan. None set on any layer: the whole cut is one solid poché,
+ * as the drawing standard draws it; set: each layer draws its own fill.
+ */
+export const LAYER_FILLS = ["solid", "hatch", "dots", "none"] as const;
+export type LayerFill = (typeof LAYER_FILLS)[number];
+
 export interface WallLayer {
   readonly material: WallMaterial;
   /** Millimetres, from the wall's left face (looking from start to end) to its right face. */
   readonly thickness: number;
+  readonly role?: LayerRole | undefined;
+  /** The user's name for it ("Reboco externo"); the material's name when absent. */
+  readonly name?: string | undefined;
+  readonly fill?: LayerFill | undefined;
 }
+
+/** The core: the layer marked so, or else the thickest one. */
+export const coreLayer = (layers: readonly WallLayer[]): number => {
+  const marked = layers.findIndex((layer) => layer.role === "core");
+  if (marked >= 0) return marked;
+  let best = 0;
+  layers.forEach((layer, i) => {
+    if (layer.thickness > (layers[best]?.thickness ?? 0)) best = i;
+  });
+  return best;
+};
 
 const wallType = (id: TypeId, name: string, layers: readonly WallLayer[]): ElementType => ({
   id,

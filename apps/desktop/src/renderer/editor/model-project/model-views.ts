@@ -1,7 +1,7 @@
 /**
  * The model project's saved views (M5B.8, boards RefCorte, RefFachada and Ref3D): two sections
  * through the apartments, the front, back and side elevations, and a 3D view from the front
- * corner. A view looks to the left of its line a → b (core views.ts), so the front elevation
+ * corner, and the plan placed on the first sheet (model-sheets.ts). A view looks to the left of its line a → b (core views.ts), so the front elevation
  * runs west to east below the building and looks north. Names are the project's own text, in
  * Portuguese like its rooms.
  */
@@ -98,4 +98,5 @@ export const modelViews = (id: (n: number) => string, level: string): View[] => 
     WIDTH + 2 * OUT,
   ),
   view3d(common(id(6), level, "Vista 3D · 01")),
+  { ...common(id(7), level, "Planta baixa – tipo"), kind: "plan" },
 ];

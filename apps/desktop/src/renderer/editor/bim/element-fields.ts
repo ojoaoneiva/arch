@@ -34,7 +34,6 @@ import type { Field, FieldOption } from "./field.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
-import { compositionFields } from "./wall-composition.ts";
 import { wallTypeField } from "./wall-type-field.ts";
 
 export type { Field, FieldOption } from "./field.ts";
@@ -128,16 +127,28 @@ const roomFields = (_model: Model, e: Element): Field[] => [
   ...finishCodeFields(e),
 ];
 
-const deviceFields = (_model: Model, e: Element): Field[] => [
-  {
-    key: "symbol",
-    labelKey: "properties.symbol",
-    kind: "select",
-    value: String(e.props["symbol"]),
-    options: TECHNICAL_SYMBOLS.filter((symbol) => symbol.system === e.props["system"]).map(
-      (symbol) => ({ value: symbol.id, label: `symbol.${symbol.id}` }),
-    ),
-  },
+const symbolOf = (e: Element): Field => ({
+  key: "symbol",
+  labelKey: "properties.symbol",
+  kind: "select",
+  value: String(e.props["symbol"]),
+  options: TECHNICAL_SYMBOLS.filter((symbol) => symbol.system === e.props["system"]).map(
+    (symbol) => ({ value: symbol.id, label: `symbol.${symbol.id}` }),
+  ),
+});
+
+/** A finish tag (block Revestimento): its code, written inside, and the specification. */
+const finishTagFields = (e: Element): Field[] => [
+  symbolOf(e),
+  { ...textField(e, "circuit"), labelKey: "properties.finishCode" },
+  { ...textField(e, "note"), labelKey: "properties.finishSpec" },
+];
+
+const deviceFields = (_model: Model, e: Element): Field[] =>
+  e.props["system"] === "finish" ? finishTagFields(e) : electricalFields(e);
+
+const electricalFields = (e: Element): Field[] => [
+  symbolOf(e),
   numberField(e, "height"),
   textField(e, "circuit"),
   {
@@ -194,7 +205,6 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
     pointField(e, "start", "y"),
     pointField(e, "end", "x"),
     pointField(e, "end", "y"),
-    ...compositionFields(model, e),
   ],
   door: (_model, e) => [
     numberField(e, "width"),
@@ -237,7 +247,6 @@ export const fieldCommand = (element: Element, field: Field, raw: string): Comma
   if (raw.startsWith(NEW_TYPE)) return field.create?.(raw.slice(NEW_TYPE.length));
   const value = parsed(field, raw);
   if (value === undefined) return undefined;
-  if (field.command !== undefined) return field.command(value);
   return propsCommand(element, field, value);
 };
 

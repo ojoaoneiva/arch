@@ -47,6 +47,8 @@ export interface Tool {
   readonly start: (context: ToolContext) => ToolStep;
   readonly pointerDown: (context: ToolContext, point: Vec2) => ToolStep;
   readonly pointerMove: (context: ToolContext, point: Vec2) => ToolStep;
+  /** The button released; a step when it ends a drag begun on the press, else undefined. */
+  readonly pointerUp?: (context: ToolContext, point: Vec2) => ToolStep | undefined;
   /** Enter, or leaving the tool: commits what is in progress (an open polyline). */
   readonly finish?: (context: ToolContext) => ToolStep;
   /** A typed value the tool reads itself (sides, count, distance); undefined = not its kind. */

@@ -30,7 +30,7 @@ export const isDoubleClick = (last: number | undefined, now: number): boolean =>
 export interface CanvasPointerHandlers {
   readonly onPointerDown: (event: PointerEvent<HTMLCanvasElement>) => void;
   readonly onPointerMove: (event: PointerEvent<HTMLCanvasElement>) => void;
-  readonly onPointerUp: () => void;
+  readonly onPointerUp: (event: PointerEvent<HTMLCanvasElement>) => void;
   readonly onWheel: (event: WheelEvent<HTMLCanvasElement>) => void;
 }
 
@@ -70,8 +70,12 @@ export const useCanvasPointer = (
       panFrom.current = screen;
       setView((current) => panBy(current, screen.x - from.x, screen.y - from.y));
     },
-    onPointerUp: () => {
+    onPointerUp: (event) => {
+      const panning = panFrom.current !== undefined;
       panFrom.current = undefined;
+      // A release after a drag ends what the press took (a grip, a room name, a window).
+      if (!panning && event.button === PRIMARY)
+        session.pointerUp(screenToWorld(view, screenPoint(event)), tolerance);
     },
     onWheel: (event) => {
       const screen = screenPoint(event);

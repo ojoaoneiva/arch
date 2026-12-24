@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { View, ViewId } from "@grafita/core";
-import { house, LEVEL } from "../bim/house.fixture.ts";
+import { house, id, LEVEL } from "../bim/house.fixture.ts";
 import { BIM_SOLIDS } from "../solids/bim-solids.ts";
 import { createSolidRegistry } from "../solids/solids.ts";
 import type { DrawingPrimitive, FillPrimitive, LinePrimitive } from "../primitives/primitives.ts";
@@ -58,6 +58,15 @@ describe("sections and elevations", () => {
     expect(fills(drawn)).toHaveLength(0);
     expect(lines(drawn, "beyond").length).toBeGreaterThan(4);
     expect(deriveSection(house(), { ...view("section", 0), line: undefined }, solids)).toEqual([]);
+  });
+
+  it("fills only what is built: a cut sofa keeps a thin grey outline", () => {
+    const drawn = deriveSection(house(), view("section", 2500), solids);
+    const sofa = drawn.filter((p) => p.source === id(32));
+    expect(sofa.length).toBeGreaterThan(0);
+    expect(sofa.filter((p) => p.kind === "fill")).toHaveLength(0);
+    expect(sofa.every((p) => p.kind === "line" && p.style === "object")).toBe(true);
+    expect(fills(drawn).some((f) => f.source === id(13))).toBe(true);
   });
 
   it("chains loose segments into closed rings and drops open chains", () => {

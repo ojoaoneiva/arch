@@ -25,7 +25,9 @@
     "importSkp": "Importar SketchUp (.skp)",
     "exportSkp": "Exportar SketchUp (.skp)",
     "saveCleanCopy": "Guardar copia limpia…",
-    "openModel": "Proyecto modelo"
+    "openModel": "Proyecto modelo",
+    "exportImage": "Exportar imagen de la vista 3D (.png)",
+    "exportGroup": "Exportar"
   },
   "units": {
     "mm": "mm",
@@ -524,7 +526,8 @@
       "finishes": "Acabados",
       "phase": "Fase",
       "organization": "Organización",
-      "composition": "Composición · {{n}} capas"
+      "composition": "Composición · {{n}} capas",
+      "leaves": "Hojas ({{n}})"
     },
     "preset": "Diseño de carpintería",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -598,7 +601,41 @@
       "stone": "Piedra",
       "glass": "Vidrio",
       "generic": "Genérico"
-    }
+    },
+    "customComposition": "Personalizada en este muro",
+    "layerRoles": {
+      "core": "Núcleo",
+      "finish": "Acabado",
+      "insulation": "Aislamiento"
+    },
+    "layerFills": {
+      "solid": "Sólido",
+      "hatch": "Rayado",
+      "dots": "Punteado",
+      "none": "Vacío"
+    },
+    "layerName": "Nombre",
+    "layerRole": "Función",
+    "layerMaterial": "Material (3D y cantidades)",
+    "layerFill": "Relleno en corte",
+    "totalThickness": "Espesor total",
+    "layerUp": "Subir",
+    "layerDown": "Bajar",
+    "layerRemove": "Eliminar",
+    "addLayer": "+ Añadir capa",
+    "saveAsType": "Guardar como tipo",
+    "backToType": "Volver al tipo",
+    "savedTypeName": "{{name}} (personalizado)",
+    "finishCode": "Código",
+    "finishSpec": "Especificación",
+    "leafN": "Hoja {{n}}",
+    "leafOperation": "Apertura",
+    "leafWidth": "Ancho (vacío: automático)",
+    "transom": "Montante",
+    "transomHeight": "Altura del montante",
+    "addTransom": "+ Montante",
+    "addLeaf": "+ Añadir hoja",
+    "plainLeaves": "Hojas iguales"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -716,7 +753,11 @@
     "supply": "Punto de luz",
     "track": "Riel",
     "led-strip": "Tira LED",
-    "profile": "Perfil LED"
+    "profile": "Perfil LED",
+    "finish-floor": "Piso",
+    "finish-wall": "Revestimiento de muro",
+    "finish-ceiling": "Cielorraso",
+    "finish-baseboard": "Zócalo"
   },
   "ceiling": {
     "gypsum": "Cielo de yeso",
@@ -874,7 +915,18 @@
       "lowest": "Cota más baja",
       "highest": "Cota más alta",
       "heightDifference": "Desnivel",
-      "devices": "Puntos eléctricos y luminarias"
+      "devices": "Puntos eléctricos y luminarias",
+      "layer": {
+        "masonry": "Capas: mampostería",
+        "concrete": "Capas: hormigón",
+        "plaster": "Capas: revoque",
+        "drywall": "Capas: drywall",
+        "insulation": "Capas: aislamiento",
+        "wood": "Capas: madera",
+        "stone": "Capas: piedra",
+        "glass": "Capas: vidrio",
+        "generic": "Capas: genérico"
+      }
     }
   },
   "check": {
@@ -901,7 +953,8 @@
   "symbols": {
     "group": {
       "electrical": "Eléctrica",
-      "lighting": "Iluminación y cielorraso"
+      "lighting": "Iluminación y cielorraso",
+      "finish": "Revestimiento"
     }
   },
   "materials": {

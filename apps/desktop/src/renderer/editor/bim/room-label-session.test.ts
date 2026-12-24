@@ -94,6 +94,21 @@ describe("rooms in Selecionar (M5B.9)", () => {
     expect(label.y).toBeCloseTo(2500, 0);
   });
 
+  it("drags a selected room's name and drops it on release", () => {
+    const session = boxWithRoom();
+    const [room] = ofKind(session, ROOM);
+    session.select([room?.id ?? ("" as never)]);
+    const name = session
+      .state()
+      .scene.primitives.find((p) => p.kind === "text" && p.source === room?.id);
+    if (name?.kind !== "text") throw new Error("no name");
+    session.pointerDown(name.position, 1);
+    session.pointerMove(vec2(name.position.x + 1000, name.position.y), 1);
+    session.pointerUp(vec2(name.position.x + 1000, name.position.y), 1);
+    const label = ofKind(session, ROOM)[0]?.props["label"] as { x: number; y: number };
+    expect(label.x).toBeCloseTo(name.position.x + 1000, -1);
+  });
+
   it("renames a room with a double click on its name", () => {
     const session = boxWithRoom();
     const [room] = ofKind(session, ROOM);

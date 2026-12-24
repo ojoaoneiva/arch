@@ -120,3 +120,18 @@
   font-size: 12px;
   font-weight: var(--ui-weight-semibold);
 }
+.app-type-text[data-thumb="true"] {
+  column-gap: 10px;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+}
+.app-type-text[data-thumb="true"] > span {
+  grid-column: 2;
+}
+.app-type-thumb {
+  border: 1px solid #e6e9e8;
+  border-radius: 5px;
+  grid-row: 1 / span 2;
+  height: 28px;
+  width: 28px;
+}
