@@ -18,7 +18,9 @@ import {
 import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 
-const BUBBLE = 250;
+const BUBBLE = 220;
+/** The axis line, dash-dot (design standard: drawn only outside the plan, see `stub`). */
+const DASH_DOT = [320, 70, 30, 70] as const;
 const TEXT = 100;
 const MARK = 120;
 /** The axis letter fills its bubble (design: 9 mm circle at 1:50). */
@@ -60,6 +62,25 @@ const text = (
   style,
 });
 
+/** Dash-dot pieces of the axis between distances `from` and `to` along it. */
+const dashDot = (
+  source: Element["id"],
+  along: (s: number) => Vec2,
+  from: number,
+  to: number,
+): DrawingPrimitive[] => {
+  const out: DrawingPrimitive[] = [];
+  let s = from;
+  for (let i = 0; s < to; i += 1) {
+    const step = DASH_DOT[i % DASH_DOT.length] as number;
+    const end = Math.min(s + step, to);
+    if (i % 2 === 0)
+      out.push({ kind: "line", source, a: along(s), b: along(end), style: "beyond" });
+    s = end;
+  }
+  return out;
+};
+
 const drawAxis = (element: Element): readonly DrawingPrimitive[] => {
   const p = element.props as unknown as GridAxisProps;
   const length = Math.hypot(p.b.x - p.a.x, p.b.y - p.a.y);
@@ -69,8 +90,16 @@ const drawAxis = (element: Element): readonly DrawingPrimitive[] => {
     vec2(p.a.x - dir.x * BUBBLE, p.a.y - dir.y * BUBBLE),
     vec2(p.b.x + dir.x * BUBBLE, p.b.y + dir.y * BUBBLE),
   ];
+  const along = (s: number): Vec2 => vec2(p.a.x + dir.x * s, p.a.y + dir.y * s);
+  const runs: (readonly [number, number])[] =
+    p.stub === undefined || 2 * p.stub >= length
+      ? [[0, length]]
+      : [
+          [0, p.stub],
+          [length - p.stub, length],
+        ];
   return [
-    { kind: "line", source: element.id, a: p.a, b: p.b, style: "beyond" },
+    ...runs.flatMap(([from, to]) => dashDot(element.id, along, from, to)),
     ...ends.flatMap((center) => [
       circle(element.id, center, BUBBLE, "detail"),
       {

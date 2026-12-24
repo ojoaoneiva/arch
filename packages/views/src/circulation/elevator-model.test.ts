@@ -33,11 +33,23 @@ const slab = (parapet?: number): Element => ({
 const zs = (positions: readonly number[]) => positions.filter((_, i) => i % 3 === 2);
 
 describe("elevator (M5C.9)", () => {
-  it("draws the five shaft walls cut, the car with its diagonals and the landing door", () => {
+  it("draws the five shaft walls cut and the car as the reference plan, without diagonals", () => {
     const drawn = elevatorPlan.draw(elevator, undefined as never);
     expect(drawn.filter((p) => p.kind === "fill")).toHaveLength(5);
-    const door = drawn.filter((p) => p.kind === "line" && p.style === "opening");
-    expect(door).toHaveLength(1);
+    // No line crosses the car from corner to corner.
+    const w = DEFAULT_ELEVATOR.width / 2;
+    const diagonal = drawn.some(
+      (p) => p.kind === "line" && Math.abs(p.a.x - p.b.x) > w && p.a.y !== p.b.y,
+    );
+    expect(diagonal).toBe(false);
+  });
+
+  it("leaves the shaft to ordinary walls when it has none of its own (M5C.12)", () => {
+    const bare: Element = { ...elevator, props: { ...elevator.props, ownWalls: false } };
+    const drawn = elevatorPlan.draw(bare, undefined as never);
+    expect(drawn.filter((p) => p.kind === "fill")).toHaveLength(0);
+    expect(drawn.length).toBeGreaterThan(20);
+    expect(ELEVATOR_SOLIDS.solids(bare, undefined as never)).toEqual([]);
   });
 
   it("raises the walls to the shaft height with a lintel over the door", () => {

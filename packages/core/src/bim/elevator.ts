@@ -25,6 +25,11 @@ export interface ElevatorProps {
   readonly doorHeight: number;
   /** The shaft's height on this level (usually the floor-to-floor height). */
   readonly height: number;
+  /**
+   * False when ordinary walls enclose the shaft (they join the building's walls without a seam,
+   * M5C.12): then only the car and the landing door are drawn. True when absent.
+   */
+  readonly ownWalls?: boolean | undefined;
 }
 
 export const DEFAULT_ELEVATOR: Omit<ElevatorProps, "position"> = {
@@ -47,6 +52,7 @@ export const elevatorSchema = z
     doorWidth: lengthSchema,
     doorHeight: lengthSchema,
     height: lengthSchema,
+    ownWalls: z.boolean().optional(),
   })
   .refine((p) => p.doorWidth < p.width, { error: "the door must fit the shaft" })
   .refine((p) => p.doorHeight <= p.height, { error: "the door must fit the shaft" });

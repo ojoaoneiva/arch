@@ -11,8 +11,9 @@ import {
   type RoomSeparatorProps,
   type Vec2,
 } from "@grafita/core";
-import { area } from "@grafita/geometry";
-import type { DrawingPrimitive, TextPrimitive } from "../primitives/primitives.ts";
+import { area as areaOf } from "@grafita/geometry";
+import type { DrawingPrimitive } from "../primitives/primitives.ts";
+import { chordAt, labelTexts, nameLines } from "./room-label.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { roomRegion } from "./room-region.ts";
 import { finishMaterial } from "./finish-materials.ts";
@@ -30,10 +31,6 @@ const patternLines = (element: Element, region: readonly Vec2[]): DrawingPrimiti
   }));
 };
 
-/** Room labels (design standard, M5B.8): bold 2.5 mm names and 2.3 mm areas at 1:50. */
-const NAME_HEIGHT = 125;
-const AREA_HEIGHT = 115;
-
 export const createRoomPlan = (
   formatArea: (squareMetres: number) => string,
 ): PlanRepresentation => ({
@@ -42,21 +39,11 @@ export const createRoomPlan = (
     const room = element.props as unknown as RoomProps;
     const region = roomRegion(scope.model, element);
     const at = room.label ?? room.seed;
-    const label = room.number === "" ? room.name : `${room.number} ${room.name}`;
-    const text = (y: number, value: string, height: number): TextPrimitive => ({
-      kind: "text",
-      source: element.id,
-      position: { x: at.x, y: at.y + y },
-      text: value,
-      height,
-      rotation: 0,
-      align: "center",
-      style: "detail",
-    });
-    const out: DrawingPrimitive[] = [
-      { ...text(NAME_HEIGHT * 0.4, label.toLocaleUpperCase(), NAME_HEIGHT), bold: true },
-    ];
-    if (region === undefined) return out;
+    const name = (
+      room.number === "" ? room.name : `${room.number} ${room.name}`
+    ).toLocaleUpperCase();
+    const lines = nameLines(name, region === undefined ? 0 : chordAt(region, at));
+    if (region === undefined) return labelTexts({ source: element.id, at, lines });
     const fill: DrawingPrimitive = {
       kind: "fill",
       source: element.id,
@@ -64,11 +51,11 @@ export const createRoomPlan = (
       tone: "room",
       style: "detail",
     };
+    const area = formatArea(areaOf(region) / 1e6);
     return [
       fill,
       ...patternLines(element, region),
-      ...out,
-      text(-AREA_HEIGHT * 1.6, formatArea(area(region) / 1e6), AREA_HEIGHT),
+      ...labelTexts({ source: element.id, at, lines, area }),
     ];
   },
 });
