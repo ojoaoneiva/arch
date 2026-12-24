@@ -324,6 +324,7 @@ Padrão do Revit e do AutoCAD, para quem vem de um ou de outro não reaprender. 
 | Snap, Orto, Grade | F3, F8, F7 |
 | Zoom extensão / tudo | ZE · ZA; duplo clique no botão do meio |
 | Navegar | rolagem = zoom (vistas 2D não têm botões − e +); botão do meio = arrastar; Shift + botão do meio = orbitar (3D) |
+| Navegar no 3D (M7) | Orbitar: setas ou WASD deslocam e giram, + e − aproximam, duplo clique do meio enquadra. Caminhar (botão na barra da vista 3D): WASD ou setas andam, arrastar olha em volta, Shift corre, Q e E mudam a altura do olho, roda muda a velocidade, Esc volta a orbitar (doc 14, seção 3) |
 | Trocar de vista (aba) | Ctrl+Tab |
 | Ocultar, isolar, restaurar temporário | HH, HI, HR |
 | Visibilidade da vista | VV (abre a visibilidade nas Propriedades da vista) |

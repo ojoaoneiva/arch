@@ -340,27 +340,27 @@ Pedido do autor em 2026-12-24, depois do PR #38. Entra antes do M6, como o M5B, 
 Pedido do autor em 2026-12-24, depois do PR #41: "ainda está faltando muita qualidade no 3d. quero não só o render realista mas a navegação importante" e a especificação "M7 — Sistema Avançado de Visualização Arquitetônica 3D e Renderização Fotorrealista". Entra antes do M6, como o M5B e o M5C, e não renumera os marcos. Diagnóstico, arquitetura, critérios e limites no [14](14-visualization-3d.md); decisões nas ADR-060 e ADR-061. Prioridade do autor: arquitetura, qualidade do viewport, navegação e integração com o modelo.
 
 **Navegação**
-- [ ] M7.1 **Mundo de colisão e caminhada** (puros, testados): piso e obstáculos em grade de 1 m, raios em três alturas, deslizamento, degraus de até 35 cm; WASD e setas, Shift, Q e E, arrastar para olhar, roda para a velocidade, altura do olho, voo livre, Esc.
-- [ ] M7.2 **Controles no viewport**: alternar Orbitar e Caminhar na barra da vista 3D, teclado na órbita, transições suaves no cubo de vistas, enquadrar e vistas salvas; ajuda dos controles na tela.
+- [x] M7.1 **Mundo de colisão e caminhada** (puros, testados): piso e obstáculos em grade de 1 m, raios em três alturas, deslizamento, degraus de até 35 cm; WASD e setas, Shift, Q e E, arrastar para olhar, roda para a velocidade, altura do olho, voo livre, Esc. Concluído em 2026-12-24.
+- [x] M7.2 **Controles no viewport**: alternar Orbitar e Caminhar na barra da vista 3D, teclado na órbita, transições suaves no cubo de vistas, enquadrar e vistas salvas; ajuda dos controles na tela. Concluído em 2026-12-24 (F para enquadrar ficou de fora; o duplo clique do meio enquadra).
 
 **Viewport ao vivo (A)**
-- [ ] M7.3 **Viewport realista em tempo real** (`render3d/src/live/`): `WebGPURenderer` com WebGL 2 de reserva, céu, PMREM, sombras, texturas, árvores e grama do render; seleção; laço sob demanda; sólidos unidos por material; carregamento progressivo.
-- [ ] M7.4 **Qualidade e desempenho**: níveis baixo, médio, alto e automático; resolução dinâmica; perda de contexto; queda para o viewport de trabalho sem WebGPU nem WebGL 2.
+- [x] M7.3 **Viewport realista em tempo real** (`render3d/src/live/`): `WebGPURenderer` com WebGL 2 de reserva, céu, PMREM, sombras, texturas, árvores e grama do render; seleção; laço sob demanda; sólidos unidos por material; carregamento progressivo. Concluído em 2026-12-24: o estilo Realista troca o canvas (a câmera passa de um motor ao outro); shaders compilados antes de desenhar.
+- [x] M7.4 **Qualidade e desempenho**: níveis baixo, médio, alto e automático; resolução dinâmica; perda de contexto; queda para o viewport de trabalho sem WebGPU nem WebGL 2. Concluído em 2026-12-24: o automático detecta GPU integrada pelo nome do adaptador.
 
 **Ambiente**
-- [ ] M7.5 **Dia e noite**: hora de 0 a 24 h, crepúsculo, noite com as luminárias como luzes e janelas acesas; exposição.
-- [ ] M7.6 **Clima e vento**: limpo, parcialmente nublado, nublado, neblina e chuva (nuvens, sombra, névoa, gotas, superfícies molhadas); vento na vegetação; transições suaves; guardados na vista 3D.
+- [x] M7.5 **Dia e noite**: hora de 0 a 24 h, crepúsculo, noite com as luminárias como luzes e janelas acesas; exposição. Concluído em 2026-12-24, com brilho do céu na hora azul e à noite.
+- [x] M7.6 **Clima e vento**: limpo, parcialmente nublado, nublado, neblina e chuva (nuvens, sombra, névoa, gotas, superfícies molhadas); vento na vegetação; transições suaves; guardados na vista 3D. Concluído em 2026-12-24.
 
 **Materiais e ativos**
-- [ ] M7.7 **Biblioteca de materiais**: acabamento do ambiente no sólido e no material (porcelanato e cerâmica com juntas, espinha de peixe, cimento queimado, pinturas, pedra, metal, tecido, vidro); escala, orientação, resolução por qualidade.
-- [ ] M7.8 **Biblioteca de ativos**: registro com categoria, licença e níveis de detalhe; palmeira; elemento `site-asset` (flores, ornamentais, pedras, banco, poste, balizador, floreira) com ferramenta, propriedades, planta e 3D; instâncias.
-- [ ] M7.9 **glTF CC0 embutido e importação GLB do usuário** (parser próprio em worker, entrada hostil).
+- [ ] M7.7 **Biblioteca de materiais**: acabamento do ambiente no sólido e no material (porcelanato e cerâmica com juntas, espinha de peixe, cimento queimado, pinturas, pedra, metal, tecido, vidro); escala, orientação, resolução por qualidade. Parcial em 2026-12-24: acabamentos do ambiente (peças com junta, espinha de peixe em réguas, brilho e relevo); pendentes a resolução por qualidade e as receitas novas de concreto, pedra e metal.
+- [ ] M7.8 **Biblioteca de ativos**: registro com categoria, licença e níveis de detalhe; palmeira; elemento `site-asset` (flores, ornamentais, pedras, banco, poste, balizador, floreira) com ferramenta, propriedades, planta e 3D; instâncias. PENDENTE: só as árvores e arbustos do ez-tree existem (com cache e nível de detalhe ao vivo).
+- [ ] M7.9 **glTF CC0 embutido e importação GLB do usuário** (parser próprio em worker, entrada hostil). PENDENTE.
 
 **Render arquitetônico (B)**
-- [ ] M7.10 **Predefinições Rascunho, Padrão, Alto e Ultra** com acumulação de quadros (antisserrilhado e sombra macia), mais o fotorrealista; menu na barra da vista.
+- [x] M7.10 **Predefinições Rascunho, Padrão, Alto e Ultra** com acumulação de quadros (antisserrilhado e sombra macia), mais o fotorrealista; menu na barra da vista. Concluído em 2026-12-24 (tempos no doc 14, seção 7).
 
 **Fechamento**
-- [ ] M7.11 Testes, capturas comparadas, medições de tempo, documentação do que ficou pronto e limites.
+- [x] M7.11 Testes, capturas comparadas, medições de tempo, documentação do que ficou pronto e limites. Concluído em 2026-12-24 (capturas e tempos no relatório do bloco, doc 13).
 - **Aceite**: [14](14-visualization-3d.md) seção 9.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)

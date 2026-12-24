@@ -20,6 +20,7 @@
 | R14 | Nome do produto conflita com marca registrada (INPI) | Média | Alto | Pesquisar nome/domínio/INPI antes da landing e do logotipo (Fase 4) |
 | R15 | Uso de marcas de terceiros (AutoCAD, DWG, SketchUp) em material de divulgação | Média | Médio | Usar só de forma descritiva ("importa DXF", "compatível com arquivos SketchUp"); sem logos; revisão jurídica no M6 |
 | R16 | Validação só após lançamento: sem telemetria até o M6, dados de uso são qualitativos | Alta | Médio | Beta fechado no M4 com entrevistas; telemetria opt-in só depois, com lista de eventos permitidos |
+| R17 | Viewport realista (WebGPU) pesado em GPU integrada: a compilação dos shaders travava a janela por dezenas de segundos no Windows (M7) | Alta | Alto | Shaders compilados antes (`compileAsync`), qualidade automática média em GPU integrada, cache de formas de árvore e de texturas, nível de detalhe ao vivo, queda para o viewport de trabalho; tempos medidos no doc 14 |
 
 ## Spikes [PROPOSTO]
 

@@ -57,7 +57,7 @@ ambiente (hora, mês, clima, vento) ──────────────�
 
 | Modo | Mouse | Teclado |
 |---|---|---|
-| Orbitar (padrão) | esquerdo gira, meio ou direito desloca, roda aproxima no cursor | setas ou WASD deslocam, + e − aproximam, F enquadra |
+| Orbitar (padrão) | esquerdo gira, meio ou direito desloca, roda aproxima no cursor, duplo clique do meio enquadra | setas ou WASD deslocam e giram, + e − aproximam |
 | Caminhar | arrastar com o esquerdo olha em volta (sem captura do ponteiro: a permissão é negada no Electron), roda muda a velocidade | WASD ou setas andam, Shift corre (×3), Q e E descem e sobem, Esc volta a orbitar |
 | Voo livre (dentro de Caminhar) | igual | igual, sem gravidade nem colisão |
 
@@ -71,7 +71,7 @@ ambiente (hora, mês, clima, vento) ──────────────�
 
 - **Luz natural**: sol direcional pela posição solar real; céu físico (Rayleigh, Mie) que também ilumina por PMREM; exposição ajustável.
 - **Sombras** dinâmicas com mapa ajustado ao modelo; **AO** em tela (GTAO) no nível alto; névoa de distância.
-- **Dia e noite** (`environment/`): hora de 0 a 24 h e mês. Abaixo de −6° de altura solar é noite: céu escuro, luz da lua fraca e fria, e **luz artificial**: as luminárias do modelo (dispositivos do sistema "lighting") viram luzes pontuais (as 12 mais próximas da câmera) e o vidro das janelas brilha quente. Crepúsculo esquenta e reduz o sol aos poucos.
+- **Dia e noite** (`environment/`): hora de 0 a 24 h e mês. O sol esquenta e enfraquece perto do horizonte. Depois do pôr do sol, o céu físico (que só modela luz do sol espalhada) fica quase preto; por isso o céu ganha um **brilho próprio** (`night-sky.ts`), azul-escuro e mais claro no horizonte, mais forte na **hora azul** (sol cerca de 2° abaixo do horizonte), que ilumina o modelo por inteiro através do mapa de ambiente. À noite: luz da lua fraca e fria do lado oposto, exposição maior (o olho se adapta), névoa da cor do horizonte e **luz artificial**: as luminárias do modelo (dispositivos do sistema "lighting") viram luzes pontuais (as 12 mais próximas da câmera) e o vidro das janelas brilha quente.
 - **Clima**: limpo, parcialmente nublado, nublado, neblina e chuva. Cada um muda a cena de verdade:
   - nuvens do céu (cobertura e densidade);
   - intensidade e dureza da sombra do sol (nublado: sol fraco, luz quase toda do céu);
@@ -79,48 +79,63 @@ ambiente (hora, mês, clima, vento) ──────────────�
   - chuva: gotas instanciadas em volta da câmera e superfícies molhadas (mais escuras e menos rugosas, então refletem o céu).
 - **Vento** de 0 a 1: balanço da copa das árvores e da grama no shader (deslocamento pelo tempo com fase por instância), mais forte no topo.
 - **Transições suaves**: mudar hora, clima ou vento interpola os parâmetros em cerca de 1,2 s; o PMREM do céu é refeito no máximo a cada 250 ms durante a transição.
-- **Profundidade de campo**: só no render (B), quando pedido; no viewport atrapalha a navegação.
+- **Profundidade de campo**: só no render (B), quando pedido; no viewport atrapalha a navegação. PENDENTE.
 
-## 5. Materiais [DECIDIDO]
+## 5. Materiais [DECIDIDO; implementado em 2026-12-24, parcial]
 
-- **Biblioteca** (`realistic/material-library.ts`): o acabamento do ambiente (biblioteca de revestimentos, `finish-materials.ts`) passa ao `Solid` (`finish`) e vira uma receita PBR: porcelanato e cerâmica com juntas no tamanho da peça, espinha de peixe, cimento queimado, pintura lisa e texturizada, concreto, madeira, pedra, metal, tecido, vidro e vegetação.
-- **Mapas**: cor, rugosidade e normal procedurais (seção do [05](05-geometry-and-rendering.md)); escala real em metros e orientação pela projeção caixa; repetição pela peça. Resolução pelo nível de qualidade (256, 512 ou 1024 px).
-- **Deslocamento (displacement)**: não viável sem tesselação na GPU nem malhas densas; o relevo sai do mapa de normal. Registrado como limite.
+- **Biblioteca** (`realistic/material-library.ts`): o acabamento do ambiente (`finish-materials.ts`) passa ao `Solid` (`finish`: padrão, brilho e relevo) e vira uma receita PBR **derivada dos dados do acabamento**, sem tabela por nome. Assim, um acabamento novo no catálogo já ganha material:
+  - peças (porcelanato, cerâmica) do tamanho da peça, com junta de 3 mm rebaixada e esmalte quase uniforme; cada textura cobre um número inteiro de peças (cerca de 1,2 m), então a junta repete sem emenda;
+  - espinha de peixe como réguas da largura e do comprimento do acabamento, com juntas desencontradas (o zigue-zague em si não é desenhado: limite da máscara de juntas);
+  - brilho (`sheen`): fosco (pintura), acetinado (madeira, cimento queimado), brilhante (esmaltado; reflete céu e ambiente, sem virar espelho);
+  - relevo (`relief`): textura sentida na pintura texturizada.
+- **Mapas**: cor, rugosidade e normal procedurais de 256 px (seção do [05](05-geometry-and-rendering.md)), escala real em metros. Os pixels de cada receita saem **uma vez por sessão** (cache), porque o viewport refaz os materiais a cada corte ou troca de qualidade.
+- **Chuva e noite** mudam os materiais: molhado escurece e fica brilhante; à noite o vidro brilha quente, aceso por dentro.
+- **Pendente**: resolução de textura por nível de qualidade (hoje 256 px fixos); concreto, pedra e metal genéricos ainda com a receita antiga (o concreto de perto fica manchado).
+- **Deslocamento (displacement)**: inviável sem tesselação na GPU nem malhas densas; o relevo sai do mapa de normal. Limite.
 
-## 6. Biblioteca de ativos [DECIDIDO na ADR-061]
+## 6. Biblioteca de ativos [DECIDIDO na ADR-061; PENDENTE, exceto árvores e arbustos]
 
-- **Registro** (`assets/asset-registry.ts`): cada ativo tem id, categoria (árvore, palmeira, arbusto, gramado, flor, ornamental, pedra, mobiliário externo, urbano), chave de nome (i18n), licença (nome, fonte, autor, endereço), tipo (gerado ou glTF embutido), tamanho padrão e níveis de detalhe. Novo ativo = nova entrada no registro; o motor não muda.
-- **Elemento do modelo**: `site-asset` no `core` (posição, rotação, ativo, altura, semente), com símbolo por categoria em planta, volume simples no 3D de trabalho e o ativo real no viewport ao vivo e no render. Palmeira entra como espécie de vegetação.
+Pronto: árvores e arbustos do ez-tree (carvalho, freixo, álamo, pinheiro, três arbustos), instanciados (`InstancedMesh`), com vento na GPU, e **cada forma crescida uma vez por sessão** (cache de até 24 formas, partilhado entre o viewport e o render). No viewport ao vivo, as árvores usam um **nível de detalhe mais leve**: um nível de galhos a menos (cerca de cinco vezes menos galhos e folhas), com mais folhas e maiores no que sobra, para a copa manter o volume.
+
+Pendente (planejado, não simulado):
+
+- **Registro** (`assets/asset-registry.ts`): cada ativo com id, categoria (árvore, palmeira, arbusto, gramado, flor, ornamental, pedra, mobiliário externo, urbano), chave de nome (i18n), licença (nome, fonte, autor, endereço), tipo (gerado ou glTF embutido), tamanho padrão e níveis de detalhe. Ativo novo = entrada nova no registro.
+- **Elemento do modelo** `site-asset` no `core`, com símbolo por categoria em planta, volume simples no 3D de trabalho e o ativo real no viewport ao vivo e no render. A palmeira entra como espécie de vegetação, com gerador próprio (o ez-tree não tem palmeira).
 - **Fontes**:
-  - geradores próprios (palmeira, pedras, flores, arbustos, banco, poste, balizador, floreira), sem arquivo para licenciar;
-  - ez-tree para árvores (MIT, ADR-059);
-  - **Poly Haven (CC0)** para modelos glTF embutidos no pacote, quando o tamanho compensa (1k: 1 a 7 MB por modelo; árvores do Poly Haven passam de 60 MB e ficam de fora);
-  - Sketchfab e BlenderKit não são embutidos (licença por modelo ou sem redistribuição, ADR-059); o usuário importa os seus.
-- **Desempenho**: cada forma é instanciada (`InstancedMesh`); dois níveis de detalhe por distância; carregamento depois dos sólidos.
+  - geradores próprios (palmeira, pedras, flores, banco, poste, balizador, floreira);
+  - **Poly Haven (CC0)** para glTF embutido, quando o tamanho compensa (1k: 1 a 7 MB por modelo; as árvores do Poly Haven passam de 60 MB e ficam de fora);
+  - Sketchfab e BlenderKit não são embutidos (licença por modelo ou sem redistribuição, ADR-059); o usuário importa os seus (M7.9).
 
-## 7. Render arquitetônico (B) [DECIDIDO]
+## 7. Render arquitetônico (B) [DECIDIDO; implementado em 2026-12-24]
 
-| Predefinição | Saída | Sombra | AO | Quadros acumulados | Uso |
-|---|---|---|---|---|---|
-| Rascunho (Draft) | 1200 × 900 | 2048 px | não | 1 | conferir enquadramento |
-| Padrão (Standard) | 1600 × 1200 | 4096 px | sim | 4 | apresentação rápida |
-| Alto (High) | 2400 × 1800 | 4096 px | sim | 16 | prancha |
-| Ultra | 3200 × 2400 | máximo da GPU | sim | 48 | impressão |
-| Fotorrealista | 1200 × 900 | traçado | traçado | 96 amostras | luz física (WebGPU) |
+| Predefinição | Saída | Sombra | Quadros acumulados | Tempo medido* |
+|---|---|---|---|---|
+| Rascunho (Draft) | 1200 × 900, superamostrado 2× | 2048 px | 1 | 5,7 s |
+| Padrão (Standard) | 1600 × 1200 | 4096 px | 8 | 7,2 s |
+| Alto (High) | 2400 × 1800 | 4096 px | 16 | 10,8 s |
+| Ultra | 3200 × 2400 | 8192 px (4096 no WebGL 2) | 32 | não medido |
+| Fotorrealista | 1200 × 900 | traçado | 96 amostras | luz física (WebGPU) |
 
-- **Acumulação**: cada quadro desloca a câmera menos de um pixel (antisserrilhado real) e sorteia a direção do sol dentro do disco solar (sombra macia com penumbra correta, mais larga longe do objeto). A média dos quadros sai em PNG. Não é filtro: é amostragem.
-- Exposição, hora, clima e vento são os do viewport; o que se vê é o que se renderiza.
+\* Projeto modelo, Intel Iris Xe (GPU integrada), WebGPU, contando a preparação da cena. Todas as predefinições usam oclusão de ambiente (GTAO) e bloom.
 
-## 8. Desempenho [DECIDIDO]
+- **Acumulação**: cada quadro desloca a câmera menos de um pixel (sequência de Halton, antisserrilhado real) e sorteia a direção do sol dentro do disco solar de 0,6° (sombra macia, com penumbra mais larga longe do objeto). A média dos quadros sai em PNG. Não é filtro: é amostragem.
+- Hora, clima, vento e exposição são os da vista; as luminárias do modelo acendem à noite (até 24 luzes, as mais próximas da câmera).
+
+## 8. Desempenho [DECIDIDO; implementado em 2026-12-24]
 
 - **Laço sob demanda**: o viewport ao vivo só desenha quando a câmera se move, o ambiente está em transição, chove ou venta.
-- **Menos draw calls**: sólidos unidos por material (um mesh por material) com mapa triângulo → elemento para a seleção.
-- **Carregamento progressivo**: sólidos primeiro (quadro em menos de 1 s), depois árvores, grama e ativos.
-- **Níveis de qualidade** baixo, médio, alto e automático. O automático lê o adaptador (WebGPU ou WebGL 2, tamanho máximo de textura) e a medição dos primeiros quadros.
-- **Resolução dinâmica**: se o quadro passa de 33 ms, a escala de pixels cai até 0,5; volta a subir quando sobra tempo; parada, a imagem sai na resolução cheia.
-- **Memória da GPU**: geometrias, texturas e materiais descartados ao trocar a cena; texturas por qualidade; cache de formas de árvore por espécie e semente.
-- **Perda de contexto**: `onDeviceLost` refaz o motor; sem WebGPU nem WebGL 2, o estilo realista cai para o viewport de trabalho com aviso.
-- **Sem carregar o que não se usa**: ez-tree e glTF só quando a cena os pede.
+- **Menos draw calls**: sólidos unidos por material, com mapa triângulo → elemento para a seleção.
+- **Shaders compilados antes** (`compileAsync`): a cena só aparece compilada, e as árvores só entram na cena depois de compiladas. Sem isso, a compilação síncrona de cada pipeline (céu com nuvens, GTAO, bloom, grama) travava a janela por dezenas de segundos numa GPU integrada no Windows. Medido no projeto modelo (Iris Xe): a janela continua respondendo durante a troca para Realista (pior atraso de cerca de 0,4 s); a vista fica pronta em cerca de 4 s.
+- **Carregamento progressivo**: sólidos primeiro, árvores depois (crescidas uma de cada vez, com pausa entre elas).
+- **Níveis de qualidade** baixo, médio, alto e automático:
+  - baixo: sombra de 1024 px, sem grama nem pós-processamento;
+  - médio: sombra de 2048 px, grama, sem pós-processamento;
+  - alto: sombra de 4096 px, grama densa, GTAO e bloom.
+  - O automático escolhe alto numa GPU dedicada com WebGPU, médio numa GPU integrada (pelo nome do adaptador) ou no WebGL 2, baixo em GPU pequena.
+- **Resolução dinâmica**: com a câmera em movimento, três quadros acima de 33 ms baixam a escala de pixels em 15 %, até 0,5; uma sequência de quadros rápidos sobe de novo; parada, a imagem sai na escala cheia.
+- **Memória da GPU**: geometrias, texturas e materiais descartados ao refazer a cena; formas de árvore e pixels de textura em cache.
+- **Falha da GPU**: `onDeviceLost` ou falha ao iniciar avisa o app, que volta ao viewport de trabalho e registra no log local.
+- **Sem carregar o que não se usa**: o ez-tree só é carregado quando a cena tem árvores.
 
 ## 9. Critérios de aceite
 
@@ -141,11 +156,17 @@ ambiente (hora, mês, clima, vento) ──────────────�
 ## 11. Limites conhecidos
 
 - Sem iluminação global dinâmica no viewport (só no path tracing).
-- Reflexos por mapa de ambiente (céu), não traçados: o espelho não reflete o interior.
-- Deslocamento real de superfície não existe (normal map no lugar).
-- GPU fora do CI: as partes de GPU são verificadas por captura manual.
-- Importação de GLB do usuário: pendente (precisa de parser próprio em worker, entrada hostil, doc 11).
+- Reflexos pelo mapa de ambiente (céu), não traçados: o espelho não reflete o interior.
+- Não há deslocamento real de superfície (mapa de normal no lugar).
+- O viewport ao vivo é só em perspectiva; a axonométrica fica no viewport de trabalho.
+- Ao vivo não há tampa de corte (a seção mostra o miolo oco); o corte com tampa fica no viewport de trabalho.
+- A primeira troca para Realista compila os shaders (alguns segundos numa GPU integrada); as seguintes reaproveitam o cache do driver.
+- Céu noturno com brilho próprio (azul, mais claro no horizonte, mais forte na hora azul), sem estrelas nem lua desenhada.
+- Luminárias do modelo são internas; luz externa (postes, balizadores) depende da biblioteca de ativos (pendente).
+- Texturas procedurais de 256 px fixos; espinha de peixe desenhada como réguas desencontradas.
+- GPU fora do CI: as partes de GPU são verificadas por captura manual (doc 13, relatório do bloco).
+- Biblioteca de ativos (`site-asset`, palmeira, pedras, mobiliário) e importação de GLB do usuário: pendentes (M7.8 e M7.9).
 
 ## 12. Próximos passos
 
-Ver estado no [12](12-implementation-plan.md), seção M7. Depois do M7: importação GLB do usuário, pessoas e carros, água, reflexos em tela (SSR), HDRI de cidade, vídeo de percurso.
+Ver estado no [12](12-implementation-plan.md), seção M7. Pendências do M7: M7.8 (biblioteca de ativos) e M7.9 (glTF CC0 e importação GLB, que exige parser próprio em worker, entrada hostil, doc 11), resolução de textura por qualidade, receitas novas de concreto, pedra e metal. Depois do M7: pessoas e carros, água, reflexos em tela (SSR), HDRI de cidade, vídeo de percurso.
