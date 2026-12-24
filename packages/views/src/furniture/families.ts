@@ -3,25 +3,36 @@
  * covers every size. Ported from the reference board of the design canvas. Each family lists
  * its numeric parameters with defaults and limits; values out of range are clamped.
  */
-import type { FurnitureParam } from "@grafita/core";
-import { box, detail, disc, oval, place, type Part } from "./parts.ts";
+import { vec2, type FurnitureParam } from "@grafita/core";
+import { cabinet, plant, shaft, television } from "./fittings.ts";
+import { fridge, kitchenSink, shower, stove, toilet, washbasin } from "./fixtures.ts";
+import { washingMachine } from "./laundry.ts";
+import {
+  box,
+  detail,
+  disc,
+  place,
+  seeThrough,
+  type FurnitureFamily,
+  type ParamSpec,
+  type Part,
+} from "./parts.ts";
 
-export interface ParamSpec {
-  readonly default: number;
-  readonly min: number;
-  readonly max: number;
-}
-
-export interface FurnitureFamily {
-  readonly id: string;
-  /** Library group, for the library panel. */
-  readonly group: "living" | "dining" | "bedroom" | "office" | "bathroom" | "kitchen";
-  readonly params: Readonly<Record<string, ParamSpec>>;
-  readonly parts: (p: Readonly<Record<string, number>>) => readonly Part[];
-}
+export type { FurnitureFamily, ParamSpec } from "./parts.ts";
 
 const spec = (value: number, min: number, max: number): ParamSpec => ({ default: value, min, max });
 const n = (p: Readonly<Record<string, number>>, key: string): number => p[key] ?? 0;
+
+const BACK_POINTS = 5;
+
+/** The chair's back seen from above (reference board): a band bowed outwards. */
+const curvedBack = (): Part => {
+  const t = Array.from({ length: BACK_POINTS }, (_, i) => -1 + (2 * i) / (BACK_POINTS - 1));
+  const bow = (x: number): number => 45 * (1 - x * x);
+  const outer = t.map((x) => vec2(225 * x, -240 - bow(x)));
+  const inner = [...t].reverse().map((x) => vec2(215 * x, -200 - bow(x)));
+  return { ring: [...outer, ...inner], z0: 460, z1: 880 };
+};
 
 const chairParts = (): Part[] => [
   ...[-215, 175].flatMap((x) =>
@@ -29,7 +40,7 @@ const chairParts = (): Part[] => [
   ),
   box(-225, -240, { w: 450, d: 480 }, { z0: 420, h: 40 }),
   detail(box(-205, -195, { w: 410, d: 420 }, { z0: 460, h: 25 })),
-  box(-225, -240, { w: 450, d: 40 }, { z0: 460, h: 420 }),
+  curvedBack(),
 ];
 
 const chair: FurnitureFamily = { id: "chair", group: "dining", params: {}, parts: chairParts };
@@ -37,15 +48,16 @@ const chair: FurnitureFamily = { id: "chair", group: "dining", params: {}, parts
 const armchair: FurnitureFamily = {
   id: "armchair",
   group: "living",
-  params: { width: spec(820, 600, 1200) },
+  params: { width: spec(820, 500, 1200), depth: spec(820, 500, 1100) },
   parts: (p) => {
     const w = n(p, "width");
+    const d = n(p, "depth");
     return [
-      box(0, 0, { w, d: 820 }, { z0: 0, h: 380 }),
-      box(0, 0, { w, d: 180 }, { z0: 0, h: 780 }),
-      box(0, 0, { w: 130, d: 820 }, { z0: 0, h: 600 }),
-      box(w - 130, 0, { w: 130, d: 820 }, { z0: 0, h: 600 }),
-      detail(box(140, 190, { w: w - 280, d: 610 }, { z0: 380, h: 90 })),
+      box(0, 0, { w, d }, { z0: 0, h: 380 }),
+      box(0, 0, { w, d: 150 }, { z0: 0, h: 780 }),
+      box(0, 0, { w: 90, d }, { z0: 0, h: 600 }),
+      box(w - 90, 0, { w: 90, d }, { z0: 0, h: 600 }),
+      detail(box(100, 160, { w: w - 200, d: d - 180 }, { z0: 380, h: 90 })),
     ];
   },
 };
@@ -82,7 +94,7 @@ const bed: FurnitureFamily = {
   group: "bedroom",
   params: {
     width: spec(1380, 780, 2000),
-    length: spec(1880, 1800, 2200),
+    length: spec(1880, 1600, 2200),
     nightstands: spec(2, 0, 2),
   },
   parts: (p) => {
@@ -109,6 +121,9 @@ const bed: FurnitureFamily = {
 const legs = (w: number, d: number, h: number): Part[] =>
   [60, w - 120].flatMap((x) => [60, d - 120].map((y) => box(x, y, { w: 60, d: 60 }, { z0: 0, h })));
 
+/** How far a chair's middle sits under the table top: the back and a third of the seat show. */
+const TUCK = 50;
+
 const diningTable: FurnitureFamily = {
   id: "dining-table",
   group: "dining",
@@ -125,12 +140,12 @@ const diningTable: FurnitureFamily = {
     const parts = [...legs(w, d, 720), box(0, 0, { w, d }, { z0: 720, h: 30 })];
     for (let i = 0; i < perSide; i += 1) {
       const x = (w * (i + 0.5)) / perSide;
-      parts.push(...place(chairParts(), x, -90, 0), ...place(chairParts(), x, d + 90, Math.PI));
+      parts.push(...place(chairParts(), x, TUCK, 0), ...place(chairParts(), x, d - TUCK, Math.PI));
     }
     if (n(p, "endChairs") >= 1) {
       parts.push(
-        ...place(chairParts(), -90, d / 2, -Math.PI / 2),
-        ...place(chairParts(), w + 90, d / 2, Math.PI / 2),
+        ...place(chairParts(), TUCK, d / 2, -Math.PI / 2),
+        ...place(chairParts(), w - TUCK, d / 2, Math.PI / 2),
       );
     }
     return parts;
@@ -170,6 +185,21 @@ const desk: FurnitureFamily = {
   },
 };
 
+const HANGER_STEP = 120;
+const HANGER_WIDTH = 90;
+
+/** The hangers seen from above (reference board): narrow V's across the depth, side by side. */
+const hangers = (w: number, d: number): Part[] => {
+  const count = Math.max(0, Math.floor((w - 80) / HANGER_STEP));
+  const first = (w - (count - 1) * HANGER_STEP) / 2;
+  return Array.from({ length: count }, (_, i): Part => {
+    const x = first + i * HANGER_STEP;
+    const half = HANGER_WIDTH / 2;
+    const ring = [vec2(x - half, d * 0.08), vec2(x + half, d * 0.08), vec2(x, d * 0.92)];
+    return { ring, z0: 1690, z1: 1692, planOnly: true };
+  });
+};
+
 const wardrobe: FurnitureFamily = {
   id: "wardrobe",
   group: "bedroom",
@@ -178,82 +208,13 @@ const wardrobe: FurnitureFamily = {
     depth: spec(600, 350, 700),
     height: spec(2400, 1800, 2800),
   },
-  parts: (p) => [box(0, 0, { w: n(p, "width"), d: n(p, "depth") }, { z0: 0, h: n(p, "height") })],
-};
-
-const toilet: FurnitureFamily = {
-  id: "toilet",
-  group: "bathroom",
-  params: {},
-  parts: () => [
-    box(-190, 0, { w: 380, d: 180 }, { z0: 0, h: 800 }),
-    oval(0, 430, { rx: 180, ry: 250 }, { z0: 0, h: 400 }),
-    detail(oval(0, 450, { rx: 120, ry: 180 }, { z0: 400, h: 10 })),
+  parts: (p) => [
+    seeThrough(
+      box(0, 0, { w: n(p, "width"), d: n(p, "depth") }, { z0: 0, h: n(p, "height") }),
+      "inside",
+    ),
+    ...hangers(n(p, "width"), n(p, "depth")),
   ],
-};
-
-const washbasin: FurnitureFamily = {
-  id: "washbasin",
-  group: "bathroom",
-  params: { width: spec(600, 400, 1200), depth: spec(450, 350, 600) },
-  parts: (p) => {
-    const w = n(p, "width");
-    const d = n(p, "depth");
-    return [
-      box(-w / 2, 0, { w, d }, { z0: 820, h: 30 }),
-      detail(oval(0, d / 2, { rx: w * 0.3, ry: d * 0.3 }, { z0: 850, h: 5 })),
-    ];
-  },
-};
-
-const shower: FurnitureFamily = {
-  id: "shower",
-  group: "bathroom",
-  params: { width: spec(900, 700, 1600), depth: spec(900, 700, 1600) },
-  parts: (p) => {
-    const w = n(p, "width");
-    const d = n(p, "depth");
-    return [
-      box(0, 0, { w, d }, { z0: 0, h: 20 }),
-      detail(disc(w / 2, d / 2, 40, { z0: 20, h: 2 })),
-    ];
-  },
-};
-
-const counter = (w: number, d: number): Part[] => [box(0, 0, { w, d }, { z0: 0, h: 900 })];
-
-const kitchenSink: FurnitureFamily = {
-  id: "kitchen-sink",
-  group: "kitchen",
-  params: { width: spec(1200, 600, 3000), depth: spec(600, 500, 700) },
-  parts: (p) => {
-    const w = n(p, "width");
-    const d = n(p, "depth");
-    return [
-      ...counter(w, d),
-      detail(box(w / 2 - 250, 80, { w: 500, d: d - 160 }, { z0: 900, h: 2 })),
-    ];
-  },
-};
-
-const stove: FurnitureFamily = {
-  id: "stove",
-  group: "kitchen",
-  params: { width: spec(600, 500, 900) },
-  parts: (p) => {
-    const w = n(p, "width");
-    const burners = [0.28, 0.72].flatMap((fx) =>
-      [0.3, 0.7].map((fy) => detail(disc(w * fx, 600 * fy, 80, { z0: 900, h: 5 }))),
-    );
-    return [box(0, 0, { w, d: 600 }, { z0: 0, h: 900 }), ...burners];
-  },
-};
-
-const fridge: FurnitureFamily = {
-  id: "fridge",
-  group: "kitchen",
-  params: { width: spec(700, 550, 1000), height: spec(1800, 1200, 2100) },
-  parts: (p) => [box(0, 0, { w: n(p, "width"), d: 700 }, { z0: 0, h: n(p, "height") })],
 };
 
 export const FURNITURE_FAMILIES: readonly FurnitureFamily[] = [
@@ -271,6 +232,11 @@ export const FURNITURE_FAMILIES: readonly FurnitureFamily[] = [
   kitchenSink,
   stove,
   fridge,
+  washingMachine,
+  cabinet,
+  television,
+  plant,
+  shaft,
 ];
 
 const byId = new Map(FURNITURE_FAMILIES.map((family) => [family.id, family]));

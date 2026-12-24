@@ -28,14 +28,15 @@ const withUpper = (model: Model): Model => {
 };
 
 describe("vertical dimensions of a section (M5C.14)", () => {
-  it("measures each storey and, outside, the whole height, right of the building", () => {
+  it("measures each storey and, outside, the whole height, on both sides of the building", () => {
     const drawn = levelDimensions(withUpper(house()), box(5900), format);
-    expect(texts(drawn)).toEqual(["2.95", "2.95", "5.90"]);
+    expect(texts(drawn)).toEqual(["2.95", "2.95", "5.90", "2.95", "2.95", "5.90"]);
     const xs = drawn.flatMap((p) => (p.kind === "line" ? [p.a.x, p.b.x] : []));
-    expect(Math.min(...xs)).toBeGreaterThan(5000);
+    expect(xs.every((x) => x > 5000 || x < 0)).toBe(true);
+    expect(xs.some((x) => x > 5000) && xs.some((x) => x < 0)).toBe(true);
   });
 
   it("a single storey has one dimension and no total", () => {
-    expect(texts(levelDimensions(house(), box(2800), format))).toEqual(["2.80"]);
+    expect(texts(levelDimensions(house(), box(2800), format))).toEqual(["2.80", "2.80"]);
   });
 });

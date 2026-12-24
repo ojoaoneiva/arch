@@ -22,6 +22,11 @@ export interface GridAxisProps {
   readonly a: Vec2;
   readonly b: Vec2;
   readonly label: string;
+  /**
+   * When set, the line is drawn only this far in from each end, the design standard's "only
+   * outside the plan" (M5C.12); the whole line when absent.
+   */
+  readonly stub?: number | undefined;
 }
 
 export interface LevelMarkProps {
@@ -35,7 +40,12 @@ export interface CommentProps {
   readonly hidden: boolean;
 }
 
-export const gridAxisSchema = z.object({ a: pointSchema, b: pointSchema, label: plainText(8) });
+export const gridAxisSchema = z.object({
+  a: pointSchema,
+  b: pointSchema,
+  label: plainText(8),
+  stub: z.number().positive().max(1_000_000).optional(),
+});
 export const levelMarkSchema = z.object({
   position: pointSchema,
   level: z.number().min(-1_000_000).max(1_000_000),

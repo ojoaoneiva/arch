@@ -419,7 +419,8 @@
       "drywall10": "Tabique de yeso 10 cm",
       "masonry30": "Mampostería 30 cm",
       "masonry22": "Mampostería 22 cm",
-      "masonry13": "Mampostería 13 cm"
+      "masonry13": "Mampostería 13 cm",
+      "masonry10": "Mampostería 10 cm"
     }
   },
   "properties": {
@@ -665,6 +666,7 @@
     "kitchen-sink": "Fregadero",
     "stove": "Estufa",
     "fridge": "Refrigerador",
+    "washing-machine": "Lavadora",
     "groups": {
       "living": "Sala",
       "dining": "Comedor",
@@ -684,8 +686,13 @@
       "endChairs": "Sillas en los extremos",
       "diameter": "Diámetro",
       "chairs": "Sillas",
-      "height": "Altura"
-    }
+      "height": "Altura",
+      "cross": "Con X"
+    },
+    "cabinet": "Mueble o mesada",
+    "tv": "Televisor",
+    "plant": "Planta",
+    "shaft": "Ducto"
   },
   "view3d": {
     "label": "Vista 3D",

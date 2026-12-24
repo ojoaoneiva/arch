@@ -91,7 +91,8 @@ describe("M5 plans and solids", () => {
     const of = (n: number) => prims.filter((p) => p.source === id(n));
     expect(of(1).some((p) => p.kind === "fill" && p.tone === "cut")).toBe(true);
     expect(of(2).every((p) => p.style === "beyond")).toBe(true);
-    expect(of(3).some((p) => p.kind === "text" && p.text === "SOBE")).toBe(true);
+    expect(of(3).some((p) => p.kind === "arc")).toBe(true);
+    expect(of(3).some((p) => p.kind === "text")).toBe(false);
     expect(of(4).some((p) => p.kind === "text" && p.text === "i = 8.0%")).toBe(true);
   });
 

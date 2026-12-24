@@ -12,6 +12,21 @@ export interface Part {
   readonly z1: number;
   /** A secondary line in plan (a cushion, a pillow): drawn thin. */
   readonly detail?: boolean;
+  /**
+   * Seen in projection (design standard: overhead cabinets, what lies under a table, a shaft's
+   * X): drawn dashed in plan, hiding nothing and left out of the 3D view.
+   */
+  readonly dashed?: boolean;
+  /** Drawn in plan only, left out of the 3D view (a wardrobe's hangers). */
+  readonly planOnly?: boolean;
+  /** An open polyline rather than a closed outline (only with `dashed`). */
+  readonly open?: boolean;
+  /**
+   * What the plan sees through the part: "inside" for one the plan cuts open (a wardrobe shows
+   * its rod and hangers), filled but hiding nothing; "all" for one not filled at all (a
+   * shower's glass over the floor). Absent, the part hides what lies under it.
+   */
+  readonly see?: "inside" | "all";
 }
 
 /** A rectangle from (x, y) with size w × d, from height z0 up to z0 + h. */
@@ -26,9 +41,9 @@ export const box = (
   z1: z.z0 + z.h,
 });
 
-const ELLIPSE_POINTS = 24;
+const ELLIPSE_POINTS = 16;
 
-/** An ellipse centred at (cx, cy) with radii rx, ry, approximated by 24 points. */
+/** An ellipse centred at (cx, cy) with radii rx, ry, approximated by 16 points. */
 export const oval = (
   cx: number,
   cy: number,
@@ -48,6 +63,19 @@ export const disc = (cx: number, cy: number, radius: number, z: { z0: number; h:
 
 export const detail = (part: Part): Part => ({ ...part, detail: true });
 
+export const dashed = (part: Part): Part => ({ ...part, dashed: true });
+
+export const seeThrough = (part: Part, see: "inside" | "all"): Part => ({ ...part, see });
+
+/** A dashed straight line from a to b (a shaft's diagonal). */
+export const dashedLine = (a: Vec2, b: Vec2): Part => ({
+  ring: [a, b],
+  z0: 0,
+  z1: 0,
+  dashed: true,
+  open: true,
+});
+
 /** Parts turned by `angle` about the origin, then moved to (x, y). */
 export const place = (parts: readonly Part[], x: number, y: number, angle = 0): Part[] => {
   const c = Math.cos(angle);
@@ -57,3 +85,17 @@ export const place = (parts: readonly Part[], x: number, y: number, angle = 0): 
     ring: p.ring.map((q) => vec2(x + q.x * c - q.y * s, y + q.x * s + q.y * c)),
   }));
 };
+
+export interface ParamSpec {
+  readonly default: number;
+  readonly min: number;
+  readonly max: number;
+}
+
+export interface FurnitureFamily {
+  readonly id: string;
+  /** Library group, for the library panel. */
+  readonly group: "living" | "dining" | "bedroom" | "office" | "bathroom" | "kitchen";
+  readonly params: Readonly<Record<string, ParamSpec>>;
+  readonly parts: (p: Readonly<Record<string, number>>) => readonly Part[];
+}

@@ -1,6 +1,7 @@
 /**
  * Elevators in plan and 3D (M5C.9). Plan: the shaft walls cut (filled), the door gap in the
- * front wall with the landing door, and the car with its two diagonals, the usual symbol.
+ * front wall, and the car as the design's reference plan draws it (M5C.12): a double outline,
+ * the counterweight bar at the back, the landing door's sill and panels, the button panel.
  * 3D: the shaft walls from the level up to the shaft's height, open at the door.
  *
  * Geometry note: the shaft has its own axes, x along `rotation` and y across; a point (u, v)
@@ -12,9 +13,6 @@ import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import type { Solid, SolidRepresentation } from "../solids/solids.ts";
 import { outline } from "../structure/structure-model.ts";
-
-/** The car stands this far inside the shaft walls. */
-const CAR_GAP = 60;
 
 type Box = readonly [number, number, number, number];
 
@@ -44,9 +42,35 @@ const wallBoxes = (p: ElevatorProps): readonly Box[] => {
   ];
 };
 
+/** The car's outline stands off the shaft's sides, and further off its back (counterweight). */
+const CAR = { side: 130, front: 125, back: 290, double: 45 } as const;
+
+/** The car (double outline), the counterweight bar, the landing door panels and the button. */
+const carLines = (p: ElevatorProps, source: Element["id"]): DrawingPrimitive[] => {
+  const [w, d] = [p.width / 2, p.depth / 2];
+  const rect = (b: Box): DrawingPrimitive[] => outline(source, ringOf(p, b), "detail");
+  const car: Box = [-w + CAR.side, -d + CAR.front, w - CAR.side, d - CAR.back];
+  const inner: Box = [car[0] + CAR.double, car[1] + CAR.double, car[2] - CAR.double, car[3]];
+  const weight: Box = [-w * 0.53, d - 220, w * 0.53, d - 100];
+  const sill: Box = [-w + 85, -d + 30, w - 65, -d + 170];
+  const leaf = (u0: number, u1: number): Box => [u0, -d + 125, u1, -d + 170];
+  const at = frame(p);
+  return [
+    ...rect(car),
+    ...rect(inner),
+    ...rect(weight),
+    ...rect(sill),
+    { kind: "line", source, a: at(sill[0], -d + 100), b: at(sill[2], -d + 100), style: "detail" },
+    ...rect(leaf(-w + 85, -w + 400)),
+    ...rect(leaf(w - 380, w - 65)),
+    ...rect([w - CAR.side, -150, w - CAR.side + 60, 0]),
+  ];
+};
+
 const drawElevator = (element: Element): readonly DrawingPrimitive[] => {
   const p = element.props as unknown as ElevatorProps;
   const source = element.id;
+  if (p.ownWalls === false) return carLines(p, source);
   const walls = wallBoxes(p).flatMap((box): DrawingPrimitive[] => {
     const ring = ringOf(p, box);
     return [
@@ -54,27 +78,12 @@ const drawElevator = (element: Element): readonly DrawingPrimitive[] => {
       ...outline(source, ring, "detail"),
     ];
   });
-  const [w, d] = [p.width / 2 - CAR_GAP, p.depth / 2 - CAR_GAP];
-  const car = ringOf(p, [-w, -d, w, d]);
-  const at = frame(p);
-  const door = p.doorWidth / 2;
-  return [
-    ...walls,
-    ...outline(source, car, "detail"),
-    { kind: "line", source, a: car[0] as Vec2, b: car[2] as Vec2, style: "detail" },
-    { kind: "line", source, a: car[1] as Vec2, b: car[3] as Vec2, style: "detail" },
-    {
-      kind: "line",
-      source,
-      a: at(-door, -p.depth / 2 - p.wall / 2),
-      b: at(door, -p.depth / 2 - p.wall / 2),
-      style: "opening",
-    },
-  ];
+  return [...walls, ...carLines(p, source)];
 };
 
 const elevatorSolids = (element: Element): readonly Solid[] => {
   const p = element.props as unknown as ElevatorProps;
+  if (p.ownWalls === false) return [];
   const full = wallBoxes(p).map((box) => extrude(ringOf(p, box), 0, p.height));
   const door = p.doorWidth / 2;
   const lintel = ringOf(p, [-door, -p.depth / 2 - p.wall, door, -p.depth / 2]);

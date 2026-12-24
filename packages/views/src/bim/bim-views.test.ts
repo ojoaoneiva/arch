@@ -95,6 +95,20 @@ describe("building solids", () => {
 });
 
 describe("furniture families", () => {
+  it("draws the washer's top-loading lid and a three-dimensional body", () => {
+    const washer = FURNITURE_FAMILIES.find((family) => family.id === "washing-machine");
+    expect(washer).toBeDefined();
+    if (washer === undefined) throw new Error("Missing washing machine family");
+    const parts = washer.parts(resolveParams(washer, { width: 700, depth: 600, height: 900 }));
+    expect(parts[0]?.ring[2]).toEqual({ x: 700, y: 600 });
+    expect(parts[0]?.z1).toBe(900);
+    expect(parts[1]?.detail).toBe(true);
+    expect(parts[1]?.ring.length).toBeGreaterThan(4);
+    const defaults = washer.parts({});
+    expect(defaults[0]?.ring[2]).toEqual({ x: 650, y: 650 });
+    expect(defaults[0]?.z1).toBe(950);
+  });
+
   it("builds every family from its defaults and clamps parameters", () => {
     for (const family of FURNITURE_FAMILIES) {
       expect(family.parts(defaultParams(family)).length).toBeGreaterThan(0);

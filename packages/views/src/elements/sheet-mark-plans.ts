@@ -1,6 +1,7 @@
 /**
  * North arrow and scale bar in plan (M5B.8). Sizes are paper sizes at 1:50, like the room
- * labels: a 16 mm circle with a filled needle and "N" above it; a 1.5 mm bar of alternating
+ * labels: a 9.5 mm circle with a thick needle from its centre to the north and "N" past its tip,
+ * both turned to the project's north (design reference plan, M5C.12); a 1.5 mm bar of alternating
  * solid and open blocks with its lengths under the marks, in metres in the interface language.
  */
 import {
@@ -16,7 +17,9 @@ import {
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 
-const RADIUS = 400;
+const RADIUS = 240;
+const NEEDLE = 24;
+const NORTH_TEXT = 170;
 const BAR = 75;
 const LABEL = 100;
 
@@ -53,7 +56,8 @@ export const northArrowPlan: PlanRepresentation = {
     const { position: c } = element.props as unknown as NorthArrowProps;
     const turn = scope.model.project.north ?? 0;
     const at = (x: number, y: number): Vec2 => rotate(c, turn, vec2(x, y));
-    const tip = at(0, RADIUS * 0.85);
+    const tip = RADIUS * 0.92;
+    const n = label(element.id, at(-NORTH_TEXT * 0.05, RADIUS * 1.25), "N", { height: NORTH_TEXT });
     return [
       {
         kind: "arc",
@@ -68,15 +72,16 @@ export const northArrowPlan: PlanRepresentation = {
         kind: "fill",
         source: element.id,
         ring: [
-          tip,
-          at(-RADIUS * 0.3, -RADIUS * 0.7),
-          at(0, -RADIUS * 0.4),
-          at(RADIUS * 0.3, -RADIUS * 0.7),
+          at(0, tip),
+          at(-NEEDLE, tip - NEEDLE),
+          at(-NEEDLE, 0),
+          at(NEEDLE, 0),
+          at(NEEDLE, tip - NEEDLE),
         ],
         tone: "cut",
         style: "detail",
       },
-      label(element.id, at(0, RADIUS * 1.25), "N", { bold: true }),
+      { ...n, rotation: turn },
     ];
   },
 };

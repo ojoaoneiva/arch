@@ -41,7 +41,7 @@ export const bimPlans = (
   wallOpeningPlan,
   columnPlan,
   foundationPlan,
-  createStairPlan(labels),
+  createStairPlan(),
   createRampPlan(labels),
   railingPlan,
   elevatorPlan,

@@ -12,6 +12,11 @@ import { DEPTH, WIDTH } from "./model-plan.ts";
 type View = ModelSnapshot["views"][number];
 
 const OUT = 1_500;
+/** Corte A crosses the building through both flights of the stair (board "Corte · referência
+ * principal"), looking north at the lift and the core beyond. */
+const CUT_Y = 1_800;
+/** Corte B runs along the stair's first flight, so its cut flight shows its slope. */
+const FLIGHT_X = 8_971;
 type Pt = readonly [number, number];
 
 const common = (id: string, level: string, name: string) => ({
@@ -83,19 +88,19 @@ const drawings = (id: (n: number) => string, level: string): View[] => [
     common(id(1), level, "Corte A"),
     "section",
     [
-      [-OUT, 5_400],
-      [WIDTH + OUT, 5_400],
+      [-OUT, CUT_Y],
+      [WIDTH + OUT, CUT_Y],
     ],
-    DEPTH,
+    DEPTH - CUT_Y,
   ),
   across(
     common(id(2), level, "Corte B"),
     "section",
     [
-      [6_000, DEPTH + OUT],
-      [6_000, -OUT],
+      [FLIGHT_X, DEPTH + OUT],
+      [FLIGHT_X, -OUT],
     ],
-    WIDTH,
+    WIDTH - FLIGHT_X,
   ),
   across(
     common(id(3), level, "Fachada frontal"),
