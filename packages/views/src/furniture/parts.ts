@@ -12,6 +12,19 @@ export interface Part {
   readonly z1: number;
   /** A secondary line in plan (a cushion, a pillow): drawn thin. */
   readonly detail?: boolean;
+  /**
+   * Seen in projection (design standard: overhead cabinets, what lies under a table, a shaft's
+   * X): drawn dashed in plan, hiding nothing and left out of the 3D view.
+   */
+  readonly dashed?: boolean;
+  /** An open polyline rather than a closed outline (only with `dashed`). */
+  readonly open?: boolean;
+  /**
+   * What the plan sees through the part: "inside" for one the plan cuts open (a wardrobe shows
+   * its rod and hangers), filled but hiding nothing; "all" for one not filled at all (a
+   * shower's glass over the floor). Absent, the part hides what lies under it.
+   */
+  readonly see?: "inside" | "all";
 }
 
 /** A rectangle from (x, y) with size w × d, from height z0 up to z0 + h. */
@@ -47,6 +60,19 @@ export const disc = (cx: number, cy: number, radius: number, z: { z0: number; h:
   oval(cx, cy, { rx: radius, ry: radius }, z);
 
 export const detail = (part: Part): Part => ({ ...part, detail: true });
+
+export const dashed = (part: Part): Part => ({ ...part, dashed: true });
+
+export const seeThrough = (part: Part, see: "inside" | "all"): Part => ({ ...part, see });
+
+/** A dashed straight line from a to b (a shaft's diagonal). */
+export const dashedLine = (a: Vec2, b: Vec2): Part => ({
+  ring: [a, b],
+  z0: 0,
+  z1: 0,
+  dashed: true,
+  open: true,
+});
 
 /** Parts turned by `angle` about the origin, then moved to (x, y). */
 export const place = (parts: readonly Part[], x: number, y: number, angle = 0): Part[] => {

@@ -419,7 +419,8 @@
       "drywall10": "Drywall 10 cm",
       "masonry30": "Alvenaria 30 cm",
       "masonry22": "Alvenaria 22 cm",
-      "masonry13": "Alvenaria 13 cm"
+      "masonry13": "Alvenaria 13 cm",
+      "masonry10": "Alvenaria 10 cm"
     }
   },
   "properties": {
@@ -665,6 +666,7 @@
     "kitchen-sink": "Pia de cozinha",
     "stove": "Fogão",
     "fridge": "Geladeira",
+    "washing-machine": "Máquina de lavar",
     "groups": {
       "living": "Estar",
       "dining": "Jantar",
@@ -684,8 +686,13 @@
       "endChairs": "Cadeiras nas cabeceiras",
       "diameter": "Diâmetro",
       "chairs": "Cadeiras",
-      "height": "Altura"
-    }
+      "height": "Altura",
+      "cross": "Com X"
+    },
+    "cabinet": "Bancada ou móvel",
+    "tv": "Televisão",
+    "plant": "Planta",
+    "shaft": "Shaft"
   },
   "view3d": {
     "label": "Vista 3D",

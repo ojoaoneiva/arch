@@ -419,7 +419,8 @@
       "drywall10": "Drywall 10 cm",
       "masonry30": "Masonry 30 cm",
       "masonry22": "Masonry 22 cm",
-      "masonry13": "Masonry 13 cm"
+      "masonry13": "Masonry 13 cm",
+      "masonry10": "Masonry 10 cm"
     }
   },
   "properties": {
@@ -665,6 +666,7 @@
     "kitchen-sink": "Kitchen sink",
     "stove": "Stove",
     "fridge": "Fridge",
+    "washing-machine": "Washing machine",
     "groups": {
       "living": "Living",
       "dining": "Dining",
@@ -684,8 +686,13 @@
       "endChairs": "Chairs at the ends",
       "diameter": "Diameter",
       "chairs": "Chairs",
-      "height": "Height"
-    }
+      "height": "Height",
+      "cross": "With X"
+    },
+    "cabinet": "Cabinet or counter",
+    "tv": "Television",
+    "plant": "Plant",
+    "shaft": "Shaft"
   },
   "view3d": {
     "label": "3D view",
