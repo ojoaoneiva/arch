@@ -9,6 +9,7 @@ import {
   type ElementId,
   type Model,
   type SCENE_STYLES,
+  type SCENE_WEATHERS,
   type SceneCut,
   type Vec3,
 } from "@grafita/core";
@@ -16,6 +17,7 @@ import { sunDirection, sunPosition } from "@grafita/geometry";
 
 export type Projection = "perspective" | "orthographic";
 export type Style3d = (typeof SCENE_STYLES)[number];
+export type Weather = (typeof SCENE_WEATHERS)[number];
 
 export interface View3dSettings {
   readonly projection: Projection;
@@ -23,12 +25,16 @@ export interface View3dSettings {
   readonly sun: boolean;
   /** 1 to 12. */
   readonly month: number;
-  /** Solar hour, 6 to 18. */
+  /** Solar hour, 0 to 24 (night when the sun is down, M7.5). */
   readonly hour: number;
   /** The cut plane (M5C.6); none shows the whole model. */
   readonly cut?: SceneCut | undefined;
   /** Pavimentos explodidos (M5C.10): the gap added between levels; none keeps them together. */
   readonly explode?: number | undefined;
+  /** Weather, wind (0 to 1) and exposure compensation (stops) of the realistic view (M7.6). */
+  readonly weather?: Weather | undefined;
+  readonly wind?: number | undefined;
+  readonly exposure?: number | undefined;
 }
 
 export const INITIAL_VIEW3D: View3dSettings = {
@@ -45,14 +51,34 @@ export const EXPLODE_GAP = 6000;
 /** Day of the year in the middle of `month` (1 to 12). */
 export const midMonthDay = (month: number): number => Math.round((month - 0.5) * (365 / 12));
 
+const skyDirection = (model: Model, settings: View3dSettings): Vec3 => {
+  const latitude = model.project.latitude ?? DEFAULT_LATITUDE;
+  const position = sunPosition(latitude, { day: midMonthDay(settings.month), hour: settings.hour });
+  return sunDirection(position, model.project.north ?? 0);
+};
+
 /** Unit vector towards the sun, or undefined when the sun is off or below the horizon. */
 export const sunVector = (model: Model, settings: View3dSettings): Vec3 | undefined => {
   if (!settings.sun) return undefined;
-  const latitude = model.project.latitude ?? DEFAULT_LATITUDE;
-  const position = sunPosition(latitude, { day: midMonthDay(settings.month), hour: settings.hour });
-  const direction = sunDirection(position, model.project.north ?? 0);
+  const direction = skyDirection(model, settings);
   return direction.z > 0 ? direction : undefined;
 };
+
+/** A mid-morning sun from the north-east of the sky, for a realistic view with shadows off. */
+const SOFT_SUN: Vec3 = { x: -0.5, y: -0.62, z: 0.6 };
+
+/**
+ * The realistic view's day, night and weather (M7.5, M7.6): the sun wherever it is, below the
+ * horizon at night; with shadows off, a fixed morning sun.
+ */
+export const environmentInput = (
+  model: Model,
+  settings: View3dSettings,
+): { sun: Vec3; weather: Weather; wind: number } => ({
+  sun: settings.sun ? skyDirection(model, settings) : SOFT_SUN,
+  weather: settings.weather ?? "clear",
+  wind: settings.wind ?? 0,
+});
 
 /** The elements a walk passes through (M7.1): door leaves, open or not. */
 export const passableOf = (model: Model): ReadonlySet<ElementId> =>

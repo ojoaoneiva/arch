@@ -1,5 +1,5 @@
 /**
- * The sun's hour (06:00 to 18:00), month and shadows along the bottom of the 3D view, under the
+ * The sun's hour (00:00 to 24:00, night included since M7.5), month and shadows along the bottom of the 3D view, under the
  * dial's caption (M2.7, M5B.4). Presentational.
  */
 import type { JSX } from "react";
@@ -12,7 +12,7 @@ interface SunBarProps {
   readonly onChange: (patch: Partial<View3dSettings>) => void;
 }
 
-/** The hour of the sun, 06:00 to 18:00, and its month. */
+/** The hour of the sun over the whole day, and its month. */
 export const SunBar = ({ settings, onChange }: SunBarProps): JSX.Element => {
   const t = useTranslate();
   return (
@@ -21,11 +21,11 @@ export const SunBar = ({ settings, onChange }: SunBarProps): JSX.Element => {
         {t("view3d.sunCaption", { hour: hourLabel(settings.hour) })}
       </p>
       <div className="app-glass app-sun-track">
-        <span>06:00</span>
+        <span>00:00</span>
         <input
           aria-label={t("view3d.hour", { hour: hourLabel(settings.hour) })}
-          max={18}
-          min={6}
+          max={24}
+          min={0}
           onChange={(event) => {
             onChange({ hour: Number(event.currentTarget.value) });
           }}
@@ -33,7 +33,7 @@ export const SunBar = ({ settings, onChange }: SunBarProps): JSX.Element => {
           type="range"
           value={settings.hour}
         />
-        <span>18:00</span>
+        <span>24:00</span>
         <label className="app-sun-shadows">
           <input
             checked={settings.sun}

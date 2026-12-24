@@ -801,6 +801,36 @@
       "fly": "Voo livre (sem colisão)",
       "orbit": "Voltar a orbitar",
       "metres": "{{value}} m"
+    },
+    "render": {
+      "menu": "Render arquitetônico",
+      "draft": "Rascunho · {{width}} × {{height}} · segundos",
+      "standard": "Padrão · {{width}} × {{height}}",
+      "high": "Alto · {{width}} × {{height}}",
+      "ultra": "Ultra · {{width}} × {{height}} · minutos"
+    },
+    "environment": {
+      "title": "Ambiente",
+      "hour": "Hora",
+      "weather": "Clima",
+      "weathers": {
+        "clear": "Céu limpo",
+        "partly-cloudy": "Parcialmente nublado",
+        "overcast": "Nublado",
+        "fog": "Neblina",
+        "rain": "Chuva"
+      },
+      "wind": "Vento",
+      "exposure": "Exposição",
+      "stops": "{{value}} EV",
+      "quality": "Qualidade",
+      "qualities": {
+        "auto": "Automática",
+        "low": "Baixa",
+        "medium": "Média",
+        "high": "Alta"
+      },
+      "hint": "Hora, clima e vento aparecem no estilo Realista e no render."
     }
   },
   "symbol": {

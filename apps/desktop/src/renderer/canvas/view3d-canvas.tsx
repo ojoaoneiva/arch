@@ -1,15 +1,16 @@
 /**
  * The 3D view of the model (M2.7): solids derived from the model, drawn by render3d. A click
  * selects the element under the cursor; the small cube of views jumps to standard views and turns with the camera (M5B.19).
+ * The Realista style draws in the live realistic view (M7.3); the others in the working view.
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
 import {
   boundsOf,
-  createRenderer3d,
   cutPlaneOf,
   type Bounds,
   type CameraPose,
+  type Quality,
   type Renderer3d,
 } from "@grafita/render3d";
 import type { ElementId, Model, Phase } from "@grafita/core";
@@ -20,7 +21,9 @@ import type { WalkSettings } from "../layout/walk-panel.tsx";
 import { usePhotoreal, type PhotorealJob } from "./use-photoreal.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
-import { cubeTransform, ViewCube } from "../layout/view-cube.tsx";
+import { ViewCube } from "../layout/view-cube.tsx";
+import { useLiveScene } from "./use-live-scene.ts";
+import { useRenderer3d } from "./use-renderer3d.ts";
 import { isDoubleClick } from "./use-canvas-pointer.ts";
 
 const SOLIDS = createSolidRegistry(BIM_SOLIDS);
@@ -69,51 +72,9 @@ export interface View3dCanvasProps {
   readonly walk?: WalkSettings | undefined;
   /** The navigation left the walk by itself (Esc). */
   readonly onWalkMode?: ((mode: WalkSettings["mode"]) => void) | undefined;
+  /** How much the live realistic view asks of the machine (M7.10). */
+  readonly quality?: Quality | undefined;
 }
-
-interface RendererEvents {
-  readonly onError: (message: string) => void;
-  readonly onWalkMode?: ((mode: WalkSettings["mode"]) => void) | undefined;
-}
-
-const useRenderer3d = (
-  canvas: React.RefObject<HTMLCanvasElement | null>,
-  cube: React.RefObject<HTMLDivElement | null>,
-  events: RendererEvents,
-): React.RefObject<Renderer3d | undefined> => {
-  const renderer = useRef<Renderer3d | undefined>(undefined);
-  const latest = useRef(events);
-  latest.current = events;
-  useEffect(() => {
-    const element = canvas.current;
-    if (element === null) return undefined;
-    try {
-      renderer.current = createRenderer3d(
-        element,
-        (matrix) => {
-          // CSSOM, not a style attribute: allowed by the CSP (no inline styles in markup).
-          cube.current?.style.setProperty("transform", cubeTransform(matrix));
-        },
-        (navigation) => {
-          latest.current.onWalkMode?.(navigation.mode);
-        },
-      );
-    } catch (error) {
-      latest.current.onError(error instanceof Error ? error.message : "webgl unavailable");
-    }
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry !== undefined)
-        renderer.current?.resize(entry.contentRect.width, entry.contentRect.height);
-    });
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      renderer.current?.dispose();
-      renderer.current = undefined;
-    };
-  }, [canvas, cube]);
-  return renderer;
-};
 
 /** Takes a photo whenever `photo` goes up (not on the first render). */
 const usePhoto = (
@@ -179,13 +140,14 @@ const useWalk = (
   renderer: React.RefObject<Renderer3d | undefined>,
   model: Parameters<typeof passableOf>[0],
   walk: WalkSettings | undefined,
+  version: number,
 ): void => {
   const passable = useMemo(() => passableOf(model), [model]);
   useEffect(() => {
     if (walk === undefined) return;
     renderer.current?.walk({ height: walk.height, fly: walk.fly }, passable);
     renderer.current?.navigate(walk.mode);
-  }, [renderer, walk, passable]);
+  }, [renderer, walk, passable, version]);
 };
 
 /** Hands the solids, settings, selection and cut to the renderer whenever one changes. */
@@ -196,7 +158,13 @@ const useScene = (
     settings,
     model,
     selection,
-  }: { settings: View3dSettings; model: Model; selection: ReadonlySet<ElementId> },
+    version,
+  }: {
+    settings: View3dSettings;
+    model: Model;
+    selection: ReadonlySet<ElementId>;
+    version: number;
+  },
 ): void => {
   useEffect(() => {
     renderer.current?.update(solids, {
@@ -207,7 +175,7 @@ const useScene = (
     });
     renderer.current?.select(selection);
     renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
-  }, [renderer, solids, settings, model, selection]);
+  }, [renderer, solids, settings, model, selection, version]);
 };
 
 const useSolids = (
@@ -221,10 +189,12 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const t = useTranslate();
   const canvas = useRef<HTMLCanvasElement>(null);
   const cube = useRef<HTMLDivElement>(null);
-  const renderer = useRenderer3d(canvas, cube, {
-    onError: onRendererError,
-    onWalkMode: props.onWalkMode,
-  });
+  const { renderer, version, engine } = useRenderer3d(
+    canvas,
+    cube,
+    { onError: onRendererError, onWalkMode: props.onWalkMode },
+    settings.style === "realistic" ? "live" : "work",
+  );
   usePhoto(renderer, photo, onPhoto);
   useCamera(renderer, props);
   const clicks = useCanvasClicks(session, renderer);
@@ -232,9 +202,10 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   const solids = useSolids(model, phases, settings.explode);
-  useScene(renderer, solids, { settings, model, selection });
+  useScene(renderer, solids, { settings, model, selection, version });
+  useLiveScene(renderer, { model, settings, phases, quality: props.quality ?? "auto", version });
   usePhotoreal(renderer, { solids, settings, model, phases }, props.photoreal);
-  useWalk(renderer, model, props.walk);
+  useWalk(renderer, model, props.walk, version);
   const { onBounds } = props;
   useEffect(() => {
     onBounds?.(boundsOf(solids));
@@ -244,8 +215,10 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
       <canvas
         aria-label={t("view3d.label")}
         className="app-view3d-canvas"
+        data-view-engine={engine}
         data-solids={solids.length}
         {...clicks}
+        key={engine}
         ref={canvas}
         role="img"
       />
