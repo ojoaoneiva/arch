@@ -1,4 +1,7 @@
-/** The File menu of the title bar: New, Open, Save, Save as, then import and export. */
+/**
+ * The File menu of the title bar: New, Open, Save, Save as, then the imports and an "Exportar"
+ * group that opens in place with every export (DXF, PDF, sheets, SketchUp, the 3D image).
+ */
 import { useState, type JSX } from "react";
 import type { EditAction } from "../commands/edit-shortcuts.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -27,6 +30,41 @@ const Item = ({ label, run }: ItemProps): JSX.Element => (
   </li>
 );
 
+interface GroupProps {
+  readonly entries: readonly (readonly [string, () => void])[];
+  readonly runner: (run: () => void) => () => void;
+}
+
+const ExportGroup = ({ entries, runner }: GroupProps): JSX.Element | null => {
+  const t = useTranslate();
+  const [open, setOpen] = useState(false);
+  if (entries.length === 0) return null;
+  return (
+    <li role="none">
+      <button
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="app-file-menu-item app-file-menu-group"
+        onClick={() => {
+          setOpen((current) => !current);
+        }}
+        role="menuitem"
+        type="button"
+      >
+        {t("command.exportGroup")}
+        <span aria-hidden="true" className="app-file-menu-caret" />
+      </button>
+      {open ? (
+        <ul className="app-file-menu-sublist" role="menu">
+          {entries.map(([key, run]) => (
+            <Item key={key} label={t(`command.${key}`)} run={runner(run)} />
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+};
+
 export const FileMenu = ({ actions, exchange = {} }: FileMenuProps): JSX.Element => {
   const t = useTranslate();
   const [open, setOpen] = useState(false);
@@ -35,6 +73,8 @@ export const FileMenu = ({ actions, exchange = {} }: FileMenuProps): JSX.Element
     run();
   };
   const extra = Object.entries(exchange);
+  const imports = extra.filter(([key]) => !key.startsWith("export"));
+  const exports = extra.filter(([key]) => key.startsWith("export"));
   return (
     <div className="app-file-menu">
       <button
@@ -54,9 +94,10 @@ export const FileMenu = ({ actions, exchange = {} }: FileMenuProps): JSX.Element
             <Item key={action} label={t(`command.${action}`)} run={runner(actions[action])} />
           ))}
           {extra.length === 0 ? null : <li className="app-file-menu-separator" role="separator" />}
-          {extra.map(([key, run]) => (
+          {imports.map(([key, run]) => (
             <Item key={key} label={t(`command.${key}`)} run={runner(run)} />
           ))}
+          <ExportGroup entries={exports} runner={runner} />
         </ul>
       ) : null}
     </div>

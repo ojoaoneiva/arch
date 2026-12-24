@@ -379,3 +379,18 @@ body {
 .app-form-section + .app-form-section {
   margin-top: 12px;
 }
+/* Arquivo › Exportar: the exports open in place, indented under the group. */
+.app-file-menu-caret {
+  float: right;
+}
+.app-file-menu-caret::after {
+  content: "▸";
+}
+.app-file-menu-group[aria-expanded="true"] .app-file-menu-caret::after {
+  content: "▾";
+}
+.app-file-menu-sublist {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+}

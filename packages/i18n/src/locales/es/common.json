@@ -26,7 +26,8 @@
     "exportSkp": "Exportar SketchUp (.skp)",
     "saveCleanCopy": "Guardar copia limpia…",
     "openModel": "Proyecto modelo",
-    "exportImage": "Exportar imagen de la vista 3D (.png)"
+    "exportImage": "Exportar imagen de la vista 3D (.png)",
+    "exportGroup": "Exportar"
   },
   "units": {
     "mm": "mm",
