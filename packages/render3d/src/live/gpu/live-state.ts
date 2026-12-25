@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
 /**
  * The state of the live realistic view (M7.3) and how it is (re)built: the content, the stage
- * around it (sky, light, ground), the trees, the night lamps, the rain and the selection. The
- * building shows first; trees arrive when grown (progressive loading).
+ * around it (sky, light, ground), the trees, the library's models (M8), the night lamps, the
+ * rain and the selection. The building shows first; trees arrive when grown and models as
+ * their files load, nearest first (progressive loading).
  *
  * Shaders are compiled ahead (`compileAsync`) before anything is drawn or joins the scene:
  * otherwise the first frame compiles them one by one and the window freezes for seconds.
@@ -10,7 +11,9 @@
 import type { Scene } from "three";
 import type { RenderPipeline, WebGPURenderer } from "three/webgpu";
 import type { ElementId, Vec3 } from "@grafita/core";
-import type { Solid } from "@grafita/views";
+import type { LibraryPlacement, Solid } from "@grafita/views";
+import { modelSet, type ModelSet } from "../../library/gpu/model-set.ts";
+import { toScene } from "../../realistic/realistic-geometry.ts";
 import { environmentOf, type Environment } from "../../environment/environment.ts";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
@@ -51,6 +54,9 @@ export interface Live {
   trees: TreeSet | undefined;
   treeRequests: readonly TreeRequest[];
   treeAbort: AbortController | undefined;
+  models: ModelSet | undefined;
+  modelRequests: readonly LibraryPlacement[];
+  modelAbort: AbortController | undefined;
   lamps: NightLights;
   luminaires: readonly Vec3[];
   readonly rain: Rain;
@@ -90,6 +96,9 @@ export const initialLive = (cam: LiveCamera): Live => ({
   trees: undefined,
   treeRequests: [],
   treeAbort: undefined,
+  models: undefined,
+  modelRequests: [],
+  modelAbort: undefined,
   lamps: nightLights([], 0),
   luminaires: [],
   rain: rainOf(),
@@ -117,6 +126,7 @@ export const levelNow = (live: Live): QualityLevel => levelOf(live.quality, live
 const extras = (live: Live, scene: Scene): void => {
   scene.add(live.lamps.root, live.rain.mesh, live.selection.mesh);
   if (live.trees !== undefined) scene.add(live.trees.root);
+  if (live.models !== undefined) scene.add(live.models.root);
 };
 
 const boundsWithin = (live: Live): Bounds =>
@@ -189,6 +199,29 @@ export const regrowTrees = (live: Live, trees: readonly TreeRequest[], draw: () 
     .catch(() => undefined);
 };
 
+/** Loads the library's models again when they changed; each group shows when its file is in. */
+export const reloadModels = (
+  live: Live,
+  models: readonly LibraryPlacement[],
+  imported: (assetId: string) => Uint8Array | undefined,
+  draw: () => void,
+): void => {
+  if (models === live.modelRequests) return;
+  live.modelAbort?.abort();
+  if (live.models !== undefined) live.stage?.scene.remove(live.models.root);
+  live.models?.dispose();
+  const abort = new AbortController();
+  const set = modelSet(models, {
+    imported,
+    eye: toScene(live.cam.pose().eye),
+    bias: levelNow(live).post ? 1 : 0.7,
+    signal: abort.signal,
+    onGroup: draw,
+  });
+  live.stage?.scene.add(set.root);
+  Object.assign(live, { models: set, modelRequests: models, modelAbort: abort });
+};
+
 export const relamp = (live: Live, luminaires: readonly Vec3[]): void => {
   if (luminaires === live.luminaires) return;
   live.stage?.scene.remove(live.lamps.root);
@@ -200,8 +233,10 @@ export const relamp = (live: Live, luminaires: readonly Vec3[]): void => {
 
 export const disposeLive = (live: Live): void => {
   live.treeAbort?.abort();
+  live.modelAbort?.abort();
   dropScene(live);
   live.trees?.dispose();
+  live.models?.dispose();
   live.lamps.dispose();
   live.rain.dispose();
   live.selection.dispose();

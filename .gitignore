@@ -22,3 +22,6 @@ corpus/
 *.skb
 test-results/
 playwright-report/
+
+# Content pipeline downloads (tooling/content; re-fetched from the sources, never committed)
+.cache/

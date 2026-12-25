@@ -114,7 +114,7 @@ Base técnica: o **motor de componentes paramétricos** do MVP (também usado po
 - Coluna de **preço unitário preenchida pelo usuário**, total calculado; exportar CSV/XLSX.
 - Bases de preço (ex.: SINAPI) só na V2, após verificar termos de uso e formato.
 
-## Biblioteca de componentes [PROPOSTO]
+## Biblioteca de componentes [PROPOSTO; conteúdo do M8 DECIDIDO]
 
 - **MVP**: biblioteca base pequena e curada: esquadrias paramétricas, louças e metais, mobília básica, texturas de acabamentos. A maior parte é **paramétrica própria** (sem direitos de terceiros).
 - Ativos prontos só com licença clara (domínio público/CC0 ou autoria própria). Cada ativo registra sua licença no manifesto do pacote. Fontes candidatas de conteúdo aberto: Poly Haven, ambientCG (texturas) [VERIFICAR termos].
@@ -126,6 +126,7 @@ Base técnica: o **motor de componentes paramétricos** do MVP (também usado po
   - Quixel Megascans/Fab, BlenderKit e Sketchfab ficam fora do pacote: as licenças deles não deixam claro, ou proíbem, a redistribuição dentro de outro produto.
   - O usuário pode importar o que tiver licenciado (glTF/SKP).
   - **Vegetação v1:** carvalho, freixo, álamo, pinheiro e arbusto, com tamanhos usuais por espécie e semente para variar a forma.
+- **Biblioteca de conteúdo do M8 [DECIDIDO, ADR-062]:** 147 materiais PBR, 121 modelos 3D (vegetação, mobiliário, iluminação, decoração, paisagismo, urbanos) e 7 espécies geradas, todos CC0, MIT ou próprios, embutidos no app. Categorias, medidas e licenças no [14](14-visualization-3d.md) seção 6 e no [05](05-geometry-and-rendering.md). Espécies brasileiras: ipê-amarelo e ipê-roxo (floridos), coqueiro, palmeira-imperial, areca; jacarandá-mimoso do Poly Haven. Alturas de montagem padrão (VERIFICAR por projeto): tampo de mesa 750 mm, centro de peça de parede 1700 mm, forro 2600 mm.
 - **V1**: pacotes de conteúdo entregues pelo servidor; catálogos de fornecedores nacionais somente com acordo formal.
 - Usuário pode criar e salvar seus próprios componentes e importar glTF/OBJ/SKP.
 

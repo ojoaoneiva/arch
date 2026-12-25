@@ -19,6 +19,8 @@ import type { Tree, TreePreset } from "@dgreenheck/ez-tree";
 import {
   Box3,
   type BufferGeometry,
+  CanvasTexture,
+  Color,
   DoubleSide,
   InstancedMesh,
   type Material,
@@ -27,9 +29,11 @@ import {
   type MeshStandardMaterial,
   Object3D,
   Quaternion,
+  SRGBColorSpace,
   type Texture,
   Vector3,
 } from "three";
+import { BLOSSOM_SIZE, blossomPixels } from "../blossom-pixels.ts";
 import { MeshStandardNodeMaterial } from "three/webgpu";
 import { swaying } from "./wind.ts";
 import {
@@ -117,9 +121,10 @@ const grow = async (grower: Grower, variant: TreeVariant, detail: TreeDetail): P
   Object.assign(bark, pick(tree.branchesMesh, ["map", "normalMap", "aoMap", "color"]));
   bark.positionNode = swaying(size.height, size.height * 0.03);
   const leaf = tree.leavesMesh.material as MeshStandardMaterial;
+  const blossom = variant.blossom === undefined ? undefined : blossomTexture(variant.blossom);
   const foliage = new MeshStandardNodeMaterial({
-    map: leaf.map,
-    color: leaf.color,
+    map: blossom ?? leaf.map,
+    color: blossom === undefined ? leaf.color : new Color(1, 1, 1),
     alphaTest: leaf.alphaTest,
     side: DoubleSide,
     roughness: 0.75,
@@ -136,6 +141,17 @@ const grow = async (grower: Grower, variant: TreeVariant, detail: TreeDetail): P
     foliage,
     size,
   };
+};
+
+/** The ipês' flower clusters (blossom-pixels.ts) as a texture. */
+const blossomTexture = (color: readonly [number, number, number]): Texture => {
+  const canvas = document.createElement("canvas");
+  Object.assign(canvas, { width: BLOSSOM_SIZE, height: BLOSSOM_SIZE });
+  const image = new ImageData(blossomPixels(color), BLOSSOM_SIZE, BLOSSOM_SIZE);
+  canvas.getContext("2d")?.putImageData(image, 0, 0);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 };
 
 const pick = (mesh: Mesh, names: readonly string[]): Record<string, unknown> => {
@@ -224,7 +240,8 @@ export const growTrees = async (
     meshes.push(instanced(shape.leaves, shape.foliage, matrices));
     await pause();
   }
-  root.add(...meshes);
+  // Object3D.add() with nothing complains in the console: a scene without trees adds none.
+  if (meshes.length > 0) root.add(...meshes);
   return {
     root,
     dispose: () => {

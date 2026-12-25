@@ -6,7 +6,9 @@
     "windowTitleSuffix": " — Grafita",
     "locale": "en",
     "language": "Interface language",
-    "modelProject": "Typical floor plan (2 units per floor)"
+    "modelProject": "Typical floor plan (2 units per floor)",
+    "demoInterior": "Demo – living and dining",
+    "demoExterior": "Demo – house with tropical garden"
   },
   "command": {
     "undo": "Undo",
@@ -27,7 +29,11 @@
     "saveCleanCopy": "Save clean copy…",
     "openModel": "Model project",
     "exportImage": "Export 3D view image (.png)",
-    "exportGroup": "Export"
+    "exportGroup": "Export",
+    "importModel": "Import 3D model (.glb)",
+    "importMaterial": "Import material (image)",
+    "openDemoInterior": "Demo scene · interior",
+    "openDemoExterior": "Demo scene · exterior"
   },
   "units": {
     "mm": "mm",
@@ -130,7 +136,8 @@
     "symbols": "Symbols",
     "roomSeparator": "Room separator",
     "elevator": "Elevator",
-    "vegetation": "Vegetation"
+    "vegetation": "Vegetation",
+    "library": "Library"
   },
   "modify": {
     "label": "Modify",
@@ -385,7 +392,10 @@
     "north": "Click where the north arrow goes.",
     "scaleBar": "Click where the scale bar starts.",
     "wallSelected": "Wall selected: edit length, position and alignment in Properties, or click an end to stretch it.",
-    "wallStretch": "Click where the wall's end should go. Esc cancels."
+    "wallStretch": "Click where the wall's end should go. Esc cancels.",
+    "libraryPlace": "Click to place. Plants go in with one click; Space turns 90°.",
+    "libraryTurn": "Click where the front faces (15° steps).",
+    "libraryNone": "Choose a model in the Library."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -409,7 +419,11 @@
       "frame": "Frames",
       "furniture": "Furniture"
     },
-    "cleanCopySaved": "Clean copy saved, without version history."
+    "cleanCopySaved": "Clean copy saved, without version history.",
+    "glbObject": "Imported model",
+    "modelImported": "3D model imported at the level's origin.",
+    "materialImported": "Material imported: lay it with the Materials tool.",
+    "materialName": "Imported material {{n}}"
   },
   "rooms": {
     "defaultName": "Room {{n}}"
@@ -661,7 +675,8 @@
       "aspen": "Aspen",
       "pine": "Pine",
       "bush": "Bush"
-    }
+    },
+    "ceilingMaterial": "Ceiling"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -1083,5 +1098,87 @@
     "seriesCount": "Typical floor: repeated on {{count}} levels. Editing here changes them all.",
     "detach": "Detach from the series",
     "repeatsDetail": "{{metres}} · repeats {{name}}"
+  },
+  "library": {
+    "section": "Section",
+    "category": "Category",
+    "allCategories": "All",
+    "search": "Search the library",
+    "favouritesOnly": "Favourites only",
+    "favourite": "Favourite",
+    "empty": "Nothing matches these filters.",
+    "count": "{{count}} items",
+    "insert": "Insert",
+    "apply": "Apply to rooms",
+    "model": "Model",
+    "variant": "Variant",
+    "scale": "Scale",
+    "spread": "Per click",
+    "surface": "Surface",
+    "projectMaterials": "Project materials",
+    "surfaces": {
+      "auto": "By the material",
+      "floor": "Floor",
+      "wall": "Walls",
+      "ceiling": "Ceiling"
+    },
+    "sections": {
+      "materials": "Materials",
+      "vegetation": "Vegetation",
+      "furniture": "Furniture",
+      "lighting": "Lighting",
+      "decor": "Decoration",
+      "landscape": "Landscaping",
+      "urban": "Urban elements"
+    },
+    "categories": {
+      "wood": "Wood",
+      "wood-floor": "Wood floors",
+      "concrete": "Concrete",
+      "burnt-cement": "Burnished cement",
+      "stone": "Stone",
+      "marble": "Marble",
+      "granite": "Granite",
+      "porcelain": "Porcelain tiles",
+      "ceramic": "Ceramic tiles",
+      "metal": "Metal",
+      "glass": "Glass",
+      "paint": "Paint",
+      "fabric": "Fabric",
+      "other": "Other finishes",
+      "tree": "Trees",
+      "palm": "Palms",
+      "shrub": "Shrubs and hedges",
+      "plant": "Ornamental plants",
+      "flower": "Flowers",
+      "grass": "Lawns and ground cover",
+      "furniture": "Furniture",
+      "lighting": "Lighting",
+      "decor": "Decoration",
+      "landscape": "Landscaping",
+      "urban": "Urban elements"
+    },
+    "details": {
+      "source": "Source",
+      "license": "Licence",
+      "authors": "Authors",
+      "size": "Size",
+      "triangles": "Triangles",
+      "variants": "Variants",
+      "file": "File",
+      "tile": "Tile",
+      "maps": "Maps"
+    },
+    "source": {
+      "polyhaven": "Poly Haven",
+      "ambientcg": "ambientCG",
+      "grafita": "Made by the app",
+      "ez-tree": "ez-tree (grown on opening)"
+    },
+    "license": {
+      "cc0": "CC0 1.0 (public domain)",
+      "own": "Own",
+      "mit": "MIT"
+    }
   }
 }

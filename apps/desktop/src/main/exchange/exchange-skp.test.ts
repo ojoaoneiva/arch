@@ -30,6 +30,7 @@ const setup = (options: {
     read: () => Promise.resolve(options.file ?? new Uint8Array()),
     write,
     parseDxf: () => Promise.resolve(undefined),
+    readGlb: () => Promise.resolve(undefined),
     runSkp: options.runSkp ?? ((job) => Promise.resolve(inline(job))),
   };
   const picked = "picked" in options ? options.picked : "C:/out/model";

@@ -17,6 +17,7 @@ import { devicePlan } from "../technical/device-plan.ts";
 import { joineryPlan } from "../joinery/joinery-model.ts";
 import { object3dPlan } from "../object3d/object3d-model.ts";
 import { vegetationPlan } from "../vegetation/vegetation-model.ts";
+import { libraryObjectPlan } from "../library/library-object-model.ts";
 
 const PLAIN_LABELS: CirculationLabels = {
   up: "UP",
@@ -47,4 +48,5 @@ export const bimPlans = (
   railingPlan,
   elevatorPlan,
   vegetationPlan,
+  libraryObjectPlan,
 ];

@@ -15,6 +15,7 @@ import {
   type VegetationSpecies,
 } from "@grafita/core";
 import { drawnOn, levelHeights, type SolidFilter } from "../solids/solids.ts";
+import { libraryLamps } from "../library/library-placements.ts";
 
 export interface VegetationPlacement {
   readonly base: Vec3;
@@ -61,7 +62,8 @@ const lit = (element: Element, filter: SolidFilter): boolean =>
 
 /**
  * Where the lamps are at night (M7.5): every luminaire shown in 3D, at its mounting height on
- * each level that draws it (pavimento tipo repeats it), in model millimetres.
+ * each level that draws it (pavimento tipo repeats it), in model millimetres; and the content
+ * library's lamps (M8), where their light comes from.
  */
 export const luminairePlacements = (model: Model, filter: SolidFilter = {}): readonly Vec3[] => {
   const heights = levelHeights(model, filter.explode);
@@ -75,5 +77,5 @@ export const luminairePlacements = (model: Model, filter: SolidFilter = {}): rea
       out.push(vec3(props.position.x, props.position.y, z));
     }
   }
-  return out;
+  return [...out, ...libraryLamps(model, filter)];
 };

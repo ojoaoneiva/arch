@@ -21,6 +21,7 @@
 | R15 | Uso de marcas de terceiros (AutoCAD, DWG, SketchUp) em material de divulgação | Média | Médio | Usar só de forma descritiva ("importa DXF", "compatível com arquivos SketchUp"); sem logos; revisão jurídica no M6 |
 | R16 | Validação só após lançamento: sem telemetria até o M6, dados de uso são qualitativos | Alta | Médio | Beta fechado no M4 com entrevistas; telemetria opt-in só depois, com lista de eventos permitidos |
 | R17 | Viewport realista (WebGPU) pesado em GPU integrada: a compilação dos shaders travava a janela por dezenas de segundos no Windows (M7) | Alta | Alto | Shaders compilados antes (`compileAsync`), qualidade automática média em GPU integrada, cache de formas de árvore e de texturas, nível de detalhe ao vivo, queda para o viewport de trabalho; tempos medidos no doc 14 |
+| R18 | Biblioteca de conteúdo embutida aumenta o repositório (cerca de 122 MiB em ativos binários) e o instalador; cada atualização de ativo cresce o histórico do git (M8) | Certa | Médio | Ativos quantizados e em WebP; refazer do cache só quando a fonte mudar (lock de MD5); se passar de 200 MiB, mover os binários para Git LFS ou para pacotes de conteúdo baixados à parte (M6, com consentimento e manifesto assinado, SEC-25) |
 
 ## Spikes [PROPOSTO]
 

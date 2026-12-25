@@ -81,7 +81,7 @@ ambiente (hora, mês, clima, vento) ──────────────�
 - **Transições suaves**: mudar hora, clima ou vento interpola os parâmetros em cerca de 1,2 s; o PMREM do céu é refeito no máximo a cada 250 ms durante a transição.
 - **Profundidade de campo**: só no render (B), quando pedido; no viewport atrapalha a navegação. PENDENTE.
 
-## 5. Materiais [DECIDIDO; implementado em 2026-12-24, parcial]
+## 5. Materiais [DECIDIDO; implementado em 2026-12-24 e completado pelo M8 em 2026-12-25]
 
 - **Biblioteca** (`realistic/material-library.ts`): o acabamento do ambiente (`finish-materials.ts`) passa ao `Solid` (`finish`: padrão, brilho e relevo) e vira uma receita PBR **derivada dos dados do acabamento**, sem tabela por nome. Assim, um acabamento novo no catálogo já ganha material:
   - peças (porcelanato, cerâmica) do tamanho da peça, com junta de 3 mm rebaixada e esmalte quase uniforme; cada textura cobre um número inteiro de peças (cerca de 1,2 m), então a junta repete sem emenda;
@@ -90,21 +90,50 @@ ambiente (hora, mês, clima, vento) ──────────────�
   - relevo (`relief`): textura sentida na pintura texturizada.
 - **Mapas**: cor, rugosidade e normal procedurais de 256 px (seção do [05](05-geometry-and-rendering.md)), escala real em metros. Os pixels de cada receita saem **uma vez por sessão** (cache), porque o viewport refaz os materiais a cada corte ou troca de qualidade.
 - **Chuva e noite** mudam os materiais: molhado escurece e fica brilhante; à noite o vidro brilha quente, aceso por dentro.
-- **Pendente**: resolução de textura por nível de qualidade (hoje 256 px fixos); concreto, pedra e metal genéricos ainda com a receita antiga (o concreto de perto fica manchado).
+- **Materiais da biblioteca (M8)**: os 147 materiais da seção 6 entram nos mesmos campos de acabamento. Com mapas, o material usa cor, normal e ORM do arquivo (rugosidade e metal pelo mapa quando ele os tem); sem mapa, a receita procedural acima. Escala real pelo tamanho do catálogo (metros por cópia da textura). Vidros e espelho usam transmissão e reflexo físicos.
+- **Pendente**: resolução de textura por nível de qualidade (procedurais em 256 px fixos; da biblioteca, a resolução do arquivo).
 - **Deslocamento (displacement)**: inviável sem tesselação na GPU nem malhas densas; o relevo sai do mapa de normal. Limite.
 
-## 6. Biblioteca de ativos [DECIDIDO na ADR-061; PENDENTE, exceto árvores e arbustos]
+## 6. Biblioteca de conteúdo [DECIDIDO nas ADR-062 e ADR-063; implementado em 2026-12-25 (M8)]
 
-Pronto: árvores e arbustos do ez-tree (carvalho, freixo, álamo, pinheiro, três arbustos), instanciados (`InstancedMesh`), com vento na GPU, e **cada forma crescida uma vez por sessão** (cache de até 24 formas, partilhado entre o viewport e o render). No viewport ao vivo, as árvores usam um **nível de detalhe mais leve**: um nível de galhos a menos (cerca de cinco vezes menos galhos e folhas), com mais folhas e maiores no que sobra, para a copa manter o volume.
+A ADR-061 previa um registro dentro do `render3d` e um elemento `site-asset`. O M8 fez a biblioteca como **dados**: um pacote só de catálogo e arquivos, e um elemento do modelo que aponta para uma entrada dele.
 
-Pendente (planejado, não simulado):
+### 6.1 Inventário (catálogo de 2026-12-25)
 
-- **Registro** (`assets/asset-registry.ts`): cada ativo com id, categoria (árvore, palmeira, arbusto, gramado, flor, ornamental, pedra, mobiliário externo, urbano), chave de nome (i18n), licença (nome, fonte, autor, endereço), tipo (gerado ou glTF embutido), tamanho padrão e níveis de detalhe. Ativo novo = entrada nova no registro.
-- **Elemento do modelo** `site-asset` no `core`, com símbolo por categoria em planta, volume simples no 3D de trabalho e o ativo real no viewport ao vivo e no render. A palmeira entra como espécie de vegetação, com gerador próprio (o ez-tree não tem palmeira).
-- **Fontes**:
-  - geradores próprios (palmeira, pedras, flores, banco, poste, balizador, floreira);
-  - **Poly Haven (CC0)** para glTF embutido, quando o tamanho compensa (1k: 1 a 7 MB por modelo; as árvores do Poly Haven passam de 60 MB e ficam de fora);
-  - Sketchfab e BlenderKit não são embutidos (licença por modelo ou sem redistribuição, ADR-059); o usuário importa os seus (M7.9).
+| Tipo | Quantidade | Fontes e licença | Tamanho |
+|---|---|---|---|
+| Materiais PBR | 147 em 14 categorias: madeira 10, piso de madeira 12, concreto 7, cimento queimado 6, pedra 9, mármore 8, granito 7, porcelanato 10, cerâmica 11, metal 10, vidro 7 (com espelho), pintura 14, tecido 15, outros acabamentos 21 | 103 ambientCG e 37 Poly Haven (CC0); 7 próprios (vidros, espelho); 6 cores de pintura reaproveitam a textura de uma pintura CC0 | 30,6 MiB |
+| Modelos 3D | 121 modelos, 263 variantes: árvores 9, palmeiras 3, plantas 10, arbustos 5, flores 7, gramados 5, mobiliário 32, iluminação 12, decoração 16, paisagismo 13, urbanos 9 | 113 Poly Haven (CC0); 8 gerados pelo pipeline (próprios): coqueiro, palmeira-imperial, areca, monstera, dois filodendros, cerca viva, buxinho | 91,2 MiB |
+| Espécies geradas no app | 7: carvalho, freixo, álamo, pinheiro, ipê-amarelo, ipê-roxo, arbusto | ez-tree (MIT), casca CC0 | dentro do pacote do ez-tree |
+
+**Vegetação:** 39 modelos e 7 espécies, todos com geometria real (tronco, galhos, folhas ou folíolos com recorte por alfa), materiais PBR e vento na GPU. Nenhuma árvore é imagem. O Poly Haven não tem palmeiras, monsteras nem filodendros: o pipeline os gera (tronco com anéis em textura própria, frondes com raque e folíolos, folhas recortadas com nervuras), com três tamanhos por espécie.
+
+**Mapas:** 141 materiais com mapa normal, 140 com ORM (oclusão no canal vermelho, rugosidade no verde, metal no azul, como o glTF) e 140 com altura. Cor e normal até 1024 px; ORM e altura em 512 px (relevo fino: normal em 512).
+
+**Total embutido:** 121,8 MiB (miniaturas incluídas, 247 de 275 entradas; as 28 sem miniatura são as geradas, que mostram cor ou a prévia 3D).
+
+### 6.2 Arquitetura
+
+- `packages/content`: `catalog.json` (validado por Zod ao carregar), `search.ts` (prefixo de palavra, sem acento, por nome nos três idiomas e etiquetas) e os arquivos em `public/content/` (`models/`, `materials/<id>/`, `thumbs/`), servidos pelo protocolo `app://` do próprio app.
+- `tooling/content` (só na máquina do desenvolvedor): fontes curadas em `sources/`, download com lock de MD5, processamento e o catálogo. `pnpm content all` refaz tudo do cache (cerca de 5 min) e sai igual byte a byte.
+- `core`: elemento `library-object` (modelo do catálogo ou anexo GLB do projeto, variante, posição, rotação, espelho, escala, elevação, semente); campos de acabamento aceitam ids do catálogo e `asset:<id>` (materiais do projeto); ambiente ganha `ceilingMaterial`.
+- `views`: planta pelo contorno real de cada variante (copa com raios para vegetação, preenchimento para objetos, traço fino acima do plano de corte), sólido de volume simples para o 3D de trabalho, e `libraryPlacements` (o que os motores realistas desenham, por nível e fase). Luminárias da biblioteca entram como luzes à noite.
+- `render3d`: `library/model-instances.ts` (puro: transformações, variação, nível de detalhe), `library/gpu/` (arquivos, conjunto de instâncias, materiais da biblioteca, prévia) e `library/project-materials.ts` (materiais importados).
+- Editor: ferramenta Biblioteca, aba Biblioteca na barra lateral (seção, categoria, pesquisa, favoritos, grade de miniaturas, ficha e prévia 3D), campos de propriedades e importação.
+
+### 6.3 Desenho em tempo real
+
+- **Instâncias:** um `InstancedMesh` por modelo, variante, nível de detalhe e material; cem palmeiras iguais são poucas chamadas de desenho.
+- **Nível de detalhe:** cada variante tem três níveis no arquivo (o orçamento de triângulos da categoria, depois 1/4 e 1/16). O nível sai da altura da cópia dividida pela distância à câmera: perto de 10% ou mais, o nível 0; até 3%, o nível 1; abaixo, o 2. Na qualidade baixa os degraus chegam antes. Recalcula quando o olho anda 25 cm.
+- **Carregamento progressivo:** os modelos carregam do mais perto ao mais longe, três por vez; a cena aparece logo e se completa.
+- **Memória:** cada arquivo é lido uma vez por sessão; até 24 modelos sem uso ficam guardados (os mais antigos saem primeiro) e as texturas são partilhadas.
+- **Variação da vegetação:** a semente de cada planta escolhe a escala (85% a 115%), um giro extra pelo ângulo de ouro e um tom levemente diferente; a ferramenta espalha várias plantas num clique (espiral de girassol afrouxada pela semente), cada uma com variante e semente próprias.
+- **Vento:** folhagem e copas balançam na GPU (`swaying`), mais forte nas pontas; o clima do M7 muda a força.
+
+### 6.4 Importação (ADR-063)
+
+- **GLB:** leitor próprio num worker (contêiner, schema, limites, sem `uri` externa, sem extensões que pedem WebAssembly); vira anexo do projeto e um `library-object`; desenhado pelo mesmo motor (instâncias e vento não se aplicam a ele).
+- **Material:** imagem PNG ou JPEG como mapa de cor, com cor média para a planta; aparece nas listas de acabamento ao lado da biblioteca. O modelo já guarda mapa normal, de rugosidade e tamanho; a interface para escolhê-los fica para depois.
 
 ## 7. Render arquitetônico (B) [DECIDIDO; implementado em 2026-12-24]
 
@@ -149,7 +178,8 @@ Pendente (planejado, não simulado):
 
 ## 10. Testes
 
-- Unitários: colisão (bloqueio, deslizamento, piso, degrau), caminhada (teclas, velocidade, voo livre), transição (início, fim, suavização), ambiente (dia, crepúsculo, noite, clima), predefinições, biblioteca de materiais, registro de ativos, elemento `site-asset` (esquema, comandos, planta, sólidos).
+- Unitários: colisão (bloqueio, deslizamento, piso, degrau), caminhada (teclas, velocidade, voo livre), transição (início, fim, suavização), ambiente (dia, crepúsculo, noite, clima), predefinições, biblioteca de materiais.
+- M8: catálogo (schema, arquivos existentes e tamanhos conferidos, licenças, nomes nos três idiomas, pesquisa), elemento `library-object` (validação, comandos, reflexo, desfazer), planta e sólidos, posições por nível e fase, instâncias (semente, variação, nível de detalhe, espelho), materiais do projeto, leitor GLB (contêiner, limites, `uri` externa, extensões, contorno), ferramenta Biblioteca (um e dois cliques, montagem, espalhar), painel (filtros, favoritos, ficha), importação e cenas de demonstração.
 - e2e: abrir o 3D, alternar Caminhar, mover com teclado, voltar; trocar para Realista; mudar hora e clima; sem erro no console.
 - Capturas do app (fora do CI, a GPU não roda lá) comparadas pelo autor no PR.
 
@@ -162,11 +192,14 @@ Pendente (planejado, não simulado):
 - Ao vivo não há tampa de corte (a seção mostra o miolo oco); o corte com tampa fica no viewport de trabalho.
 - A primeira troca para Realista compila os shaders (alguns segundos numa GPU integrada); as seguintes reaproveitam o cache do driver.
 - Céu noturno com brilho próprio (azul, mais claro no horizonte, mais forte na hora azul), sem estrelas nem lua desenhada.
-- Luminárias do modelo são internas; luz externa (postes, balizadores) depende da biblioteca de ativos (pendente).
+- Luz externa: postes e balizadores da biblioteca acendem à noite; a luz de cada um é um ponto, sem fotometria real.
 - Texturas procedurais de 256 px fixos; espinha de peixe desenhada como réguas desencontradas.
 - GPU fora do CI: as partes de GPU são verificadas por captura manual (doc 13, relatório do bloco).
-- Biblioteca de ativos (`site-asset`, palmeira, pedras, mobiliário) e importação de GLB do usuário: pendentes (M7.8 e M7.9).
+- Mapas de altura vão no pacote, mas não deslocam a superfície; o relevo vem do mapa de normal.
+- Estilos de trabalho (sombreado, arestas) mostram os modelos da biblioteca como volume simples; o modelo real só no realista e no render.
+- Materiais importados: só o mapa de cor pela interface. GLB importado: sem instâncias, sem vento e sem nível de detalhe.
+- Sem Sketchfab e BlenderKit embutidos (licenças); sem pessoas e carros.
 
 ## 12. Próximos passos
 
-Ver estado no [12](12-implementation-plan.md), seção M7. Pendências do M7: M7.8 (biblioteca de ativos) e M7.9 (glTF CC0 e importação GLB, que exige parser próprio em worker, entrada hostil, doc 11), resolução de textura por qualidade, receitas novas de concreto, pedra e metal. Depois do M7: pessoas e carros, água, reflexos em tela (SSR), HDRI de cidade, vídeo de percurso.
+Ver estado no [12](12-implementation-plan.md), seções M7 e M8. Pendentes: resolução de textura por qualidade; mapas normal e de rugosidade do material importado pela interface; malha real do GLB no 3D de trabalho; miniaturas renderizadas para as 28 entradas geradas. Depois do M8: pessoas e carros, água, reflexos em tela (SSR), HDRI de cidade, vídeo de percurso.

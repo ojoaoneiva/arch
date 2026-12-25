@@ -25,11 +25,25 @@ export interface BimDefaults {
   readonly symbol: string;
   /** Finish of the Materiais tool (M5B.21), from the library. */
   readonly material: string;
+  /** Where Materiais lays it (M8): by the material's kind, or on the floor, walls or ceiling. */
+  readonly materialSurface: MaterialSurface;
+  /** The content library's model the Biblioteca tool places next, and how (M8). */
+  readonly library: LibraryDefaults;
   /** Size and kind of the next door and window, set in Properties before placing (M5B). */
   readonly door: DoorDefaults;
   readonly window: WindowDefaults;
   /** What Properties set for the next element of the V1 tools, by tool id (M5). */
   readonly placed: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+}
+
+export type MaterialSurface = "auto" | "floor" | "wall" | "ceiling";
+
+export interface LibraryDefaults {
+  readonly model: string;
+  readonly variant: number;
+  readonly scale: number;
+  /** Plants set down per click (library-spread.ts); objects always one. */
+  readonly spread: number;
 }
 
 export type DoorDefaults = Pick<typeof DEFAULT_DOOR, "width" | "height" | "operation">;
@@ -47,6 +61,8 @@ export const INITIAL_DEFAULTS: BimDefaults = {
   electricalSymbol: "outlet-mid",
   symbol: "outlet-mid",
   material: "wood-herringbone",
+  materialSurface: "auto",
+  library: { model: "monstera", variant: 0, scale: 1, spread: 1 },
   lightingSymbol: "spot-round",
   door: {
     width: DEFAULT_DOOR.width,

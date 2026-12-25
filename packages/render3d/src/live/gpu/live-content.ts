@@ -51,7 +51,7 @@ const keyer = (materials: MaterialSet) => {
     const material = materials.of(solid);
     const id = ids.get(material) ?? ids.size;
     ids.set(material, id);
-    return `${solid.material}:${String(id)}`;
+    return `${solid.material}:${String(id)}${solid.proxy === true ? ":proxy" : ""}`;
   };
 };
 
@@ -66,7 +66,8 @@ const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D
     const first = batch.solids[0] as Solid;
     if (first.material === "terrain") terrains.push(...parts);
     if (COVERS.has(first.material)) covers.push(...parts);
-    const plant = first.material === "vegetation";
+    // Plants and the library's stand-ins are drawn by their real models; theirs stay pickable.
+    const plant = first.material === "vegetation" || first.proxy === true;
     const mesh = new Mesh(bufferOf(joined(parts)), plant ? PROXY : materials.of(first));
     mesh.castShadow = !plant && first.material !== "glass" && first.material !== "terrain";
     mesh.receiveShadow = !plant;

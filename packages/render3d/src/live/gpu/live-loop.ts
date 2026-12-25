@@ -74,6 +74,7 @@ export const drawLive = (live: Live, onTurn: TurnListener | undefined): void => 
   const { renderer, stage } = live;
   if (renderer === undefined || stage === undefined || !live.ready) return;
   live.cam.fitDepth();
+  live.models?.update(toScene(live.cam.pose().eye));
   if (live.pipeline === undefined) renderer.render(stage.scene, live.cam.camera);
   else live.pipeline.render();
   const pose = live.cam.pose();

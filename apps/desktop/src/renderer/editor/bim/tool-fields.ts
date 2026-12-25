@@ -17,9 +17,10 @@ import {
   type TypeId,
   type WallAlignment,
 } from "@grafita/core";
-import { JOINERY_PRESETS, TECHNICAL_SYMBOLS } from "@grafita/views";
-import { materialOptions } from "./element-fields.ts";
-import type { BimDefaults } from "../tools/bim/bim-defaults.ts";
+import { FINISH_MATERIALS, JOINERY_PRESETS, TECHNICAL_SYMBOLS } from "@grafita/views";
+import { materialEntry } from "@grafita/content";
+import { materialOptions } from "./library-fields.ts";
+import type { BimDefaults, MaterialSurface } from "../tools/bim/bim-defaults.ts";
 import { elementFields } from "./element-fields.ts";
 import type { Field } from "./field.ts";
 import { laidOut } from "./field-layout.ts";
@@ -39,7 +40,7 @@ interface ToolSpec {
   readonly change: Change;
   readonly titleKey?: (d: BimDefaults) => string;
   /** Fields not taken from the element (the joinery preset). */
-  readonly fields?: (d: BimDefaults) => readonly Field[];
+  readonly fields?: (d: BimDefaults, model: Model) => readonly Field[];
   /** Every field of the element is a default (the V1 tools). */
   readonly allKeys?: true;
 }
@@ -194,18 +195,40 @@ const TOOLS: Readonly<Record<string, ToolSpec>> = {
     kind: "room",
     props: () => ({}),
     keys: [],
-    change: (_d, key, value) => (key === "finish" ? { material: value } : undefined),
-    titleKey: (d) => `materials.${d.material}`,
-    fields: (d) => [
+    change: (_d, key, value) => materialChange(key, value),
+    titleKey: (d) => materialTitle(d.material),
+    fields: (d, model) => [
       {
         key: "finish",
         labelKey: "properties.material",
         kind: "select",
         value: d.material,
-        options: materialOptions(),
+        options: materialOptions(model),
+      },
+      {
+        key: "surface",
+        labelKey: "library.surface",
+        kind: "select",
+        value: d.materialSurface,
+        options: SURFACES.map((s) => ({ value: s, label: `library.surfaces.${s}` })),
       },
     ],
   },
+};
+
+const SURFACES: readonly MaterialSurface[] = ["auto", "floor", "wall", "ceiling"];
+
+/** A finish's name, a library material's, or the tool's for a project's own material. */
+const materialTitle = (id: string): string => {
+  if (FINISH_MATERIALS.some((m) => m.id === id)) return `materials.${id}`;
+  return materialEntry(id) === undefined ? "toolbar.materials" : `content:${id}`;
+};
+
+/** Materiais (M5B.21, M8): which material, and on which surface. */
+const materialChange = (key: string, value: string): Partial<BimDefaults> | undefined => {
+  if (key === "finish") return { material: value };
+  const surface = SURFACES.find((s) => s === value);
+  return key === "surface" && surface !== undefined ? { materialSurface: surface } : undefined;
 };
 
 const prototype = (spec: ToolSpec, d: BimDefaults, levelId: LevelId): Element => ({
@@ -224,7 +247,7 @@ export const toolPanel = (
 ): ToolPanel | undefined => {
   const spec = toolId === undefined ? undefined : TOOLS[toolId];
   if (spec === undefined || toolId === undefined) return undefined;
-  const own = spec.fields?.(defaults) ?? [];
+  const own = spec.fields?.(defaults, model) ?? [];
   const taken =
     spec.keys.length === 0 && spec.allKeys !== true
       ? []

@@ -1,5 +1,5 @@
 /**
- * The whole surface between renderer and main process (SEC-13): fourteen channels, no paths.
+ * The whole surface between renderer and main process (SEC-13): fifteen channels, no paths.
  * Shared by preload (sender) and main (handler); main validates every payload again.
  */
 import type { Diagnostics, ExchangeFiles, ProjectFiles, ProjectHistory } from "@grafita/core";
@@ -17,6 +17,7 @@ export const EXCHANGE_CHANNELS = {
   importDxf: "exchange:import-dxf",
   importImage: "exchange:import-image",
   importSkp: "exchange:import-skp",
+  importModel: "exchange:import-model",
   exportSkp: "exchange:export-skp",
   exportFile: "exchange:export-file",
 } as const satisfies Record<keyof ExchangeFiles, string>;

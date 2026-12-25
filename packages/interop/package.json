@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./dxf-read": "./src/dxf/dxf-read.ts",
-    "./skp-io": "./src/skp/skp-io.ts"
+    "./skp-io": "./src/skp/skp-io.ts",
+    "./glb-read": "./src/glb/glb-read.ts"
   },
   "dependencies": {
     "@grafita/core": "workspace:*",

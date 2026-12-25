@@ -23,6 +23,8 @@ export const config = defineConfig({
   },
   renderer: {
     root: entry("src/renderer"),
+    // The content library's files (M8, ADR-062): served at content/… and copied into the build.
+    publicDir: entry("../../packages/content/public"),
     plugins: [tailwindcss()],
     build: {
       rolldownOptions: { input: entry("src/renderer/index.html") },

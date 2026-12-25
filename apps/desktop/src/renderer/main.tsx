@@ -21,6 +21,7 @@ import "./layout/navigator.css";
 import "./layout/view-chrome.css";
 import "./layout/cut-panel.css";
 import "./layout/view3d-panels.css";
+import "./layout/library.css";
 
 const platform = electronPlatform() ?? browserPlatform();
 const storage = typeof window === "undefined" ? undefined : window.localStorage;
