@@ -15,7 +15,13 @@ import { commonPhase, elementFields, fieldCommand, phaseCommand } from "./elemen
 import { elevationMetres, newLevelCommand, sortedLevels, STOREY_HEIGHT } from "./levels.ts";
 import { PHASE_FILTERS, phasesOf } from "./phase-filter.ts";
 import { propertyChange } from "./property-change.ts";
-import { INITIAL_VIEW3D, midMonthDay, sunVector } from "./view3d-options.ts";
+import {
+  environmentInput,
+  INITIAL_VIEW3D,
+  midMonthDay,
+  passableOf,
+  sunVector,
+} from "./view3d-options.ts";
 
 const levelId = "level" as LevelId;
 const model = createModel({ id: newProjectId(), name: "Casa" }, STANDARD_TYPES);
@@ -135,6 +141,34 @@ describe("3D view settings and phase filters", () => {
     expect(sunVector(model, { ...INITIAL_VIEW3D, sun: false })).toBeUndefined();
     const north = { ...model, project: { ...model.project, latitude: 80, north: 1 } };
     expect(sunVector(north, { ...INITIAL_VIEW3D, month: 12, hour: 6 })).toBeUndefined();
+  });
+
+  it("hands the live view the sun below the horizon at night, the weather and the wind", () => {
+    const day = environmentInput(model, INITIAL_VIEW3D);
+    expect(day.weather).toBe("clear");
+    expect(day.wind).toBe(0);
+    expect(day.sun.z).toBeGreaterThan(0);
+    const night = environmentInput(model, {
+      ...INITIAL_VIEW3D,
+      hour: 23,
+      weather: "rain",
+      wind: 0.6,
+    });
+    expect(night.sun.z).toBeLessThan(0);
+    expect(night).toMatchObject({ weather: "rain", wind: 0.6 });
+    // Shadows off: a soft fixed sun, never the night.
+    expect(
+      environmentInput(model, { ...INITIAL_VIEW3D, sun: false, hour: 23 }).sun.z,
+    ).toBeGreaterThan(0);
+  });
+
+  it("walks through doors only", () => {
+    const door = element("door", {});
+    const elements = new Map([
+      [wall.id, wall],
+      [door.id, door],
+    ]);
+    expect([...passableOf({ ...model, elements })]).toEqual([door.id]);
   });
 
   it("maps each filter to the phases it shows", () => {

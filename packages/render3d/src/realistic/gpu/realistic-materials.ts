@@ -28,6 +28,7 @@ import {
   TEXTURE_SIZE,
   type SurfaceRecipe,
 } from "../surface-pixels.ts";
+import { finishRecipe } from "../material-library.ts";
 import { GROUND_COLOR, SURFACE_RECIPES } from "../surface-recipes.ts";
 
 interface SurfaceMaps {
@@ -52,13 +53,38 @@ const textureOf = (pixels: Uint8ClampedArray, recipe: SurfaceRecipe, srgb: boole
   return texture;
 };
 
+interface RecipePixels {
+  readonly color: Uint8ClampedArray;
+  readonly roughness: Uint8ClampedArray;
+  readonly normal: Uint8ClampedArray;
+}
+
+/**
+ * The pixels of each recipe, made once per session: synthesizing them (noise, normals) is the
+ * slow part, and the live view builds its materials again on every cut or quality change.
+ */
+const PIXELS = new Map<SurfaceRecipe, RecipePixels>();
+
+const pixelsOf = (recipe: SurfaceRecipe): RecipePixels => {
+  const found = PIXELS.get(recipe);
+  if (found !== undefined) return found;
+  const field = heightField(recipe);
+  const made = {
+    color: colorPixels(field, recipe),
+    roughness: roughnessPixels(field, recipe),
+    normal: normalPixels(field, recipe),
+  };
+  PIXELS.set(recipe, made);
+  return made;
+};
+
 /** The three maps of a recipe. */
 export const surfaceMaps = (recipe: SurfaceRecipe): SurfaceMaps => {
-  const field = heightField(recipe);
+  const pixels = pixelsOf(recipe);
   return {
-    map: textureOf(colorPixels(field, recipe), recipe, true),
-    roughnessMap: textureOf(roughnessPixels(field, recipe), recipe, false),
-    normalMap: textureOf(normalPixels(field, recipe), recipe, false),
+    map: textureOf(pixels.color, recipe, true),
+    roughnessMap: textureOf(pixels.roughness, recipe, false),
+    normalMap: textureOf(pixels.normal, recipe, false),
   };
 };
 
@@ -66,8 +92,31 @@ export const surfaceMaps = (recipe: SurfaceRecipe): SurfaceMaps => {
 export interface MaterialSet {
   readonly of: (solid: Solid) => Material;
   readonly ground: (recipe: SurfaceRecipe, color: number) => Material;
+  /**
+   * Rain and night (M7.5, M7.6): wet surfaces darken and turn glossy (they mirror the sky);
+   * at night the glazing glows warm, lit from inside.
+   */
+  readonly weather: (wetness: number, night: number) => void;
   readonly dispose: () => void;
 }
+
+const WINDOW_GLOW = new Color(0xffc27a);
+
+const weathered =
+  (materials: ReadonlyMap<string, Material>, bases: ReadonlyMap<Material, Color>) =>
+  (wetness: number, night: number): void => {
+    materials.forEach((material) => {
+      if (material instanceof MeshPhysicalMaterial) {
+        material.emissive.copy(WINDOW_GLOW);
+        Object.assign(material, { emissiveIntensity: night * 3 });
+        return;
+      }
+      if (!(material instanceof MeshStandardMaterial)) return;
+      Object.assign(material, { roughness: 1 - 0.65 * wetness });
+      const base = bases.get(material);
+      if (base !== undefined) material.color.copy(base).multiplyScalar(1 - 0.35 * wetness);
+    });
+  };
 
 const glass = (color: Color): Material =>
   new MeshPhysicalMaterial({
@@ -84,9 +133,33 @@ const glass = (color: Color): Material =>
     depthWrite: false,
   });
 
+type Textured = (recipe: SurfaceRecipe, color: number, key: string) => Material;
+
+/** The material of a solid: glass, a library finish (M7.7) or its own material's surface. */
+const materialOf =
+  (materials: Map<string, Material>, textured: Textured) =>
+  (solid: Solid): Material => {
+    // The terrain is a lawn unless a finish says otherwise.
+    const lawn = solid.material === "terrain" && solid.color === undefined;
+    const color = lawn ? GROUND_COLOR : colorOf("realistic", solid);
+    if (solid.material === "glass") {
+      const key = `glass:${color.toString()}`;
+      const found = materials.get(key) ?? glass(new Color(lookOf("realistic", "glass").color));
+      materials.set(key, found);
+      return found;
+    }
+    const base = SURFACE_RECIPES[solid.material];
+    if (solid.finish === undefined)
+      return textured(base, color, `${solid.material}:${color.toString()}`);
+    // A library finish: its own tiles, strips, sheen and relief.
+    const recipe = finishRecipe(solid.finish, base);
+    return textured(recipe, color, `${JSON.stringify(solid.finish)}:${color.toString()}`);
+  };
+
 export const materialSet = (): MaterialSet => {
   const maps = new Map<SurfaceRecipe, SurfaceMaps>();
   const materials = new Map<string, Material>();
+  const bases = new Map<Material, Color>();
   const mapsOf = (recipe: SurfaceRecipe): SurfaceMaps => {
     const found = maps.get(recipe) ?? surfaceMaps(recipe);
     maps.set(recipe, found);
@@ -103,23 +176,13 @@ export const materialSet = (): MaterialSet => {
       side: DoubleSide,
     });
     materials.set(key, material);
+    bases.set(material, material.color.clone());
     return material;
   };
   return {
-    of: (solid) => {
-      // The terrain is a lawn unless a finish says otherwise.
-      const lawn = solid.material === "terrain" && solid.color === undefined;
-      const color = lawn ? GROUND_COLOR : colorOf("realistic", solid);
-      if (solid.material === "glass") {
-        const key = `glass:${color.toString()}`;
-        const found = materials.get(key) ?? glass(new Color(lookOf("realistic", "glass").color));
-        materials.set(key, found);
-        return found;
-      }
-      const key = `${solid.material}:${color.toString()}`;
-      return textured(SURFACE_RECIPES[solid.material], color, key);
-    },
+    of: materialOf(materials, textured),
     ground: (recipe, color) => textured(recipe, color, `ground:${color.toString()}`),
+    weather: weathered(materials, bases),
     dispose: () => {
       materials.forEach((m) => {
         m.dispose();

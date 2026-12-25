@@ -11,8 +11,10 @@ import {
   type Style3d,
   type View3dSettings,
 } from "../editor/bim/view3d-options.ts";
+import type { RenderPreset } from "@grafita/render3d";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LineIcon } from "../icons/line-icon.tsx";
+import { RenderMenu } from "./render-menu.tsx";
 
 export interface View3dBarProps {
   readonly settings: View3dSettings;
@@ -28,8 +30,14 @@ export interface View3dBarProps {
   readonly onSun: (open: boolean) => void;
   /** Shows or takes away the cut plane (M5C.6). */
   readonly onCut: () => void;
-  /** Starts a render: realista (fast, M5C.16) or fotorrealista (path traced, M5C.7). */
-  readonly onRender: (level: "realistic" | "photoreal") => void;
+  /** Starts a render: an architectural preset (M7.10) or fotorrealista (path traced, M5C.7). */
+  readonly onRender: (level: RenderPreset | "photoreal") => void;
+  /** The environment card: hour, weather, wind, exposure, quality (M7.5, M7.6). */
+  readonly environmentOpen: boolean;
+  readonly onEnvironment: (open: boolean) => void;
+  /** Walking through the model (M7.2) instead of orbiting it. */
+  readonly walking: boolean;
+  readonly onWalk: () => void;
 }
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
@@ -134,16 +142,23 @@ const GlassButton = ({ label, icon, onClick, pressed, expanded }: GlassButtonPro
   </button>
 );
 
-/** Render realista (seconds, M5C.16) and render fotorrealista (path traced, M5C.7). */
-const RenderButtons = ({ onRender }: Pick<View3dBarProps, "onRender">): JSX.Element => {
+type Menu = "style" | "render" | undefined;
+
+/** The architectural render's presets (M7.10) and render fotorrealista (path traced, M5C.7). */
+const RenderButtons = ({
+  onRender,
+  menu,
+  onMenu,
+}: Pick<View3dBarProps, "onRender"> & { menu: Menu; onMenu: (menu: Menu) => void }) => {
   const t = useTranslate();
   return (
     <>
       <GlassButton
+        expanded={menu === "render"}
         icon="landscape"
         label={t("view3d.renderRealistic")}
         onClick={() => {
-          onRender("realistic");
+          onMenu(menu === "render" ? undefined : "render");
         }}
       />
       <GlassButton
@@ -157,10 +172,47 @@ const RenderButtons = ({ onRender }: Pick<View3dBarProps, "onRender">): JSX.Elem
   );
 };
 
+/** Walk, sun and cut: how the scene is looked at. */
+const SceneButtons = (props: View3dBarProps): JSX.Element => {
+  const t = useTranslate();
+  return (
+    <>
+      <GlassButton
+        icon="walk"
+        label={t("view3d.navigate")}
+        onClick={props.onWalk}
+        pressed={props.walking}
+      />
+      <GlassButton
+        icon="sun"
+        label={t("view3d.sun")}
+        onClick={() => {
+          props.onSun(!props.sunOpen);
+        }}
+        pressed={props.sunOpen}
+      />
+      <GlassButton
+        icon="section"
+        label={t("view3d.cut")}
+        onClick={props.onCut}
+        pressed={props.settings.cut !== undefined}
+      />
+      <GlassButton
+        icon="cloud"
+        label={t("view3d.environment.title")}
+        onClick={() => {
+          props.onEnvironment(!props.environmentOpen);
+        }}
+        pressed={props.environmentOpen}
+      />
+    </>
+  );
+};
+
 export const View3dBar = (props: View3dBarProps): JSX.Element => {
   const t = useTranslate();
   const { settings, onChange } = props;
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<Menu>(undefined);
   return (
     <div aria-label={t("view3d.bar")} className="app-view3d-bar" role="toolbar">
       <div className="app-glass">
@@ -173,32 +225,27 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
         />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton
-          expanded={menu}
+          expanded={menu === "style"}
           icon="projection"
           label={t("view3d.styleMenu")}
           onClick={() => {
-            setMenu((open) => !open);
+            setMenu((open) => (open === "style" ? undefined : "style"));
           }}
         />
-        <GlassButton
-          icon="sun"
-          label={t("view3d.sun")}
-          onClick={() => {
-            props.onSun(!props.sunOpen);
-          }}
-          pressed={props.sunOpen}
-        />
-        <GlassButton
-          icon="section"
-          label={t("view3d.cut")}
-          onClick={props.onCut}
-          pressed={settings.cut !== undefined}
-        />
+        <SceneButtons {...props} />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
-        <RenderButtons onRender={props.onRender} />
+        <RenderButtons menu={menu} onMenu={setMenu} onRender={props.onRender} />
       </div>
-      {menu ? <StyleMenu onChange={onChange} settings={settings} /> : null}
+      {menu === "style" ? <StyleMenu onChange={onChange} settings={settings} /> : null}
+      {menu === "render" ? (
+        <RenderMenu
+          onPick={(preset) => {
+            setMenu(undefined);
+            props.onRender(preset);
+          }}
+        />
+      ) : null}
     </div>
   );
 };

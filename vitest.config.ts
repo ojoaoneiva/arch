@@ -39,6 +39,9 @@ export default defineConfig({
         // The realistic render (M5C.16) draws on the GPU (WebGPU or WebGL 2), which CI lacks; its
         // geometry, textures, grass and tree placement are tested in realistic/*.test.ts.
         "packages/render3d/src/realistic/gpu/**",
+        // The live realistic view (M7.3) draws on the GPU too; its pure parts (quality, batches)
+        // are tested in live/live.test.ts and the navigation in navigation/*.test.ts.
+        "packages/render3d/src/live/gpu/**",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",

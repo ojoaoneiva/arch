@@ -785,6 +785,52 @@
     "photorealFailed": {
       "unavailable": "This computer has no WebGPU for the render.",
       "failed": "The render failed."
+    },
+    "navigate": "Walk",
+    "walk": {
+      "title": "Walk",
+      "help": {
+        "move": "W A S D or arrows: walk",
+        "look": "Drag: look around",
+        "run": "Shift: run",
+        "height": "Q and E: eye height",
+        "speed": "Mouse wheel: speed",
+        "exit": "Esc: back to orbit"
+      },
+      "height": "Eye height",
+      "fly": "Free flight (no collision)",
+      "orbit": "Back to orbit",
+      "metres": "{{value}} m"
+    },
+    "render": {
+      "menu": "Architectural render",
+      "draft": "Draft · {{width}} × {{height}} · seconds",
+      "standard": "Standard · {{width}} × {{height}}",
+      "high": "High · {{width}} × {{height}}",
+      "ultra": "Ultra · {{width}} × {{height}} · minutes"
+    },
+    "environment": {
+      "title": "Environment",
+      "hour": "Hour",
+      "weather": "Weather",
+      "weathers": {
+        "clear": "Clear sky",
+        "partly-cloudy": "Partly cloudy",
+        "overcast": "Overcast",
+        "fog": "Fog",
+        "rain": "Rain"
+      },
+      "wind": "Wind",
+      "exposure": "Exposure",
+      "stops": "{{value}} EV",
+      "quality": "Quality",
+      "qualities": {
+        "auto": "Automatic",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "hint": "Hour, weather and wind show in the Realistic style and in renders."
     }
   },
   "symbol": {

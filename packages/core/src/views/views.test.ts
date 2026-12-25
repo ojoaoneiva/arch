@@ -110,13 +110,24 @@ describe("views and sheets", () => {
         style: "porcelain",
         sun: true,
         month: 6,
-        hour: 9,
+        hour: 21,
+        weather: "rain",
+        wind: 0.6,
+        exposure: 1,
       },
     };
     const put = putView(scene3d).apply(model, ctx);
     if (!put.ok) throw new Error("put");
     const back = fromSnapshot(JSON.parse(JSON.stringify(toSnapshot(put.value.model))));
-    expect(back.ok && back.value.views.get(scene3d.id)?.scene?.hour).toBe(9);
+    const saved = back.ok ? back.value.views.get(scene3d.id)?.scene : undefined;
+    expect([saved?.hour, saved?.weather, saved?.wind, saved?.exposure]).toEqual([
+      21,
+      "rain",
+      0.6,
+      1,
+    ]);
+    const windy = putView({ ...scene3d, scene: { ...scene3d.scene, wind: 2 } } as View);
+    expect(windy.apply(model, ctx).ok).toBe(false);
     const bare = putView({ ...scene3d, scene: undefined }).apply(model, ctx);
     expect(!bare.ok && bare.error.code).toBe("invalid-input");
     const onPlan = putView({ ...plan, scene: scene3d.scene }).apply(model, ctx);

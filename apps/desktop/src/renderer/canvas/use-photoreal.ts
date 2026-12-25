@@ -1,27 +1,29 @@
 /**
- * Runs a render of what the 3D view shows: its solids, its trees, its camera, its sun and its
- * cut plane. Two levels (ADR-059): "realista" rasterises in seconds with sky, soft shadows, PBR
- * materials and grown trees (M5C.16), on WebGPU or WebGL 2; "fotorrealista" path traces for
- * about a minute and needs WebGPU (M5C.7). A job is handed in by the 3D pane, which shows the progress and can
- * cancel it; the canvas only knows where the camera is.
+ * Runs a render of what the 3D view shows: its solids, its trees, its camera, its sun, weather
+ * and lamps, and its cut plane. The architectural render (ADR-059, ADR-060) rasterises with sky,
+ * soft shadows, PBR materials and grown trees, in four presets from Rascunho (seconds) to Ultra
+ * (M7.10), on WebGPU or WebGL 2; "fotorrealista" path traces for about a minute and needs WebGPU
+ * (M5C.7). A job is handed in by the 3D pane, which shows the progress and can cancel it; the
+ * canvas only knows where the camera is.
  */
 import {
   photorealAvailable,
   renderPhotoreal,
   renderRealistic,
+  type RenderPreset,
   type Renderer3d,
   type TreeRequest,
 } from "@grafita/render3d";
 import { cutPlaneOf } from "@grafita/render3d";
 import type { Model, Phase, Vec3 } from "@grafita/core";
-import { vegetationPlacements, type Solid } from "@grafita/views";
+import { luminairePlacements, vegetationPlacements, type Solid } from "@grafita/views";
 import { useEffect, useMemo, useRef } from "react";
-import { sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { environmentInput, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
 
 export type PhotorealFailure = "unavailable" | "failed";
 
-/** The two levels of render (ADR-059). */
-export type RenderLevel = "realistic" | "photoreal";
+/** The architectural presets (M7.10) and the path tracer (ADR-059). */
+export type RenderLevel = RenderPreset | "photoreal";
 
 export interface PhotorealJob {
   readonly id: number;
@@ -50,6 +52,8 @@ interface Scene {
   readonly settings: View3dSettings;
   readonly sun: Vec3 | undefined;
   readonly trees: readonly TreeRequest[];
+  readonly model: Model;
+  readonly luminaires: readonly Vec3[];
 }
 
 const view = (renderer: Renderer3d, scene: Scene, job: PhotorealJob) => {
@@ -66,8 +70,16 @@ const view = (renderer: Renderer3d, scene: Scene, job: PhotorealJob) => {
 };
 
 const run = async (renderer: Renderer3d, scene: Scene, job: PhotorealJob): Promise<void> => {
-  if (job.level === "realistic") {
-    job.onDone(await renderRealistic({ ...view(renderer, scene, job), trees: scene.trees }));
+  if (job.level !== "photoreal") {
+    job.onDone(
+      await renderRealistic({
+        ...view(renderer, scene, job),
+        trees: scene.trees,
+        environment: environmentInput(scene.model, scene.settings),
+        luminaires: scene.luminaires,
+        preset: job.level,
+      }),
+    );
     return;
   }
   if (!(await photorealAvailable())) {
@@ -87,7 +99,11 @@ export const usePhotoreal = (
     () => vegetationPlacements(model, { phases, explode: settings.explode }),
     [model, phases, settings.explode],
   );
-  const scene: Scene = { ...shown, sun: sunVector(model, settings), trees };
+  const luminaires = useMemo(
+    () => luminairePlacements(model, { phases, explode: settings.explode }),
+    [model, phases, settings.explode],
+  );
+  const scene: Scene = { ...shown, sun: sunVector(model, settings), trees, luminaires };
   const latest = useRef(scene);
   latest.current = scene;
   useEffect(() => {

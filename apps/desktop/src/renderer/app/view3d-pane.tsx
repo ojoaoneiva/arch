@@ -13,14 +13,11 @@ import { INITIAL_VIEW3D, type View3dSettings } from "../editor/bim/view3d-option
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { SceneNotice, SceneSwitch } from "../layout/scene-notice.tsx";
-import { View3dBar } from "../layout/view3d-bar.tsx";
 import type { WorkspaceMode } from "../layout/workspace-controls.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
-import { SunDialContainer } from "./sun-dial-container.tsx";
-import { CutPane, cutToggle } from "./cut-pane.tsx";
 import { PhotorealCard, usePhotorealJob } from "./photoreal-pane.tsx";
-import type { RenderLevel } from "../canvas/use-photoreal.ts";
 import type { Bounds } from "@grafita/render3d";
+import { Bar, Overlays, useCards, useWalk } from "./view3d-chrome.tsx";
 
 export interface View3dPaneProps {
   readonly session: EditorSession;
@@ -41,6 +38,9 @@ const settingsOf = (scene: Scene3d): View3dSettings => ({
   hour: scene.hour,
   cut: scene.cut,
   explode: scene.explode,
+  weather: scene.weather,
+  wind: scene.wind,
+  exposure: scene.exposure,
 });
 
 const hourText = (hour: number): string =>
@@ -143,77 +143,44 @@ const usePendingPhoto = (
   }, [pending, onTaken, take]);
 };
 
-interface BarProps {
-  readonly scene: ReturnType<typeof useScene>;
-  readonly bounds: Bounds | undefined;
-  readonly mode: WorkspaceMode;
-  readonly onMode: (mode: WorkspaceMode) => void;
-  readonly onCapture: () => void;
-  readonly sunOpen: boolean;
-  readonly onSun: (open: boolean) => void;
-  readonly onRender: (level: RenderLevel) => void;
-}
-
-const Bar = ({ scene, bounds, mode, onMode, onCapture, sunOpen, onSun, onRender }: BarProps) => (
-  <View3dBar
-    full={mode === "3d"}
-    onChange={scene.change}
-    onClose={() => {
-      onMode("plan");
-    }}
-    onCut={() => {
-      scene.change({ cut: cutToggle(scene.settings, bounds) });
-    }}
-    onExpand={() => {
-      onMode(mode === "3d" ? "split" : "3d");
-    }}
-    onPhoto={onCapture}
-    onRender={onRender}
-    onSun={onSun}
-    settings={scene.settings}
-    sunOpen={sunOpen}
-  />
-);
-
 export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const { session, mode, onMode } = props;
   const [photo, setPhoto] = useState(0);
   usePendingPhoto(props.photoPending, props.onPhotoTaken, setPhoto);
   const [capture, setCapture] = useState(0);
-  const [sunOpen, setSunOpen] = useState(false);
+  const cards = useCards();
   const scene = useScene(session);
+  const walk = useWalk(scene);
   const [bounds, setBounds] = useState<Bounds | undefined>(undefined);
   const photoreal = usePhotorealJob(props.onPhoto);
   return (
     <div className="app-workspace-pane">
       <View3dCanvas
-        capture={capture}
+        {...{ capture, photo, session }}
         onCapture={scene.save}
         onPhoto={props.onPhoto}
         onRendererError={props.onRendererError}
-        photo={photo}
         pose={scene.open?.scene}
         onBounds={setBounds}
         photoreal={photoreal.job}
-        session={session}
         settings={scene.settings}
+        walk={walk.settings}
+        onWalkMode={walk.setMode}
+        quality={cards.quality}
       />
-      <CutPane {...{ bounds, session }} onChange={scene.change} settings={scene.settings} />
+      <Overlays {...{ session, scene, walk, bounds, cards }} />
       <Switch current={scene.open?.id} session={session} />
-      {sunOpen ? (
-        <SunDialContainer onChange={scene.change} session={session} settings={scene.settings} />
-      ) : null}
       <Bar
         bounds={bounds}
+        cards={cards}
         mode={mode}
         onCapture={() => {
           setCapture((n) => n + 1);
         }}
         onMode={onMode}
         onRender={photoreal.start}
-        onSun={setSunOpen}
         scene={scene}
-        sunOpen={sunOpen}
+        walk={walk}
       />
       <PhotorealCard photoreal={photoreal} />
       <Notice

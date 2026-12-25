@@ -5,12 +5,17 @@
  * this machine. Its bark textures are CC0 (Poly Haven, TextureCan) and travel inside the
  * package as data: URIs, so nothing is fetched.
  *
- * Each shape is grown once per render (tree-placement.ts picks it) and drawn as instances, one
- * per tree of that shape: the GPU draws a hundred copies about as fast as one. The package's
- * own materials carry a wind animation for WebGL only; the render takes their textures into
- * physical materials, which shade alike under the sun and the sky.
+ * Each shape (tree-placement.ts picks it) is grown once per session and kept, so the live view
+ * and the render share it and a new cut or engine does not grow it again; it is drawn as
+ * instances, one per tree of that shape: the GPU draws a hundred copies about as fast as one.
+ * Growing is heavy work on the main thread (a big crown has tens of thousands of leaf cards),
+ * so shapes are grown one at a time with a pause between them, and the live view grows a
+ * lighter level of detail: one level of twigs fewer (about five times fewer branches and leaf
+ * cards), with more and larger leaves on what is left, so the crown keeps its mass. The
+ * package's own materials carry a wind animation for WebGL only; the trees take their textures
+ * into node materials that sway on the GPU (wind.ts) and shade alike under the sun and the sky.
  */
-import type { Tree } from "@dgreenheck/ez-tree";
+import type { Tree, TreePreset } from "@dgreenheck/ez-tree";
 import {
   Box3,
   type BufferGeometry,
@@ -19,12 +24,14 @@ import {
   type Material,
   Matrix4,
   type Mesh,
-  MeshStandardMaterial,
+  type MeshStandardMaterial,
   Object3D,
   Quaternion,
   type Texture,
   Vector3,
 } from "three";
+import { MeshStandardNodeMaterial } from "three/webgpu";
+import { swaying } from "./wind.ts";
 import {
   treeTransform,
   variantOf,
@@ -68,23 +75,49 @@ const sizeOf = (tree: Tree): GrownSize => {
   return { height: box.max.y, width: Math.max(span.x, span.z) };
 };
 
-type TreeClass = typeof Tree;
+/** How finely trees are grown: the render's full crowns or the live view's lighter ones. */
+export type TreeDetail = "render" | "live";
 
-const grow = async (Grower: TreeClass, variant: TreeVariant): Promise<Grown> => {
-  const tree = new Grower();
-  tree.loadPreset(variant.preset);
-  if (variant.seed !== tree.options.seed || variant.leaves !== undefined) {
-    tree.options.seed = variant.seed;
-    if (variant.leaves !== undefined) tree.options.leaves.type = variant.leaves;
-    tree.generate();
+interface Grower {
+  readonly Tree: typeof Tree;
+  readonly TreePreset: typeof TreePreset;
+}
+
+type TreeOptions = Parameters<Tree["loadFromJson"]>[0];
+
+/** The preset with this variant's seed, leaves and detail, grown once (not once per change). */
+const shapeOf = (
+  tree: Tree,
+  presets: Grower["TreePreset"],
+  variant: TreeVariant,
+  detail: TreeDetail,
+) => {
+  const preset = (presets as unknown as Record<string, TreeOptions | undefined>)[variant.preset];
+  if (preset !== undefined) tree.options.copy(preset);
+  const leaves = tree.options.leaves;
+  Object.assign(tree.options, { seed: variant.seed });
+  if (variant.leaves !== undefined) Object.assign(leaves, { type: variant.leaves });
+  const branch = tree.options.branch;
+  if (detail === "live" && branch.levels > 1) {
+    Object.assign(branch, { levels: branch.levels - 1 });
+    Object.assign(leaves, { count: Math.ceil(leaves.count * 2), size: leaves.size * 1.5 });
   }
+  tree.generate();
+};
+
+const grow = async (grower: Grower, variant: TreeVariant, detail: TreeDetail): Promise<Grown> => {
+  const tree = new grower.Tree();
+  shapeOf(tree, grower.TreePreset, variant, detail);
   const [barkMaps, leafMaps] = [texturesOf(tree.branchesMesh), texturesOf(tree.leavesMesh)];
   await decoded([...barkMaps, ...leafMaps]);
   const old = [tree.branchesMesh.material, tree.leavesMesh.material].flat();
-  const bark = new MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+  const size = sizeOf(tree);
+  // Node materials, so the wind (wind.ts) bends branches and leaves alike on the GPU.
+  const bark = new MeshStandardNodeMaterial({ roughness: 0.95, metalness: 0 });
   Object.assign(bark, pick(tree.branchesMesh, ["map", "normalMap", "aoMap", "color"]));
+  bark.positionNode = swaying(size.height, size.height * 0.03);
   const leaf = tree.leavesMesh.material as MeshStandardMaterial;
-  const foliage = new MeshStandardMaterial({
+  const foliage = new MeshStandardNodeMaterial({
     map: leaf.map,
     color: leaf.color,
     alphaTest: leaf.alphaTest,
@@ -92,7 +125,7 @@ const grow = async (Grower: TreeClass, variant: TreeVariant): Promise<Grown> => 
     roughness: 0.75,
     metalness: 0,
   });
-  const size = sizeOf(tree);
+  foliage.positionNode = swaying(size.height, size.height * 0.03, true);
   old.forEach((m) => {
     m.dispose();
   });
@@ -120,7 +153,11 @@ const matrixOf = (tree: TreeRequest, size: GrownSize): Matrix4 => {
   return new Matrix4().compose(new Vector3(...position), rotation, new Vector3(...scale));
 };
 
-const instanced = (geometry: BufferGeometry, material: Material, matrices: Matrix4[]): Object3D => {
+const instanced = (
+  geometry: BufferGeometry,
+  material: Material,
+  matrices: Matrix4[],
+): InstancedMesh => {
   const mesh = new InstancedMesh(geometry, material, matrices.length);
   matrices.forEach((m, i) => {
     mesh.setMatrixAt(i, m);
@@ -131,15 +168,41 @@ const instanced = (geometry: BufferGeometry, material: Material, matrices: Matri
   return mesh;
 };
 
-/** The trees of the render, grouped by shape; `dispose` frees what they grew. */
+/** The trees of a scene, grouped by shape; `dispose` frees its instances (shapes are kept). */
 export interface TreeSet {
   readonly root: Object3D;
   readonly dispose: () => void;
 }
 
+/** Shapes kept at most; the oldest beyond are freed (three uploads them again if still drawn). */
+const KEPT_SHAPES = 24;
+const SHAPES = new Map<string, Promise<Grown>>();
+
+const shapeFor = (grower: Grower, variant: TreeVariant, detail: TreeDetail): Promise<Grown> => {
+  const key = `${variant.key}|${detail}`;
+  const found = SHAPES.get(key);
+  if (found !== undefined) return found;
+  const growing = grow(grower, variant, detail);
+  SHAPES.set(key, growing);
+  growing.catch(() => SHAPES.delete(key));
+  const [oldest] = SHAPES.keys();
+  if (SHAPES.size > KEPT_SHAPES && oldest !== undefined) {
+    void SHAPES.get(oldest)?.then(disposeGrown);
+    SHAPES.delete(oldest);
+  }
+  return growing;
+};
+
+/** Lets the window breathe between two shapes. */
+const pause = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
 export const growTrees = async (
   trees: readonly TreeRequest[],
   signal: AbortSignal,
+  detail: TreeDetail = "render",
 ): Promise<TreeSet> => {
   const root = new Object3D();
   const groups = new Map<string, { variant: TreeVariant; trees: TreeRequest[] }>();
@@ -149,24 +212,25 @@ export const growTrees = async (
     group.trees.push(tree);
     groups.set(variant.key, group);
   }
-  const grown: Grown[] = [];
-  // Loaded only when a render grows trees: the package makes its textures (DOM images) as it
+  const meshes: InstancedMesh[] = [];
+  // Loaded only when trees are grown: the package makes its textures (DOM images) as it
   // loads, and its 4 MB of inlined images stay out of the app's start.
-  const { Tree: Grower } =
-    groups.size > 0 ? await import("@dgreenheck/ez-tree") : { Tree: undefined };
+  const grower = groups.size > 0 ? await import("@dgreenheck/ez-tree") : undefined;
   for (const { variant, trees: copies } of groups.values()) {
-    if (signal.aborted) break;
-    if (Grower === undefined) break;
-    const shape = await grow(Grower, variant);
-    grown.push(shape);
+    if (signal.aborted || grower === undefined) break;
+    const shape = await shapeFor(grower, variant, detail);
     const matrices = copies.map((t) => matrixOf(t, shape.size));
-    root.add(instanced(shape.branches, shape.bark, matrices));
-    root.add(instanced(shape.leaves, shape.foliage, matrices));
+    meshes.push(instanced(shape.branches, shape.bark, matrices));
+    meshes.push(instanced(shape.leaves, shape.foliage, matrices));
+    await pause();
   }
+  root.add(...meshes);
   return {
     root,
     dispose: () => {
-      grown.forEach(disposeGrown);
+      meshes.forEach((mesh) => {
+        mesh.dispose();
+      });
     },
   };
 };

@@ -17,7 +17,7 @@ import {
   type Vec2,
 } from "@grafita/core";
 import { extrude, signedArea, type Mesh, mergeMeshes } from "@grafita/geometry";
-import { finishMaterial } from "../bim/finish-materials.ts";
+import { finishMaterial, type SurfaceFinish } from "../bim/finish-materials.ts";
 import { roomRegion } from "../bim/room-region.ts";
 import { levelWalls, type WallInfo } from "../bim/wall-model.ts";
 import { subtract } from "../bim/wall-plan.ts";
@@ -67,6 +67,12 @@ const edgeSkins = (region: readonly Vec2[], walls: readonly WallInfo[], z: Inter
   });
 };
 
+const surfaceOf = ({ pattern, sheen, relief }: SurfaceFinish): SurfaceFinish => ({
+  pattern,
+  sheen,
+  relief,
+});
+
 const roomSolids = (element: Element, model: Model): readonly Solid[] => {
   const p = element.props as unknown as RoomProps;
   const floor = finishMaterial(p.floorMaterial);
@@ -82,6 +88,7 @@ const roomSolids = (element: Element, model: Model): readonly Solid[] => {
       mesh: extrude(region, base, base + SKIN.floor),
       material: "floor",
       color: floor.color,
+      finish: surfaceOf(floor),
       skin: true,
     });
   if (wall !== undefined) {
@@ -92,6 +99,7 @@ const roomSolids = (element: Element, model: Model): readonly Solid[] => {
       mesh: mergeMeshes(edgeSkins(region, walls, z)),
       material: "wall",
       color: wall.color,
+      finish: surfaceOf(wall),
       pickThrough: true,
       skin: true,
     });

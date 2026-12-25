@@ -10,7 +10,7 @@ import {
 } from "@grafita/core";
 import { describe, expect, it } from "vitest";
 import { canopyRing, ellipsoid, vegetationPlan, VEGETATION_SOLIDS } from "./vegetation-model.ts";
-import { vegetationPlacements } from "./vegetation-placements.ts";
+import { luminairePlacements, vegetationPlacements } from "./vegetation-placements.ts";
 
 const tree = (species: VegetationSpecies = "oak", id = "t"): Element => ({
   id: id as ElementId,
@@ -105,5 +105,29 @@ describe("tree placements for the realistic render (M5C.17)", () => {
       { explode: 1000 },
     );
     expect(exploded.map((p) => p.base.z)).toEqual([4300, 8300]);
+  });
+});
+
+describe("luminaires lit at night (M7.5)", () => {
+  const lamp = (id: string, system: string, phase?: "demolished"): Element => ({
+    id: id as ElementId,
+    kind: "device",
+    levelId: "one" as LevelId,
+    props: { system, symbol: "spot", position: vec2(500, 600), rotation: 0, height: 2600 },
+    ...(phase === undefined ? {} : { phase }),
+  });
+
+  it("places each lighting device at its height on every level that draws it", () => {
+    const m = model([
+      lamp("a", "lighting"),
+      lamp("b", "electrical"),
+      lamp("c", "lighting", "demolished"),
+    ]);
+    expect(luminairePlacements(m).map((p) => p.z)).toEqual([5600, 8600, 5600, 8600]);
+    const shown = luminairePlacements(m, {
+      phases: new Set(["new"]),
+      levels: new Set(["two" as LevelId]),
+    });
+    expect(shown).toEqual([{ x: 500, y: 600, z: 8600 }]);
   });
 });

@@ -1,0 +1,103 @@
+/// <reference lib="dom" />
+/**
+ * The frame loop of the live view (M7.3, M7.4): it runs only while something changes on screen
+ * (the camera moving, an environment easing in, rain falling, wind blowing) and stops by
+ * itself when the picture is still. While the camera moves, slow frames lower the drawing
+ * scale (dynamic resolution); once it stops, a full-scale frame is drawn.
+ */
+import {
+  blendEnvironment,
+  ENVIRONMENT_BLEND_SECONDS,
+  type Environment,
+} from "../../environment/environment.ts";
+import { cubeMatrix } from "../../scene/cube-turn.ts";
+import { easeInOut } from "../../navigation/camera-tween.ts";
+import { FULL_RESOLUTION, nextResolution } from "../quality.ts";
+import { toScene } from "../../realistic/realistic-geometry.ts";
+import { levelNow, type Live } from "./live-state.ts";
+
+const MOVING_MS = 250;
+const SKY_EVERY_MS = 250;
+const LAMPS_EVERY_MS = 500;
+
+export type TurnListener = (matrix: readonly number[]) => void;
+
+export const pixelRatioOf = (live: Live): number =>
+  Math.min(globalThis.devicePixelRatio, levelNow(live).pixelRatio) * live.resolution.scale;
+
+const exposureOf = (live: Live, env: Environment): number => env.exposure * 2 ** live.exposure;
+
+/** Eases the environment towards its target; whether it is still on its way. */
+const easeEnvironment = (live: Live, now: number): boolean => {
+  const blend = live.blend;
+  if (blend === undefined || live.stage === undefined) return false;
+  const t = Math.min(1, (now - blend.start) / (ENVIRONMENT_BLEND_SECONDS * 1000));
+  const env = blendEnvironment(blend.from, blend.to, easeInOut(t));
+  const sky = t >= 1 || now - live.lastSky > SKY_EVERY_MS;
+  live.stage.apply(env, sky);
+  Object.assign(live, {
+    environment: env,
+    blend: t >= 1 ? undefined : blend,
+    lastSky: sky ? now : live.lastSky,
+  });
+  return t < 1;
+};
+
+/** Dynamic resolution while moving; full scale once still. */
+const adapt = (live: Live, now: number, ms: number): boolean => {
+  const moving = now - live.lastMove < MOVING_MS;
+  const before = live.resolution.scale;
+  Object.assign(live, {
+    resolution: moving ? nextResolution(live.resolution, ms) : FULL_RESOLUTION,
+  });
+  if (live.resolution.scale !== before) {
+    live.renderer?.setPixelRatio(pixelRatioOf(live));
+    Object.assign(live, { dirty: true });
+  }
+  return moving;
+};
+
+const weather = (live: Live, now: number): boolean => {
+  const env = live.environment;
+  const eye = live.cam.pose().eye;
+  if (now - live.lastLamps > LAMPS_EVERY_MS) {
+    live.lamps.apply(env.night, eye);
+    Object.assign(live, { lastLamps: now });
+  }
+  live.rain.apply(env.rain, toScene(eye));
+  if (live.renderer !== undefined)
+    Object.assign(live.renderer, { toneMappingExposure: exposureOf(live, env) });
+  return env.rain > 0.01 || env.wind > 0.01;
+};
+
+export const drawLive = (live: Live, onTurn: TurnListener | undefined): void => {
+  const { renderer, stage } = live;
+  if (renderer === undefined || stage === undefined || !live.ready) return;
+  live.cam.fitDepth();
+  if (live.pipeline === undefined) renderer.render(stage.scene, live.cam.camera);
+  else live.pipeline.render();
+  const pose = live.cam.pose();
+  onTurn?.(cubeMatrix(pose.eye, pose.target, live.north));
+  Object.assign(live, { dirty: false });
+};
+
+/** Starts the loop if it is not running; it stops itself when nothing changes. */
+export const wake = (live: Live, onTurn: TurnListener | undefined): void => {
+  Object.assign(live, { dirty: true });
+  if (live.looping || live.renderer === undefined) return;
+  let last = performance.now();
+  const tick = (now: number): void => {
+    const ms = now - last;
+    last = now;
+    const easing = easeEnvironment(live, now);
+    const moving = adapt(live, now, ms);
+    const animated = weather(live, now);
+    if (live.dirty || easing || animated || moving) drawLive(live, onTurn);
+    if (!(easing || animated || moving || live.dirty)) {
+      void live.renderer?.setAnimationLoop(null);
+      Object.assign(live, { looping: false });
+    }
+  };
+  Object.assign(live, { looping: true });
+  void live.renderer.setAnimationLoop(tick);
+};

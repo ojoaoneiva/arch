@@ -32,13 +32,21 @@ export interface Scene3d {
   readonly sun: boolean;
   /** 1 to 12. */
   readonly month: number;
-  /** Solar hour, 6 to 18. */
+  /** Solar hour, 0 to 24 (night below the horizon, M7.5). */
   readonly hour: number;
   /** The cut plane (M5C.6, ADR-057): what lies on its near side is hidden. */
   readonly cut?: SceneCut | undefined;
   /** Pavimentos explodidos (M5C.10): each level raised this much more than the one below. */
   readonly explode?: number | undefined;
+  /** Weather of the realistic view and render (M7.6, ADR-060); clear when absent. */
+  readonly weather?: (typeof SCENE_WEATHERS)[number] | undefined;
+  /** Wind in the vegetation, 0 (calm, when absent) to 1. */
+  readonly wind?: number | undefined;
+  /** Exposure compensation in stops (EV), −3 to 3; 0 when absent. */
+  readonly exposure?: number | undefined;
 }
+
+export const SCENE_WEATHERS = ["clear", "partly-cloudy", "overcast", "fog", "rain"] as const;
 
 export const SCENE_CUT_DIRECTIONS = ["longitudinal", "transversal", "horizontal"] as const;
 

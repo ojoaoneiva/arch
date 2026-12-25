@@ -11,11 +11,12 @@ import {
   DoubleSide,
   InstancedMesh,
   Matrix4,
-  MeshStandardMaterial,
   Quaternion,
   Vector3,
 } from "three";
+import { MeshStandardNodeMaterial } from "three/webgpu";
 import { seededRandom, TUFT_STRIDE } from "../grass-scatter.ts";
+import { swaying } from "./wind.ts";
 
 const BLADES = 7;
 const ROOT = new Color(0x2f4a1c);
@@ -47,12 +48,13 @@ export const tuftGeometry = (): BufferGeometry => {
 /** The lawn of the render: every tuft of `tufts` (TUFT_STRIDE numbers each). */
 export const grassMesh = (tufts: Float32Array): InstancedMesh => {
   const count = Math.floor(tufts.length / TUFT_STRIDE);
-  const material = new MeshStandardMaterial({
+  const material = new MeshStandardNodeMaterial({
     vertexColors: true,
     roughness: 0.85,
     metalness: 0,
     side: DoubleSide,
   });
+  material.positionNode = swaying(0.22, 0.07);
   const mesh = new InstancedMesh(tuftGeometry(), material, count);
   const [matrix, turn, up] = [new Matrix4(), new Quaternion(), new Vector3(0, 1, 0)];
   for (let i = 0; i < count; i += 1) {
