@@ -3,7 +3,14 @@
  * names its pattern in plan and its colour in 3D; the names are i18n keys
  * (`materials.<id>`), so the catalog stays free of text. Sizes are VERIFICAR against the
  * products the author uses.
+ *
+ * Since M8 a room may also take any material of the content library (its PBR maps): the finish
+ * then carries the material's id as `texture`, its average colour for the flat styles and its
+ * tile pattern, when it has one, for the plan. A material the designer imported into the
+ * project (ADR-063) is named `asset:<uuid of its colour image>` and found in the project.
  */
+import { importedAsset, type Project } from "@grafita/core";
+import { materialEntry, type CatalogMaterial, type MaterialCategory } from "@grafita/content";
 export type FloorPattern =
   | { readonly kind: "none" }
   | { readonly kind: "tile"; readonly size: number }
@@ -21,6 +28,8 @@ export interface SurfaceFinish {
   readonly pattern: FloorPattern;
   readonly sheen: Sheen;
   readonly relief: Relief;
+  /** A content library material (M8): the realistic views draw its maps. */
+  readonly texture?: string;
 }
 
 export interface FinishMaterial extends SurfaceFinish {
@@ -99,5 +108,57 @@ export const FINISH_MATERIALS: readonly FinishMaterial[] = [
   },
 ];
 
-export const finishMaterial = (id: string | undefined): FinishMaterial | undefined =>
-  FINISH_MATERIALS.find((m) => m.id === id);
+/** Categories laid on floors; the others go on walls unless the designer says otherwise. */
+const FLOORS: ReadonlySet<MaterialCategory> = new Set([
+  "wood-floor",
+  "concrete",
+  "burnt-cement",
+  "stone",
+  "marble",
+  "granite",
+  "porcelain",
+]);
+
+const sheenOf = (roughness: number): Sheen => {
+  if (roughness < 0.3) return "gloss";
+  return roughness < 0.6 ? "satin" : "matte";
+};
+
+/** A content library material as a finish (M8). */
+export const libraryFinish = (m: CatalogMaterial): FinishMaterial => ({
+  id: m.id,
+  group: FLOORS.has(m.category) ? "floor" : "wall",
+  pattern: m.pattern ?? NONE,
+  color: m.color,
+  sheen: sheenOf(m.roughness),
+  relief: "smooth",
+  texture: m.id,
+});
+
+/** A material imported into the project (M8), drawn plain in plan. */
+const projectFinish = (id: string, project: Project | undefined): FinishMaterial | undefined => {
+  const asset = importedAsset(id);
+  const m = project?.materials?.find((p) => p.color === asset);
+  if (m === undefined) return undefined;
+  const [r, g, b] = m.average;
+  return {
+    id,
+    group: "floor",
+    pattern: NONE,
+    color: [r, g, b],
+    sheen: sheenOf(m.roughness),
+    relief: "smooth",
+    texture: id,
+  };
+};
+
+export const finishMaterial = (
+  id: string | undefined,
+  project?: Project,
+): FinishMaterial | undefined => {
+  if (id === undefined) return undefined;
+  const own = FINISH_MATERIALS.find((m) => m.id === id);
+  if (own !== undefined) return own;
+  const entry = materialEntry(id);
+  return entry === undefined ? projectFinish(id, project) : libraryFinish(entry);
+};

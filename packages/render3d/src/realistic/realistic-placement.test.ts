@@ -96,6 +96,15 @@ describe("trees (M5C.17)", () => {
     expect(variantOf(oak)).toEqual(variantOf({ ...oak }));
   });
 
+  it("dresses the ipês in flowers, their shapes apart from the same preset's leaves", () => {
+    const yellow = variantOf({ ...oak, species: "ipe-yellow" });
+    const purple = variantOf({ ...oak, species: "ipe-purple" });
+    expect(yellow.blossom).toEqual([0.98, 0.8, 0.16]);
+    expect(yellow.key).toMatch(/@ipe-yellow$/);
+    expect(purple.key).not.toBe(yellow.key);
+    expect(variantOf(oak).blossom).toBeUndefined();
+  });
+
   it("stands the tree on its base and stretches it to its height and canopy", () => {
     const t = treeTransform(oak, { height: 14, width: 12 });
     expect(t.position).toEqual([2, 0.5, -3]);

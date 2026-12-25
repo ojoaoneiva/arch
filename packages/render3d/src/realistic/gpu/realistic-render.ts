@@ -14,7 +14,7 @@
 import { ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, Vector3 } from "three";
 import { WebGPURenderer } from "three/webgpu";
 import type { Vec3 } from "@grafita/core";
-import type { Solid } from "@grafita/views";
+import type { LibraryPlacement, Solid } from "@grafita/views";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
 import { pngBytes } from "../../webgl/pick.ts";
 import { FOV } from "../../webgl/stage.ts";
@@ -31,6 +31,9 @@ import { realisticStage } from "./realistic-scene.ts";
 export interface RealisticRequest {
   readonly solids: readonly Solid[];
   readonly trees: readonly TreeRequest[];
+  /** The content library's models (M8). */
+  readonly models?: readonly LibraryPlacement[] | undefined;
+  readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
   readonly eye: Vec3;
   readonly target: Vec3;
   readonly environment: EnvironmentInput;
@@ -85,7 +88,7 @@ type Disposers = (() => void)[];
 
 const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: Disposers) => {
   const preset = PRESETS[request.preset];
-  const content = await realisticContent(request);
+  const content = await realisticContent({ ...request, eye: toScene(request.eye) });
   d.push(content.dispose);
   const environment = environmentOf(request.environment);
   const stage = realisticStage(renderer, content.root, content.bounds, {

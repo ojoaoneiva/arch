@@ -11,6 +11,9 @@ import {
 import ptBR from "./locales/pt-BR/common.json" with { type: "json" };
 import en from "./locales/en/common.json" with { type: "json" };
 import es from "./locales/es/common.json" with { type: "json" };
+import ptBRContent from "./locales/pt-BR/content.json" with { type: "json" };
+import enContent from "./locales/en/content.json" with { type: "json" };
+import esContent from "./locales/es/content.json" with { type: "json" };
 
 function keys(catalog: Record<string, unknown>, prefix = ""): string[] {
   return Object.entries(catalog).flatMap(([key, value]) => {
@@ -53,6 +56,14 @@ describe("i18n", () => {
     expect(i18n.t("command.redo")).toBe("Redo");
     expect(other.t("command.undo")).toBe("Undo");
     expect(createI18n({ language: "en" }).t("command.undo")).toBe("Undo");
+  });
+
+  it("names the content library's entries in every language (M8)", () => {
+    const i18n = createI18n();
+    expect(i18n.t("content:monstera")).toBe("Costela-de-adão");
+    expect(keys(ptBRContent).sort()).toEqual(keys(enContent).sort());
+    expect(keys(ptBRContent).sort()).toEqual(keys(esContent).sort());
+    expect(Object.values(esContent).every((name) => name.length > 0)).toBe(true);
   });
 
   it("keeps the catalog keys in sync", () => {

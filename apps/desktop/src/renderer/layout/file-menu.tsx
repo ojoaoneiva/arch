@@ -6,10 +6,24 @@ import { useState, type JSX } from "react";
 import type { EditAction } from "../commands/edit-shortcuts.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 
-type FileAction = Extract<EditAction, "new" | "open" | "openModel" | "save" | "saveAs">;
+type FileAction = Extract<
+  EditAction,
+  "new" | "open" | "openModel" | "openDemoInterior" | "openDemoExterior" | "save" | "saveAs"
+>;
 
-/** "Projeto modelo" (M5B.8) opens the design's base project as a new, unsaved project. */
-const ITEMS: readonly FileAction[] = ["new", "open", "openModel", "save", "saveAs"];
+/**
+ * "Projeto modelo" (M5B.8) opens the design's base project as a new, unsaved project; the two
+ * demonstration scenes (M8) open the content library's interior and exterior the same way.
+ */
+const ITEMS: readonly FileAction[] = [
+  "new",
+  "open",
+  "openModel",
+  "openDemoInterior",
+  "openDemoExterior",
+  "save",
+  "saveAs",
+];
 
 export interface FileMenuProps {
   readonly actions: Readonly<Record<FileAction, () => void>>;

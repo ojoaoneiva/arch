@@ -29,6 +29,7 @@ const exchange: ExchangeFiles = {
   importDxf: () => invoke(EXCHANGE_CHANNELS.importDxf),
   importImage: () => invoke(EXCHANGE_CHANNELS.importImage),
   importSkp: () => invoke(EXCHANGE_CHANNELS.importSkp),
+  importModel: () => invoke(EXCHANGE_CHANNELS.importModel),
   exportSkp: (model) => invoke(EXCHANGE_CHANNELS.exportSkp, model),
   exportFile: (format, data) => invoke(EXCHANGE_CHANNELS.exportFile, { format, data }),
 };

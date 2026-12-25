@@ -5,6 +5,7 @@ import { MATERIAL_HINTS } from "../tools/bim/material-tool.ts";
 import { INITIAL_DEFAULTS } from "../tools/bim/bim-defaults.ts";
 import { toolChange, toolPanel } from "./tool-fields.ts";
 import { elementFields } from "./element-fields.ts";
+import { importMaterial } from "../exchange/import-library.ts";
 
 const snapshot: ModelSnapshot = {
   version: 5,
@@ -56,7 +57,11 @@ describe("Materiais (M5B.21)", () => {
     const s = box();
     const panel = toolPanel("materials", s.document.model(), INITIAL_DEFAULTS, s.levelId);
     const groups = new Set(panel?.fields[0]?.options?.map((o) => o.group));
-    expect([...groups]).toEqual(["materials.group.floor", "materials.group.wall"]);
+    expect([...groups].slice(0, 3)).toEqual([
+      "materials.group.floor",
+      "materials.group.wall",
+      "library.categories.wood",
+    ]);
     expect(toolChange("materials", INITIAL_DEFAULTS, "finish", "tile-48")).toEqual({
       material: "tile-48",
     });
@@ -73,5 +78,42 @@ describe("Materiais (M5B.21)", () => {
     expect(floor?.value).toBe("wood-herringbone");
     click(s, 9000, 9000);
     expect(s.state().hintKey).toBe(MATERIAL_HINTS.none);
+  });
+
+  it("lays library materials on the surface chosen, and the project's own (M8)", () => {
+    const s = box();
+    const roomOf = () => [...s.document.model().elements.values()].find((e) => e.kind === ROOM);
+    s.setDefaults({ material: "marble-carrara", materialSurface: "ceiling" });
+    s.activateTool("materials");
+    click(s, 2000, 1500);
+    expect(roomOf()?.props["ceilingMaterial"]).toBe("marble-carrara");
+    s.setDefaults({ materialSurface: "auto" });
+    click(s, 2000, 1500);
+    expect(roomOf()?.props["floorMaterial"]).toBe("marble-carrara");
+    s.setDefaults({ material: "paint-sage" });
+    click(s, 2000, 1500);
+    expect(roomOf()?.props["wallMaterial"]).toBe("paint-sage");
+    const file = { mime: "image/png", data: "iVBORw0KGgo=" } as const;
+    const look = { name: "Tijolo", average: [0.6, 0.3, 0.2] } as const;
+    const made = importMaterial(s.document.model(), file, look);
+    if (made === undefined) throw new Error("material");
+    expect(s.execute(made.command)).toBe(true);
+    s.setDefaults({ material: made.id, materialSurface: "wall" });
+    click(s, 2000, 1500);
+    const room = roomOf();
+    if (room === undefined) throw new Error("room");
+    expect(room.props["wallMaterial"]).toBe(made.id);
+    const wall = elementFields(s.document.model(), room).find((f) => f.key === "wallMaterial");
+    expect(wall?.options?.find((o) => o.value === made.id)).toMatchObject({
+      label: "Tijolo",
+      literal: true,
+    });
+    expect(toolChange("materials", INITIAL_DEFAULTS, "surface", "wall")).toEqual({
+      materialSurface: "wall",
+    });
+    expect(toolChange("materials", INITIAL_DEFAULTS, "surface", "roof")).toBeUndefined();
+    expect(
+      toolPanel("materials", s.document.model(), s.state().defaults, s.levelId)?.titleKey,
+    ).toBe("toolbar.materials");
   });
 });

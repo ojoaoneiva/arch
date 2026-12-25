@@ -15,6 +15,10 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Render fotorrealista (path tracing) | three-gpu-pathtracer 0.0.31 (`/webgpu`; react e @react-three/fiber são opcionais e não entram) | MIT (verificado 2026-12-24) | Só WebGPU; nada de rede, `eval` ou worker no código usado; versão fixada; M5C.7, ADR-056 |
 | Vegetação do render realista | @dgreenheck/ez-tree 1.1.0 (casca: Poly Haven e TextureCan, CC0; folhas: do próprio projeto, MIT) | MIT (verificado 2026-12-24) | Árvores geradas por espécie e semente; texturas dentro do pacote como `data:`, só importa `three`, sem rede nem `eval`; carregado sob demanda; versão fixada; M5C.17, ADR-059 |
 | Céu, pós-processamento do render realista | three 0.188.0 (addons `SkyMesh`, `GTAONode`, `BloomNode`; `WebGPURenderer` com WebGL 2 de reserva) | MIT (verificado 2026-12-22) | Sem dependência nova; M5C.16, ADR-059 |
+| Pipeline de conteúdo: ler e gravar glTF (só desenvolvimento) | @gltf-transform/core e @gltf-transform/extensions 4.5.1 (+ property-graph: MIT; ktx-parse: MIT) | MIT (verificado 2026-12-25) | Só em `tooling/content`, fora do app; M8.1, ADR-062 |
+| Pipeline de conteúdo: simplificar malhas (só desenvolvimento) | meshoptimizer 1.3.0 | MIT (verificado 2026-12-25) | Só o simplificador, em Node; os arquivos saem sem compressão meshopt (a CSP não roda WebAssembly) |
+| Pipeline de conteúdo: imagens (só desenvolvimento) | @jsquash/webp 1.5.0, @jsquash/jpeg 1.6.0, @jsquash/png 3.1.1, @jsquash/resize 2.1.1 (libwebp: BSD-3; MozJPEG: BSD e IJG; oxipng e resize: MIT ou Apache-2.0) | Apache-2.0 (verificado 2026-12-25) | WebAssembly só em Node, no pipeline; o app só lê WebP pronto |
+| Pipeline de conteúdo: ZIP das fontes (só desenvolvimento) | fflate 0.8.4 | MIT (verificado 2026-12-25) | Abre os ZIP do ambientCG no pipeline |
 | Leitura DXF | dxf-parser 1.1.2 (+ loglevel 1.9.2) | MIT (verificado 2026-12-22) | Em worker; ADR-045 |
 | Gravação DXF | @tarikjabiri/dxf 2.10.1 | MIT (verificado 2026-12-22) | AC1021, sem dependências; ADR-045 |
 | SketchUp (ler e gravar) | openskp 1.11.0 (+ earcut 3: ISC; fflate 0.8: MIT; flatbuffers 25: Apache-2.0) | MIT (verificado 2026-12-23) | Só no worker do main, versão fixada; ADR-052 |
@@ -30,6 +34,19 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 **A evitar por licença**: LibreDWG (GPL-3) integrado ao app, pois pode forçar abertura do código do produto.
 
 Regra: **nenhuma dependência entra sem checar a licença** e registrar neste quadro.
+
+### Ativos embutidos: registro de licenças [DECIDIDO, ADR-059 e ADR-062]
+
+Cada entrada do catálogo (`packages/content/src/catalog.json`) guarda a própria fonte: nome, endereço, ativo, autores e licença. O painel Biblioteca mostra esses dados na ficha. O lock do pipeline (`tooling/content/lock.json`) guarda o MD5 de cada arquivo baixado.
+
+| Fonte | Licença | Conferida em | Uso | Entradas |
+|---|---|---|---|---|
+| ambientCG (ambientcg.com) | CC0 1.0 | 2026-12-25 | Materiais PBR | 103 materiais |
+| Poly Haven (polyhaven.com) | CC0 1.0 | 2026-12-25 | Materiais PBR e modelos | 37 materiais, 113 modelos |
+| ez-tree (@dgreenheck/ez-tree) | MIT; casca CC0 (Poly Haven, TextureCan) | 2026-12-24 | Espécies geradas | 7 espécies |
+| Próprio (`tooling/content/generators`) | do projeto | 2026-12-25 | Palmeiras, folhagens, cerca viva, buxinho; vidros, espelho | 8 modelos, 7 materiais |
+| Sketchfab | por modelo (CC BY exige atribuição) | 2026-12-25 | **Não embutido** | 0 |
+| BlenderKit | proíbe redistribuir | 2026-12-24 | **Não embutido** | 0 |
 
 ## Pipeline: do modelo à tela [PROPOSTO]
 

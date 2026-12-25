@@ -1,4 +1,4 @@
-/** Right side of the editor: the Modify column and the Properties / Navigator panel. */
+/** Right side of the editor: the Modify column and the Properties / Navigator / Library panel. */
 import { useEffect, useState, type JSX } from "react";
 import type { CommandRegistry } from "../commands/command-registry.ts";
 import { MODIFY_LAYOUT } from "../commands/default-commands.ts";
@@ -13,6 +13,7 @@ import type { Toggles } from "./use-toggles.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { ProjectNavigator } from "./project-navigator.tsx";
 import { PropertiesContent, useToolPanel } from "./properties-panel.tsx";
+import { LibraryContainer } from "./library-container.tsx";
 
 export interface EditorSidebarProps {
   readonly registry: CommandRegistry;
@@ -44,15 +45,19 @@ const SidebarProperties = ({
   );
 };
 
-/** A tool that inserts an element opens Properties on what it will insert (M5B). */
+/**
+ * A tool that inserts an element opens Properties on what it will insert (M5B); the library's
+ * tool opens the library, where its model is chosen (M8).
+ */
 const useToolOpensProperties = (
   session: EditorSession,
   toolId: string | undefined,
-  open: () => void,
+  open: (tab: PanelTab) => void,
 ): void => {
   const inserts = useToolPanel(session, toolId) !== undefined;
   useEffect(() => {
-    if (inserts) open();
+    if (toolId === "library") open("library");
+    else if (inserts) open("properties");
   }, [inserts, toolId, open]);
 };
 
@@ -63,14 +68,10 @@ const ToolWatch = ({
 }: {
   readonly session: EditorSession;
   readonly toolId: string | undefined;
-  readonly open: () => void;
+  readonly open: (tab: PanelTab) => void;
 }): null => {
   useToolOpensProperties(session, toolId, open);
   return null;
-};
-
-const openProperties = (setTab: (tab: PanelTab) => void) => (): void => {
-  setTab("properties");
 };
 
 export const EditorSidebar = ({
@@ -82,7 +83,7 @@ export const EditorSidebar = ({
   errors,
 }: EditorSidebarProps): JSX.Element => {
   const [tab, setTab] = useState<PanelTab>("properties");
-  const [open] = useState(() => openProperties(setTab));
+  const open = setTab;
   return (
     <>
       {session === undefined ? null : <ToolWatch open={open} session={session} toolId={tool.id} />}
@@ -98,6 +99,17 @@ export const EditorSidebar = ({
       />
       <PanelBoundary {...errors} name="side-panel">
         <SidePanel
+          library={
+            session === undefined ? undefined : (
+              <LibraryContainer
+                activate={(id) => {
+                  const command = registry.get(id);
+                  if (command !== undefined) tool.activate(command);
+                }}
+                session={session}
+              />
+            )
+          }
           navigator={<SidebarNavigator levels={levels} session={session} />}
           onTabChange={setTab}
           properties={<SidebarProperties session={session} toolId={tool.id} />}

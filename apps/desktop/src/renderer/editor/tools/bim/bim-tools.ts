@@ -13,6 +13,7 @@ import { createPlacedTool } from "./placed-tool.ts";
 import { PLACED } from "./placed-specs.ts";
 import { createTerrainTool } from "./terrain-tool.ts";
 import { createMaterialTool } from "./material-tool.ts";
+import { createLibraryTool } from "./library-tool.ts";
 
 export interface BimToolNames {
   /** "Room 3", translated. */
@@ -36,6 +37,7 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["room", () => createRoomTool(names.room)],
     ["roomSeparator", createRoomSeparatorTool],
     ["furniture", createFurnitureTool],
+    ["library", createLibraryTool],
     ["cabinet", () => createJoineryTool(names.translate)],
     ["outlet", () => createDeviceTool("electrical")],
     ["luminaire", () => createDeviceTool("lighting")],

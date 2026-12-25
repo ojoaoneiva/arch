@@ -8,6 +8,7 @@ import type { LiveRenderer, Quality, Renderer3d } from "@grafita/render3d";
 import { luminairePlacements, vegetationPlacements } from "@grafita/views";
 import { useEffect, useMemo } from "react";
 import { environmentInput, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { useLibraryScene } from "./library-scene.ts";
 
 const isLive = (renderer: Renderer3d | undefined): renderer is LiveRenderer =>
   renderer !== undefined && "environment" in renderer;
@@ -33,10 +34,11 @@ export const useLiveScene = (
     () => luminairePlacements(model, { phases, explode }),
     [model, phases, explode],
   );
+  const { models, imported } = useLibraryScene(model, phases, explode);
   useEffect(() => {
     const current = renderer.current;
-    if (isLive(current)) current.scenery({ trees, luminaires });
-  }, [renderer, trees, luminaires, version]);
+    if (isLive(current)) current.scenery({ trees, luminaires, models, imported });
+  }, [renderer, trees, luminaires, models, imported, version]);
   useEffect(() => {
     const current = renderer.current;
     if (isLive(current))

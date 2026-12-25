@@ -11,8 +11,19 @@ import { angleSchema, lengthSchema, pointSchema } from "../elements/plan-geometr
 import { placedTransform } from "./structure.ts";
 
 export const VEGETATION = "vegetation";
-/** The library's species (ADR-059): broadleaf trees, a slender one, a conifer and a bush. */
-export const VEGETATION_SPECIES = ["oak", "ash", "aspen", "pine", "bush"] as const;
+/**
+ * The library's species (ADR-059): broadleaf trees, a slender one, a conifer and a bush; the
+ * ipês in bloom, yellow and purple (M8).
+ */
+export const VEGETATION_SPECIES = [
+  "oak",
+  "ash",
+  "aspen",
+  "pine",
+  "bush",
+  "ipe-yellow",
+  "ipe-purple",
+] as const;
 export type VegetationSpecies = (typeof VEGETATION_SPECIES)[number];
 
 export interface VegetationProps {
@@ -46,6 +57,8 @@ export const SPECIES_SIZE: Readonly<Record<VegetationSpecies, { height: number; 
     aspen: { height: 9000, canopy: 3500 },
     pine: { height: 10_000, canopy: 4000 },
     bush: { height: 1200, canopy: 1500 },
+    "ipe-yellow": { height: 8000, canopy: 7000 },
+    "ipe-purple": { height: 9000, canopy: 7500 },
   };
 
 export const vegetationSchema = z.object({

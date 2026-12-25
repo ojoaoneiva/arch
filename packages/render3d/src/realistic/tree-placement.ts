@@ -26,6 +26,14 @@ export const TREE_PRESETS: Readonly<Record<VegetationSpecies, readonly string[]>
   aspen: ["Aspen Medium", "Aspen Large"],
   pine: ["Pine Medium", "Pine Large"],
   bush: ["Bush 1", "Bush 2", "Bush 3"],
+  "ipe-yellow": ["Ash Medium", "Ash Large"],
+  "ipe-purple": ["Ash Medium", "Ash Large"],
+};
+
+/** Crowns in bloom (M8): the ipês' leaves become clusters of flowers of this colour (sRGB). */
+export const BLOSSOM: Partial<Record<VegetationSpecies, readonly [number, number, number]>> = {
+  "ipe-yellow": [0.98, 0.8, 0.16],
+  "ipe-purple": [0.8, 0.42, 0.78],
 };
 
 /** Shapes grown per species and preset at most. */
@@ -40,6 +48,8 @@ export interface TreeVariant {
   /** Leaves other than the preset's: the aspen's (and some bushes') are autumn yellow; the
    * render keeps summer green. */
   readonly leaves?: string;
+  /** Flowers in place of the leaves, of this colour (the ipês). */
+  readonly blossom?: readonly [number, number, number];
 }
 
 const SUMMER_LEAVES: Partial<Record<VegetationSpecies, string>> = { aspen: "ash", bush: "ash" };
@@ -50,7 +60,14 @@ export const variantOf = (tree: TreeRequest): TreeVariant => {
   const shape = Math.floor(tree.seed / presets.length) % VARIANTS;
   const key = `${preset}#${shape.toString()}`;
   const leaves = SUMMER_LEAVES[tree.species];
-  return { preset, seed: 1 + shape * 7919, key, ...(leaves === undefined ? {} : { leaves }) };
+  const blossom = BLOSSOM[tree.species];
+  return {
+    preset,
+    seed: 1 + shape * 7919,
+    key: blossom === undefined ? key : `${key}@${tree.species}`,
+    ...(leaves === undefined ? {} : { leaves }),
+    ...(blossom === undefined ? {} : { blossom }),
+  };
 };
 
 /** The size of a grown shape, in metres: its height and its widest span in plan. */

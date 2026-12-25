@@ -60,6 +60,23 @@ module.exports = {
       "store depends only on core.",
     ),
     forbidLayer("core", ["store"], "core never knows how it is stored."),
+    forbidLayer(
+      "content",
+      [
+        "core",
+        "geometry",
+        "views",
+        "render2d",
+        "render3d",
+        "interop",
+        "rules",
+        "store",
+        "i18n",
+        "ui",
+      ],
+      "content (the library's catalog) depends on nothing.",
+    ),
+    forbidLayer("core", ["content"], "core keeps catalog ids as plain strings (ADR-062)."),
     {
       name: "nobody-depends-on-apps",
       severity: "error",

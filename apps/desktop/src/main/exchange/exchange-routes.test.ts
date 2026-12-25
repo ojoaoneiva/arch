@@ -14,6 +14,7 @@ const service: ExchangeService = {
     Promise.resolve(ok({ groups: [], outline: [], height: 0, origin: { x: 0, y: 0, z: 0 } })),
   ),
   exportSkp: vi.fn(() => Promise.resolve(ok(null))),
+  importModel: vi.fn(() => Promise.resolve(ok({ data: new Uint8Array(), outline: [], height: 1 }))),
 };
 
 /** Claims to be over the limit without allocating it. */
@@ -72,5 +73,9 @@ describe("exchange routes", () => {
     expect(read.payload.safeParse("C:/x.skp").success).toBe(false);
     await read.handle(undefined);
     expect(service.importSkp).toHaveBeenCalled();
+    const model = routeOf(EXCHANGE_CHANNELS.importModel);
+    expect(model.payload.safeParse("C:/x.glb").success).toBe(false);
+    await model.handle(undefined);
+    expect(service.importModel).toHaveBeenCalled();
   });
 });

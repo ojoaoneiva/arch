@@ -4,6 +4,7 @@ import { deviceDefinition } from "./device.ts";
 import { elevatorDefinition } from "./elevator.ts";
 import { furnitureDefinition } from "./furniture.ts";
 import { joineryDefinition } from "./joinery.ts";
+import { libraryObjectDefinition } from "./library-object.ts";
 import { object3dDefinition } from "./object3d.ts";
 import { doorDefinition, wallOpeningDefinition, windowDefinition } from "./openings.ts";
 import { rampDefinition, stairDefinition } from "./circulation.ts";
@@ -38,4 +39,5 @@ export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   terrainDefinition,
   elevatorDefinition,
   vegetationDefinition,
+  libraryObjectDefinition,
 ];

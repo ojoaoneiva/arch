@@ -41,6 +41,8 @@ const MIME: Readonly<Record<string, string>> = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
+  ".glb": "model/gltf-binary",
   ".woff2": "font/woff2",
   ".json": "application/json",
 };

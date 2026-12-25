@@ -33,6 +33,12 @@ export interface Solid {
   /** A finish a few millimetres thick over another solid: it shows its colour, but its edges
    * are the covered solid's (its own thin sides would draw broken lines, M5C.4). */
   readonly skin?: true;
+  /**
+   * A stand-in volume (M8): a library model's footprint raised to its height. The working views
+   * draw it and clicks, sections and the walk collide with it; the realistic views hide it and
+   * draw the model itself.
+   */
+  readonly proxy?: true;
 }
 
 export interface SolidRepresentation {

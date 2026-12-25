@@ -6,7 +6,9 @@
     "windowTitleSuffix": " — Grafita",
     "locale": "pt-BR",
     "language": "Idioma da interface",
-    "modelProject": "Planta baixa – tipo (2 aptos por andar)"
+    "modelProject": "Planta baixa – tipo (2 aptos por andar)",
+    "demoInterior": "Demonstração – estar e jantar",
+    "demoExterior": "Demonstração – casa com jardim tropical"
   },
   "command": {
     "undo": "Desfazer",
@@ -27,7 +29,11 @@
     "saveCleanCopy": "Salvar cópia limpa…",
     "openModel": "Projeto modelo",
     "exportImage": "Exportar imagem da vista 3D (.png)",
-    "exportGroup": "Exportar"
+    "exportGroup": "Exportar",
+    "importModel": "Importar modelo 3D (.glb)",
+    "importMaterial": "Importar material (imagem)",
+    "openDemoInterior": "Cena de demonstração · interior",
+    "openDemoExterior": "Cena de demonstração · exterior"
   },
   "units": {
     "mm": "mm",
@@ -130,7 +136,8 @@
     "symbols": "Símbolos",
     "roomSeparator": "Separador de ambientes",
     "elevator": "Elevador",
-    "vegetation": "Vegetação"
+    "vegetation": "Vegetação",
+    "library": "Biblioteca"
   },
   "modify": {
     "label": "Modificar",
@@ -385,7 +392,10 @@
     "north": "Clique onde fica o norte.",
     "scaleBar": "Clique onde começa a escala gráfica.",
     "wallSelected": "Parede selecionada: edite comprimento, posição e alinhamento nas Propriedades, ou clique numa ponta para esticá-la.",
-    "wallStretch": "Clique onde a ponta da parede deve ficar. Esc cancela."
+    "wallStretch": "Clique onde a ponta da parede deve ficar. Esc cancela.",
+    "libraryPlace": "Clique para posicionar. Plantas entram com um clique; Espaço gira 90°.",
+    "libraryTurn": "Clique para onde a frente aponta (passos de 15°).",
+    "libraryNone": "Escolha um modelo na Biblioteca."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -409,7 +419,11 @@
       "frame": "Esquadrias",
       "furniture": "Mobiliário"
     },
-    "cleanCopySaved": "Cópia limpa salva, sem histórico de versões."
+    "cleanCopySaved": "Cópia limpa salva, sem histórico de versões.",
+    "glbObject": "Modelo importado",
+    "modelImported": "Modelo 3D importado na origem do pavimento.",
+    "materialImported": "Material importado: aplique-o com a ferramenta Materiais.",
+    "materialName": "Material importado {{n}}"
   },
   "rooms": {
     "defaultName": "Ambiente {{n}}"
@@ -661,7 +675,8 @@
       "aspen": "Álamo",
       "pine": "Pinheiro",
       "bush": "Arbusto"
-    }
+    },
+    "ceilingMaterial": "Teto"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -1083,5 +1098,87 @@
     "seriesCount": "Pavimento tipo: repetido em {{count}} níveis. Editar aqui muda todos.",
     "detach": "Desligar da série",
     "repeatsDetail": "{{metres}} · repete {{name}}"
+  },
+  "library": {
+    "section": "Seção",
+    "category": "Categoria",
+    "allCategories": "Todas",
+    "search": "Buscar na biblioteca",
+    "favouritesOnly": "Só favoritos",
+    "favourite": "Favorito",
+    "empty": "Nada encontrado com esses filtros.",
+    "count": "{{count}} itens",
+    "insert": "Inserir",
+    "apply": "Aplicar nos ambientes",
+    "model": "Modelo",
+    "variant": "Variante",
+    "scale": "Escala",
+    "spread": "Por clique",
+    "surface": "Superfície",
+    "projectMaterials": "Materiais do projeto",
+    "surfaces": {
+      "auto": "Conforme o material",
+      "floor": "Piso",
+      "wall": "Paredes",
+      "ceiling": "Teto"
+    },
+    "sections": {
+      "materials": "Materiais",
+      "vegetation": "Vegetação",
+      "furniture": "Mobiliário",
+      "lighting": "Iluminação",
+      "decor": "Decoração",
+      "landscape": "Paisagismo",
+      "urban": "Elementos urbanos"
+    },
+    "categories": {
+      "wood": "Madeira",
+      "wood-floor": "Pisos de madeira",
+      "concrete": "Concreto",
+      "burnt-cement": "Cimento queimado",
+      "stone": "Pedras",
+      "marble": "Mármores",
+      "granite": "Granitos",
+      "porcelain": "Porcelanatos",
+      "ceramic": "Cerâmicas",
+      "metal": "Metais",
+      "glass": "Vidros",
+      "paint": "Pinturas",
+      "fabric": "Tecidos",
+      "other": "Outros acabamentos",
+      "tree": "Árvores",
+      "palm": "Palmeiras",
+      "shrub": "Arbustos e cercas vivas",
+      "plant": "Plantas ornamentais",
+      "flower": "Flores",
+      "grass": "Gramados e forrações",
+      "furniture": "Mobiliário",
+      "lighting": "Iluminação",
+      "decor": "Decoração",
+      "landscape": "Paisagismo",
+      "urban": "Elementos urbanos"
+    },
+    "details": {
+      "source": "Fonte",
+      "license": "Licença",
+      "authors": "Autoria",
+      "size": "Dimensões",
+      "triangles": "Triângulos",
+      "variants": "Variantes",
+      "file": "Arquivo",
+      "tile": "Módulo",
+      "maps": "Mapas"
+    },
+    "source": {
+      "polyhaven": "Poly Haven",
+      "ambientcg": "ambientCG",
+      "grafita": "Gerado pelo aplicativo",
+      "ez-tree": "ez-tree (gerado ao abrir)"
+    },
+    "license": {
+      "cc0": "CC0 1.0 (domínio público)",
+      "own": "Próprio",
+      "mit": "MIT"
+    }
   }
 }

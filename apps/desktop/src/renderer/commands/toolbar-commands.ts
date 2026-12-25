@@ -49,7 +49,7 @@ const ENTRIES: readonly Entry[] = [
   ["terrain", "building/terrain"],
   ["vegetation", "draw/vegetation"],
   ["materials", "building/materials"],
-  ["import", "building/import"],
+  ["library", "building/import"],
   ["furniture", "building/furniture"],
   ["outlet", "draw/outlet", "TM"],
   ["luminaire", "draw/luminaire", "LU"],
@@ -128,7 +128,7 @@ export const TOOLBAR_LAYOUT: BarLayout = [
   [menu("rooms", "building/room", ["room", "roomSeparator"]), "level"],
   [menu("site", "building/terrain", ["terrain", "vegetation"]), "materials"],
   [
-    "import",
+    "library",
     "furniture",
     menu("installations", "draw/outlet", ["outlet", "luminaire"]),
     menu("joinery", "building/joinery", ["cabinet", "countertop", "panel", "module"]),

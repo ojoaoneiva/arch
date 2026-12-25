@@ -1,12 +1,14 @@
 /// <reference lib="dom" />
 /**
  * What the realistic render shows (M5C.16, ADR-059): the solids with their physical materials,
- * the grown trees in place of the simple vegetation volumes, and grass on the terrain. A cut
- * plane leaves out what lies wholly on its cut side, as in the path tracer.
+ * the grown trees in place of the simple vegetation volumes, the library's models in place of
+ * their stand-in volumes (M8), and grass on the terrain. A cut plane leaves out what lies
+ * wholly on its cut side, as in the path tracer.
  */
 import { BufferAttribute, BufferGeometry, Mesh, Object3D } from "three";
 import { vec3 } from "@grafita/core";
-import type { Solid } from "@grafita/views";
+import type { LibraryPlacement, Solid } from "@grafita/views";
+import { modelSet } from "../../library/gpu/model-set.ts";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { photoSolids } from "../../photoreal/photo-scene.ts";
@@ -40,7 +42,9 @@ const bufferOf = (geometry: SceneGeometry): BufferGeometry => {
 };
 
 const drawn = (solid: Solid): boolean =>
-  solid.material !== "vegetation" && !(solid.skin === true && solid.material === "glass");
+  solid.material !== "vegetation" &&
+  solid.proxy !== true &&
+  !(solid.skin === true && solid.material === "glass");
 
 /** The bounds of the solids, grown to hold every tree. */
 const boundsWith = (solids: readonly Solid[], trees: readonly TreeRequest[]): Bounds => {
@@ -79,13 +83,21 @@ const solidsRoot = (solids: readonly Solid[], materials: MaterialSet) => {
   return { root, terrains, covers };
 };
 
-export const realisticContent = async (request: {
+export interface ContentRequest {
   readonly solids: readonly Solid[];
   readonly trees: readonly TreeRequest[];
+  readonly models?: readonly LibraryPlacement[] | undefined;
+  /** An imported model's file (M8), from the project's assets. */
+  readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
+  /** Where the camera stands (scene metres): the models' levels of detail. */
+  readonly eye: readonly [number, number, number];
   readonly plane?: CutPlane | undefined;
   readonly signal: AbortSignal;
-}): Promise<RealisticContent> => {
-  const solids = photoSolids(request.solids, request.plane).filter(drawn);
+}
+
+export const realisticContent = async (request: ContentRequest): Promise<RealisticContent> => {
+  const shown = photoSolids(request.solids, request.plane);
+  const solids = shown.filter(drawn);
   const materials = materialSet();
   const { root, terrains, covers } = solidsRoot(solids, materials);
   const tufts = scatterGrass(terrains, coverOf(covers), GRASS);
@@ -93,9 +105,21 @@ export const realisticContent = async (request: {
   if (grass !== undefined) root.add(grass);
   const trees = await growTrees(request.trees, request.signal);
   root.add(trees.root);
+  const models = modelSet(request.models ?? [], {
+    imported: request.imported ?? (() => undefined),
+    eye: request.eye,
+    bias: 1.5,
+    signal: request.signal,
+  });
+  await Promise.all([models.ready, materials.ready()]);
+  root.add(models.root);
   return {
     root,
-    bounds: boundsWith(solids, request.trees),
+    // The stand-in volumes hold the models' room in the shadow box.
+    bounds: boundsWith(
+      shown.filter((s) => drawn(s) || s.proxy === true),
+      request.trees,
+    ),
     materials,
     dispose: () => {
       root.traverse((o) => {
@@ -103,6 +127,7 @@ export const realisticContent = async (request: {
       });
       (grass?.material as { dispose?: () => void } | undefined)?.dispose?.();
       trees.dispose();
+      models.dispose();
       materials.dispose();
     },
   };

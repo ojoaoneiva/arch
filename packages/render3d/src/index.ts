@@ -16,3 +16,5 @@ export { PRESETS, RENDER_PRESETS, type RenderPreset } from "./realistic/render-p
 export * from "./environment/environment.ts";
 export { QUALITIES, type Quality } from "./live/quality.ts";
 export * from "./live/gpu/live-renderer.ts";
+export { setProjectMaterials } from "./library/project-materials.ts";
+export * from "./library/gpu/library-preview.ts";

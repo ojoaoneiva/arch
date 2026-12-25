@@ -19,6 +19,7 @@ import type { Model, Phase, Vec3 } from "@grafita/core";
 import { luminairePlacements, vegetationPlacements, type Solid } from "@grafita/views";
 import { useEffect, useMemo, useRef } from "react";
 import { environmentInput, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { useLibraryScene, type LibraryScene } from "./library-scene.ts";
 
 export type PhotorealFailure = "unavailable" | "failed";
 
@@ -47,7 +48,7 @@ interface Shown {
   readonly phases: ReadonlySet<Phase> | undefined;
 }
 
-interface Scene {
+interface Scene extends LibraryScene {
   readonly solids: readonly Solid[];
   readonly settings: View3dSettings;
   readonly sun: Vec3 | undefined;
@@ -75,6 +76,8 @@ const run = async (renderer: Renderer3d, scene: Scene, job: PhotorealJob): Promi
       await renderRealistic({
         ...view(renderer, scene, job),
         trees: scene.trees,
+        models: scene.models,
+        imported: scene.imported,
         environment: environmentInput(scene.model, scene.settings),
         luminaires: scene.luminaires,
         preset: job.level,
@@ -103,7 +106,8 @@ export const usePhotoreal = (
     () => luminairePlacements(model, { phases, explode: settings.explode }),
     [model, phases, settings.explode],
   );
-  const scene: Scene = { ...shown, sun: sunVector(model, settings), trees, luminaires };
+  const library = useLibraryScene(model, phases, settings.explode);
+  const scene: Scene = { ...shown, ...library, sun: sunVector(model, settings), trees, luminaires };
   const latest = useRef(scene);
   latest.current = scene;
   useEffect(() => {

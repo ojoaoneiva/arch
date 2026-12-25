@@ -14,6 +14,7 @@ import { createExchangeService, type ExchangeIo } from "./exchange/exchange-serv
 import { runWorker } from "./exchange/run-worker.ts";
 import createDxfWorker from "./exchange/dxf-worker.ts?nodeWorker";
 import createSkpWorker from "./exchange/skp-worker.ts?nodeWorker";
+import createGlbWorker from "./exchange/glb-worker.ts?nodeWorker";
 import { diagnosticsRoutes } from "./ipc/diagnostics-routes.ts";
 import { projectRoutes } from "./ipc/project-routes.ts";
 import { registerHandlers } from "./ipc/register-handlers.ts";
@@ -62,6 +63,7 @@ const exchangeIo: ExchangeIo = {
   write: (path, data) => writeFile(path, data),
   parseDxf: (bytes) => runWorker(createDxfWorker, bytes),
   runSkp: (job) => runWorker(createSkpWorker, job),
+  readGlb: (bytes) => runWorker(createGlbWorker, bytes),
 };
 
 const start = (): void => {

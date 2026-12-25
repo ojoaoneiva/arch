@@ -28,11 +28,23 @@ import { FOV } from "../../webgl/stage.ts";
 import { integratedGpu, type GpuInfo, type Quality } from "../quality.ts";
 import { liveCamera } from "./live-camera.ts";
 import { drawLive, pixelRatioOf, wake, type TurnListener } from "./live-loop.ts";
-import { disposeLive, initialLive, rebuild, regrowTrees, relamp, type Live } from "./live-state.ts";
+import type { LibraryPlacement } from "@grafita/views";
+import {
+  disposeLive,
+  initialLive,
+  rebuild,
+  regrowTrees,
+  relamp,
+  reloadModels,
+  type Live,
+} from "./live-state.ts";
 
 export interface LiveScenery {
   readonly trees: readonly TreeRequest[];
   readonly luminaires: readonly CameraPose["eye"][];
+  /** The content library's models (M8) and the project's imported model files. */
+  readonly models?: readonly LibraryPlacement[] | undefined;
+  readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
 }
 
 export interface LiveRenderer extends Renderer3d {
@@ -58,6 +70,8 @@ interface Backend {
 }
 
 /** The GL renderer's name, when the browser tells it (WEBGL_debug_renderer_info). */
+const NO_MODELS: readonly LibraryPlacement[] = [];
+
 const glName = (gl: WebGL2RenderingContext | undefined): string => {
   const info = gl?.getExtension("WEBGL_debug_renderer_info");
   if (gl === undefined || info === null || info === undefined) return "";
@@ -255,9 +269,10 @@ const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi =
     live.selection.show(live.solids, ids);
     draw();
   },
-  scenery: ({ trees, luminaires }) => {
+  scenery: ({ trees, luminaires, models, imported }) => {
     relamp(live, luminaires);
     regrowTrees(live, trees, draw);
+    reloadModels(live, models ?? NO_MODELS, imported ?? (() => undefined), draw);
     draw();
   },
   environment: (input, exposure) => {

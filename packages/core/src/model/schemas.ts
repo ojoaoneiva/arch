@@ -16,6 +16,22 @@ import type { Millimeters } from "../units.ts";
 
 const uuid = z.uuid();
 
+/** Imported materials a project holds at most (M8). */
+export const PROJECT_MAX_MATERIALS = 500;
+const unit = z.number().min(0).max(1);
+const assetRef = uuid.transform((v) => v as AssetId);
+
+export const projectMaterialSchema = z.object({
+  name: z.string().min(1).max(100),
+  color: assetRef,
+  normal: assetRef.optional(),
+  roughnessMap: assetRef.optional(),
+  size: z.tuple([z.number().positive().max(50), z.number().positive().max(50)]).readonly(),
+  roughness: unit,
+  metalness: unit,
+  average: z.tuple([unit, unit, unit]).readonly(),
+});
+
 export const projectSchema = z.object({
   id: uuid.transform((v) => v as ProjectId),
   name: z.string().min(1).max(200),
@@ -27,6 +43,7 @@ export const projectSchema = z.object({
     .optional(),
   info: projectInfoSchema.optional(),
   finishes: z.array(finishSchema).max(PROJECT_MAX_FINISHES).readonly().optional(),
+  materials: z.array(projectMaterialSchema).max(PROJECT_MAX_MATERIALS).readonly().optional(),
 });
 
 export const levelSchema = z.object({
@@ -80,7 +97,7 @@ export const ASSET_MAX_BASE64 = Math.ceil((32 * 1024 * 1024 * 4) / 3) + 4;
 
 export const assetSchema = z.object({
   id: z.uuid().transform((v) => v as AssetId),
-  mime: z.enum(["image/png", "image/jpeg", "model/vnd.grafita.mesh"]),
+  mime: z.enum(["image/png", "image/jpeg", "model/vnd.grafita.mesh", "model/gltf-binary"]),
   data: z
     .string()
     .min(4)

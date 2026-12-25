@@ -50,7 +50,7 @@ Normativo: as regras abaixo (**SEC-xx**) são **obrigatórias** e fazem parte da
 | SEC-22 | Proteção contra **bombas de descompressão/arquivos gigantes** (limite de razão de compressão e de tamanho expandido) e contra **malha/entidades em quantidade absurda**. |
 | SEC-23 | Validar estruturas importadas com schema antes de entrarem no modelo; valores numéricos (NaN, Infinity, coordenadas absurdas) rejeitados ou normalizados. |
 | SEC-24 | O **arquivo de projeto** também é entrada não confiável (pode vir de terceiros): validado com schema ao abrir, sem executar nada embutido, tamanho de blobs limitado. |
-| SEC-25 | **Pacotes de conteúdo** (biblioteca, regras de normas) são **dados**, nunca código; têm **manifesto assinado** e hash verificado antes do uso; licença de cada ativo registrada. |
+| SEC-25 | **Pacotes de conteúdo** (biblioteca, regras de normas) são **dados**, nunca código; têm **manifesto assinado** e hash verificado antes do uso; licença de cada ativo registrada. No M8 (ADR-062) a biblioteca vai dentro do próprio app: catálogo validado por Zod ao carregar, arquivos servidos só pelo protocolo `app://`, cobertos pela integridade do pacote do app (Fuses); manifesto assinado só quando houver pacote baixado à parte (M6 ou depois). |
 | SEC-26 | Processos auxiliares nativos (SDK do SketchUp, se o plano B da ADR-040 for usado) rodam com **privilégios mínimos**, sem rede, comunicando só por canal definido. |
 
 ## D. Cadeia de suprimentos e desenvolvimento
@@ -101,6 +101,7 @@ Proteção por senha do arquivo de projeto (criptografia em repouso) é desejáv
 - [ ] Nova dependência: licença, manutenção e necessidade verificadas?
 - [ ] Nenhum segredo, caminho absoluto ou dado real em código, teste ou fixture?
 - [ ] Nada de `eval`, HTML não sanitizado (`dangerouslySetInnerHTML`), `shell.openExternal` com entrada externa?
+- [ ] Ativo novo embutido: licença CC0, MIT ou própria conferida na fonte, registrada no catálogo e no [05](05-geometry-and-rendering.md); arquivo baixado só pelo pipeline, com MD5 no lock; nada baixado em uso?
 
 ## I. Checklist por release
 

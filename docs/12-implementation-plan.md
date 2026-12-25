@@ -352,9 +352,9 @@ Pedido do autor em 2026-12-24, depois do PR #41: "ainda está faltando muita qua
 - [x] M7.6 **Clima e vento**: limpo, parcialmente nublado, nublado, neblina e chuva (nuvens, sombra, névoa, gotas, superfícies molhadas); vento na vegetação; transições suaves; guardados na vista 3D. Concluído em 2026-12-24.
 
 **Materiais e ativos**
-- [ ] M7.7 **Biblioteca de materiais**: acabamento do ambiente no sólido e no material (porcelanato e cerâmica com juntas, espinha de peixe, cimento queimado, pinturas, pedra, metal, tecido, vidro); escala, orientação, resolução por qualidade. Parcial em 2026-12-24: acabamentos do ambiente (peças com junta, espinha de peixe em réguas, brilho e relevo); pendentes a resolução por qualidade e as receitas novas de concreto, pedra e metal.
-- [ ] M7.8 **Biblioteca de ativos**: registro com categoria, licença e níveis de detalhe; palmeira; elemento `site-asset` (flores, ornamentais, pedras, banco, poste, balizador, floreira) com ferramenta, propriedades, planta e 3D; instâncias. PENDENTE: só as árvores e arbustos do ez-tree existem (com cache e nível de detalhe ao vivo).
-- [ ] M7.9 **glTF CC0 embutido e importação GLB do usuário** (parser próprio em worker, entrada hostil). PENDENTE.
+- [ ] M7.7 **Biblioteca de materiais**: acabamento do ambiente no sólido e no material (porcelanato e cerâmica com juntas, espinha de peixe, cimento queimado, pinturas, pedra, metal, tecido, vidro); escala, orientação, resolução por qualidade. Parcial em 2026-12-24: acabamentos do ambiente (peças com junta, espinha de peixe em réguas, brilho e relevo); pendentes a resolução por qualidade e as receitas novas de concreto, pedra e metal. Em 2026-12-25 o M8.3 trouxe concreto, pedra e metal com texturas reais (CC0); fica pendente só a resolução por qualidade.
+- [x] M7.8 **Biblioteca de ativos**: registro com categoria, licença e níveis de detalhe; palmeira; elemento `site-asset` (flores, ornamentais, pedras, banco, poste, balizador, floreira) com ferramenta, propriedades, planta e 3D; instâncias. Absorvido pelo M8 em 2026-12-25 (M8.2 a M8.6): o elemento passou a ser `library-object` (ADR-062).
+- [x] M7.9 **glTF CC0 embutido e importação GLB do usuário** (parser próprio em worker, entrada hostil). Absorvido pelo M8 em 2026-12-25 (M8.4 e M8.8, ADR-063).
 
 **Render arquitetônico (B)**
 - [x] M7.10 **Predefinições Rascunho, Padrão, Alto e Ultra** com acumulação de quadros (antisserrilhado e sombra macia), mais o fotorrealista; menu na barra da vista. Concluído em 2026-12-24 (tempos no doc 14, seção 7).
@@ -362,6 +362,26 @@ Pedido do autor em 2026-12-24, depois do PR #41: "ainda está faltando muita qua
 **Fechamento**
 - [x] M7.11 Testes, capturas comparadas, medições de tempo, documentação do que ficou pronto e limites. Concluído em 2026-12-24 (capturas e tempos no relatório do bloco, doc 13).
 - **Aceite**: [14](14-visualization-3d.md) seção 9.
+
+### M8 - Biblioteca de conteúdo e realismo visual [DECIDIDO pelo autor, 2026-12-25]
+Pedido do autor em 2026-12-25, depois do M7: "Após concluir e validar a M7, quero iniciar a M8 — Biblioteca de Conteúdo e Realismo Visual", uma biblioteca no nível de Lumion e Twinmotion, com ativos "reais, utilizáveis, [com] licenças verificadas e efetivamente integrados ao software", sem placeholders, e árvores com "geometria, folhas, materiais e, quando possível, animação de vento". Entra antes do M6, como o M7, e absorve o M7.8 e o M7.9. Arquitetura, números e limites no [14](14-visualization-3d.md) seção 6; decisões nas ADR-062 e ADR-063.
+
+**Conteúdo**
+- [x] M8.1 **Pipeline de conteúdo** (`tooling/content/`, `pnpm content`): fontes com lock de MD5, download por curl, mapas em WebP, modelos pelo glTF Transform com variantes, três níveis de detalhe (meshoptimizer), quantização e texturas WebP; geradores próprios de palmeiras, folhagens, cerca viva e buxinho. Concluído em 2026-12-25 (refazer tudo do cache leva cerca de 5 min e sai igual byte a byte).
+- [x] M8.2 **Catálogo** (`@grafita/content`): 275 entradas validadas por Zod (tipo, categoria, etiquetas, nomes em três idiomas, fonte, autores, licença, miniatura, bytes, variantes, contorno, triângulos, vento, variação, luz, montagem); pesquisa por prefixo de palavra sem acento. Concluído em 2026-12-25.
+- [x] M8.3 **Materiais PBR**: 147 em 14 categorias (madeira, piso de madeira, concreto, cimento queimado, pedra, mármore, granito, porcelanato, cerâmica, metal, vidro, pintura, tecido, outros acabamentos); 140 com mapas de cor, normal, ORM (oclusão, rugosidade, metal) e altura, de ambientCG e Poly Haven (CC0); vidros, espelho e pinturas próprios. No viewport ao vivo e no render; o forro ganha material. Concluído em 2026-12-25.
+- [x] M8.4 **Modelos 3D**: 121 modelos com 263 variantes (113 do Poly Haven, CC0; 8 gerados) e 7 espécies do ez-tree (MIT). Vegetação: 39 modelos (9 árvores, 3 palmeiras com coqueiro, 10 plantas ornamentais, 5 arbustos, 7 flores, 5 gramados) mais as 7 espécies, com ipê-amarelo e ipê-roxo floridos. Mobiliário 32, iluminação 12 (acendem à noite), decoração 16, paisagismo 13, urbanos 9. Concluído em 2026-12-25.
+
+**No modelo e na tela**
+- [x] M8.5 **Elemento `library-object`** e ferramenta **Biblioteca**: planta com um clique (ou várias espalhadas num clique), objetos com dois cliques para orientar, altura pela montagem (mesa, parede, teto); propriedades (modelo, variante, escala, elevação, semente); planta pelo contorno real e 3D de trabalho com volume simples. Concluído em 2026-12-25.
+- [x] M8.6 **Desenho em tempo real**: instâncias por modelo, variante, nível e material; nível de detalhe pela fração da tela; carregamento do mais perto ao mais longe; cache de modelos; vento na GPU; variação da vegetação em escala, giro, tom e posição (espalhar). No viewport ao vivo e no render realista. Concluído em 2026-12-25.
+- [x] M8.7 **Painel Biblioteca** na barra lateral: seções, categorias, pesquisa, favoritos, miniaturas, ficha (fonte, autores, licença, medidas, triângulos, mapas) e prévia 3D que gira. Concluído em 2026-12-25.
+- [x] M8.8 **Importar** modelo GLB (leitor próprio em worker, entrada hostil) e material (imagem como mapa de cor), sem mudar o motor de render. Concluído em 2026-12-25 (mapas normal e de rugosidade e tamanho do material importado: a interface fica para depois; o modelo já os aceita).
+- [x] M8.9 **Cenas de demonstração** interior e exterior (Arquivo › Abrir demonstração), cada uma com duas vistas 3D realistas salvas. Concluído em 2026-12-25.
+
+**Fechamento**
+- [x] M8.10 Testes, validação visual, medições de desempenho e documentação. Concluído em 2026-12-25 (relatório no doc 13).
+- **Aceite**: abrir as duas demonstrações, inserir pela biblioteca uma árvore, uma palmeira e um sofá, aplicar um porcelanato no piso, importar um GLB e uma imagem como material, e ver tudo no viewport realista e no render.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
 - [ ] M6.1 Decisões: pagamento e nota fiscal, hospedagem, stack do backend, preços e política (ADR-015, 018, 019)

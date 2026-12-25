@@ -34,6 +34,14 @@ const SHAPE: Readonly<Record<VegetationSpecies, { clear: number; trunk: number }
   aspen: { clear: 0.3, trunk: 0.04 },
   pine: { clear: 0.2, trunk: 0.05 },
   bush: { clear: 0, trunk: 0 },
+  "ipe-yellow": { clear: 0.35, trunk: 0.05 },
+  "ipe-purple": { clear: 0.35, trunk: 0.05 },
+};
+
+/** The crown's colour in the simple 3D when it is not leaf green: the ipês in bloom (M8). */
+const BLOOM: Partial<Record<VegetationSpecies, readonly [number, number, number]>> = {
+  "ipe-yellow": [0.93, 0.76, 0.2],
+  "ipe-purple": [0.74, 0.45, 0.72],
 };
 
 /** A pseudo-random number in [0, 1) from the seed and an index: the same tree every time. */
@@ -131,7 +139,8 @@ const solidsOf = (element: Element): readonly Solid[] => {
     { x: p.position.x, y: p.position.y, z: base + clear + crownHeight / 2 },
     { xy: p.canopy / 2, z: crownHeight / 2 },
   );
-  const leaves: Solid = { source: element.id, mesh: crown, material: "vegetation", color: LEAVES };
+  const color = BLOOM[p.species] ?? LEAVES;
+  const leaves: Solid = { source: element.id, mesh: crown, material: "vegetation", color };
   if (shape.trunk === 0) return [leaves];
   const ring = circle(p.position, Math.max(60, (p.height * shape.trunk) / 2), TRUNK_SIDES);
   const trunk = mergeMeshes([extrude(ring, base, base + clear + crownHeight * 0.3)]);

@@ -7,6 +7,7 @@ import {
   ROOM,
   ROOM_SEPARATOR,
   type Element,
+  type Project,
   type RoomProps,
   type RoomSeparatorProps,
   type Vec2,
@@ -19,8 +20,12 @@ import { roomRegion } from "./room-region.ts";
 import { finishMaterial } from "./finish-materials.ts";
 import { floorPattern } from "./floor-pattern.ts";
 
-const patternLines = (element: Element, region: readonly Vec2[]): DrawingPrimitive[] => {
-  const material = finishMaterial((element.props as unknown as RoomProps).floorMaterial);
+const patternLines = (
+  element: Element,
+  region: readonly Vec2[],
+  project: Project,
+): DrawingPrimitive[] => {
+  const material = finishMaterial((element.props as unknown as RoomProps).floorMaterial, project);
   if (material === undefined) return [];
   return floorPattern(region, material.pattern).map(([a, b]) => ({
     kind: "line",
@@ -54,7 +59,7 @@ export const createRoomPlan = (
     const area = formatArea(areaOf(region) / 1e6);
     return [
       fill,
-      ...patternLines(element, region),
+      ...patternLines(element, region, scope.model.project),
       ...labelTexts({ source: element.id, at, lines, area }),
     ];
   },

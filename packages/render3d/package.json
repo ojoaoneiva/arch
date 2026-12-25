@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@dgreenheck/ez-tree": "1.1.0",
+    "@grafita/content": "workspace:*",
     "@grafita/core": "workspace:*",
     "@grafita/geometry": "workspace:*",
     "@grafita/views": "workspace:*",

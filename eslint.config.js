@@ -13,6 +13,7 @@ export default tseslint.config(
       "**/storybook-static",
       "spikes",
       "tooling/fixtures",
+      ".cache",
       "**/*.cjs",
     ],
   },

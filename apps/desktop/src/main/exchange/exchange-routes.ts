@@ -32,6 +32,11 @@ export const exchangeRoutes = (service: ExchangeService): readonly IpcRoute<z.Zo
   }),
   route({ channel: EXCHANGE_CHANNELS.importSkp, payload: noPayload, handle: service.importSkp }),
   route({
+    channel: EXCHANGE_CHANNELS.importModel,
+    payload: noPayload,
+    handle: service.importModel,
+  }),
+  route({
     channel: EXCHANGE_CHANNELS.exportSkp,
     payload: skpExportSchema,
     handle: (model) => service.exportSkp(model),

@@ -6,6 +6,8 @@
 import type { PlatformServices, ProjectFiles, ProjectView } from "@grafita/core";
 import { ok, toSnapshot } from "@grafita/core";
 import { modelProject } from "../editor/model-project/model-project.ts";
+import { demoExterior } from "../editor/model-project/demo-exterior.ts";
+import { demoInterior } from "../editor/model-project/demo-interior.ts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditAction } from "../commands/edit-shortcuts.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -22,6 +24,23 @@ interface OpenProject {
 
 export type EditActions = Readonly<Record<EditAction, () => void>>;
 
+interface Names {
+  readonly untitled: string;
+  readonly model: string;
+  readonly interior: string;
+  readonly exterior: string;
+}
+
+/** A new, unsaved project from the platform, holding a built snapshot. */
+const withContent = (
+  files: ProjectFiles,
+  name: string,
+  build: (name: string) => ProjectView["snapshot"],
+): Reply =>
+  files
+    .create(name)
+    .then((reply) => (reply.ok ? ok({ ...reply.value, snapshot: build(name) }) : reply));
+
 export interface EditorProject {
   readonly session: EditorSession | undefined;
   readonly title: string;
@@ -36,7 +55,7 @@ interface Loaders {
 const editActions = (
   files: ProjectFiles,
   { load, store }: Loaders,
-  names: { readonly untitled: string; readonly model: string },
+  names: Names,
   session: EditorSession | undefined,
 ): EditActions => ({
   new: () => {
@@ -45,15 +64,15 @@ const editActions = (
   open: () => {
     load(files.open());
   },
+  // A new project from the platform (no file yet), holding the model project's content.
   openModel: () => {
-    // A new project from the platform (no file yet), holding the model project's content.
-    load(
-      files
-        .create(names.model)
-        .then((reply) =>
-          reply.ok ? ok({ ...reply.value, snapshot: modelProject(names.model) }) : reply,
-        ),
-    );
+    load(withContent(files, names.model, modelProject));
+  },
+  openDemoInterior: () => {
+    load(withContent(files, names.interior, demoInterior));
+  },
+  openDemoExterior: () => {
+    load(withContent(files, names.exterior, demoExterior));
   },
   save: () => {
     store(files.save);
@@ -69,6 +88,18 @@ const editActions = (
   paste: () => session?.paste(),
   duplicate: () => session?.duplicateSelection(),
 });
+
+/** The names of new projects, in the interface language. */
+const useNames = (t: Translate): Names => {
+  const untitled = t("app.untitledProject");
+  const model = t("app.modelProject");
+  const interior = t("app.demoInterior");
+  const exterior = t("app.demoExterior");
+  return useMemo(
+    () => ({ untitled, model, interior, exterior }),
+    [untitled, model, interior, exterior],
+  );
+};
 
 const titleOf = (view: ProjectView): string => view.title ?? view.snapshot.project.name;
 
@@ -105,15 +136,14 @@ export const useEditorProject = (platform: PlatformServices, t: Translate): Edit
     [project, settle],
   );
 
-  const untitled = t("app.untitledProject");
-  const model = t("app.modelProject");
+  const names = useNames(t);
   useEffect(() => {
-    load(platform.project.create(untitled));
-  }, [platform, load, untitled]);
+    load(platform.project.create(names.untitled));
+  }, [platform, load, names.untitled]);
 
   const actions = useMemo(
-    () => editActions(platform.project, { load, store }, { untitled, model }, project?.session),
-    [platform, load, store, untitled, model, project],
+    () => editActions(platform.project, { load, store }, names, project?.session),
+    [platform, load, store, names, project],
   );
 
   return { session: project?.session, title: project?.title ?? "", actions };
