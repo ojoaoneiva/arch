@@ -7,7 +7,7 @@ Documento do marco M7 (pedido do autor em 2026-12-24). Decisões nas [ADR-060](d
 ### O que existe e funciona (preservar)
 - **Pipeline derivado correto** (regras 1 e 3): `views` deriva `Solid[]` do modelo (`deriveSolids`), e o 3D só desenha. Planta, cortes, quantitativos e 3D vêm do mesmo modelo; editar uma parede atualiza o 3D sem lógica duplicada.
 - **Vista 3D de trabalho** (`render3d/src/webgl/`): `WebGLRenderer` desenhando só quando algo muda; estilos técnicos (cinza, maquetes, arame, sombreado), arestas de feição, plano de corte com tampa por estêncil, seleção por raio, cubo de vistas, perspectiva e ortográfica, sol pela posição solar real (data, hora, latitude, norte).
-- **Render realista** (`realistic/`, ADR-059): céu físico, PMREM, sombra suave, GTAO, bloom, texturas PBR procedurais, árvores ez-tree instanciadas, grama. Bom resultado, mas é uma foto: roda uma vez, fora da tela.
+- **Render realista** (`realistic/`, ADR-059): céu físico, PMREM, sombra suave, GTAO, bloom, texturas PBR procedurais, grama (as árvores ez-tree saíram na ADR-065). Bom resultado, mas é uma foto: roda uma vez, fora da tela.
 - **Fotorrealista** (path tracing, WebGPU).
 
 ### Por que o 3D parece pobre
@@ -104,7 +104,7 @@ A ADR-061 previa um registro dentro do `render3d` e um elemento `site-asset`. O 
 |---|---|---|---|
 | Materiais PBR | 147 em 14 categorias: madeira 10, piso de madeira 12, concreto 7, cimento queimado 6, pedra 9, mármore 8, granito 7, porcelanato 10, cerâmica 11, metal 10, vidro 7 (com espelho), pintura 14, tecido 15, outros acabamentos 21 | 103 ambientCG e 37 Poly Haven (CC0); 7 próprios (vidros, espelho); 6 cores de pintura reaproveitam a textura de uma pintura CC0 | 30,6 MiB |
 | Modelos 3D | 121 modelos, 263 variantes: árvores 9, palmeiras 3, plantas 10, arbustos 5, flores 7, gramados 5, mobiliário 32, iluminação 12, decoração 16, paisagismo 13, urbanos 9 | 113 Poly Haven (CC0); 8 gerados pelo pipeline (próprios): coqueiro, palmeira-imperial, areca, monstera, dois filodendros, cerca viva, buxinho | 91,2 MiB |
-| Espécies geradas no app | 7: carvalho, freixo, álamo, pinheiro, ipê-amarelo, ipê-roxo, arbusto | ez-tree (MIT), casca CC0 | dentro do pacote do ez-tree |
+| Vegetação (ADR-065, 2026-12-25) | 1 modelo, 3 variantes: coqueiro jovem, alto e touceira; as 40 plantas do Poly Haven, os geradores antigos e as 7 espécies do ez-tree saíram | própria (imagens do autor) | 1,6 MiB |
 
 **Vegetação:** 39 modelos e 7 espécies, todos com geometria real (tronco, galhos, folhas ou folíolos com recorte por alfa), materiais PBR e vento na GPU. Nenhuma árvore é imagem. O Poly Haven não tem palmeiras, monsteras nem filodendros: o pipeline os gera (tronco com anéis em textura própria, frondes com raque e folíolos, folhas recortadas com nervuras), com três tamanhos por espécie.
 
@@ -164,7 +164,7 @@ A ADR-061 previa um registro dentro do `render3d` e um elemento `site-asset`. O 
 - **Resolução dinâmica**: com a câmera em movimento, três quadros acima de 33 ms baixam a escala de pixels em 15 %, até 0,5; uma sequência de quadros rápidos sobe de novo; parada, a imagem sai na escala cheia.
 - **Memória da GPU**: geometrias, texturas e materiais descartados ao refazer a cena; formas de árvore e pixels de textura em cache.
 - **Falha da GPU**: `onDeviceLost` ou falha ao iniciar avisa o app, que volta ao viewport de trabalho e registra no log local.
-- **Sem carregar o que não se usa**: o ez-tree só é carregado quando a cena tem árvores.
+- **Sem carregar o que não se usa**: modelos da biblioteca carregados sob demanda (o ez-tree saiu na ADR-065).
 
 ## 9. Critérios de aceite
 

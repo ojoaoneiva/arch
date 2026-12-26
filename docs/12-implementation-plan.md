@@ -383,6 +383,27 @@ Pedido do autor em 2026-12-25, depois do M7: "Após concluir e validar a M7, que
 - [x] M8.10 Testes, validação visual, medições de desempenho e documentação. Concluído em 2026-12-25 (relatório no doc 13).
 - **Aceite**: abrir as duas demonstrações, inserir pela biblioteca uma árvore, uma palmeira e um sofá, aplicar um porcelanato no piso, importar um GLB e uma imagem como material, e ver tudo no viewport realista e no render.
 
+### M9 - Vegetação tropical e iluminação natural [PROPOSTO pelo autor, 2026-12-25; POC em andamento]
+Objetivo: vegetação que pareça natural, com volume e integrada à luz da cena, no nível de Lumion e Twinmotion, sem novo motor (mesmo three.js r188, mesmos motores ao vivo e de render do M7). Referência: residência tropical com palmeiras, copas densas, arbustos, forrações, gramado, sol e profundidade atmosférica. Ponto de partida: auditoria de iluminação e vegetação (2026-12-25) e experimento V1 (E1 e E2). Decisões em ADR-064.
+
+**POC (primeira entrega)**
+- [x] M9.1 **Folhas**: translucidez, luz por trás e wrap lighting em TSL, iguais para todas as folhas GLB (o ez-tree saiu na ADR-065) (`realistic/gpu/foliage-light.ts`). Não é transparência: o alphaTest e as texturas continuam. Concluído em 2026-12-25.
+- [x] M9.2 **Volume das copas**: normais dobradas para fora de um elipsoide da copa, gravadas na geometria (instancing as gira com cada árvore). Concluído em 2026-12-25.
+- [x] M9.3 **Luz do dia por HDRI**: dois céus fotografados CC0 em EXR (nascer do sol e meio-dia, Poly Haven) iluminam a cena de dia com tempo limpo, com o sol recortado, porque a luz direcional continua sendo o sol e as sombras. Céu físico, noite e nublado não mudam (`realistic/gpu/daylight.ts`, `@grafita/content` DAYLIGHT_SKIES). Concluído em 2026-12-25.
+- [x] M9.4 **Plantio por área** (`editor/library/plant-scatter.ts`): espécies misturadas por peso, espaçamento, densidade, variação de escala, rotação e variante, com semente. Base para pintar vegetação, zonas e jardins por parâmetros. Concluído em 2026-12-25.
+- [x] M9.5 **Biblioteca de teste**: mais uma árvore de copa densa (island_tree_03), urtiga e musgo (Poly Haven, CC0), além das palmeiras, árvores, arbustos, gramas e pedras do M8. Concluído em 2026-12-25.
+- [x] M9.6 **Cena de validação** "jardim tropical" (Arquivo › Cena de demonstração), com a mesma câmera salva às 8 h e ao meio-dia. Concluído em 2026-12-25.
+
+**Próximas etapas**
+- [ ] M9.7 **Desempenho da vegetação densa**, o bloqueio principal: na cena de validação, com cerca de 400 plantas, a primeira imagem leva de 37 a 51 s e a órbita roda a cerca de 3 fps. Itens: compartilhar o grafo de vento entre modelos (hoje é um shader por modelo); impostor como último nível; corte por distância; densidade por nível de qualidade; texturas da vista ao vivo limitadas a 512 px.
+- [ ] M9.8 **Palmeiras de qualidade**: o Poly Haven não tem palmeiras, e o Stuffin3D (CC0) não tem palmeira confirmada. **Teste do coqueiro em 2026-12-25 (ADR-064):** frondes em cartões com imagens próprias (fronde verde, seca, tronco), em três variantes (jovem, alta e touceira), com 3,8 a 9 mil triângulos. Falta calibrar a cor e a luz, aplicar o mesmo método à palmeira-imperial e à areca, e fazer a fronde ondular no vento.
+- [ ] M9.9 **Calibrar a luz**: tom azulado no render com HDRI, nível e cor do céu fotografado contra o sol, exposição. Variação de tom por instância nas folhas.
+- [ ] M9.10 **Sombra e atmosfera**: sombra que acompanha a câmera ou em cascata no exterior; neblina de distância mais azulada (perspectiva aérea); GTAO no nível médio.
+- [x] M9.12 **Só vegetação do autor (ADR-065)**: saíram o elemento `vegetation`, o ez-tree, as 7 espécies, os geradores antigos e os 40 modelos de vegetação do Poly Haven (o M9.5 deixa de valer). O coqueiro por cartões é a única planta. Recorte do fundo das frondes refeito por croma (as sombras cinzas da nervura e da borda ficavam opacas) com erosão de 1 px; luz das folhas mais forte (transmissão 0,6, luz por trás 1,5). Concluído em 2026-12-25.
+- [x] M9.13 **Ferramenta Figuras**: grade de miniaturas no painel Propriedades, uma por variante; cada clique insere a variante escolhida. Miniaturas desenhadas pelo pipeline. Concluído em 2026-12-25.
+- [ ] M9.11 Testes de aceite, relatório no doc 13 e PR do bloco.
+- **Aceite**: na cena "jardim tropical", ao vivo e no render, as copas têm volume e brilho contra o sol, a luz do dia vem de céu fotografado, e a órbita fica acima de 30 fps no nível automático.
+
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
 - [ ] M6.1 Decisões: pagamento e nota fiscal, hospedagem, stack do backend, preços e política (ADR-015, 018, 019)
 - [ ] M6.2 Backend mínimo: contas, licença (ativação + tolerância offline), webhooks de pagamento
