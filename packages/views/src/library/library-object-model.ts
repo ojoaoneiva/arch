@@ -27,7 +27,7 @@ import { PLAN_CUT_HEIGHT } from "../joinery/joinery-model.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { Solid, SolidRepresentation } from "../solids/solids.ts";
-import { canopyRing } from "../vegetation/vegetation-model.ts";
+import { canopyRing } from "./plant-canopy.ts";
 
 /** What the views need of a library object's model, at scale 1. */
 export interface LibraryShape {
@@ -84,7 +84,7 @@ const closed = (source: ElementId, ring: readonly Vec2[]): DrawingPrimitive[] =>
   }));
 
 const canopyOf = (p: LibraryObjectProps, radius: number): Vec2[] =>
-  canopyRing({ ...p, species: "oak", height: 1, canopy: 2 * radius, baseOffset: 0 });
+  canopyRing({ ...p, canopy: 2 * radius });
 
 const trunkOf = (source: ElementId, centre: Vec2, radius: number): DrawingPrimitive => ({
   kind: "arc",

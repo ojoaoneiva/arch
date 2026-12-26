@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { coverOf, covered, scatterGrass, seededRandom, TUFT_STRIDE } from "./grass-scatter.ts";
 import { projectionAxes, sceneGeometry, toScene, upwardArea } from "./realistic-geometry.ts";
-import { TREE_PRESETS, treeTransform, variantOf, type TreeRequest } from "./tree-placement.ts";
 
 /** A 10 × 10 m square of ground at z = 0 (mm, Z up), two triangles facing up. */
 const ground = {
@@ -76,48 +75,5 @@ describe("grass (M5C.17)", () => {
     });
     expect(tufts.length / TUFT_STRIDE).toBeLessThanOrEqual(500);
     expect(tufts.length / TUFT_STRIDE).toBeGreaterThan(400);
-  });
-});
-
-describe("trees (M5C.17)", () => {
-  const oak: TreeRequest = {
-    base: { x: 2000, y: 3000, z: 500 },
-    rotation: 0,
-    species: "oak",
-    height: 7000,
-    canopy: 6000,
-    seed: 3,
-  };
-
-  it("grows each species from its own presets, a few shapes each", () => {
-    const keys = new Set(Array.from({ length: 40 }, (_, seed) => variantOf({ ...oak, seed }).key));
-    expect(keys.size).toBe(TREE_PRESETS.oak.length * 2);
-    expect(variantOf({ ...oak, species: "bush" }).preset).toMatch(/^Bush/);
-    expect(variantOf(oak)).toEqual(variantOf({ ...oak }));
-  });
-
-  it("dresses the ipês in flowers, their shapes apart from the same preset's leaves", () => {
-    const yellow = variantOf({ ...oak, species: "ipe-yellow" });
-    const purple = variantOf({ ...oak, species: "ipe-purple" });
-    expect(yellow.blossom).toEqual([0.98, 0.8, 0.16]);
-    expect(yellow.key).toMatch(/@ipe-yellow$/);
-    expect(purple.key).not.toBe(yellow.key);
-    expect(variantOf(oak).blossom).toBeUndefined();
-  });
-
-  it("stands the tree on its base and stretches it to its height and canopy", () => {
-    const t = treeTransform(oak, { height: 14, width: 12 });
-    expect(t.position).toEqual([2, 0.5, -3]);
-    expect(t.scale).toEqual([0.5, 0.5, 0.5]);
-  });
-
-  it("keeps a squeezed canopy within the shape's proportion", () => {
-    const narrow = treeTransform({ ...oak, canopy: 1000 }, { height: 7, width: 6 });
-    expect(narrow.scale[0]).toBeCloseTo(0.7);
-    const wide = treeTransform({ ...oak, canopy: 30_000 }, { height: 7, width: 6 });
-    expect(wide.scale[0]).toBeCloseTo(1.4);
-    expect(treeTransform({ ...oak, seed: 4 }, { height: 7, width: 6 }).turn).not.toBe(
-      treeTransform(oak, { height: 7, width: 6 }).turn,
-    );
   });
 });

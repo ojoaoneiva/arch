@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /**
  * What the realistic render shows (M5C.16, ADR-059): the solids with their physical materials,
- * the grown trees in place of the simple vegetation volumes, the library's models in place of
- * their stand-in volumes (M8), and grass on the terrain. A cut plane leaves out what lies
+ * the library's models (plants included) in place of their stand-in volumes (M8), and grass on
+ * the terrain. A cut plane leaves out what lies
  * wholly on its cut side, as in the path tracer.
  */
 import { BufferAttribute, BufferGeometry, Mesh, Object3D } from "three";
@@ -14,14 +14,12 @@ import type { CutPlane } from "../../scene/cut-plane.ts";
 import { photoSolids } from "../../photoreal/photo-scene.ts";
 import { coverOf, scatterGrass } from "../grass-scatter.ts";
 import { sceneGeometry, type SceneGeometry } from "../realistic-geometry.ts";
-import type { TreeRequest } from "../tree-placement.ts";
 import { grassMesh } from "./realistic-grass.ts";
 import { materialSet, type MaterialSet } from "./realistic-materials.ts";
-import { growTrees } from "./realistic-trees.ts";
 
 export interface RealisticContent {
   readonly root: Object3D;
-  /** Of the solids and the trees, in model millimetres (for the sun's shadow box). */
+  /** Of the solids, in model millimetres (for the sun's shadow box). */
   readonly bounds: Bounds;
   readonly materials: MaterialSet;
   readonly dispose: () => void;
@@ -46,26 +44,6 @@ const drawn = (solid: Solid): boolean =>
   solid.proxy !== true &&
   !(solid.skin === true && solid.material === "glass");
 
-/** The bounds of the solids, grown to hold every tree. */
-const boundsWith = (solids: readonly Solid[], trees: readonly TreeRequest[]): Bounds => {
-  const own = boundsOf(solids) ?? { min: vec3(0, 0, 0), max: vec3(0, 0, 0) };
-  return trees.reduce<Bounds>(
-    ({ min, max }, t) => ({
-      min: vec3(
-        Math.min(min.x, t.base.x - t.canopy / 2),
-        Math.min(min.y, t.base.y - t.canopy / 2),
-        Math.min(min.z, t.base.z),
-      ),
-      max: vec3(
-        Math.max(max.x, t.base.x + t.canopy / 2),
-        Math.max(max.y, t.base.y + t.canopy / 2),
-        Math.max(max.z, t.base.z + t.height),
-      ),
-    }),
-    own,
-  );
-};
-
 const solidsRoot = (solids: readonly Solid[], materials: MaterialSet) => {
   const root = new Object3D();
   const terrains: SceneGeometry[] = [];
@@ -85,7 +63,6 @@ const solidsRoot = (solids: readonly Solid[], materials: MaterialSet) => {
 
 export interface ContentRequest {
   readonly solids: readonly Solid[];
-  readonly trees: readonly TreeRequest[];
   readonly models?: readonly LibraryPlacement[] | undefined;
   /** An imported model's file (M8), from the project's assets. */
   readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
@@ -103,8 +80,6 @@ export const realisticContent = async (request: ContentRequest): Promise<Realist
   const tufts = scatterGrass(terrains, coverOf(covers), GRASS);
   const grass = tufts.length > 0 ? grassMesh(tufts) : undefined;
   if (grass !== undefined) root.add(grass);
-  const trees = await growTrees(request.trees, request.signal);
-  root.add(trees.root);
   const models = modelSet(request.models ?? [], {
     imported: request.imported ?? (() => undefined),
     eye: request.eye,
@@ -116,17 +91,16 @@ export const realisticContent = async (request: ContentRequest): Promise<Realist
   return {
     root,
     // The stand-in volumes hold the models' room in the shadow box.
-    bounds: boundsWith(
-      shown.filter((s) => drawn(s) || s.proxy === true),
-      request.trees,
-    ),
+    bounds: boundsOf(shown.filter((s) => drawn(s) || s.proxy === true)) ?? {
+      min: vec3(0, 0, 0),
+      max: vec3(0, 0, 0),
+    },
     materials,
     dispose: () => {
       root.traverse((o) => {
         if (o instanceof Mesh && o.parent === root) (o.geometry as BufferGeometry).dispose();
       });
       (grass?.material as { dispose?: () => void } | undefined)?.dispose?.();
-      trees.dispose();
       models.dispose();
       materials.dispose();
     },

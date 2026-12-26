@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /**
  * The state of the live realistic view (M7.3) and how it is (re)built: the content, the stage
- * around it (sky, light, ground), the trees, the library's models (M8), the night lamps, the
- * rain and the selection. The building shows first; trees arrive when grown and models as
- * their files load, nearest first (progressive loading).
+ * around it (sky, light, ground), the library's models (M8, plants included), the night
+ * lamps, the rain and the selection. The building shows first; models arrive as their files
+ * load, nearest first (progressive loading).
  *
  * Shaders are compiled ahead (`compileAsync`) before anything is drawn or joins the scene:
  * otherwise the first frame compiles them one by one and the window freezes for seconds.
@@ -17,12 +17,11 @@ import { toScene } from "../../realistic/realistic-geometry.ts";
 import { environmentOf, type Environment } from "../../environment/environment.ts";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
-import type { TreeRequest } from "../../realistic/tree-placement.ts";
 import { nightLights, type NightLights } from "../../realistic/gpu/night-lights.ts";
 import { postPipeline } from "../../realistic/gpu/post-pipeline.ts";
 import { rainOf, type Rain } from "../../realistic/gpu/rain.ts";
 import { realisticStage, type RealisticStage } from "../../realistic/gpu/realistic-scene.ts";
-import { growTrees, type TreeSet } from "../../realistic/gpu/realistic-trees.ts";
+import { loadDaylight } from "../../realistic/gpu/daylight.ts";
 import {
   FULL_RESOLUTION,
   levelOf,
@@ -51,9 +50,6 @@ export interface Live {
   content: LiveContent | undefined;
   stage: RealisticStage | undefined;
   pipeline: RenderPipeline | undefined;
-  trees: TreeSet | undefined;
-  treeRequests: readonly TreeRequest[];
-  treeAbort: AbortController | undefined;
   models: ModelSet | undefined;
   modelRequests: readonly LibraryPlacement[];
   modelAbort: AbortController | undefined;
@@ -93,9 +89,6 @@ export const initialLive = (cam: LiveCamera): Live => ({
   content: undefined,
   stage: undefined,
   pipeline: undefined,
-  trees: undefined,
-  treeRequests: [],
-  treeAbort: undefined,
   models: undefined,
   modelRequests: [],
   modelAbort: undefined,
@@ -125,7 +118,6 @@ export const levelNow = (live: Live): QualityLevel => levelOf(live.quality, live
 
 const extras = (live: Live, scene: Scene): void => {
   scene.add(live.lamps.root, live.rain.mesh, live.selection.mesh);
-  if (live.trees !== undefined) scene.add(live.trees.root);
   if (live.models !== undefined) scene.add(live.models.root);
 };
 
@@ -165,38 +157,13 @@ export const rebuild = (live: Live, onReady: () => void): void => {
     onReady();
   };
   renderer.compileAsync(stage.scene, live.cam.camera).then(done, done);
-};
-
-/** Grows the trees again when they changed; they join the scene when ready. */
-export const regrowTrees = (live: Live, trees: readonly TreeRequest[], draw: () => void): void => {
-  if (trees === live.treeRequests && live.trees !== undefined) return;
-  live.treeAbort?.abort();
-  const abort = new AbortController();
-  Object.assign(live, { treeRequests: trees, treeAbort: abort });
-  growTrees(trees, abort.signal, "live")
-    .then((grown) => {
-      if (abort.signal.aborted) {
-        grown.dispose();
-        return;
-      }
-      const scene = live.stage?.scene;
-      const compiled =
-        live.renderer === undefined || scene === undefined
-          ? Promise.resolve()
-          : live.renderer.compileAsync(grown.root, live.cam.camera, scene);
-      return compiled.then(() => {
-        if (abort.signal.aborted) {
-          grown.dispose();
-          return;
-        }
-        if (live.trees !== undefined) live.stage?.scene.remove(live.trees.root);
-        live.trees?.dispose();
-        live.stage?.scene.add(grown.root);
-        Object.assign(live, { trees: grown });
-        draw();
-      });
-    })
-    .catch(() => undefined);
+  // The photographed daylight (daylight.ts) arrives once; the stage relights with it.
+  void loadDaylight().then(() => {
+    if (live.stage !== stage) return;
+    stage.apply(live.environment, true);
+    Object.assign(live, { dirty: true });
+    onReady();
+  });
 };
 
 /** Loads the library's models again when they changed; each group shows when its file is in. */
@@ -232,10 +199,8 @@ export const relamp = (live: Live, luminaires: readonly Vec3[]): void => {
 };
 
 export const disposeLive = (live: Live): void => {
-  live.treeAbort?.abort();
   live.modelAbort?.abort();
   dropScene(live);
-  live.trees?.dispose();
   live.models?.dispose();
   live.lamps.dispose();
   live.rain.dispose();

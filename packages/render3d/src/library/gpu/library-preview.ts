@@ -1,9 +1,8 @@
 /// <reference lib="dom" />
 /**
- * The library's preview (M8): the chosen material on a sphere, a model or a grown tree under a
- * soft studio light, turning slowly; dragging turns it by hand. The same stage draws the
- * thumbnails the catalog has none for (the generated plants, glass, the trees grown at run
- * time): one picture each, kept for the session.
+ * The library's preview (M8): the chosen material on a sphere or a model under a soft studio
+ * light, turning slowly; dragging turns it by hand. The same stage draws the thumbnails the
+ * catalog has none for (glass): one picture each, kept for the session.
  *
  * The sphere's texture coordinates are stretched to metres, like a building's surfaces, so a
  * material shows at its real size (a 60 cm tile is 60 cm on a 1 m ball).
@@ -22,17 +21,15 @@ import {
 import { ACESFilmicToneMapping, PMREMGenerator, WebGPURenderer } from "three/webgpu";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { materialEntry, speciesEntry } from "@grafita/content";
-import { vec3, type VegetationSpecies } from "@grafita/core";
+import { materialEntry } from "@grafita/content";
+import { vec3 } from "@grafita/core";
 import type { LibraryPlacement } from "@grafita/views";
-import { growTrees } from "../../realistic/gpu/realistic-trees.ts";
 import { libraryMaterials } from "./library-materials.ts";
 import { modelSet } from "./model-set.ts";
 
 export type PreviewTarget =
   | { readonly kind: "material"; readonly id: string }
-  | { readonly kind: "model"; readonly model: string; readonly variant: number }
-  | { readonly kind: "species"; readonly id: string };
+  | { readonly kind: "model"; readonly model: string; readonly variant: number };
 
 export interface LibraryPreview {
   /** Shows the target; resolves when its files have loaded. */
@@ -97,16 +94,6 @@ const showModel = async (model: string, variant: number, signal: AbortSignal): P
   return set;
 };
 
-const showSpecies = async (id: string, signal: AbortSignal): Promise<Shown> => {
-  const species = (speciesEntry(id)?.species ?? "oak") as VegetationSpecies;
-  const trees = await growTrees(
-    [{ base: vec3(0, 0, 0), rotation: 0, species, height: 6000, canopy: 5000, seed: 1 }],
-    signal,
-    "live",
-  );
-  return trees;
-};
-
 /** Frames the camera on what is shown, three-quarters from above. */
 const frame = (camera: PerspectiveCamera, controls: OrbitControls, root: Object3D): void => {
   const sphere = new Box3().setFromObject(root).getBoundingSphere(new Sphere());
@@ -123,8 +110,7 @@ const frame = (camera: PerspectiveCamera, controls: OrbitControls, root: Object3
 
 const showTarget = (target: PreviewTarget, signal: AbortSignal): Promise<Shown> => {
   if (target.kind === "material") return showMaterial(target.id);
-  if (target.kind === "model") return showModel(target.model, target.variant, signal);
-  return showSpecies(target.id, signal);
+  return showModel(target.model, target.variant, signal);
 };
 
 interface Stage {
