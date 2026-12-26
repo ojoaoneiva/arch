@@ -13,7 +13,6 @@ import {
   STAIR_SHAPES,
   STRUCTURE_MATERIALS,
   TURNS,
-  VEGETATION_SPECIES,
   type Element,
   type Model,
 } from "@grafita/core";
@@ -98,13 +97,6 @@ export const M5_FIELDS: Readonly<Record<string, Fields>> = {
   ],
   "scale-bar": scaleBarFields,
   terrain: (_model, e) => [numberField(e, "interval"), numberField(e, "setback")],
-  vegetation: (_model, e) => [
-    selectField(e, "species", VEGETATION_SPECIES, "properties.vegetationSpecies"),
-    numberField(e, "height"),
-    numberField(e, "canopy"),
-    numberField(e, "seed"),
-    numberField(e, "baseOffset"),
-  ],
   "grid-axis": (_model, e) => [textField(e, "label")],
   "level-mark": (_model, e) => [numberField(e, "level")],
   comment: (_model, e) => [

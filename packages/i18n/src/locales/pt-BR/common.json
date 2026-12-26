@@ -8,7 +8,8 @@
     "language": "Idioma da interface",
     "modelProject": "Planta baixa – tipo (2 aptos por andar)",
     "demoInterior": "Demonstração – estar e jantar",
-    "demoExterior": "Demonstração – casa com jardim tropical"
+    "demoExterior": "Demonstração – casa com jardim tropical",
+    "demoTropical": "Demonstração – jardim tropical"
   },
   "command": {
     "undo": "Desfazer",
@@ -33,7 +34,8 @@
     "importModel": "Importar modelo 3D (.glb)",
     "importMaterial": "Importar material (imagem)",
     "openDemoInterior": "Cena de demonstração · interior",
-    "openDemoExterior": "Cena de demonstração · exterior"
+    "openDemoExterior": "Cena de demonstração · exterior",
+    "openDemoTropical": "Cena de demonstração · jardim tropical"
   },
   "units": {
     "mm": "mm",
@@ -123,8 +125,7 @@
       "schedules": "Tabelas",
       "surfaces": "Lajes e pisos",
       "installations": "Instalações",
-      "rooms": "Ambiente",
-      "site": "Terreno"
+      "rooms": "Ambiente"
     },
     "slab": "Laje",
     "outlet": "Ponto elétrico",
@@ -136,7 +137,6 @@
     "symbols": "Símbolos",
     "roomSeparator": "Separador de ambientes",
     "elevator": "Elevador",
-    "vegetation": "Vegetação",
     "library": "Biblioteca"
   },
   "modify": {
@@ -666,16 +666,7 @@
       "graphic": "Gráfica",
       "numeric": "Numérica"
     },
-    "species": "Espécie",
-    "canopy": "Copa (diâmetro)",
     "seed": "Variação da forma",
-    "vegetationSpecies": {
-      "oak": "Carvalho",
-      "ash": "Freixo",
-      "aspen": "Álamo",
-      "pine": "Pinheiro",
-      "bush": "Arbusto"
-    },
     "ceilingMaterial": "Teto"
   },
   "furniture": {
@@ -1172,13 +1163,16 @@
     "source": {
       "polyhaven": "Poly Haven",
       "ambientcg": "ambientCG",
-      "grafita": "Gerado pelo aplicativo",
-      "ez-tree": "ez-tree (gerado ao abrir)"
+      "grafita": "Gerado pelo aplicativo"
     },
     "license": {
       "cc0": "CC0 1.0 (domínio público)",
-      "own": "Próprio",
-      "mit": "MIT"
+      "own": "Próprio"
     }
+  },
+  "figures": {
+    "subtitle": "Clique para escolher; cada clique na planta insere uma",
+    "option": "{{name}} {{n}}",
+    "empty": "A biblioteca ainda não tem vegetação."
   }
 }

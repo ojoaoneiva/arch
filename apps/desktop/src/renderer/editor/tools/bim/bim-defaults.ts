@@ -29,6 +29,8 @@ export interface BimDefaults {
   readonly materialSurface: MaterialSurface;
   /** The content library's model the Biblioteca tool places next, and how (M8). */
   readonly library: LibraryDefaults;
+  /** The plant the Figuras tool places next (M9): one of the vegetation library's variants. */
+  readonly figure: FigureDefaults;
   /** Size and kind of the next door and window, set in Properties before placing (M5B). */
   readonly door: DoorDefaults;
   readonly window: WindowDefaults;
@@ -44,6 +46,11 @@ export interface LibraryDefaults {
   readonly scale: number;
   /** Plants set down per click (library-spread.ts); objects always one. */
   readonly spread: number;
+}
+
+export interface FigureDefaults {
+  readonly model: string;
+  readonly variant: number;
 }
 
 export type DoorDefaults = Pick<typeof DEFAULT_DOOR, "width" | "height" | "operation">;
@@ -62,7 +69,8 @@ export const INITIAL_DEFAULTS: BimDefaults = {
   symbol: "outlet-mid",
   material: "wood-herringbone",
   materialSurface: "auto",
-  library: { model: "monstera", variant: 0, scale: 1, spread: 1 },
+  library: { model: "coconut-palm", variant: 0, scale: 1, spread: 1 },
+  figure: { model: "coconut-palm", variant: 0 },
   lightingSymbol: "spot-round",
   door: {
     width: DEFAULT_DOOR.width,

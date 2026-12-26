@@ -8,7 +8,8 @@
     "language": "Interface language",
     "modelProject": "Typical floor plan (2 units per floor)",
     "demoInterior": "Demo – living and dining",
-    "demoExterior": "Demo – house with tropical garden"
+    "demoExterior": "Demo – house with tropical garden",
+    "demoTropical": "Demo – tropical garden"
   },
   "command": {
     "undo": "Undo",
@@ -33,7 +34,8 @@
     "importModel": "Import 3D model (.glb)",
     "importMaterial": "Import material (image)",
     "openDemoInterior": "Demo scene · interior",
-    "openDemoExterior": "Demo scene · exterior"
+    "openDemoExterior": "Demo scene · exterior",
+    "openDemoTropical": "Demo scene · tropical garden"
   },
   "units": {
     "mm": "mm",
@@ -123,8 +125,7 @@
       "schedules": "Schedules",
       "surfaces": "Slabs and floors",
       "installations": "Installations",
-      "rooms": "Room",
-      "site": "Site"
+      "rooms": "Room"
     },
     "slab": "Slab",
     "outlet": "Electrical point",
@@ -136,7 +137,6 @@
     "symbols": "Symbols",
     "roomSeparator": "Room separator",
     "elevator": "Elevator",
-    "vegetation": "Vegetation",
     "library": "Library"
   },
   "modify": {
@@ -666,16 +666,7 @@
       "graphic": "Graphic",
       "numeric": "Numeric"
     },
-    "species": "Species",
-    "canopy": "Canopy (diameter)",
     "seed": "Shape variation",
-    "vegetationSpecies": {
-      "oak": "Oak",
-      "ash": "Ash",
-      "aspen": "Aspen",
-      "pine": "Pine",
-      "bush": "Bush"
-    },
     "ceilingMaterial": "Ceiling"
   },
   "furniture": {
@@ -1172,13 +1163,16 @@
     "source": {
       "polyhaven": "Poly Haven",
       "ambientcg": "ambientCG",
-      "grafita": "Made by the app",
-      "ez-tree": "ez-tree (grown on opening)"
+      "grafita": "Made by the app"
     },
     "license": {
       "cc0": "CC0 1.0 (public domain)",
-      "own": "Own",
-      "mit": "MIT"
+      "own": "Own"
     }
+  },
+  "figures": {
+    "subtitle": "Pick one; each click on the plan inserts it",
+    "option": "{{name}} {{n}}",
+    "empty": "The library has no vegetation yet."
   }
 }

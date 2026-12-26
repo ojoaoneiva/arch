@@ -170,3 +170,15 @@
 .app-library-action {
   width: 100%;
 }
+
+/* Figuras (M9): the plants' pictures have a transparent background, shown whole. */
+.app-figure-grid {
+  max-height: none;
+  padding-top: 8px;
+}
+.app-figure-thumb {
+  background: linear-gradient(#f4f7f6, #e7ecea);
+}
+.app-figure-thumb img {
+  object-fit: contain;
+}

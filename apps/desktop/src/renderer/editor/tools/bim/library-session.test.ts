@@ -127,12 +127,12 @@ describe("Biblioteca tool (M8)", () => {
 describe("library objects in Properties (M8)", () => {
   it("shows the model, its variants, scale, height and seed, and changes the model", () => {
     const s = open();
-    s.setDefaults({ library: { model: "monstera", variant: 1, scale: 1, spread: 1 } });
+    s.setDefaults({ library: { model: "coconut-palm", variant: 1, scale: 1, spread: 1 } });
     s.activateTool("library");
     click(s, 0, 0);
     const placed = objects(s)[0];
     if (placed === undefined) throw new Error("placed");
-    expect(elementTitle(placed, (k) => k)).toBe("content:monstera");
+    expect(elementTitle(placed, (k) => k)).toBe("content:coconut-palm");
     const fields = elementFields(s.document.model(), placed);
     expect(fields.map((f) => f.key)).toEqual(["model", "variant", "scale", "elevation", "seed"]);
     const model = fields.find((f) => f.key === "model");
@@ -157,5 +157,22 @@ describe("library objects in Properties (M8)", () => {
     expect(elementTitle(placed, (k) => k)).toBe("Cadeira");
     const keys = elementFields(s.document.model(), placed).map((f) => f.key);
     expect(keys).toEqual(["name", "scale", "elevation", "seed"]);
+  });
+});
+
+describe("Figuras tool (M9)", () => {
+  it("sets down the plant chosen in its picker, one per click, whatever the library holds", () => {
+    const s = open();
+    s.setDefaults({ library: { model: "sofa-modern", variant: 0, scale: 2, spread: 9 } });
+    s.setDefaults({ figure: { model: "coconut-palm", variant: 2 } });
+    s.activateTool("figures");
+    click(s, 0, 0);
+    click(s, 5000, 0);
+    expect(objects(s).map((e) => [e.props["model"], e.props["variant"], e.props["scale"]])).toEqual(
+      [
+        ["coconut-palm", 2, 1],
+        ["coconut-palm", 2, 1],
+      ],
+    );
   });
 });

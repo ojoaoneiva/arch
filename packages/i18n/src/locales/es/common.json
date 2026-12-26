@@ -8,7 +8,8 @@
     "language": "Idioma de la interfaz",
     "modelProject": "Planta tipo (2 departamentos por piso)",
     "demoInterior": "Demostración – estar y comedor",
-    "demoExterior": "Demostración – casa con jardín tropical"
+    "demoExterior": "Demostración – casa con jardín tropical",
+    "demoTropical": "Demostración – jardín tropical"
   },
   "command": {
     "undo": "Deshacer",
@@ -33,7 +34,8 @@
     "importModel": "Importar modelo 3D (.glb)",
     "importMaterial": "Importar material (imagen)",
     "openDemoInterior": "Escena de demostración · interior",
-    "openDemoExterior": "Escena de demostración · exterior"
+    "openDemoExterior": "Escena de demostración · exterior",
+    "openDemoTropical": "Escena de demostración · jardín tropical"
   },
   "units": {
     "mm": "mm",
@@ -123,8 +125,7 @@
       "schedules": "Cuadros",
       "surfaces": "Superficies",
       "installations": "Instalac.",
-      "rooms": "Ambiente",
-      "site": "Terreno"
+      "rooms": "Ambiente"
     },
     "slab": "Losa",
     "outlet": "Toma",
@@ -136,7 +137,6 @@
     "symbols": "Símbolos",
     "roomSeparator": "Separador de ambientes",
     "elevator": "Ascensor",
-    "vegetation": "Vegetación",
     "library": "Biblioteca"
   },
   "modify": {
@@ -666,16 +666,7 @@
       "graphic": "Gráfica",
       "numeric": "Numérica"
     },
-    "species": "Especie",
-    "canopy": "Copa (diámetro)",
     "seed": "Variación de la forma",
-    "vegetationSpecies": {
-      "oak": "Roble",
-      "ash": "Fresno",
-      "aspen": "Álamo temblón",
-      "pine": "Pino",
-      "bush": "Arbusto"
-    },
     "ceilingMaterial": "Techo"
   },
   "furniture": {
@@ -1172,13 +1163,16 @@
     "source": {
       "polyhaven": "Poly Haven",
       "ambientcg": "ambientCG",
-      "grafita": "Generado por la aplicación",
-      "ez-tree": "ez-tree (generado al abrir)"
+      "grafita": "Generado por la aplicación"
     },
     "license": {
       "cc0": "CC0 1.0 (dominio público)",
-      "own": "Propio",
-      "mit": "MIT"
+      "own": "Propio"
     }
+  },
+  "figures": {
+    "subtitle": "Elija una; cada clic en la planta la inserta",
+    "option": "{{name}} {{n}}",
+    "empty": "La biblioteca aún no tiene vegetación."
   }
 }

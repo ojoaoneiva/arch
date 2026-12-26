@@ -60,7 +60,7 @@ describe("i18n", () => {
 
   it("names the content library's entries in every language (M8)", () => {
     const i18n = createI18n();
-    expect(i18n.t("content:monstera")).toBe("Costela-de-adão");
+    expect(i18n.t("content:coconut-palm")).toBe("Coqueiro");
     expect(keys(ptBRContent).sort()).toEqual(keys(enContent).sort());
     expect(keys(ptBRContent).sort()).toEqual(keys(esContent).sort());
     expect(Object.values(esContent).every((name) => name.length > 0)).toBe(true);
