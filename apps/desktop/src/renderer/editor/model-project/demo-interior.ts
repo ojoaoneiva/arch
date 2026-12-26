@@ -50,11 +50,8 @@ const living = (b: Builder): void => {
   at("table-lamp-pipe", [3900, 4850], { elevation: 551, rotation: -0.4 });
   at("pendant-modern", [2200, 3300], { elevation: HEIGHT - 952 });
   at("bookshelf", [380, 3300], { rotation: QUARTER });
-  at("fern", [380, 3650], { variant: 3, elevation: 2063 });
   at("frame-a", [1600, 5315], { elevation: 1300 });
   at("frame-b", [2850, 5305], { elevation: 1450 });
-  at("monstera", [1500, 700], { seed: 11 });
-  at("pachira", [4100, 650], { variant: 7, seed: 5 });
 };
 
 const dining = (b: Builder): void => {
@@ -71,8 +68,6 @@ const dining = (b: Builder): void => {
   at("vase-ceramic-a", [5000, 5045], { elevation: 680 });
   at("books-encyclopedia", [6600, 5045], { elevation: 680 });
   at("wall-clock", [7025, 3100], { rotation: -QUARTER, elevation: 1500 });
-  at("potted-plant-large", [6750, 650], { seed: 3 });
-  at("calathea", [4550, 600], { seed: 8 });
 };
 
 /** The interior scene; `name` is the project's name in the interface language. */

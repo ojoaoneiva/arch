@@ -1,7 +1,7 @@
 /**
- * Runs a render of what the 3D view shows: its solids, its trees, its camera, its sun, weather
+ * Runs a render of what the 3D view shows: its solids, its library models, its camera, its sun, weather
  * and lamps, and its cut plane. The architectural render (ADR-059, ADR-060) rasterises with sky,
- * soft shadows, PBR materials and grown trees, in four presets from Rascunho (seconds) to Ultra
+ * soft shadows, PBR materials and library plants, in four presets from Rascunho (seconds) to Ultra
  * (M7.10), on WebGPU or WebGL 2; "fotorrealista" path traces for about a minute and needs WebGPU
  * (M5C.7). A job is handed in by the 3D pane, which shows the progress and can cancel it; the
  * canvas only knows where the camera is.
@@ -12,11 +12,10 @@ import {
   renderRealistic,
   type RenderPreset,
   type Renderer3d,
-  type TreeRequest,
 } from "@grafita/render3d";
 import { cutPlaneOf } from "@grafita/render3d";
 import type { Model, Phase, Vec3 } from "@grafita/core";
-import { luminairePlacements, vegetationPlacements, type Solid } from "@grafita/views";
+import { luminairePlacements, type Solid } from "@grafita/views";
 import { useEffect, useMemo, useRef } from "react";
 import { environmentInput, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import { useLibraryScene, type LibraryScene } from "./library-scene.ts";
@@ -52,7 +51,6 @@ interface Scene extends LibraryScene {
   readonly solids: readonly Solid[];
   readonly settings: View3dSettings;
   readonly sun: Vec3 | undefined;
-  readonly trees: readonly TreeRequest[];
   readonly model: Model;
   readonly luminaires: readonly Vec3[];
 }
@@ -75,7 +73,6 @@ const run = async (renderer: Renderer3d, scene: Scene, job: PhotorealJob): Promi
     job.onDone(
       await renderRealistic({
         ...view(renderer, scene, job),
-        trees: scene.trees,
         models: scene.models,
         imported: scene.imported,
         environment: environmentInput(scene.model, scene.settings),
@@ -98,16 +95,12 @@ export const usePhotoreal = (
   job: PhotorealJob | undefined,
 ): void => {
   const { model, phases, settings } = shown;
-  const trees = useMemo(
-    () => vegetationPlacements(model, { phases, explode: settings.explode }),
-    [model, phases, settings.explode],
-  );
   const luminaires = useMemo(
     () => luminairePlacements(model, { phases, explode: settings.explode }),
     [model, phases, settings.explode],
   );
   const library = useLibraryScene(model, phases, settings.explode);
-  const scene: Scene = { ...shown, ...library, sun: sunVector(model, settings), trees, luminaires };
+  const scene: Scene = { ...shown, ...library, sun: sunVector(model, settings), luminaires };
   const latest = useRef(scene);
   latest.current = scene;
   useEffect(() => {

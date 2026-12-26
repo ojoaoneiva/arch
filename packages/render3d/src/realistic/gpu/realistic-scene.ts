@@ -40,6 +40,8 @@ import { GROUND_COLOR, GROUND_RECIPE } from "../surface-recipes.ts";
 import type { MaterialSet } from "./realistic-materials.ts";
 import { withNightGlow } from "./night-sky.ts";
 import { WIND } from "./wind.ts";
+import { setFoliageSun } from "./foliage-light.ts";
+import { daylightFor } from "./daylight.ts";
 
 const SKY_SIZE = 3000;
 const GROUND_RADIUS = 700;
@@ -119,9 +121,18 @@ interface StageParts {
   readonly materials: MaterialSet;
 }
 
-const relight = (parts: StageParts, pmrem: PMREMGenerator, previous: { dispose: () => void }) => {
+const relight = (
+  parts: StageParts,
+  pmrem: PMREMGenerator,
+  previous: { dispose: () => void },
+  env: Environment,
+) => {
+  const daylight = daylightFor(env);
   const skyScene = new Scene().add(parts.sky.mesh);
-  const target = pmrem.fromScene(skyScene, 0, 1, SKY_SIZE * 2);
+  const target =
+    daylight === undefined
+      ? pmrem.fromScene(skyScene, 0, 1, SKY_SIZE * 2)
+      : pmrem.fromEquirectangular(daylight);
   parts.scene.add(parts.sky.mesh);
   Object.assign(parts.scene, { environment: target.texture });
   previous.dispose();
@@ -137,6 +148,8 @@ const applied = (parts: StageParts, env: Environment): void => {
   });
   parts.materials.weather(env.wetness, env.night);
   WIND.value = env.wind;
+  const [d, c, k] = [env.lightDirection, env.lightColor, env.lightIntensity];
+  setFoliageSun([d.x, d.z, -d.y], [c[0] * k, c[1] * k, c[2] * k]);
 };
 
 /** The sky, the environment, the light and the ground around `content`. */
@@ -165,7 +178,7 @@ export const realisticStage = (
   scene.add(parts.light, parts.light.target, ground, content);
   const apply = (env: Environment, sky: boolean): void => {
     applied(parts, env);
-    if (sky) environment = relight(parts, pmrem, environment);
+    if (sky) environment = relight(parts, pmrem, environment, env);
   };
   apply(request.environment, true);
   return {

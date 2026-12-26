@@ -1,4 +1,5 @@
 import { readdirSync, statSync } from "node:fs";
+import { DAYLIGHT_SKIES } from "./daylight.ts";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import ptBR from "../../i18n/src/locales/pt-BR/content.json" with { type: "json" };
@@ -11,7 +12,6 @@ import {
   libraryEntry,
   materialEntry,
   modelEntry,
-  speciesEntry,
 } from "./catalog.ts";
 import { MATERIAL_CATEGORIES, MODEL_CATEGORIES, SECTION_OF } from "./catalog-schema.ts";
 
@@ -25,9 +25,16 @@ const files = (dir: string): string[] =>
       : [relative(PUBLIC, path).replaceAll("\\", "/")];
   });
 
-const named = (entry: { kind: string; file?: string; thumb?: string; maps?: object }): string[] => [
+const named = (entry: {
+  kind: string;
+  file?: string;
+  thumb?: string;
+  maps?: object;
+  variants?: { thumb?: string }[];
+}): string[] => [
   ...(entry.file === undefined ? [] : [entry.file]),
   ...(entry.thumb === undefined ? [] : [entry.thumb]),
+  ...(entry.variants ?? []).flatMap((v) => v.thumb ?? []),
   ...Object.values((entry.maps ?? {}) as Record<string, { file: string }>).map((m) => m.file),
 ];
 
@@ -36,16 +43,26 @@ describe("the bundled content library (M8, ADR-062)", () => {
   const materials = entries.filter((e) => e.kind === "material");
   const models = entries.filter((e) => e.kind === "model");
 
-  it("holds at least 100 materials across every category, and 30 plant models", () => {
+  it("holds at least 100 materials across every category, objects of every kind, and only the author's own plants", () => {
     expect(materials.length).toBeGreaterThanOrEqual(100);
     expect(new Set(materials.map((m) => m.category))).toEqual(new Set(MATERIAL_CATEGORIES));
     const plants = models.filter((m) => SECTION_OF[m.category] === "vegetation");
-    expect(plants.length).toBeGreaterThanOrEqual(30);
-    expect(new Set(models.map((m) => m.category))).toEqual(new Set(MODEL_CATEGORIES));
+    expect(plants.map((m) => m.id)).toEqual(["coconut-palm"]);
+    expect(plants.every((m) => m.source.license === "own")).toBe(true);
+    const objects = MODEL_CATEGORIES.filter((c) => SECTION_OF[c] !== "vegetation");
+    expect(new Set(models.map((m) => m.category))).toEqual(new Set([...objects, "palm"]));
+  });
+
+  it("pictures each variant of a generated plant, for the Figuras picker", () => {
+    const palm = models.find((m) => m.id === "coconut-palm");
+    expect(palm?.variants.map((v) => v.thumb)).toEqual(
+      [0, 1, 2].map((i) => `content/thumbs/coconut-palm-${String(i)}.webp`),
+    );
   });
 
   it("names a file only when it is there, and leaves no file unnamed", () => {
-    const listed = new Set(entries.flatMap((e) => named(e as never)));
+    const skies = DAYLIGHT_SKIES.map((s) => s.file);
+    const listed = new Set([...entries.flatMap((e) => named(e as never)), ...skies]);
     const onDisk = new Set(files(join(PUBLIC, "content")));
     expect([...listed].filter((f) => !onDisk.has(f))).toEqual([]);
     expect([...onDisk].filter((f) => !listed.has(f))).toEqual([]);
@@ -63,7 +80,7 @@ describe("the bundled content library (M8, ADR-062)", () => {
 
   it("credits a free source and licence for every entry", () => {
     for (const e of entries) {
-      expect(["CC0-1.0", "own", "MIT"]).toContain(e.source.license);
+      expect(["CC0-1.0", "own"]).toContain(e.source.license);
       if (e.source.name === "polyhaven" || e.source.name === "ambientcg")
         expect(e.source.license, e.id).toBe("CC0-1.0");
     }
@@ -77,11 +94,9 @@ describe("the bundled content library (M8, ADR-062)", () => {
   it("finds entries by id and kind", () => {
     expect(materialEntry("marble-carrara")?.category).toBe("marble");
     expect(modelEntry("coconut-palm")?.category).toBe("palm");
-    expect(speciesEntry("tree-ipe-yellow")?.species).toBe("ipe-yellow");
     expect(libraryEntry(undefined)).toBeUndefined();
     expect(materialEntry("coconut-palm")).toBeUndefined();
     expect(modelEntry("marble-carrara")).toBeUndefined();
-    expect(speciesEntry("marble-carrara")).toBeUndefined();
   });
 
   it("refuses a catalog that breaks the schema (a path that climbs out, an unknown licence)", () => {

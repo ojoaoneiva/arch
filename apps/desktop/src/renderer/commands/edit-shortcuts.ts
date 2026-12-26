@@ -13,6 +13,7 @@ export type EditAction =
   | "openModel"
   | "openDemoInterior"
   | "openDemoExterior"
+  | "openDemoTropical"
   | "selectAll"
   | "copy"
   | "cut"

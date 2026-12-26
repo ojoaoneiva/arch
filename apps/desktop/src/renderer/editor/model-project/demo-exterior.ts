@@ -1,19 +1,11 @@
 /**
- * Cena de demonstração — exterior (M8): a single-storey house on a lot with a tropical garden,
- * every plant and object from the content library. Royal palms flank the gate, coconut palms
- * stand on the front lawn, areca clumps at the corners; a hedge closes the street side, box
- * balls and garden lamps line the path, flowers grow along the façade; boulders, a bench and
- * street lamps in front; yellow and purple ipês, a jacaranda and tropical trees in the back
- * garden, with a picnic table and a fire pit. Two saved 3D views in the realistic style.
+ * Cena de demonstração — exterior (M8): a single-storey house on a lot, every object from the
+ * content library. Coconut palms (the author's own vegetation, M9) flank the gate, stand on
+ * the front lawn and in the back garden; garden lamps line the path; boulders, a bench and
+ * street lamps in front; a picnic table and a fire pit at the back. Two saved 3D views in the
+ * realistic style.
  */
-import {
-  DEFAULT_VEGETATION,
-  SNAPSHOT_VERSION,
-  SPECIES_SIZE,
-  STANDARD_TYPES,
-  type ModelSnapshot,
-  type VegetationSpecies,
-} from "@grafita/core";
+import { SNAPSHOT_VERSION, STANDARD_TYPES, type ModelSnapshot } from "@grafita/core";
 import { add, newBuilder, point, uuid, type Builder } from "./model-builder.ts";
 import {
   box,
@@ -83,21 +75,12 @@ const house = (b: Builder): void => {
 };
 
 const front = (b: Builder): void => {
-  at(b, "royal-palm", [3600, -10_600], { variant: 1, seed: 2 });
-  at(b, "royal-palm", [8400, -10_600], { variant: 0, seed: 9 });
+  at(b, "coconut-palm", [3600, -10_600], { variant: 1, seed: 2 });
+  at(b, "coconut-palm", [8400, -10_600], { variant: 1, seed: 9, rotation: 2 });
   at(b, "coconut-palm", [-6000, -6500], { variant: 0, seed: 4 });
   at(b, "coconut-palm", [-10_500, -2500], { variant: 1, seed: 7, rotation: 1.1 });
   at(b, "coconut-palm", [-3500, -10_000], { variant: 2, seed: 12, rotation: 2.3 });
-  at(b, "areca-palm", [-1700, -1700], { variant: 1, seed: 5 });
-  at(b, "areca-palm", [13_700, -1700], { variant: 2, seed: 6 });
   at(b, "iron-gate", [6000, -12_500]);
-  for (let x = -16_500; x < 26_000; x += 3150)
-    if (x + 1600 < 4500 || x - 1600 > 7500)
-      at(b, "hedge", [x, -12_500], { variant: 2, seed: Math.abs(x) % 97 });
-  for (let y = -10_500; y < -800; y += 2000) {
-    at(b, "boxwood-ball", [4900, y], { variant: 1, seed: Math.abs(y) % 89 });
-    at(b, "boxwood-ball", [7100, y], { variant: 1, seed: (Math.abs(y) % 89) + 1 });
-  }
   for (const y of [-9500, -5500, -1500]) at(b, "garden-lamp", [4600, y], { rotation: QUARTER });
   at(b, "street-lamp", [-12_000, -14_000]);
   at(b, "street-lamp", [20_000, -14_000]);
@@ -105,49 +88,15 @@ const front = (b: Builder): void => {
   at(b, "boulder-flat", [-12_000, -6500], { rotation: 0.6 });
   at(b, "boulder", [-10_200, -7600], { rotation: 2.1 });
   at(b, "rocks-scatter", [-11_000, -5300], { seed: 3 });
-  at(b, "shrub-dense", [17_000, -8000], { variant: 2, seed: 4 });
-  at(b, "shrub-dense", [19_500, -4000], { variant: 0, seed: 8 });
-  at(b, "monstera", [12_900, 1200], { variant: 2, seed: 2 });
-  at(b, "philodendron-lobed", [-900, 1400], { variant: 2, seed: 3 });
-};
-
-/** Flowers along the façade on both sides of the door, a different plant every step. */
-const beds = (b: Builder): void => {
-  const flowers = ["gazania", "periwinkle", "gazania", "grass-tall", "periwinkle"] as const;
-  let n = 0;
-  for (let x = 400; x < 11_800; x += 380) {
-    if (x > 5200 && x < 6800) continue;
-    const model = flowers[n % flowers.length] ?? "gazania";
-    at(b, model, [x, -650 - (n % 3) * 180], { variant: n % 5, seed: n * 37 + 1 });
-    n += 1;
-  }
-  for (let i = 0; i < 24; i += 1)
-    at(b, "grass-medium", [-8000 + (i % 6) * 420, -3500 - Math.floor(i / 6) * 380], {
-      variant: i % 10,
-      seed: i * 13 + 5,
-    });
-};
-
-const tree = (b: Builder, species: VegetationSpecies, [x, y]: Xy, seed: number): void => {
-  add(
-    b,
-    "vegetation",
-    { ...DEFAULT_VEGETATION, species, position: point(x, y), seed, ...SPECIES_SIZE[species] },
-    LEVEL,
-  );
 };
 
 const back = (b: Builder): void => {
-  tree(b, "ipe-yellow", [2000, 15_000], 3);
-  tree(b, "ipe-purple", [10_500, 16_000], 5);
-  at(b, "jacaranda", [19_500, 13_000], { seed: 4 });
-  at(b, "tropical-tree-a", [-7000, 13_000], { seed: 2 });
-  at(b, "tropical-tree-b", [-11_000, 6500], { seed: 6 });
+  at(b, "coconut-palm", [2000, 15_000], { variant: 2, seed: 3 });
+  at(b, "coconut-palm", [19_500, 13_000], { variant: 1, seed: 4 });
+  at(b, "coconut-palm", [-7000, 13_000], { variant: 0, seed: 2 });
   at(b, "picnic-table", [5000, 12_500], { rotation: QUARTER });
   at(b, "fire-pit", [9500, 11_800]);
   at(b, "outdoor-set", [11_000, 9400], { rotation: Math.PI });
-  for (const x of [-15_000, -12_000, 23_000, 26_000])
-    at(b, "shrub-dense", [x, 20_000], { variant: Math.abs(x) % 4, seed: Math.abs(x) % 91 });
 };
 
 /** The exterior scene; `name` is the project's name in the interface language. */
@@ -156,7 +105,6 @@ export const demoExterior = (name: string): ModelSnapshot => {
   site(b);
   house(b);
   front(b);
-  beds(b);
   back(b);
   return {
     version: SNAPSHOT_VERSION,

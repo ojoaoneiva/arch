@@ -13,7 +13,7 @@ Princípio [DECIDIDO]: **não construímos kernel geométrico**. Compomos biblio
 | Triangulação de Delaunay (terreno, TIN) | delaunator 5.1.0 (+ robust-predicates 3.0.3: Unlicense) | ISC (verificado 2026-12-23) | `geometry/terrain`; M5.1, ADR-028. Traz os próprios tipos |
 | Seleção rápida em 3D; aceleração do path tracer | three-mesh-bvh 0.10.1 | MIT (verificado 2026-12-24) | Versão fixada: o path tracer depende da API dela (M5C.7) |
 | Render fotorrealista (path tracing) | three-gpu-pathtracer 0.0.31 (`/webgpu`; react e @react-three/fiber são opcionais e não entram) | MIT (verificado 2026-12-24) | Só WebGPU; nada de rede, `eval` ou worker no código usado; versão fixada; M5C.7, ADR-056 |
-| Vegetação do render realista | @dgreenheck/ez-tree 1.1.0 (casca: Poly Haven e TextureCan, CC0; folhas: do próprio projeto, MIT) | MIT (verificado 2026-12-24) | Árvores geradas por espécie e semente; texturas dentro do pacote como `data:`, só importa `three`, sem rede nem `eval`; carregado sob demanda; versão fixada; M5C.17, ADR-059 |
+| ~~Vegetação do render realista~~ (removida, ADR-065) | ~~@dgreenheck/ez-tree 1.1.0~~ (casca: Poly Haven e TextureCan, CC0; folhas: do próprio projeto, MIT) | MIT (verificado 2026-12-24) | Árvores geradas por espécie e semente; texturas dentro do pacote como `data:`, só importa `three`, sem rede nem `eval`; carregado sob demanda; versão fixada; M5C.17, ADR-059 |
 | Céu, pós-processamento do render realista | three 0.188.0 (addons `SkyMesh`, `GTAONode`, `BloomNode`; `WebGPURenderer` com WebGL 2 de reserva) | MIT (verificado 2026-12-22) | Sem dependência nova; M5C.16, ADR-059 |
 | Pipeline de conteúdo: ler e gravar glTF (só desenvolvimento) | @gltf-transform/core e @gltf-transform/extensions 4.5.1 (+ property-graph: MIT; ktx-parse: MIT) | MIT (verificado 2026-12-25) | Só em `tooling/content`, fora do app; M8.1, ADR-062 |
 | Pipeline de conteúdo: simplificar malhas (só desenvolvimento) | meshoptimizer 1.3.0 | MIT (verificado 2026-12-25) | Só o simplificador, em Node; os arquivos saem sem compressão meshopt (a CSP não roda WebAssembly) |
@@ -42,11 +42,15 @@ Cada entrada do catálogo (`packages/content/src/catalog.json`) guarda a própri
 | Fonte | Licença | Conferida em | Uso | Entradas |
 |---|---|---|---|---|
 | ambientCG (ambientcg.com) | CC0 1.0 | 2026-12-25 | Materiais PBR | 103 materiais |
-| Poly Haven (polyhaven.com) | CC0 1.0 | 2026-12-25 | Materiais PBR e modelos | 37 materiais, 113 modelos |
-| ez-tree (@dgreenheck/ez-tree) | MIT; casca CC0 (Poly Haven, TextureCan) | 2026-12-24 | Espécies geradas | 7 espécies |
-| Próprio (`tooling/content/generators`) | do projeto | 2026-12-25 | Palmeiras, folhagens, cerca viva, buxinho; vidros, espelho | 8 modelos, 7 materiais |
+| Poly Haven (polyhaven.com) | CC0 1.0 | 2026-12-25 | Materiais PBR, modelos e HDRIs | 37 materiais, 82 modelos (sem vegetação desde a ADR-065), 2 HDRIs (spruit_sunrise, noon_grass, 1k EXR, SHA-256 em `packages/content/src/daylight.ts`) |
+| ~~ez-tree (@dgreenheck/ez-tree)~~ | MIT | 2026-12-24 | Removido (ADR-065) | 0 |
+| Próprio (`tooling/content/generators`) | do projeto | 2026-12-25 | Coqueiro por cartões (ADR-064, ADR-065); vidros, espelho | 1 modelo (3 variantes), 7 materiais |
 | Sketchfab | por modelo (CC BY exige atribuição) | 2026-12-25 | **Não embutido** | 0 |
 | BlenderKit | proíbe redistribuir | 2026-12-24 | **Não embutido** | 0 |
+| Imagens próprias do autor (geradas no Gemini) | Própria (sem exclusividade; VERIFICAR os termos do Gemini) | 2026-12-25 | Em uso: frondes e tronco do coqueiro | 3 imagens |
+| Stuffin3D (stuffin3d.com) | CC0 1.0 (página de licença do site) | 2026-12-25 | Candidato (sem palmeira confirmada) | 0 |
+| OpenHDRI (openhdri.org) | CC0 | 2026-12-25 | Candidato a HDRIs | 0 |
+| mint.dev | não verificado (domínio não resolve) | 2026-12-25 | **Não embutido** | 0 |
 
 ## Pipeline: do modelo à tela [PROPOSTO]
 
@@ -108,10 +112,69 @@ Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perp
   - **Entorno:** gramado de 700 m de raio com névoa até o horizonte. Tufos de grama instanciados sobre as faces do terreno voltadas para cima, sorteados por área com gerador de semente fixa, fora das células de 1 m sob lajes, paredes e pilares.
   - **Pós-processamento:** uma passada grava profundidade e normais. O GTAO escurece cantos e juntas onde a luz do céu chega menos, e entra só na luz ambiente. Um bloom fraco realça o que passa do branco.
   - **Saída:** desenho no dobro do tamanho, reduzido para 1200×900 (cada pixel é a média de quatro), em PNG pelo diálogo da foto.
-- **Vegetação (M5C.17):** o elemento guarda espécie, altura, copa e semente. Como aparece em cada vista:
+- **Vegetação (M5C.17; removida pela ADR-065, a vegetação agora é objeto de biblioteca do autor, inserido pela ferramenta Figuras):** o elemento guardava espécie, altura, copa e semente. Como aparece em cada vista:
   - **Planta:** copa ondulada em lobos, tronco e traços.
   - **3D de trabalho:** prisma de tronco e elipsoide de copa.
   - **Render realista:** árvores do ez-tree. Cada forma (predefinição e semente) cresce uma vez por render e é desenhada em instâncias. Cada cópia gira pelo ângulo de ouro e estica para a altura e a copa, sem passar de 40 % mais larga ou 30 % mais estreita que a forma.
+
+### Vegetação por cartões: método de referência [PROPOSTO, ADR-064 e ADR-065]
+
+O coqueiro (`tooling/content/generators/coconut-palms.ts` e `frond-atlas.ts`) é o modelo para as próximas plantas do autor. A ideia: **o detalhe vem da imagem, não dos triângulos.** Cada folha (ou fronde) é um cartão, uma tira estreita de triângulos com a foto da folha inteira, recortada pelo alfa e curvada no espaço. Unidades do gerador: metros, Y para cima (glTF); o catálogo converte para milímetros.
+
+**1. Imagens de entrada** (`tooling/content/inputs/<planta>/`, origem própria registrada na tabela de licenças):
+- Uma imagem por tipo de folha, inteira, vista de cima, **em fundo branco liso**, sem sombra projetada forte, com a base (pecíolo) embaixo e a ponta em cima. No coqueiro: `frond-green.jpg` e `frond-dry.jpg`.
+- Uma textura de casca **repetível** (as bordas se encaixam), em luz difusa: `trunk.jpg`.
+- Geradas no Gemini a partir de descrições da espécie, sem enviar imagem de terceiros. Imagens com direitos de outros (Maxtree, Lumion e afins) servem só como referência visual de forma, nunca como entrada.
+
+**2. Recorte e atlas** (`frond-atlas.ts`):
+- **Quanto do pixel é folha** (alfa de 0 a 1): o maior de dois sinais. Cor: (croma − 22) / 24, com croma = maior canal − menor canal; o fundo e suas sombras são cinza, croma baixo. Escuro: (185 − menor canal) / 45, para verdes fundos e pecíolos escuros.
+- **Desmistura da borda:** tira o branco do fundo (250) que se misturou nos pixels de borda: cor = (c − (1 − a) × 250) / a.
+- **Erosão de 1 px:** o alfa de cada pixel vira o menor entre ele e os quatro vizinhos, para não sobrar halo claro.
+- **Corte** do retângulo útil e **sangria** da cor (24 passadas) para os pixels transparentes, para os mipmaps não clarearem a borda.
+- **Atlas:** as imagens lado a lado (no coqueiro: verde, verde amarelada a 40 % derivada da verde, seca), cada uma com seu retângulo de textura e sua proporção (largura / altura).
+- **Normal da casca** a partir do brilho (mais escuro = mais fundo), intensidade 6, com borda repetida.
+
+**3. Cartão** (`card`): 14 linhas ao longo da nervura × 4 colunas, cerca de 100 triângulos.
+- A nervura (`rachis`) sai da copa por um azimute e uma elevação e cai como uma parábola: queda = curvatura × comprimento × s², com s de 0 (base) a 1 (ponta).
+- **Dobra em V invertido:** cada lado desce fold × (0,6 + 0,8 s) × distância da nervura; a dobra cresce para a ponta. As normais seguem a dobra.
+- Largura = comprimento × proporção da imagem × 0,75 (0,6 nas secas); rolagem aleatória de ±0,125 (±0,15 nas secas) para as frondes não ficarem iguais.
+
+**4. Copa** (parâmetros do coqueiro):
+| Parâmetro | Verdes | Secas (saia) |
+|---|---|---|
+| Distribuição | espiral de ângulo de ouro (137,5°) + até 0,15 rad de ruído | mesma espiral, defasada 1,1 rad |
+| Elevação | da mais nova (0,95 rad, em pé) à mais velha (−0,7 rad, pendendo), + ±0,075 rad | −1,25 a −1,45 rad (junto ao tronco) |
+| Comprimento | frondLength × (0,7 a 1,0 conforme a idade) × (0,9 a 1,1) | frondLength × (0,55 a 0,75) |
+| Curvatura | 0,22 + 0,6 × idade | 0,05 |
+| Dobra | 0,85 a 1,15 | 1,1 |
+| Imagem | verde; amarelada em 35 % das que têm idade > 0,75 | seca |
+
+Base da copa: tubo curto (8 lados) com a fibra do pecíolo da imagem seca, mais 7 cocos (tubos de 7 lados, raio 0,12 m) em espiral.
+
+**5. Tronco** (`spine` e `tube`): 25 pontos, 10 lados, casca repetida a cada 0,7 m.
+- Inclinação = lean × t^1,8 (curva mais no alto), na direção do azimute, mais uma ondulação de 4 % da altura.
+- Raio: 0,13 + 0,05 × (1 − t) + 0,1 × e^(−18t), com a base alargada.
+
+**6. Variantes do coqueiro** (`COCONUTS`; copa = frondes verdes, secas, frondLength em m):
+| Variante | Altura | lean | Copa | Triângulos (nível 0) |
+|---|---|---|---|---|
+| Jovem | 4,2 m | 0,35 | 24, 4, 4,0 | 3 844 |
+| Alto | 11 m | 0,8 | 20, 9, 4,4 | 3 956 |
+| Touceira | 10,5 / 9,2 / 7,4 m | 2,2 / 1,0 / 1,6 | 16,6,4,2 / 16,5,4,0 / 14,5,3,6 | 9 068 |
+
+**7. Materiais e pipeline:**
+- `coconut-frond`: recorte por alfa (MASK, corte 0,5), rugosidade 0,6, dupla face. `coconut-trunk`: cor e normal, rugosidade 0,9. `coconut`: cor lisa.
+- Atlas até 2048 px (`textureMax` da fonte; o padrão é 1024). Níveis de detalhe pelo pipeline: orçamento da categoria (palmeira: 30 mil), depois cerca de 1/4 e 1/16. Os três modelos somam 1,56 MB.
+- Miniatura de cada variante (`plant-thumbs.ts`): rasterizador próprio, vista ortográfica girada 30° e inclinada 12°, 256 px, em `content/thumbs/<id>-<n>.webp`. A ferramenta Figuras mostra essas miniaturas.
+- No app, a luz das folhas (`foliage-light.ts`) vale para todo material de folha: wrap lighting 0,4 (ganho 0,5), transmissão 0,6 e luz por trás 1,5, tingidas pela cor da folha; normais da copa dobradas 45 % para fora.
+
+**Para uma planta nova:**
+1. Fazer as imagens (item 1) e gravá-las em `inputs/<planta>/`.
+2. Copiar `coconut-palms.ts` e ajustar a copa, o tronco e as variantes; registrar o gerador em `generators.ts` e a fonte em `sources/models-vegetation.ts`.
+3. Rodar `node tooling/content/run.ts models --only <id>` e `node tooling/content/run.ts catalog`.
+4. Conferir a miniatura e a cena de validação, e registrar a origem na tabela de licenças.
+
+Palmeiras (imperial, areca, jerivá) reaproveitam o gerador quase inteiro. Árvores de copa pedem um gerador de galhos, com os cartões em cachos de folhas.
 
 ## Render 2D: Three.js ortográfico [DECIDIDO, ADR-039]
 

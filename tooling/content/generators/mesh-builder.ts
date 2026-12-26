@@ -1,12 +1,10 @@
 /**
  * Building blocks of the generated plants (M8): vectors, a seeded random generator, and a
- * mesh builder with the two shapes plants are made of.
+ * mesh builder with tubes (the leaf cards are built in coconut-palms.ts).
  *
  * - A tube follows a path (a trunk, a stem, a frond's rachis). Each ring is drawn in a frame
  *   carried along the path ("parallel transport"): the frame turns only as much as the path
  *   bends, so the tube never twists.
- * - A strip is a narrow surface along a curve (a palm leaflet, a leaf blade): a row of quads,
- *   wide in the middle and pointed at the ends, bent by a droop.
  *
  * Metres, Y up (glTF). Faces are seen from both sides (the materials are double-sided).
  */
@@ -114,38 +112,3 @@ export const tube = (
     }
   });
 };
-
-export interface Strip {
-  readonly from: V3;
-  /** Direction along the strip (unit) and across it (unit, perpendicular). */
-  readonly along: V3;
-  readonly across: V3;
-  readonly length: number;
-  readonly width: number;
-  /** Sideways (in metres) at position t of the strip: the droop. */
-  readonly droop: (t: number) => V3;
-  /** Width profile: 1 at the widest point. */
-  readonly profile: (t: number) => number;
-  readonly segments: number;
-}
-
-/** A strip of quads; texture coordinates u across (0 to 1), v along (0 to 1). */
-export const strip = (b: Builder, s: Strip): void => {
-  const face = norm(cross(s.along, s.across));
-  let previous: [number, number] | undefined;
-  for (let k = 0; k <= s.segments; k += 1) {
-    const t = k / s.segments;
-    const centre = add(add(s.from, mul(s.along, s.length * t)), s.droop(t));
-    const half = (s.width * s.profile(t)) / 2;
-    const left = b.vertex(sub(centre, mul(s.across, half)), face, 0, t);
-    const right = b.vertex(add(centre, mul(s.across, half)), face, 1, t);
-    if (previous !== undefined) {
-      b.triangle(previous[0], previous[1], right);
-      b.triangle(previous[0], right, left);
-    }
-    previous = [left, right];
-  }
-};
-
-/** Pointed at both ends, widest a little before the middle (a leaflet). */
-export const leafletProfile = (t: number): number => Math.max(0.05, Math.sin(Math.PI * t) ** 0.7);

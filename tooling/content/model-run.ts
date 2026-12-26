@@ -9,6 +9,7 @@ import { MeshoptSimplifier } from "meshoptimizer";
 import type { CatalogModel, ModelCategory } from "../../packages/content/src/catalog-schema.ts";
 import { CACHE, fetchFile, inBatches, saveLock } from "./fetch.ts";
 import { writePublic, writeThumb } from "./material-build.ts";
+import { encodeWebp } from "./codecs.ts";
 import { processModel } from "./model-process.ts";
 import { readBuilt, writeBuilt } from "./built.ts";
 import {
@@ -94,6 +95,20 @@ const thumbOf = async (source: ModelSource): Promise<string | undefined> => {
   return thumb;
 };
 
+/** A generated plant's picture of each variant, drawn before the model step reduces it. */
+const variantThumbs = async (source: ModelSource, doc: Document): Promise<string[]> => {
+  if ("asset" in source.from) return [];
+  const { plantThumbs } = await import("./generators/plant-thumbs.ts");
+  const pictures = await plantThumbs(doc);
+  return Promise.all(
+    pictures.map(async (pixels, i) => {
+      const file = `content/thumbs/${source.id}-${String(i)}.webp`;
+      writePublic(file, await encodeWebp(pixels, { quality: 80, alpha: true }));
+      return file;
+    }),
+  );
+};
+
 /** How a placed model moves and shines: wind and variation outdoors, light from lamps. */
 const behaviourOf = (
   source: ModelSource,
@@ -111,16 +126,20 @@ const behaviourOf = (
 
 const buildModel = async (source: ModelSource): Promise<CatalogModel> => {
   const doc = await documentOf(source);
-  const variants = await processModel(doc, {
+  const pictures = await variantThumbs(source, doc);
+  const processed = await processModel(doc, {
     nodes: source.nodes,
     split: source.split === true,
     height: source.height,
     budget: source.budget ?? BUDGET[source.category],
-    textureMax: 1024,
+    textureMax: source.textureMax ?? 1024,
   });
   const file = `content/models/${source.id}.glb`;
   const bytes = writePublic(file, await io().writeBinary(doc));
-  const thumb = await thumbOf(source);
+  const variants = processed.map((v, i) =>
+    pictures[i] === undefined ? v : { ...v, thumb: pictures[i] },
+  );
+  const thumb = (await thumbOf(source)) ?? pictures[0];
   return {
     kind: "model",
     id: source.id,

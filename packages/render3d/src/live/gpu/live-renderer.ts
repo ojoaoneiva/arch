@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The live realistic view (M7.3, ADR-060): the render's scene (physical sky, sun or moon and
- * lamps, weather, PBR materials, grown trees, grass) drawn in real time, navigable like the
+ * lamps, weather, PBR materials, library plants, grass) drawn in real time, navigable like the
  * working view (orbit, walk, gliding presets) and with the same selection. It speaks the
  * working view's interface (Renderer3d), so the app swaps one for the other with the style.
  *
@@ -13,7 +13,6 @@ import { Raycaster, Vector2 } from "three";
 import { ACESFilmicToneMapping, PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import type { ElementId } from "@grafita/core";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
-import type { TreeRequest } from "../../realistic/tree-placement.ts";
 import {
   boundsOf,
   fitDistance,
@@ -33,14 +32,12 @@ import {
   disposeLive,
   initialLive,
   rebuild,
-  regrowTrees,
   relamp,
   reloadModels,
   type Live,
 } from "./live-state.ts";
 
 export interface LiveScenery {
-  readonly trees: readonly TreeRequest[];
   readonly luminaires: readonly CameraPose["eye"][];
   /** The content library's models (M8) and the project's imported model files. */
   readonly models?: readonly LibraryPlacement[] | undefined;
@@ -269,9 +266,8 @@ const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi =
     live.selection.show(live.solids, ids);
     draw();
   },
-  scenery: ({ trees, luminaires, models, imported }) => {
+  scenery: ({ luminaires, models, imported }) => {
     relamp(live, luminaires);
-    regrowTrees(live, trees, draw);
     reloadModels(live, models ?? NO_MODELS, imported ?? (() => undefined), draw);
     draw();
   },

@@ -1,4 +1,4 @@
-import { LIBRARY_OBJECT, VEGETATION } from "@grafita/core";
+import { LIBRARY_OBJECT } from "@grafita/core";
 import { materialEntry, modelEntry } from "@grafita/content";
 import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
@@ -20,7 +20,7 @@ describe("demonstration scenes (M8)", () => {
     const model = opened(demoInterior("Interior"));
     const elements = [...model.elements.values()];
     const objects = elements.filter((e) => e.kind === LIBRARY_OBJECT);
-    expect(objects.length).toBeGreaterThanOrEqual(25);
+    expect(objects.length).toBeGreaterThanOrEqual(20);
     expect(objects.every((e) => modelEntry(String(e.props["model"])) !== undefined)).toBe(true);
     const room = elements.find((e) => e.kind === "room");
     for (const key of ["floorMaterial", "wallMaterial", "ceilingMaterial"])
@@ -28,17 +28,15 @@ describe("demonstration scenes (M8)", () => {
     expect([...model.views.values()].every((v) => v.kind === "3d")).toBe(true);
   });
 
-  it("opens the exterior: palms, trees in bloom, hedges and street furniture", () => {
+  it("opens the exterior: the coconut palms and street furniture", () => {
     const model = opened(demoExterior("Exterior"));
     const elements = [...model.elements.values()];
     const models = new Set(
       elements.filter((e) => e.kind === LIBRARY_OBJECT).map((e) => String(e.props["model"])),
     );
-    for (const id of ["coconut-palm", "royal-palm", "areca-palm", "hedge", "street-lamp"])
+    for (const id of ["coconut-palm", "street-lamp", "iron-gate"])
       expect(models.has(id)).toBe(true);
     expect([...models].every((id) => modelEntry(id) !== undefined)).toBe(true);
-    const species = elements.filter((e) => e.kind === VEGETATION).map((e) => e.props["species"]);
-    expect(species).toEqual(["ipe-yellow", "ipe-purple"]);
     expect(elements.some((e) => e.kind === "terrain")).toBe(true);
   });
 

@@ -12,11 +12,10 @@ describe("searching the library (M8)", () => {
 
   it("ignores case and accents, and needs every word", () => {
     expect(folded("  Ipê-Amarelo ")).toBe("ipe-amarelo");
-    expect(ids(searchLibrary(entries, { text: "ipe" }, nameOf))).toEqual([
-      "tree-ipe-yellow",
-      "tree-ipe-purple",
+    expect(ids(searchLibrary(entries, { text: "COQUEIRO" }, nameOf))).toEqual(["coconut-palm"]);
+    expect(ids(searchLibrary(entries, { text: "MÁRMORE carrara" }, nameOf))).toEqual([
+      "marble-carrara",
     ]);
-    expect(ids(searchLibrary(entries, { text: "COSTELA adao" }, nameOf))).toEqual(["monstera"]);
     expect(searchLibrary(entries, { text: "zzz" }, nameOf)).toEqual([]);
   });
 
@@ -29,7 +28,7 @@ describe("searching the library (M8)", () => {
     const vegetation = searchLibrary(entries, { section: "vegetation" }, nameOf);
     expect(vegetation.every((e) => sectionOf(e) === "vegetation")).toBe(true);
     const palms = searchLibrary(entries, { section: "vegetation", category: "palm" }, nameOf);
-    expect(ids(palms)).toEqual(["coconut-palm", "royal-palm", "areca-palm"]);
+    expect(ids(palms)).toEqual(["coconut-palm"]);
     const favourites = new Set(["mirror", "bench-wood"]);
     expect(ids(searchLibrary(entries, { only: favourites }, nameOf))).toEqual([
       "mirror",
@@ -39,14 +38,7 @@ describe("searching the library (M8)", () => {
   });
 
   it("lists a tab's categories in catalog order", () => {
-    expect(categoriesIn(entries, "vegetation")).toEqual([
-      "tree",
-      "palm",
-      "plant",
-      "shrub",
-      "flower",
-      "grass",
-    ]);
+    expect(categoriesIn(entries, "vegetation")).toEqual(["palm"]);
     expect(categoriesIn(entries, "materials")[0]).toBe("wood");
   });
 });
