@@ -57,6 +57,8 @@ export interface ModelSource {
   readonly split?: boolean;
   /** Scale the model so its tallest variant is this tall, in mm (a scan's odd scale). */
   readonly height?: number;
+  /** Largest texture side in pixels (default 1024): a scanned frond atlas needs more. */
+  readonly textureMax?: number;
   /** Triangle budget of the closest level of detail. */
   readonly budget?: number;
   readonly emitter?: number;

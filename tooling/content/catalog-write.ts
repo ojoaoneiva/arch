@@ -1,6 +1,6 @@
 /**
- * The catalog step (M8, ADR-062): gathers what the materials and models steps built, adds the
- * run-time trees, checks the whole against the schema and the files on disk, and writes:
+ * The catalog step (M8, ADR-062): gathers what the materials and models steps built, checks the
+ * whole against the schema and the files on disk, and writes:
  *
  * - `packages/content/src/catalog.json`, read by the app;
  * - `packages/i18n/src/locales/<language>/content.json`, the names (key = the entry's id).
@@ -14,7 +14,6 @@ import {
   type CatalogEntry,
   type CatalogMaterial,
   type CatalogModel,
-  type CatalogSpecies,
   type MapFile,
 } from "../../packages/content/src/catalog-schema.ts";
 import { readBuilt } from "./built.ts";
@@ -22,33 +21,19 @@ import { PUBLIC } from "./material-build.ts";
 import { MATERIALS } from "./sources/materials.ts";
 import { MODELS } from "./sources/models.ts";
 import type { Names } from "./sources/source-types.ts";
-import { SPECIES } from "./sources/species.ts";
 
 const CATALOG = join(process.cwd(), "packages", "content", "src", "catalog.json");
 const LOCALES = join(process.cwd(), "packages", "i18n", "src", "locales");
 const LANGUAGE: Readonly<Record<keyof Names, string>> = { pt: "pt-BR", en: "en", es: "es" };
 
-const speciesEntry = (s: (typeof SPECIES)[number]): CatalogSpecies => ({
-  kind: "species",
-  id: s.id,
-  category: s.category,
-  tags: [...s.tags],
-  source: {
-    name: "ez-tree",
-    url: "https://github.com/dgreenheck/ez-tree",
-    asset: s.preset,
-    authors: ["Daniel Greenheck"],
-    license: "MIT",
-  },
-  species: s.species,
-});
-
 const mapsOf = (entry: CatalogMaterial): MapFile[] =>
   Object.values(entry.maps).filter((m): m is MapFile => m !== undefined);
 
 const filesOf = (entry: CatalogEntry): string[] => {
-  if (entry.kind === "species") return [];
-  const own = entry.kind === "model" ? [entry.file] : mapsOf(entry).map((m) => m.file);
+  const own =
+    entry.kind === "model"
+      ? [entry.file, ...entry.variants.flatMap((v) => v.thumb ?? [])]
+      : mapsOf(entry).map((m) => m.file);
   return entry.thumb === undefined ? own : [...own, entry.thumb];
 };
 
@@ -73,7 +58,7 @@ const built = <T extends CatalogEntry>(step: string, ids: readonly string[]): T[
 };
 
 const writeNames = (): void => {
-  const all = [...MATERIALS, ...MODELS, ...SPECIES];
+  const all = [...MATERIALS, ...MODELS];
   for (const [key, language] of Object.entries(LANGUAGE) as [keyof Names, string][]) {
     const names = Object.fromEntries(all.map((s) => [s.id, s.names[key]]));
     writeFileSync(join(LOCALES, language, "content.json"), `${JSON.stringify(names, null, 2)}\n`);
@@ -90,7 +75,6 @@ export const writeCatalog = (): void => {
       "models",
       MODELS.map((m) => m.id),
     ),
-    ...SPECIES.map(speciesEntry),
   ];
   const ids = new Set(entries.map((e) => e.id));
   if (ids.size !== entries.length) throw new Error("two entries share an id");

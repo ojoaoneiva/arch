@@ -10,7 +10,6 @@ import {
   type CatalogEntry,
   type CatalogMaterial,
   type CatalogModel,
-  type CatalogSpecies,
 } from "./catalog-schema.ts";
 
 interface Indexed {
@@ -45,9 +44,4 @@ export const materialEntry = (id: string | undefined): CatalogMaterial | undefin
 export const modelEntry = (id: string | undefined): CatalogModel | undefined => {
   const entry = libraryEntry(id);
   return entry?.kind === "model" ? entry : undefined;
-};
-
-export const speciesEntry = (id: string | undefined): CatalogSpecies | undefined => {
-  const entry = libraryEntry(id);
-  return entry?.kind === "species" ? entry : undefined;
 };

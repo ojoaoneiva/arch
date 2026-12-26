@@ -77,21 +77,15 @@ const rgb = z.tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.numbe
 const unit = z.number().min(0).max(1);
 
 export const sourceSchema = z.object({
-  /**
-   * Who published it: Poly Haven, ambientCG, made by the pipeline itself ("grafita"), or grown
-   * at run time by ez-tree (the vegetation element's trees, ADR-059).
-   */
-  name: z.enum(["polyhaven", "ambientcg", "grafita", "ez-tree"]),
+  /** Who published it: Poly Haven, ambientCG, or made by the pipeline itself ("grafita"). */
+  name: z.enum(["polyhaven", "ambientcg", "grafita"]),
   /** The asset's page, for the credits; none for generated assets. */
   url: z.url().optional(),
   /** The asset's id at its source (ambientCG "WoodFloor051", Poly Haven "sofa_02"). */
   asset: z.string().max(64),
   authors: z.array(z.string().max(80)).max(8),
-  /**
-   * CC0 for every downloaded asset; "own" for what the pipeline generates (ADR-062); MIT for
-   * ez-tree's generator (its bark and leaf textures are CC0).
-   */
-  license: z.enum(["CC0-1.0", "own", "MIT"]),
+  /** CC0 for every downloaded asset; "own" for what the pipeline generates (ADR-062). */
+  license: z.enum(["CC0-1.0", "own"]),
 });
 export type AssetSource = z.infer<typeof sourceSchema>;
 
@@ -160,6 +154,8 @@ export const variantSchema = z.object({
   outline: z.array(point).min(3).max(64),
   /** Triangles of each level of detail, from the closest. */
   triangles: z.tuple([z.number().int(), z.number().int(), z.number().int()]),
+  /** A picture of this variant (generated plants: the Figuras picker shows each one). */
+  thumb: file.optional(),
 });
 export type ModelVariant = z.infer<typeof variantSchema>;
 
@@ -186,23 +182,7 @@ export const modelSchema = z.object({
 });
 export type CatalogModel = z.infer<typeof modelSchema>;
 
-/** A tree grown at run time by the vegetation element's generator (ez-tree, ADR-059). */
-export const speciesSchema = z.object({
-  kind: z.literal("species"),
-  id,
-  category: z.enum(MODEL_CATEGORIES),
-  tags: z.array(z.string().max(40)).max(24),
-  source: sourceSchema,
-  /** The vegetation element's species. */
-  species: z.string().max(32),
-});
-export type CatalogSpecies = z.infer<typeof speciesSchema>;
-
-export const entrySchema = z.discriminatedUnion("kind", [
-  materialSchema,
-  modelSchema,
-  speciesSchema,
-]);
+export const entrySchema = z.discriminatedUnion("kind", [materialSchema, modelSchema]);
 export type CatalogEntry = z.infer<typeof entrySchema>;
 
 export const catalogSchema = z.object({
