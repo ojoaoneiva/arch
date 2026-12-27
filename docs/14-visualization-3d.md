@@ -98,15 +98,19 @@ ambiente (hora, mês, clima, vento) ──────────────�
 
 A ADR-061 previa um registro dentro do `render3d` e um elemento `site-asset`. O M8 fez a biblioteca como **dados**: um pacote só de catálogo e arquivos, e um elemento do modelo que aponta para uma entrada dele.
 
-### 6.1 Inventário (catálogo de 2026-12-25)
+### 6.1 Inventário (catálogo de 2026-12-25; atualizado em 2026-12-27: 164 entradas, 150 materiais e 14 modelos, 53,9 MiB)
 
 | Tipo | Quantidade | Fontes e licença | Tamanho |
 |---|---|---|---|
 | Materiais PBR | 147 em 14 categorias: madeira 10, piso de madeira 12, concreto 7, cimento queimado 6, pedra 9, mármore 8, granito 7, porcelanato 10, cerâmica 11, metal 10, vidro 7 (com espelho), pintura 14, tecido 15, outros acabamentos 21 | 103 ambientCG e 37 Poly Haven (CC0); 7 próprios (vidros, espelho); 6 cores de pintura reaproveitam a textura de uma pintura CC0 | 30,6 MiB |
 | Modelos 3D | 121 modelos, 263 variantes: árvores 9, palmeiras 3, plantas 10, arbustos 5, flores 7, gramados 5, mobiliário 32, iluminação 12, decoração 16, paisagismo 13, urbanos 9 | 113 Poly Haven (CC0); 8 gerados pelo pipeline (próprios): coqueiro, palmeira-imperial, areca, monstera, dois filodendros, cerca viva, buxinho | 91,2 MiB |
 | Vegetação (ADR-065, 2026-12-25) | 1 modelo, 3 variantes: coqueiro jovem, alto e touceira; as 40 plantas do Poly Haven, os geradores antigos e as 7 espécies do ez-tree saíram | própria (imagens do autor) | 1,6 MiB |
+| Vegetação em cartões (ADR-066, 2026-12-26) | saiu em 2026-12-27 (ADR-067) | — | — |
+| Vegetação própria (ADR-067, 2026-12-27) | 14 modelos, 42 variantes: palmeiras 4 (coqueiro, *Beccariophoenix*, areca-bambu, licuala), árvores 5 (fícus, tipuana, oliveira, carvalho, pândano), arbustos 2 (dracena-vermelha, buxinho), plantas 3 (bananeira, bromélia guzmânia, orelha-de-cordeiro) | própria: imagens do autor geradas no Gemini (`tooling/content/inputs/`); VERIFICAR os termos do Gemini | cerca de 24 MB |
+| Modelos do Poly Haven (M8) | saíram em 2026-12-27 (ADR-067): mobiliário, iluminação, decoração, paisagismo e urbanos | — | — |
+| Forrações do terreno (ADR-066) | 3 materiais `ground-cover`: grama-bermuda, grama alta, musgo | assados dos escaneamentos CC0 do Poly Haven | 1,1 MiB |
 
-**Vegetação:** 39 modelos e 7 espécies, todos com geometria real (tronco, galhos, folhas ou folíolos com recorte por alfa), materiais PBR e vento na GPU. Nenhuma árvore é imagem. O Poly Haven não tem palmeiras, monsteras nem filodendros: o pipeline os gera (tronco com anéis em textura própria, frondes com raque e folíolos, folhas recortadas com nervuras), com três tamanhos por espécie.
+**Vegetação (até 2026-12-24; hoje vale a linha da ADR-067 acima):** 39 modelos e 7 espécies, todos com geometria real (tronco, galhos, folhas ou folíolos com recorte por alfa), materiais PBR e vento na GPU. Nenhuma árvore é imagem. O Poly Haven não tem palmeiras, monsteras nem filodendros: o pipeline os gera (tronco com anéis em textura própria, frondes com raque e folíolos, folhas recortadas com nervuras), com três tamanhos por espécie.
 
 **Mapas:** 141 materiais com mapa normal, 140 com ORM (oclusão no canal vermelho, rugosidade no verde, metal no azul, como o glTF) e 140 com altura. Cor e normal até 1024 px; ORM e altura em 512 px (relevo fino: normal em 512).
 

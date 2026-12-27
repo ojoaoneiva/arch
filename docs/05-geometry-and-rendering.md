@@ -117,22 +117,65 @@ Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perp
   - **3D de trabalho:** prisma de tronco e elipsoide de copa.
   - **Render realista:** árvores do ez-tree. Cada forma (predefinição e semente) cresce uma vez por render e é desenhada em instâncias. Cada cópia gira pelo ângulo de ouro e estica para a altura e a copa, sem passar de 40 % mais larga ou 30 % mais estreita que a forma.
 
-### Vegetação por cartões: método de referência [PROPOSTO, ADR-064 e ADR-065]
+### Vegetação por cartões: método de referência [PROPOSTO, ADR-064, ADR-065 e ADR-067]
 
-O coqueiro (`tooling/content/generators/coconut-palms.ts` e `frond-atlas.ts`) é o modelo para as próximas plantas do autor. A ideia: **o detalhe vem da imagem, não dos triângulos.** Cada folha (ou fronde) é um cartão, uma tira estreita de triângulos com a foto da folha inteira, recortada pelo alfa e curvada no espaço. Unidades do gerador: metros, Y para cima (glTF); o catálogo converte para milímetros.
+Toda a vegetação da biblioteca é do autor: 14 espécies, 42 variantes, feitas no pipeline a partir de imagens dele (`tooling/content/generators/`). A ideia: **o detalhe vem da imagem, não dos triângulos.** Cada folha, fronde ou raminho é um cartão, uma tira estreita de triângulos com a foto inteira, recortada pelo alfa e curvada no espaço. Unidades do gerador: metros, Y para cima (glTF); o catálogo converte para milímetros. Desde 2026-12-27 (ADR-067) não há mais o método A (modelo CC0 convertido em cartões): ele saiu com os modelos do Poly Haven.
 
-**1. Imagens de entrada** (`tooling/content/inputs/<planta>/`, origem própria registrada na tabela de licenças):
-- Uma imagem por tipo de folha, inteira, vista de cima, **em fundo branco liso**, sem sombra projetada forte, com a base (pecíolo) embaixo e a ponta em cima. No coqueiro: `frond-green.jpg` e `frond-dry.jpg`.
-- Uma textura de casca **repetível** (as bordas se encaixam), em luz difusa: `trunk.jpg`.
-- Geradas no Gemini a partir de descrições da espécie, sem enviar imagem de terceiros. Imagens com direitos de outros (Maxtree, Lumion e afins) servem só como referência visual de forma, nunca como entrada.
+**1. Imagens de entrada** (`tooling/content/inputs/<planta>/`, origem própria, tabela no [14](14-visualization-3d.md)):
+- Uma imagem por tipo de folha (ou raminho, ou fronde), inteira, **em fundo branco liso**, com a base embaixo e a ponta em cima. Sombra leve do papel é tolerada: o recorte a separa.
+- Uma textura de casca **repetível** (as bordas se encaixam), em luz difusa.
+- Geradas no Gemini a partir de descrições da espécie, sem enviar imagem de terceiros. Imagens com direitos de outros (Maxtree, Lumion e afins) servem só como referência visual de forma e tamanho, nunca como entrada nem entram no repositório.
 
-**2. Recorte e atlas** (`frond-atlas.ts`):
-- **Quanto do pixel é folha** (alfa de 0 a 1): o maior de dois sinais. Cor: (croma − 22) / 24, com croma = maior canal − menor canal; o fundo e suas sombras são cinza, croma baixo. Escuro: (185 − menor canal) / 45, para verdes fundos e pecíolos escuros.
-- **Desmistura da borda:** tira o branco do fundo (250) que se misturou nos pixels de borda: cor = (c − (1 − a) × 250) / a.
-- **Erosão de 1 px:** o alfa de cada pixel vira o menor entre ele e os quatro vizinhos, para não sobrar halo claro.
-- **Corte** do retângulo útil e **sangria** da cor (24 passadas) para os pixels transparentes, para os mipmaps não clarearem a borda.
-- **Atlas:** as imagens lado a lado (no coqueiro: verde, verde amarelada a 40 % derivada da verde, seca), cada uma com seu retângulo de textura e sua proporção (largura / altura).
-- **Normal da casca** a partir do brilho (mais escuro = mais fundo), intensidade 6, com borda repetida.
+**2. Recorte** (`scan-key.ts`, `scan-regions.ts`): o objetivo é **não sobrar nenhum resto do fundo branco**, nem na borda nem entre os folíolos.
+- **Fundo:** a mediana dos pixels da borda da imagem (o papel nem sempre é branco puro).
+- **Dois sinais por pixel:** o sombreamento k = brilho do pixel / brilho do fundo, e a diferença de cor para o fundo escurecido na mesma proporção, d = maior |pixel − fundo × k| entre os canais. Uma sombra do papel tem k menor que 1 e d perto de 0: só escurece, não muda de cor. Uma folha muda de cor (d alto) ou é muito escura.
+- **Piso da sombra:** a partir da borda, inunda os pixels que parecem papel (d ≤ 12 e k ≥ 0,6). O piso é o 0,2º percentil de k desses pixels menos 0,04, limitado a [0,55; 0,7]. O teto de 0,7 mantém transparente o cinza das frestas sombreadas entre os folíolos.
+- **Alfa** = o maior entre a rampa de d (de 12 a 28) e a rampa de quanto k fica abaixo do piso (0 a 0,1).
+- **Limpeza:** ilhas menores que 0,04 % da imagem saem (poeira, restos de sombra). Furos são preenchidos quando pequenos (menos de 64 px), ou quando são sombra (k médio < 0,9 e menor que 1,35 × o k mediano da folha). Folhas inteiras sem recortes (nome `leaf-*`, `bract`, `petiole`, `prop-root`) têm todos os furos fechados. Depois, erosão de 1 px.
+- **Sem franja:** todo pixel com alfa abaixo de 0,98, e todo pixel de furo preenchido, recebe a cor do pixel opaco mais próximo (busca em largura a partir de todos os opacos de uma vez). Assim os mipmaps não clareiam a borda e não aparece o branco do papel.
+- O resultado vai para um cache (`.cache/content/keyed/`), com a versão do recorte no nome (`KEY_VERSION`).
+
+**3. Atlas** (`scan-atlas.ts`): as imagens recortadas, cortadas com 4 px de margem, em prateleiras num quadrado de 2048 px (buxinho: 1024), todas na mesma escala, encontrada por bisseção; redução por média de caixa; sangria da cor de novo. A normal da casca sai do brilho (mais escuro = mais fundo), com borda repetida.
+
+**4. Peças comuns** (`leaf-card.ts`, `plant-kit.ts`):
+- `card`: cartão ao longo de um arco (azimute, elevação, comprimento, queda), com dobra em V e rolagem; folhas em pé usam a horizontal do primeiro trecho como lado.
+- `fan`: leque em concha de 6 × 6 (folha palmada, licuala).
+- `stripTube`: tubo com uma faixa do atlas ao longo dele (pecíolo, raiz-escora).
+- Materiais: folha com recorte por alfa (MASK, corte 0,5), dupla face, rugosidade 0,6, nome `<planta>-leaves` ou `-frond`; casca com cor e normal, rugosidade 0,9.
+
+**5. Geradores por forma:**
+| Gerador | Forma | Espécies |
+|---|---|---|
+| `palms.ts` + `palm-species.ts` | estipe em tubo, copa de frondes em espiral de ângulo de ouro, saia de frondes secas | coqueiro, *Beccariophoenix*, areca-bambu (touceira de 8 a 18 estipes) |
+| `licuala.ts` | tronco curto, pecíolos longos, uma folha em leque por pecíolo | licuala |
+| `branching.ts` + `trees.ts` | copa elipsoide; três níveis de tubos (pernadas, galhos, ramos) numa espiral de ângulo de ouro, raios pela regra de da Vinci, torção (`gnarl`); cartões de raminho nas pontas, por peso (ramo 1, galho 0,4), de 30 % a 100 % do comprimento | fícus, tipuana, oliveira, carvalho |
+| `rosette.ts` + `herbs.ts` | roseta de folhas em arco a partir de um ponto, com folhas secas pendentes ou no chão | bananeira, dracena, bromélia, orelha-de-cordeiro |
+| `screwpine.ts` | tronco que se bifurca, raízes-escora, roseta de folhas em fita em cada ponta | pândano |
+| `boxwood.ts` | superfície podada (bola, cone, bloco) com a textura de cerca viva, e raminhos quase rentes por cima | buxinho |
+
+Na árvore, cada pernada sai a uma distância do centro da copa até a borda do elipsoide (o raio que vai do tronco à casca da copa), e os galhos repartem esse comprimento (`SHARE` 0,75, 0,8 e 0,95). Lados dos tubos: 7, 5 e 3; segmentos: 8, 6 e 4.
+
+**6. Espécies** (variantes 1, 2 e 3; altura × maior largura do catálogo; triângulos no nível 0; arquivo com texturas):
+| Espécie | Variantes | Altura × largura | Triângulos | Arquivo |
+|---|---|---|---|---|
+| Coqueiro | jovem, alto, touceira | 7,8 × 8,1 / 12,8 × 9,0 / 12,4 × 10,7 m | 3 844 / 3 956 / 9 068 | 1,5 MB |
+| *Beccariophoenix* | jovem, média, alta | 3,7 × 5,4 / 8,6 × 7,5 / 11,3 × 7,7 m | 2 352 / 3 208 / 3 544 | 2,1 MB |
+| Areca-bambu | touceira de 8, 13 e 18 estipes | 3,6 × 4,5 / 4,8 × 4,6 / 6,0 × 4,7 m | 9 920 / 16 624 / 23 216 | 2,0 MB |
+| Licuala | 10, 13 e 16 folhas | 0,9 × 2,0 / 1,5 × 2,5 / 2,1 × 2,9 m | 1 072 / 1 384 / 1 696 | 1,1 MB |
+| Fícus | jovem, adulto, velho (raízes aéreas) | 4,7 × 5,8 / 8,0 × 11,2 / 9,4 × 14,8 m | 5 340 / 12 560 / 18 160 | 3,0 MB |
+| Tipuana | jovem, adulta, velha | 6,1 × 6,8 / 9,4 × 14,2 / 12,0 × 18,5 m | 5 780 / 12 480 / 18 440 | 3,1 MB |
+| Oliveira | jovem, dois troncos, com azeitonas | 2,7 × 2,7 / 4,2 × 4,9 / 5,2 × 6,7 m | 3 264 / 9 344 / 11 328 | 1,8 MB |
+| Carvalho | jovem, adulto (bolotas), velho | 7,2 × 6,5 / 12,0 × 13,4 / 14,5 × 17,8 m | 6 580 / 16 144 / 21 712 | 2,5 MB |
+| Pândano | 2, 4 e 8 pontas | 2,5 × 3,2 / 3,3 × 3,5 / 4,3 × 4,3 m | 3 316 / 4 944 / 9 700 | 1,3 MB |
+| Dracena-vermelha | verde, limão, vermelha | 1,4 × 1,4 / 2,0 × 1,4 / 2,5 × 1,5 m | 1 800 / 2 848 / 3 576 | 1,1 MB |
+| Buxinho | bola, cone, bloco de cerca viva | 0,9 × 0,9 / 1,3 × 0,8 / 1,1 × 1,4 m | 1 360 / 1 656 / 2 210 | 1,2 MB |
+| Bananeira | 1, 2 e 3 pseudocaules | 5,0 × 4,4 / 3,7 × 3,9 / 2,8 × 2,9 m | 772 / 1 280 / 1 716 | 0,8 MB |
+| Bromélia guzmânia | 1, 2 e 3 rosetas com brácteas | 0,6 × 0,9 / 0,6 × 1,3 / 0,7 × 1,4 m | 848 / 1 696 / 2 544 | 0,2 MB |
+| Orelha-de-cordeiro | tapetes de 9, 22 e 44 rosetas | 0,2 × 0,7 / 0,2 × 1,2 / 0,2 × 1,7 m | 1 320 / 3 192 / 6 420 | 0,4 MB |
+
+Tamanhos tirados das alturas e copas típicas de cada espécie: VERIFICAR com fonte botânica antes de citá-los como referência. Os 14 modelos somam cerca de 24 MB.
+
+**Coqueiro, em detalhe** (valores de referência para as palmeiras):
 
 **3. Cartão** (`card`): 14 linhas ao longo da nervura × 4 colunas, cerca de 100 triângulos.
 - A nervura (`rachis`) sai da copa por um azimute e uma elevação e cai como uma parábola: queda = curvatura × comprimento × s², com s de 0 (base) a 1 (ponta).
@@ -162,19 +205,48 @@ Base da copa: tubo curto (8 lados) com a fibra do pecíolo da imagem seca, mais 
 | Alto | 11 m | 0,8 | 20, 9, 4,4 | 3 956 |
 | Touceira | 10,5 / 9,2 / 7,4 m | 2,2 / 1,0 / 1,6 | 16,6,4,2 / 16,5,4,0 / 14,5,3,6 | 9 068 |
 
-**7. Materiais e pipeline:**
-- `coconut-frond`: recorte por alfa (MASK, corte 0,5), rugosidade 0,6, dupla face. `coconut-trunk`: cor e normal, rugosidade 0,9. `coconut`: cor lisa.
-- Atlas até 2048 px (`textureMax` da fonte; o padrão é 1024). Níveis de detalhe pelo pipeline: orçamento da categoria (palmeira: 30 mil), depois cerca de 1/4 e 1/16. Os três modelos somam 1,56 MB.
+**7. Materiais, pipeline e app:**
+- Atlas até 2048 px nas palmeiras de frondes (`textureMax` da fonte); as outras ficam no padrão de 1024. Níveis de detalhe pelo pipeline: orçamento da categoria (árvore 60 mil, palmeira 30 mil, arbusto 20 mil, planta 16 mil), depois cerca de 1/4 e 1/16. Nenhuma espécie chega ao orçamento: o nível 0 é o modelo gerado.
 - Miniatura de cada variante (`plant-thumbs.ts`): rasterizador próprio, vista ortográfica girada 30° e inclinada 12°, 256 px, em `content/thumbs/<id>-<n>.webp`. A ferramenta Figuras mostra essas miniaturas.
-- No app, a luz das folhas (`foliage-light.ts`) vale para todo material de folha: wrap lighting 0,4 (ganho 0,5), transmissão 0,6 e luz por trás 1,5, tingidas pela cor da folha; normais da copa dobradas 45 % para fora.
+- **Translucidez:** no app, a luz das folhas (`foliage-light.ts`) vale para todo material recortado por alfa ou com nome de folha: wrap lighting 0,4 (ganho 0,5), transmissão 0,6 e luz por trás 1,5, tingidas pela cor da folha; normais da copa dobradas 45 % para fora. A casca, a cerca viva do buxinho e o tronco não recebem.
+- **Medição no app** (2026-12-27, GPU integrada): jardim tropical, vista "Plantas da biblioteca" com as 13 espécies novas: primeira imagem em 4,9 s, órbita com mediana de 16,6 ms e p95 de 17 ms; render Rascunho em 8 s; sem erros no console. Exterior: órbita p95 de 33 ms.
 
 **Para uma planta nova:**
 1. Fazer as imagens (item 1) e gravá-las em `inputs/<planta>/`.
-2. Copiar `coconut-palms.ts` e ajustar a copa, o tronco e as variantes; registrar o gerador em `generators.ts` e a fonte em `sources/models-vegetation.ts`.
-3. Rodar `node tooling/content/run.ts models --only <id>` e `node tooling/content/run.ts catalog`.
-4. Conferir a miniatura e a cena de validação, e registrar a origem na tabela de licenças.
+2. Escolher o gerador da forma (item 5), acrescentar a espécie e suas três variantes, registrar o gerador em `generators.ts` e a fonte em `sources/models-vegetation.ts`.
+3. Rodar `node --max-old-space-size=12000 tooling/content/run.ts models --only <id>` e `node tooling/content/run.ts catalog`.
+4. Conferir o recorte (fundo magenta e escuro, sem resto branco), a miniatura e a cena de validação, e registrar a origem na tabela do [14](14-visualization-3d.md).
 
-Palmeiras (imperial, areca, jerivá) reaproveitam o gerador quase inteiro. Árvores de copa pedem um gerador de galhos, com os cartões em cachos de folhas.
+**Próximo passo proposto: normal e translucidez da folha [PROPOSTO, só entra se a medição aprovar]:**
+- **Um mapa a mais, combinado:** normal da folha nos canais R e G (o B se reconstrói), espessura no canal A (quanto a luz atravessa: fina na borda e entre as nervuras, grossa na nervura). Sai do próprio atlas: a normal pelo brilho, como na casca; a espessura pela distância à borda do recorte, mais escura na nervura. A `foliage-light` multiplica a transmissão pela espessura.
+- **Custo estimado:** 1024 px, cerca de 300 KB no arquivo e 5 MB na GPU por espécie; uma leitura de textura a mais por pixel de folha.
+- **Aceite**, na cena "jardim tropical", antes e depois, mesma câmera:
+  - órbita com mediana igual (16,7 ms) e p95 no máximo 10 % pior;
+  - primeira imagem no máximo 10 % mais lenta;
+  - ganho visível nas frondes contra o sol e de perto, conferido pelo autor.
+  Se não passar, fica de fora.
+- **Descartado: atlas de 4096 px.** A memória de GPU vai de cerca de 22 MB para 89 MB por espécie (sem compressão KTX2, que precisaria de WebAssembly; a CSP não permite). O ganho só aparece em close, porque na distância de arquitetura a GPU já lê os mipmaps menores.
+
+### Forrações do terreno: grama e musgo como material [PROPOSTO, ADR-066]
+
+Uma grama em modelos ocuparia o terreno inteiro: 500 m² pediriam dezenas de milhões de folhas de grama. Da altura de uma pessoa, uma textura com relevo parece igual e custa **um material**. O pipeline fotografa de cima os tufos do escaneamento e forma **um quadrado que se repete sem emenda** (`cover-bake.ts`):
+
+1. **Tufos:** cada nó do escaneamento, com o alfa. Ficam de fora os secos e deitados ("dead", "dry", "flattened") e os que a fonte manda pular (na bermuda, as hastes com sementes: um gramado aparado não as tem, e de cima as estrelas delas cobrem tudo).
+2. **Espalhamento:** cópias em lugar, giro e tamanho (0,85 a 1,15) sorteados com semente fixa, desenhadas uma a uma até 99 % do quadrado ter grama, e depois um terço a mais, para dar profundidade. Uma cópia que cruza a borda é desenhada de novo no lado oposto, por isso não há emenda.
+3. **Mapas**, desenhados a 2048 px e reduzidos:
+   - cor a 1024 px: a cor da folha, mais escura no fundo da grama; onde nada cai, aparece o solo, na cor média das folhas × 0,42;
+   - normal a 512 px: pela inclinação da altura entre vizinhos, com a altura suavizada em 5 × 5 px (a borda de uma folha é um degrau que a normal não representa), inclinação limitada a 0,7 e intensidade 0,5;
+   - ORM a 512 px: oclusão pela altura (0,4 no chão, 1 no topo), rugosidade 0,88, sem metal.
+
+| Forração | Origem | Quadrado | Arquivos | Tufos 3D por cima |
+|---|---|---|---|---|
+| Grama-bermuda (`lawn-bermuda`) | `grass_bermuda_01` | 0,8 m | cerca de 340 KiB | sim |
+| Grama alta (`lawn-meadow`) | `grass_medium_01` | 1,6 m | cerca de 400 KiB | sim |
+| Musgo (`moss`) | `moss_01` | 0,4 m | cerca de 385 KiB | não |
+
+**No app:** o terreno ganha a propriedade opcional `cover` (o id de um material da biblioteca), no campo "Cobertura do terreno" do painel Propriedades. A lista mostra primeiro a grama padrão, depois as forrações (categoria nova `ground-cover`) e por fim os outros materiais (pedra, cascalho, piso). A vista 3D pinta o terreno com esse material, pelo mesmo caminho de um piso da biblioteca: as coordenadas de textura vêm da posição no mundo, então o quadrado se repete no tamanho real. Os tufos de grama procedurais do render (ADR-059) só nascem no terreno padrão ou numa forração marcada `tufts`; sobre musgo, pedra ou piso, não. Sem migração: projetos antigos não têm `cover` e continuam com a grama padrão.
+
+**Pontos em aberto:** de longe, a repetição do quadrado aparece (falta variação em escala maior, como uma segunda leitura da textura em outra escala); os tufos 3D são mais escuros que a forração e não mudam de cor com ela.
 
 ## Render 2D: Three.js ortográfico [DECIDIDO, ADR-039]
 
