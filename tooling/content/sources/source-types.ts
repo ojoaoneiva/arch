@@ -39,6 +39,17 @@ export interface MaterialSource {
     readonly roughness: number;
     readonly metalness?: number;
   };
+  /**
+   * A ground cover baked from a Poly Haven grass scan (cover-bake.ts): a square `size`
+   * metres wide; `tufts` lets the realistic views grow blades over it (lawns, not moss);
+   * clumps named with a `skip` part (seed heads) are left out.
+   */
+  readonly cover?: {
+    readonly asset: string;
+    readonly size: number;
+    readonly tufts: boolean;
+    readonly skip?: readonly string[];
+  };
   /** A map the pipeline draws itself (fluted glass ribs). */
   readonly generated?: "flutes";
 }

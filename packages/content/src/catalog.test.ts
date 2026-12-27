@@ -43,14 +43,48 @@ describe("the bundled content library (M8, ADR-062)", () => {
   const materials = entries.filter((e) => e.kind === "material");
   const models = entries.filter((e) => e.kind === "model");
 
-  it("holds at least 100 materials across every category, objects of every kind, and only the author's own plants", () => {
+  it("holds at least 100 materials across every category, and only the author's plants", () => {
     expect(materials.length).toBeGreaterThanOrEqual(100);
     expect(new Set(materials.map((m) => m.category))).toEqual(new Set(MATERIAL_CATEGORIES));
-    const plants = models.filter((m) => SECTION_OF[m.category] === "vegetation");
-    expect(plants.map((m) => m.id)).toEqual(["coconut-palm"]);
-    expect(plants.every((m) => m.source.license === "own")).toBe(true);
-    const objects = MODEL_CATEGORIES.filter((c) => SECTION_OF[c] !== "vegetation");
-    expect(new Set(models.map((m) => m.category))).toEqual(new Set([...objects, "palm"]));
+    // Since 2026-12-27 (ADR-067) every model is a plant the author made from scans of their own.
+    expect(models.every((m) => SECTION_OF[m.category] === "vegetation")).toBe(true);
+    expect(models.every((m) => m.source.license === "own")).toBe(true);
+    expect(models.map((m) => m.id).sort()).toEqual(
+      [
+        "areca",
+        "banana",
+        "beccariophoenix",
+        "boxwood",
+        "coconut-palm",
+        "cordyline",
+        "ficus",
+        "guzmania",
+        "licuala",
+        "oak",
+        "olive",
+        "pandanus",
+        "stachys",
+        "tipuana",
+      ].sort(),
+    );
+    expect(new Set(models.map((m) => m.category))).toEqual(
+      new Set(MODEL_CATEGORIES.filter((c) => ["palm", "tree", "shrub", "plant"].includes(c))),
+    );
+  });
+
+  it("keeps the ground covers light: three maps, a seamless square each (M9)", () => {
+    const covers = materials.filter((m) => m.category === "ground-cover");
+    expect(covers.map((m) => m.id).sort()).toEqual(["lawn-bermuda", "lawn-meadow", "moss"]);
+    for (const c of covers) {
+      expect(c.bytes).toBeLessThan(600 * 1024);
+      expect(c.maps.normal?.pixels).toBe(512);
+    }
+    expect(
+      covers
+        .filter((m) => m.tags.includes("tufts"))
+        .map((m) => m.id)
+        .sort(),
+    ).toEqual(["lawn-bermuda", "lawn-meadow"]);
   });
 
   it("pictures each variant of a generated plant, for the Figuras picker", () => {

@@ -12,6 +12,7 @@
 import type { CatalogMaterial } from "../../packages/content/src/catalog-schema.ts";
 import { readBuilt, writeBuilt } from "./built.ts";
 import { inBatches, saveLock } from "./fetch.ts";
+import { coverMaterial } from "./cover-material.ts";
 import { fetchedMaterial } from "./material-build.ts";
 import { physicalMaterial, sharedMaterial } from "./material-physical.ts";
 import { MATERIALS } from "./sources/materials.ts";
@@ -23,10 +24,15 @@ const only = (): ReadonlySet<string> | undefined => {
   return list === undefined ? undefined : new Set(list.split(","));
 };
 
+/** How a material is built: baked from a grass scan, physical (glass), or from fetched maps. */
+const builderOf = (source: MaterialSource): ((s: MaterialSource) => Promise<CatalogMaterial>) => {
+  if (source.cover !== undefined) return coverMaterial;
+  return source.from === undefined ? physicalMaterial : fetchedMaterial;
+};
+
 const buildOne = async (source: MaterialSource): Promise<CatalogMaterial | undefined> => {
   if (source.shares !== undefined) return undefined;
-  const entry =
-    source.from === undefined ? await physicalMaterial(source) : await fetchedMaterial(source);
+  const entry = await builderOf(source)(source);
   console.log(`material ${source.id}: ${(entry.bytes / 1024).toFixed(0)} KiB`);
   return entry;
 };

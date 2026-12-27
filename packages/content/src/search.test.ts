@@ -28,17 +28,14 @@ describe("searching the library (M8)", () => {
     const vegetation = searchLibrary(entries, { section: "vegetation" }, nameOf);
     expect(vegetation.every((e) => sectionOf(e) === "vegetation")).toBe(true);
     const palms = searchLibrary(entries, { section: "vegetation", category: "palm" }, nameOf);
-    expect(ids(palms)).toEqual(["coconut-palm"]);
-    const favourites = new Set(["mirror", "bench-wood"]);
-    expect(ids(searchLibrary(entries, { only: favourites }, nameOf))).toEqual([
-      "mirror",
-      "bench-wood",
-    ]);
+    expect(ids(palms)).toEqual(["coconut-palm", "beccariophoenix", "areca", "licuala"]);
+    const favourites = new Set(["mirror", "oak"]);
+    expect(ids(searchLibrary(entries, { only: favourites }, nameOf))).toEqual(["mirror", "oak"]);
     expect(searchLibrary(entries, {}, nameOf)).toHaveLength(entries.length);
   });
 
   it("lists a tab's categories in catalog order", () => {
-    expect(categoriesIn(entries, "vegetation")).toEqual(["palm"]);
+    expect(categoriesIn(entries, "vegetation")).toEqual(["palm", "tree", "shrub", "plant"]);
     expect(categoriesIn(entries, "materials")[0]).toBe("wood");
   });
 });

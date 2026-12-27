@@ -7,6 +7,12 @@ import { openEditor } from "../../open-editor.ts";
 import { placeGlb } from "../../exchange/import-library.ts";
 import { LIBRARY_HINTS, mountElevation } from "./library-tool.ts";
 
+// The bundled library holds only plants (ADR-067): objects come from the test fixture.
+vi.mock("@grafita/content", async (importOriginal) => {
+  const { withTestObjects } = await import("@grafita/content/testing");
+  return withTestObjects(await importOriginal());
+});
+
 const snapshot: ModelSnapshot = {
   version: 5,
   project: { id: "00000000-0000-4000-8000-000000000001", name: "Casa" },

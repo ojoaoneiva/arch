@@ -1,6 +1,5 @@
-/** Every curated model, in the library's order. */
-import { OBJECT_MODELS } from "./models-objects.ts";
+/** Every curated model, in the library's order: since 2026-12-27 only the author's plants. */
 import { VEGETATION_MODELS } from "./models-vegetation.ts";
 import type { ModelSource } from "./source-types.ts";
 
-export const MODELS: readonly ModelSource[] = [...VEGETATION_MODELS, ...OBJECT_MODELS];
+export const MODELS: readonly ModelSource[] = VEGETATION_MODELS;

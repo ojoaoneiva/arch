@@ -57,11 +57,11 @@ const VEGETATION: ReadonlySet<ModelCategory> = new Set([
 const io = (): NodeIO => new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 /** Downloads a Poly Haven model's glTF and every file it names, keeping their paths. */
-const polyhavenModel = async (asset: string): Promise<Document> => {
+export const polyhavenModel = async (asset: string, resolution: "1k" | "4k"): Promise<Document> => {
   const files = await polyhavenFiles(asset);
-  const gltf = files["gltf"]?.["1k"]?.["gltf"];
-  if (gltf === undefined) throw new Error(`Poly Haven ${asset} has no 1k glTF`);
-  const dir = `polyhaven/${asset}/model`;
+  const gltf = files["gltf"]?.[resolution]?.["gltf"];
+  if (gltf === undefined) throw new Error(`Poly Haven ${asset} has no ${resolution} glTF`);
+  const dir = `polyhaven/${asset}/${resolution === "1k" ? "model" : "model-4k"}`;
   await fetchFile(gltf.url, `${dir}/${asset}.gltf`, gltf.md5);
   for (const [path, file] of Object.entries(gltf.include ?? {}))
     await fetchFile(file.url, `${dir}/${path}`, file.md5);
@@ -69,7 +69,7 @@ const polyhavenModel = async (asset: string): Promise<Document> => {
 };
 
 const documentOf = async (source: ModelSource): Promise<Document> => {
-  if ("asset" in source.from) return polyhavenModel(source.from.asset);
+  if ("asset" in source.from) return polyhavenModel(source.from.asset, "1k");
   const { generate } = await import("./generators/generators.ts");
   return generate(source.from.generator);
 };

@@ -1,5 +1,5 @@
 import { libraryEntry } from "@grafita/content";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   browse,
   detailsOf,
@@ -9,6 +9,12 @@ import {
   storeFavourites,
   toggled,
 } from "./library-browser.ts";
+
+// The bundled library holds only plants (ADR-067): objects come from the test fixture.
+vi.mock("@grafita/content", async (importOriginal) => {
+  const { withTestObjects } = await import("@grafita/content/testing");
+  return withTestObjects(await importOriginal());
+});
 
 const memory = (value: string | null) => {
   let kept = value;
@@ -48,11 +54,26 @@ describe("library panel state (M8)", () => {
 
   it("lists a tab, a category, a search and the favourites", () => {
     const vegetation = browse(INITIAL_FILTER, new Set(), nameOf);
-    expect(vegetation.map((e) => e.id)).toEqual(["coconut-palm"]);
+    expect(vegetation.map((e) => e.id)).toEqual([
+      "coconut-palm",
+      "beccariophoenix",
+      "areca",
+      "licuala",
+      "ficus",
+      "tipuana",
+      "olive",
+      "oak",
+      "pandanus",
+      "cordyline",
+      "boxwood",
+      "banana",
+      "guzmania",
+      "stachys",
+    ]);
     const palms = browse({ ...INITIAL_FILTER, category: "palm" }, new Set(), nameOf);
-    expect(palms.map((e) => e.id)).toEqual(["coconut-palm"]);
+    expect(palms.map((e) => e.id)).toEqual(["coconut-palm", "beccariophoenix", "areca", "licuala"]);
     const found = browse({ ...INITIAL_FILTER, text: "praia" }, new Set(), nameOf);
-    expect(found.map((e) => e.id)).toEqual(["coconut-palm"]);
+    expect(found.map((e) => e.id)).toEqual(["coconut-palm", "pandanus"]);
     const only = { ...INITIAL_FILTER, favouritesOnly: true };
     expect(browse(only, new Set(["coconut-palm", "sofa-modern"]), nameOf).map((e) => e.id)).toEqual(
       ["coconut-palm"],

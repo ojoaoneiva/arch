@@ -9,12 +9,18 @@ import {
   type Model,
 } from "@grafita/core";
 import { modelEntry } from "@grafita/content";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { finishMaterial } from "../bim/finish-materials.ts";
 import { luminairePlacements } from "../lighting/luminaire-placements.ts";
 import { canopyRing } from "./plant-canopy.ts";
 import { LIBRARY_OBJECT_SOLIDS, libraryObjectPlan, libraryShape } from "./library-object-model.ts";
 import { libraryLamps, libraryPlacements } from "./library-placements.ts";
+
+// The bundled library holds only plants (ADR-067): objects come from the test fixture.
+vi.mock("@grafita/content", async (importOriginal) => {
+  const { withTestObjects } = await import("@grafita/content/testing");
+  return withTestObjects(await importOriginal());
+});
 
 const placed = (model: string, more: Partial<LibraryObjectProps> = {}, id = "o"): Element => ({
   id: id as ElementId,
