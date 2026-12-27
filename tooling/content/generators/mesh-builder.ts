@@ -1,6 +1,6 @@
 /**
  * Building blocks of the generated plants (M8): vectors, a seeded random generator, and a
- * mesh builder with tubes (the leaf cards are built in coconut-palms.ts).
+ * mesh builder with tubes (the leaf cards are in leaf-card.ts).
  *
  * - A tube follows a path (a trunk, a stem, a frond's rachis). Each ring is drawn in a frame
  *   carried along the path ("parallel transport"): the frame turns only as much as the path

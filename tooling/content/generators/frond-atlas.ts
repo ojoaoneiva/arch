@@ -1,12 +1,11 @@
 /**
- * Textures of the card palms (M9): leaf scans on a white background become one atlas.
+ * Texture helpers of the generated plants (M9). Keying is in `scan-key.ts`, packing in
+ * `scan-atlas.ts`; here:
  *
- * - Keying: a pixel's alpha is how much of it is leaf: it has colour (the background and its
- *   soft shadows are grey) or it is dark. The edge pixels are then "unmixed": the white that
- *   bled into them is taken out; then the alpha shrinks by one pixel, so no pale halo.
+ * - Cropping a keyed scan to its leaf, with a margin.
  * - Bleeding: transparent pixels take the colour of the nearest leaf pixels, so the smaller
  *   copies the GPU filters (mipmaps) do not turn the edges white.
- * - The atlas lays the cropped scans side by side; each gets a rectangle in texture space.
+ * - Yellowing a frond, for the older fronds of a palm.
  * - A bark scan gets a normal map from its brightness (darker = deeper), wrapping at the edges
  *   because the scan tiles.
  *
@@ -25,49 +24,6 @@ export interface AtlasRect {
 }
 
 const BLEED_PASSES = 24;
-/** The scans' background: near white, and its soft shadows between leaflets, near neutral. */
-const BACKGROUND = 250;
-
-/**
- * How much of a pixel is leaf, 0 to 1: either it has colour (green, yellow, brown: the
- * background and its shadows are grey) or it is dark (a deep green, a dark petiole).
- */
-const leafiness = (r: number, g: number, b: number): number => {
-  const low = Math.min(r, g, b);
-  const chroma = Math.max(r, g, b) - low;
-  return Math.min(1, Math.max(0, (chroma - 22) / 24, (185 - low) / 45));
-};
-
-/** Alpha from `leafiness`, with the background colour taken out of the edge pixels. */
-export const keyed = (src: Pixels): Pixels => {
-  const data = new Uint8ClampedArray(src.data.length);
-  for (let i = 0; i < data.length; i += 4) {
-    const [r, g, b] = [src.data[i] ?? 255, src.data[i + 1] ?? 255, src.data[i + 2] ?? 255];
-    const a = leafiness(r, g, b);
-    const unmix = (c: number): number => (a > 0 ? (c - (1 - a) * BACKGROUND) / a : 0);
-    data.set([unmix(r), unmix(g), unmix(b), a * 255], i);
-  }
-  return eroded({ width: src.width, height: src.height, data });
-};
-
-/** Each pixel's alpha becomes the least of it and its four neighbours: a 1-pixel shrink. */
-const eroded = (src: Pixels): Pixels => {
-  const data = Uint8ClampedArray.from(src.data);
-  const alpha = (x: number, y: number): number =>
-    x < 0 || y < 0 || x >= src.width || y >= src.height
-      ? 0
-      : (src.data[(y * src.width + x) * 4 + 3] ?? 0);
-  for (let y = 0; y < src.height; y += 1)
-    for (let x = 0; x < src.width; x += 1)
-      data[(y * src.width + x) * 4 + 3] = Math.min(
-        alpha(x, y),
-        alpha(x + 1, y),
-        alpha(x - 1, y),
-        alpha(x, y + 1),
-        alpha(x, y - 1),
-      );
-  return { width: src.width, height: src.height, data };
-};
 
 /** The smallest rectangle holding every pixel at least half opaque, plus a margin. */
 const boundsOf = (src: Pixels, margin: number): [number, number, number, number] => {
@@ -159,28 +115,6 @@ export const yellowed = (src: Pixels, amount: number): Pixels => {
     }
   }
   return { width: src.width, height: src.height, data };
-};
-
-/** The scans side by side (top-aligned), each with its rectangle. */
-export const atlas = (scans: readonly Pixels[]): { pixels: Pixels; rects: AtlasRect[] } => {
-  const width = scans.reduce((w, s) => w + s.width, 0);
-  const height = Math.max(...scans.map((s) => s.height));
-  const data = new Uint8ClampedArray(width * height * 4);
-  const rects: AtlasRect[] = [];
-  let x0 = 0;
-  for (const s of scans) {
-    for (let y = 0; y < s.height; y += 1)
-      data.set(s.data.subarray(y * s.width * 4, (y + 1) * s.width * 4), (y * width + x0) * 4);
-    rects.push({
-      u0: x0 / width,
-      u1: (x0 + s.width) / width,
-      v0: 0,
-      v1: s.height / height,
-      aspect: s.width / s.height,
-    });
-    x0 += s.width;
-  }
-  return { pixels: { width, height, data }, rects };
 };
 
 /** A tangent-space normal map from a tiling scan's brightness. */
