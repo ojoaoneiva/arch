@@ -1,10 +1,14 @@
 /**
  * Cena de demonstração — jardim tropical (M9): the test bed for vegetation and daylight. A
- * small house with wide glazing stands behind a garden of coconut palms (the author's own
- * vegetation, the only one in the library): three framing the view, one of each variant, and
- * two groves planted by `scatterPlants` (variants, scale and rotation varied by a seed), with
- * rocks along the path. The same camera is saved at two hours, morning and midday, so lighting
- * can be compared with nothing else changed; a third view looks at the three variants.
+ * small house with wide glazing stands behind a garden of coconut palms: three framing the view,
+ * one of each variant, and two groves planted by `scatterPlants` (variants, scale and rotation
+ * varied by a seed). The same camera is saved at two hours, morning and midday, so lighting can
+ * be compared with nothing else changed; a third view looks at the three variants.
+ *
+ * Since M9.14 (ADR-066) the terrain is covered with Bermuda grass (a ground cover of the
+ * library). Since 2026-12-27 (ADR-067) a corner holds every other species of the author's
+ * vegetation library, trees at the back, palms in the middle, shrubs and small plants in
+ * front, with a view of their own.
  */
 import { SNAPSHOT_VERSION, STANDARD_TYPES, type ModelSnapshot } from "@grafita/core";
 import { add, newBuilder, point, uuid, type Builder } from "./model-builder.ts";
@@ -30,7 +34,7 @@ const at = (b: Builder, model: string, xy: Xy, more: Placement = {}): void => {
 };
 
 const site = (b: Builder): void => {
-  const [x0, y0, x1, y1] = [-20_000, -22_000, 30_000, 24_000];
+  const [x0, y0, x1, y1] = [-20_000, -22_000, 46_000, 24_000];
   const spot = (x: number, y: number, z: number) => ({ x, y, z });
   add(
     b,
@@ -40,6 +44,7 @@ const site = (b: Builder): void => {
       points: [spot(x0, y0, -200), spot(x1, y0, -300), spot(x1, y1, 200), spot(x0, y1, 100)],
       interval: 250,
       setback: 4000,
+      cover: "lawn-bermuda",
     },
     LEVEL,
   );
@@ -63,6 +68,27 @@ const trees = (b: Builder): void => {
   at(b, "coconut-palm", [-6000, -2500], { variant: 2, seed: 11, rotation: 2.6 });
 };
 
+/** The library's CC0 plants in cards (ADR-066): trees behind, shrubs, then small plants. */
+const LIBRARY_PLANTS: readonly [string, Xy, Placement][] = [
+  ["ficus", [22_000, -4000], { variant: 1, seed: 5 }],
+  ["tipuana", [31_000, -3000], { variant: 1, seed: 2 }],
+  ["oak", [40_000, -4000], { variant: 1, seed: 4, rotation: 1.1 }],
+  ["olive", [21_000, -11_000], { variant: 1, seed: 1 }],
+  ["pandanus", [26_000, -11_000], { variant: 1, seed: 2, rotation: 0.7 }],
+  ["beccariophoenix", [31_000, -10_500], { variant: 1, seed: 3 }],
+  ["areca", [35_500, -11_000], { variant: 1, seed: 1 }],
+  ["licuala", [39_500, -11_500], { variant: 2, seed: 2, rotation: 1.5 }],
+  ["cordyline", [24_000, -16_500], { variant: 2, seed: 1 }],
+  ["boxwood", [27_000, -16_500], { variant: 0, seed: 1 }],
+  ["banana", [30_000, -16_000], { variant: 2, seed: 4, rotation: 2.4 }],
+  ["guzmania", [33_000, -16_800], { variant: 2, seed: 1 }],
+  ["stachys", [36_000, -16_800], { variant: 2, seed: 6, rotation: 0.9 }],
+];
+
+const libraryPlants = (b: Builder): void => {
+  for (const [model, xy, more] of LIBRARY_PLANTS) at(b, model, xy, more);
+};
+
 const BEDS: readonly ScatterRequest["area"][] = [
   [-11_000, -20_000, 3800, -1500],
   [6200, -20_000, 21_000, -1500],
@@ -83,12 +109,6 @@ const beds = (b: Builder): void => {
       at(b, model, [x, y], more);
     }
   });
-  for (let y = -19_000; y < -1500; y += 2600) {
-    at(b, "stones", [3500, y], { variant: Math.abs(y) % 5, seed: Math.abs(y) % 83 });
-    at(b, "rocks-scatter", [6500, y + 1300], { variant: Math.abs(y) % 4, seed: 7 });
-  }
-  at(b, "boulder", [-4000, -16_000], { rotation: 0.8 });
-  at(b, "boulder-tall", [17_000, -6000], { rotation: 2.2 });
 };
 
 const CAMERA = {
@@ -103,6 +123,13 @@ const PALMS = {
   hour: 10,
 } as const;
 
+/** The other species of the library, from a little above a person's eye, late morning. */
+const LIBRARY_VIEW = {
+  eye: { x: 30_500, y: -27_000, z: 1800 },
+  target: { x: 30_500, y: -10_000, z: 3600 },
+  hour: 10,
+} as const;
+
 /** The tropical garden scene; `name` is the project's name in the interface language. */
 export const demoTropical = (name: string): ModelSnapshot => {
   const b = newBuilder();
@@ -110,6 +137,7 @@ export const demoTropical = (name: string): ModelSnapshot => {
   house(b);
   trees(b);
   beds(b);
+  libraryPlants(b);
   return {
     version: SNAPSHOT_VERSION,
     project: { id: uuid(31, 1), name, latitude: -23.55, north: 0 },
@@ -123,6 +151,7 @@ export const demoTropical = (name: string): ModelSnapshot => {
       realisticView(uuid(34, 1), LEVEL, "Jardim · manhã", { ...CAMERA, hour: 8 }),
       realisticView(uuid(34, 2), LEVEL, "Jardim · meio-dia", { ...CAMERA, hour: 12 }),
       realisticView(uuid(34, 3), LEVEL, "Coqueiros", PALMS),
+      realisticView(uuid(34, 4), LEVEL, "Plantas da biblioteca", LIBRARY_VIEW),
     ],
     sheets: [],
   };

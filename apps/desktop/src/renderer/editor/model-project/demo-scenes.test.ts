@@ -20,7 +20,8 @@ describe("demonstration scenes (M8)", () => {
     const model = opened(demoInterior("Interior"));
     const elements = [...model.elements.values()];
     const objects = elements.filter((e) => e.kind === LIBRARY_OBJECT);
-    expect(objects.length).toBeGreaterThanOrEqual(20);
+    expect(objects.length).toBeGreaterThanOrEqual(5);
+    expect(elements.filter((e) => e.kind === "furniture").length).toBeGreaterThanOrEqual(5);
     expect(objects.every((e) => modelEntry(String(e.props["model"])) !== undefined)).toBe(true);
     const room = elements.find((e) => e.kind === "room");
     for (const key of ["floorMaterial", "wallMaterial", "ceilingMaterial"])
@@ -28,13 +29,13 @@ describe("demonstration scenes (M8)", () => {
     expect([...model.views.values()].every((v) => v.kind === "3d")).toBe(true);
   });
 
-  it("opens the exterior: the coconut palms and street furniture", () => {
+  it("opens the exterior: the author's palms, trees and shrubs", () => {
     const model = opened(demoExterior("Exterior"));
     const elements = [...model.elements.values()];
     const models = new Set(
       elements.filter((e) => e.kind === LIBRARY_OBJECT).map((e) => String(e.props["model"])),
     );
-    for (const id of ["coconut-palm", "street-lamp", "iron-gate"])
+    for (const id of ["coconut-palm", "tipuana", "boxwood", "olive"])
       expect(models.has(id)).toBe(true);
     expect([...models].every((id) => modelEntry(id) !== undefined)).toBe(true);
     expect(elements.some((e) => e.kind === "terrain")).toBe(true);

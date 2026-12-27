@@ -1,19 +1,20 @@
 /**
- * Cena de demonstração — interior (M8): a 7.20 × 5.40 m living and dining room furnished from
- * the content library. Oak planks on the floor, off-white paint on the walls and a white
- * ceiling (the library's PBR materials), a picture window to the south and a smaller one over
- * the sideboard; sofa, armchairs, coffee and side tables, a bookshelf, a dining table with four
- * chairs, pendants, a table lamp, frames, a clock, vases and potted plants. A saved 3D view in
- * the realistic style looks across the room from the dining corner.
+ * Cena de demonstração — interior (M8): a 7.20 × 5.40 m living and dining room. Oak planks on
+ * the floor, off-white paint on the walls and a white ceiling (the library's PBR materials), a
+ * picture window to the south and a smaller one over the sideboard. The furniture is the app's
+ * own parametric families (a sofa, armchairs, a round table, a dining table with four chairs, a
+ * sideboard); since 2026-12-27 the library holds only the author's plants, which stand around
+ * the room in pots: areca, cordyline, guzmania and boxwood. Two saved 3D views in the realistic
+ * style look across the room.
  */
 import { SNAPSHOT_VERSION, STANDARD_TYPES, type ModelSnapshot } from "@grafita/core";
 import { add, newBuilder, point, uuid, type Builder } from "./model-builder.ts";
 import { box, doorIn, placer, realisticView, slab, windowIn, type Rect } from "./demo-common.ts";
+import { placement, type PlanFurniture } from "./model-furniture.ts";
 
 const LEVEL = uuid(11, 2);
 const ROOM: Rect = [0, 0, 7200, 5400];
 const HEIGHT = 2800;
-const QUARTER = Math.PI / 2;
 
 const shell = (b: Builder): void => {
   const walls = box(b, ROOM, HEIGHT, LEVEL);
@@ -39,43 +40,45 @@ const shell = (b: Builder): void => {
   );
 };
 
-const living = (b: Builder): void => {
-  const at = placer(b, LEVEL);
-  at("sofa-three-seat", [2200, 4760]);
-  at("coffee-table-round", [2200, 3300]);
-  at("vase-ceramic-b", [2050, 3250], { elevation: 491 });
-  at("armchair-lounge", [1300, 3250], { rotation: QUARTER });
-  at("armchair-modern", [3650, 3150], { rotation: -QUARTER });
-  at("side-table", [3900, 4850]);
-  at("table-lamp-pipe", [3900, 4850], { elevation: 551, rotation: -0.4 });
-  at("pendant-modern", [2200, 3300], { elevation: HEIGHT - 952 });
-  at("bookshelf", [380, 3300], { rotation: QUARTER });
-  at("frame-a", [1600, 5315], { elevation: 1300 });
-  at("frame-b", [2850, 5305], { elevation: 1450 });
+const FURNITURE: readonly PlanFurniture[] = [
+  { family: "sofa", at: [2200, 4900], back: "N", params: { seats: 3, seatWidth: 600, depth: 900 } },
+  { family: "round-table", at: [2200, 3300], back: "S", params: { diameter: 800, chairs: 0 } },
+  { family: "armchair", at: [1050, 3250], back: "W", params: { width: 800, depth: 800 } },
+  { family: "armchair", at: [3400, 3250], back: "E", params: { width: 800, depth: 800 } },
+  {
+    family: "dining-table",
+    at: [5800, 3100],
+    back: "E",
+    params: { width: 1600, depth: 900, chairsPerSide: 2 },
+  },
+  {
+    family: "cabinet",
+    at: [5900, 5160],
+    back: "N",
+    params: { width: 1800, depth: 450, height: 800 },
+  },
+];
+
+const furniture = (b: Builder): void => {
+  for (const piece of FURNITURE) add(b, "furniture", placement(piece, false), LEVEL);
 };
 
-const dining = (b: Builder): void => {
+const plants = (b: Builder): void => {
   const at = placer(b, LEVEL);
-  at("dining-table", [5800, 3100], { rotation: QUARTER });
-  for (const y of [2650, 3550]) {
-    at("dining-chair", [4855, y], { rotation: QUARTER });
-    at("dining-chair", [6745, y], { rotation: -QUARTER });
-  }
-  at("candlestick", [5800, 3000], { elevation: 877 });
-  at("jug", [5750, 3350], { elevation: 877 });
-  at("pendant-lantern", [5800, 3100], { elevation: HEIGHT - 878 });
-  at("sideboard", [5900, 5045]);
-  at("vase-ceramic-a", [5000, 5045], { elevation: 680 });
-  at("books-encyclopedia", [6600, 5045], { elevation: 680 });
-  at("wall-clock", [7025, 3100], { rotation: -QUARTER, elevation: 1500 });
+  at("areca", [400, 4900], { variant: 0, seed: 3 });
+  at("areca", [400, 400], { variant: 0, seed: 8, rotation: 1.2 });
+  at("cordyline", [3900, 4950], { variant: 0, seed: 5 });
+  at("guzmania", [2200, 3300], { variant: 0, seed: 2, elevation: 750, scale: 0.6 });
+  at("boxwood", [4950, 5150], { variant: 0, seed: 4, elevation: 800, scale: 0.4 });
+  at("boxwood", [6850, 5150], { variant: 0, seed: 6, elevation: 800, scale: 0.4 });
 };
 
 /** The interior scene; `name` is the project's name in the interface language. */
 export const demoInterior = (name: string): ModelSnapshot => {
   const b = newBuilder();
   shell(b);
-  living(b);
-  dining(b);
+  furniture(b);
+  plants(b);
   return {
     version: SNAPSHOT_VERSION,
     project: { id: uuid(11, 1), name, latitude: -23.55, north: 0 },
