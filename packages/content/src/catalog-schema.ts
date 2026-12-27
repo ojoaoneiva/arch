@@ -25,6 +25,7 @@ export const MATERIAL_CATEGORIES = [
   "glass",
   "paint",
   "fabric",
+  "ground-cover",
   "other",
 ] as const;
 export type MaterialCategory = (typeof MATERIAL_CATEGORIES)[number];

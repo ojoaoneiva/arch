@@ -12,7 +12,7 @@ import { modelSet } from "../../library/gpu/model-set.ts";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { photoSolids } from "../../photoreal/photo-scene.ts";
-import { coverOf, scatterGrass } from "../grass-scatter.ts";
+import { coverOf, growsGrass, scatterGrass } from "../grass-scatter.ts";
 import { sceneGeometry, type SceneGeometry } from "../realistic-geometry.ts";
 import { grassMesh } from "./realistic-grass.ts";
 import { materialSet, type MaterialSet } from "./realistic-materials.ts";
@@ -50,7 +50,7 @@ const solidsRoot = (solids: readonly Solid[], materials: MaterialSet) => {
   const covers: SceneGeometry[] = [];
   for (const solid of solids) {
     const geometry = sceneGeometry(solid.mesh);
-    if (solid.material === "terrain") terrains.push(geometry);
+    if (growsGrass(solid)) terrains.push(geometry);
     if (COVERS.has(solid.material)) covers.push(geometry);
     const mesh = new Mesh(bufferOf(geometry), materials.of(solid));
     // The terrain's own sides would shade the lawn around it in a hard band.

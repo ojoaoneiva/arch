@@ -603,6 +603,8 @@
       "bars": "Barrotes verticales"
     },
     "floorMaterial": "Piso",
+    "cover": "Cobertura del terreno",
+    "coverLawn": "Césped (predeterminado)",
     "wallMaterial": "Paredes",
     "typeLibrary": "Biblioteca del proyecto",
     "typeCategory": "Categoría",
@@ -1136,6 +1138,7 @@
       "glass": "Vidrios",
       "paint": "Pinturas",
       "fabric": "Telas",
+      "ground-cover": "Coberturas del terreno",
       "other": "Otros acabados",
       "tree": "Árboles",
       "palm": "Palmeras",

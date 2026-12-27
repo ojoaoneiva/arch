@@ -17,6 +17,7 @@ import {
   type Model,
 } from "@grafita/core";
 import type { Field } from "./field.ts";
+import { coverField } from "./library-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 
 type Fields = (model: Model, element: Element) => Field[];
@@ -96,7 +97,11 @@ export const M5_FIELDS: Readonly<Record<string, Fields>> = {
     selectField(e, "infill", RAILING_INFILLS, "properties.railingInfills"),
   ],
   "scale-bar": scaleBarFields,
-  terrain: (_model, e) => [numberField(e, "interval"), numberField(e, "setback")],
+  terrain: (model, e) => [
+    numberField(e, "interval"),
+    numberField(e, "setback"),
+    coverField(model, e),
+  ],
   "grid-axis": (_model, e) => [textField(e, "label")],
   "level-mark": (_model, e) => [numberField(e, "level")],
   comment: (_model, e) => [

@@ -603,6 +603,8 @@
       "bars": "Barras verticais"
     },
     "floorMaterial": "Piso",
+    "cover": "Cobertura do terreno",
+    "coverLawn": "Grama (padrão)",
     "wallMaterial": "Paredes",
     "typeLibrary": "Biblioteca do projeto",
     "typeCategory": "Categoria",
@@ -1136,6 +1138,7 @@
       "glass": "Vidros",
       "paint": "Pinturas",
       "fabric": "Tecidos",
+      "ground-cover": "Gramas e forrações do terreno",
       "other": "Outros acabamentos",
       "tree": "Árvores",
       "palm": "Palmeiras",

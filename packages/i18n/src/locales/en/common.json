@@ -603,6 +603,8 @@
       "bars": "Vertical bars"
     },
     "floorMaterial": "Floor",
+    "cover": "Ground cover",
+    "coverLawn": "Lawn (default)",
     "wallMaterial": "Walls",
     "typeLibrary": "Project library",
     "typeCategory": "Category",
@@ -1136,6 +1138,7 @@
       "glass": "Glass",
       "paint": "Paint",
       "fabric": "Fabric",
+      "ground-cover": "Ground covers",
       "other": "Other finishes",
       "tree": "Trees",
       "palm": "Palms",
