@@ -4,12 +4,25 @@
  * model. Seeds are fixed: the same files on every run.
  */
 import type { Document } from "@gltf-transform/core";
-import { COCONUTS, coconutPalm } from "./coconut-palms.ts";
-import { plantDocument } from "./plant-document.ts";
+import { PALMS } from "./palm-species.ts";
+import { plantDocument, type PlantPart } from "./plant-document.ts";
+import { boxwood } from "./boxwood.ts";
+import { HERBS } from "./herbs.ts";
+import { licuala } from "./licuala.ts";
+import { screwpine } from "./screwpine.ts";
+import { TREES } from "./trees.ts";
+
+const fromVariants =
+  (make: () => Promise<PlantPart[][]>): (() => Promise<Document>) =>
+  async () =>
+    plantDocument(await make());
 
 const GENERATORS: Readonly<Record<string, () => Promise<Document>>> = {
-  "coconut-palm": async () =>
-    plantDocument(await Promise.all(COCONUTS.map((stems, i) => coconutPalm(stems, 101 + i)))),
+  ...Object.fromEntries(
+    Object.entries({ ...PALMS, ...TREES, ...HERBS, licuala, screwpine, boxwood }).map(
+      ([name, make]) => [name, fromVariants(make)],
+    ),
+  ),
 };
 
 export const generate = async (name: string): Promise<Document> => {
