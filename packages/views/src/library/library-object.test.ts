@@ -9,11 +9,18 @@ import {
   type Model,
 } from "@grafita/core";
 import { modelEntry } from "@grafita/content";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { finishMaterial } from "../bim/finish-materials.ts";
-import { luminairePlacements } from "../vegetation/vegetation-placements.ts";
+import { luminairePlacements } from "../lighting/luminaire-placements.ts";
+import { canopyRing } from "./plant-canopy.ts";
 import { LIBRARY_OBJECT_SOLIDS, libraryObjectPlan, libraryShape } from "./library-object-model.ts";
 import { libraryLamps, libraryPlacements } from "./library-placements.ts";
+
+// The bundled library holds only plants (ADR-067): objects come from the test fixture.
+vi.mock("@grafita/content", async (importOriginal) => {
+  const { withTestObjects } = await import("@grafita/content/testing");
+  return withTestObjects(await importOriginal());
+});
 
 const placed = (model: string, more: Partial<LibraryObjectProps> = {}, id = "o"): Element => ({
   id: id as ElementId,
@@ -45,11 +52,14 @@ describe("library objects in plan (M8)", () => {
     expect(count(palm, "arc")).toBe(1);
   });
 
-  it("gives a tree a lobed canopy and a trunk, and a plant only its canopy", () => {
-    expect(count(placed("jacaranda"), "line")).toBe(54);
-    expect(count(placed("jacaranda"), "arc")).toBe(1);
-    expect(count(placed("monstera"), "arc")).toBe(0);
-    expect(draw(placed("monstera")).length).toBe(54);
+  it("outlines a canopy as a lobed ring within a tenth of its radius, the same for a seed", () => {
+    const at = { position: vec2(1000, 2000), rotation: 0, canopy: 4000, seed: 3 };
+    const ring = canopyRing(at);
+    expect(ring).toHaveLength(54);
+    const radii = ring.map((p) => Math.hypot(p.x - 1000, p.y - 2000));
+    expect(Math.min(...radii)).toBeGreaterThan(0.85 * 2000);
+    expect(Math.max(...radii)).toBeLessThanOrEqual(2000);
+    expect(canopyRing(at)).toEqual(ring);
   });
 
   it("draws other models by their footprint, thin when they hang above the cut", () => {
@@ -96,7 +106,7 @@ describe("library objects in 3D (M8)", () => {
   });
 
   it("colours a plant's volume as leaves and draws nothing for an unknown model", () => {
-    const [plant] = LIBRARY_OBJECT_SOLIDS.solids(placed("monstera"), undefined as never);
+    const [plant] = LIBRARY_OBJECT_SOLIDS.solids(placed("coconut-palm"), undefined as never);
     expect(plant?.material).toBe("vegetation");
     expect(plant?.color).toBeDefined();
     expect(LIBRARY_OBJECT_SOLIDS.solids(placed("nope"), undefined as never)).toEqual([]);

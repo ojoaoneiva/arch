@@ -121,12 +121,13 @@ Base técnica: o **motor de componentes paramétricos** do MVP (também usado po
 - **Política de ativos [PROPOSTO, ADR-059; o autor revisa no PR]:**
   - Dentro do app só entram ativos CC0 ou MIT, embutidos no pacote e registrados no doc 05:
     - texturas procedurais próprias;
-    - árvores do ez-tree (MIT), com casca CC0 de Poly Haven e TextureCan.
+    - ~~árvores do ez-tree (MIT)~~ (removidas, ADR-065); vegetação só criada pelo autor (coqueiro por cartões).
   - Nada é baixado em tempo de uso.
   - Quixel Megascans/Fab, BlenderKit e Sketchfab ficam fora do pacote: as licenças deles não deixam claro, ou proíbem, a redistribuição dentro de outro produto.
   - O usuário pode importar o que tiver licenciado (glTF/SKP).
-  - **Vegetação v1:** carvalho, freixo, álamo, pinheiro e arbusto, com tamanhos usuais por espécie e semente para variar a forma.
-- **Biblioteca de conteúdo do M8 [DECIDIDO, ADR-062]:** 147 materiais PBR, 121 modelos 3D (vegetação, mobiliário, iluminação, decoração, paisagismo, urbanos) e 7 espécies geradas, todos CC0, MIT ou próprios, embutidos no app. Categorias, medidas e licenças no [14](14-visualization-3d.md) seção 6 e no [05](05-geometry-and-rendering.md). Espécies brasileiras: ipê-amarelo e ipê-roxo (floridos), coqueiro, palmeira-imperial, areca; jacarandá-mimoso do Poly Haven. Alturas de montagem padrão (VERIFICAR por projeto): tampo de mesa 750 mm, centro de peça de parede 1700 mm, forro 2600 mm.
+  - **Vegetação (ADR-065, ADR-067):** só plantas que o autor cria pelo método dos cartões, com imagens próprias, de qualquer clima. Inseridas pela ferramenta Figuras (miniatura por variante). Hoje, 14 espécies com 3 variantes cada: palmeiras (coqueiro, *Beccariophoenix*, areca-bambu, licuala), árvores (fícus, tipuana, oliveira, carvalho, pândano), arbustos (dracena-vermelha, buxinho) e plantas (bananeira, bromélia guzmânia, orelha-de-cordeiro). Os modelos do Poly Haven saíram em 2026-12-27, inclusive móveis e luminárias.
+  - **Forrações do terreno (ADR-066):** grama-bermuda, grama alta e musgo como materiais da categoria `ground-cover`, escolhidos em "Cobertura do terreno" no terreno.
+- **Biblioteca de conteúdo do M8 [DECIDIDO, ADR-062; modelos substituídos pela ADR-067: hoje só as 14 plantas do autor]:** 147 materiais PBR, 121 modelos 3D (vegetação, mobiliário, iluminação, decoração, paisagismo, urbanos) e 7 espécies geradas, todos CC0, MIT ou próprios, embutidos no app. Categorias, medidas e licenças no [14](14-visualization-3d.md) seção 6 e no [05](05-geometry-and-rendering.md). Espécies brasileiras: ipê-amarelo e ipê-roxo (floridos), coqueiro, palmeira-imperial, areca; jacarandá-mimoso do Poly Haven. Alturas de montagem padrão (VERIFICAR por projeto): tampo de mesa 750 mm, centro de peça de parede 1700 mm, forro 2600 mm.
 - **V1**: pacotes de conteúdo entregues pelo servidor; catálogos de fornecedores nacionais somente com acordo formal.
 - Usuário pode criar e salvar seus próprios componentes e importar glTF/OBJ/SKP.
 

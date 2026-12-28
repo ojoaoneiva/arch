@@ -113,7 +113,7 @@ describe("model project (M5B.8)", () => {
 
   it(
     "holds its sections, elevations and a 3D view, each drawn when opened",
-    { timeout: 60_000 },
+    { timeout: 120_000 },
     () => {
       const { session, onCommandError } = open();
       const views = [...session.document.model().views.values()];

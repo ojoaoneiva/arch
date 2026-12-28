@@ -183,7 +183,7 @@ describe("V1 panels and properties", () => {
     expect(keys("railing", { infill: "glass" })).toEqual(["height", "baseOffset", "infill"]);
     expect(keys("grid-axis", {})).toEqual(["label"]);
     expect(keys("level-mark", {})).toEqual(["level"]);
-    expect(keys("terrain", {})).toEqual(["interval", "setback"]);
+    expect(keys("terrain", {})).toEqual(["interval", "setback", "cover"]);
   });
 
   it("hides the depth of round columns and toggles a comment", () => {

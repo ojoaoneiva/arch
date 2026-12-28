@@ -38,6 +38,26 @@ export const materialOptions = (model?: Model, group?: MaterialGroup): FieldOpti
   ...projectMaterials(model),
 ];
 
+/**
+ * What may cover a terrain (M9): the default lawn, the library's ground covers (lawns, moss),
+ * then its other materials (gravel, stone, paving) and the project's own.
+ */
+export const coverField = (model: Model, e: Element): Field => {
+  const all = [...libraryMaterials(), ...projectMaterials(model)];
+  const covers = all.filter((o) => o.group === "library.categories.ground-cover");
+  return {
+    key: "cover",
+    labelKey: "properties.cover",
+    kind: "select",
+    value: typeof e.props["cover"] === "string" ? e.props["cover"] : "",
+    options: [
+      { value: "", label: "properties.coverLawn" },
+      ...covers,
+      ...all.filter((o) => !covers.includes(o)),
+    ],
+  };
+};
+
 const modelOptions = (): FieldOption[] =>
   libraryEntries().flatMap((e) =>
     e.kind === "model"

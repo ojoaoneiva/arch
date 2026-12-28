@@ -8,7 +8,14 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 
 type FileAction = Extract<
   EditAction,
-  "new" | "open" | "openModel" | "openDemoInterior" | "openDemoExterior" | "save" | "saveAs"
+  | "new"
+  | "open"
+  | "openModel"
+  | "openDemoInterior"
+  | "openDemoExterior"
+  | "openDemoTropical"
+  | "save"
+  | "saveAs"
 >;
 
 /**
@@ -21,6 +28,7 @@ const ITEMS: readonly FileAction[] = [
   "openModel",
   "openDemoInterior",
   "openDemoExterior",
+  "openDemoTropical",
   "save",
   "saveAs",
 ];

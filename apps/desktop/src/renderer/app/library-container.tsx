@@ -39,7 +39,7 @@ const swatchOf = (entry: CatalogEntry): string =>
   entry.kind === "material" ? css(entry.tint ?? entry.physical?.tint ?? entry.color) : "#eef1f0";
 
 export const thumbOf = (entry: CatalogEntry): string | undefined =>
-  (entry.kind === "species" ? undefined : entry.thumb) ?? SNAPSHOTS.get(entry.id);
+  entry.thumb ?? SNAPSHOTS.get(entry.id);
 
 const itemOf = (
   entry: CatalogEntry,

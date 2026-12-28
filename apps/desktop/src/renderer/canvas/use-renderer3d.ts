@@ -1,6 +1,6 @@
 /**
  * Which 3D engine draws the view (M7.3, ADR-060): the working view (WebGL: technical styles, cut
- * caps, edges) or the live realistic view (WebGPU or WebGL 2: sky, weather, PBR, trees) for the
+ * caps, edges) or the live realistic view (WebGPU or WebGL 2: sky, weather, PBR, plants) for the
  * Realista style. A canvas holds one kind of context for life, so switching engines mounts a
  * new canvas (the caller keys it by engine); the camera carries over. When the live view cannot
  * start or loses its GPU, the view falls back to the working engine and the failure goes to the

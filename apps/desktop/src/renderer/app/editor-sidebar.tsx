@@ -47,7 +47,7 @@ const SidebarProperties = ({
 
 /**
  * A tool that inserts an element opens Properties on what it will insert (M5B); the library's
- * tool opens the library, where its model is chosen (M8).
+ * tool opens the library, where its model is chosen (M8); Figuras opens its picker (M9).
  */
 const useToolOpensProperties = (
   session: EditorSession,
@@ -57,7 +57,7 @@ const useToolOpensProperties = (
   const inserts = useToolPanel(session, toolId) !== undefined;
   useEffect(() => {
     if (toolId === "library") open("library");
-    else if (inserts) open("properties");
+    else if (inserts || toolId === "figures") open("properties");
   }, [inserts, toolId, open]);
 };
 

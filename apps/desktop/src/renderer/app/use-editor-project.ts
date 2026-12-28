@@ -8,6 +8,7 @@ import { ok, toSnapshot } from "@grafita/core";
 import { modelProject } from "../editor/model-project/model-project.ts";
 import { demoExterior } from "../editor/model-project/demo-exterior.ts";
 import { demoInterior } from "../editor/model-project/demo-interior.ts";
+import { demoTropical } from "../editor/model-project/demo-tropical.ts";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditAction } from "../commands/edit-shortcuts.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -29,6 +30,7 @@ interface Names {
   readonly model: string;
   readonly interior: string;
   readonly exterior: string;
+  readonly tropical: string;
 }
 
 /** A new, unsaved project from the platform, holding a built snapshot. */
@@ -74,6 +76,9 @@ const editActions = (
   openDemoExterior: () => {
     load(withContent(files, names.exterior, demoExterior));
   },
+  openDemoTropical: () => {
+    load(withContent(files, names.tropical, demoTropical));
+  },
   save: () => {
     store(files.save);
   },
@@ -95,9 +100,10 @@ const useNames = (t: Translate): Names => {
   const model = t("app.modelProject");
   const interior = t("app.demoInterior");
   const exterior = t("app.demoExterior");
+  const tropical = t("app.demoTropical");
   return useMemo(
-    () => ({ untitled, model, interior, exterior }),
-    [untitled, model, interior, exterior],
+    () => ({ untitled, model, interior, exterior, tropical }),
+    [untitled, model, interior, exterior, tropical],
   );
 };
 

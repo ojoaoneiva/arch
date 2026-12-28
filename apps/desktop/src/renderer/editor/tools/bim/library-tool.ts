@@ -19,6 +19,7 @@ import {
 import { modelEntry, type CatalogModel } from "@grafita/content";
 import { isPlant, libraryObjectPlan, type DrawingPrimitive } from "@grafita/views";
 import { hintOnly, PREVIEW_SOURCE, type Tool, type ToolContext, type ToolStep } from "../tool.ts";
+import type { BimDefaults, LibraryDefaults } from "./bim-defaults.ts";
 import { spreadPositions } from "./library-spread.ts";
 
 export const LIBRARY_HINTS = {
@@ -121,7 +122,28 @@ const commandOf = (elements: readonly Element[]) => {
   return adds.length === 1 && adds[0] !== undefined ? adds[0] : transaction("library-spread", adds);
 };
 
-export const createLibraryTool = (): Tool => {
+/** The Biblioteca tool's model and how; Figuras passes its own chosen plant (M9). */
+export type LibraryPick = (defaults: BimDefaults) => LibraryDefaults;
+
+const fromLibrary: LibraryPick = (defaults) => defaults.library;
+
+/** Figuras (M9): the plant chosen in its picker, one per click, as it is. */
+export const fromFigure: LibraryPick = (defaults) => ({
+  ...defaults.figure,
+  scale: 1,
+  spread: 1,
+});
+
+/** The context with the picked model in the library's place: the steps below read that. */
+const pickedBy =
+  (pick: LibraryPick) =>
+  (context: ToolContext): ToolContext => ({
+    ...context,
+    defaults: { ...context.defaults, library: pick(context.defaults) },
+  });
+
+export const createLibraryTool = (pick: LibraryPick = fromLibrary): Tool => {
+  const picked = pickedBy(pick);
   let position: Vec2 | undefined;
   let cursorAt: Vec2 | undefined;
   let turns = 0;
@@ -129,7 +151,8 @@ export const createLibraryTool = (): Tool => {
     ...hintOnly(position === undefined ? LIBRARY_HINTS.place : LIBRARY_HINTS.turn),
     anchor: position,
   });
-  const move = (context: ToolContext, cursor: Vec2): ToolStep => {
+  const move = (given: ToolContext, cursor: Vec2): ToolStep => {
+    const context = picked(given);
     cursorAt = cursor;
     const at = position ?? cursor;
     const rotation = position === undefined ? turns * QUARTER : rotationOf(at, cursor, turns);
@@ -138,7 +161,7 @@ export const createLibraryTool = (): Tool => {
     return { ...waiting(), preview: drawn(context, placed.elements) };
   };
   const place = (context: ToolContext, at: Vec2, rotation: number): ToolStep => {
-    const placed = placing(context, at, rotation, newElementId);
+    const placed = placing(picked(context), at, rotation, newElementId);
     position = undefined;
     if (placed === undefined) return hintOnly(LIBRARY_HINTS.none);
     return { ...waiting(), command: commandOf(placed.elements) };
@@ -154,7 +177,7 @@ export const createLibraryTool = (): Tool => {
       if (position !== undefined)
         return place(context, position, rotationOf(position, point, turns));
       const first = { position: point, rotation: turns * QUARTER, copy: 0 };
-      const placed = objectAt(context, first, PREVIEW_SOURCE);
+      const placed = objectAt(picked(context), first, PREVIEW_SOURCE);
       if (placed === undefined) return hintOnly(LIBRARY_HINTS.none);
       if (placed.plant) return place(context, point, turns * QUARTER);
       position = point;

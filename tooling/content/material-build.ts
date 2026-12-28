@@ -37,6 +37,7 @@ const DEFAULT_SIZE: Readonly<Record<MaterialCategory, number>> = {
   glass: 1,
   paint: 2,
   fabric: 0.4,
+  "ground-cover": 1,
   other: 2,
 };
 
@@ -56,7 +57,7 @@ export const writePublic = (file: string, bytes: Uint8Array): number => {
   return bytes.length;
 };
 
-const webpMap = async (
+export const webpMap = async (
   file: string,
   pixels: Pixels,
   max: number,

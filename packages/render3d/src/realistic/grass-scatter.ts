@@ -12,7 +12,19 @@
  * The random numbers come from a seeded generator (mulberry32), so the same model always grows
  * the same lawn.
  */
+import { materialEntry } from "@grafita/content";
+import type { Solid } from "@grafita/views";
 import { forEachUpward, upwardArea, type SceneGeometry } from "./realistic-geometry.ts";
+
+/**
+ * Whether blades grow on a solid (M9): the terrain, when it is a lawn. Its default is one; a
+ * ground cover of the library grows them only if tagged "tufts" (a lawn, not moss or gravel).
+ */
+export const growsGrass = (solid: Solid): boolean => {
+  if (solid.material !== "terrain") return false;
+  const id = solid.finish?.texture;
+  return id === undefined || (materialEntry(id)?.tags.includes("tufts") ?? false);
+};
 
 /** A seeded generator of numbers in [0, 1) (mulberry32). */
 export const seededRandom = (seed: number): (() => number) => {

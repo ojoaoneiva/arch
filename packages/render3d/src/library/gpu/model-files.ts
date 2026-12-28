@@ -25,6 +25,7 @@ import {
 import { MeshStandardNodeMaterial } from "three/webgpu";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { swaying } from "../../realistic/gpu/wind.ts";
+import { crownNormals, foliageLook } from "../../realistic/gpu/foliage-light.ts";
 import { closeImage, glbBitmaps } from "./bitmap-images.ts";
 
 export interface ModelPart {
@@ -126,13 +127,28 @@ const swayingMaterial = (material: Material, height: number, wind: number): Mate
     KEYS.filter((k) => source[k] !== undefined && source[k] !== null).map((k) => [k, source[k]]),
   );
   const node = new MeshStandardNodeMaterial(values);
-  const leafy = material.alphaTest > 0 || FOLIAGE.test(material.name);
+  const leafy = isLeafy(material);
   node.positionNode = swaying(height, height * wind, leafy);
+  if (leafy) foliageLook(node);
   material.dispose();
   return node;
 };
 
+const isLeafy = (material: Material): boolean =>
+  material.alphaTest > 0 || FOLIAGE.test(material.name);
+
+/** Each level's leaves bent into one crown (foliage-light.ts); a geometry only once. */
+const leafCrowns = (variants: readonly ModelLevels[]): void => {
+  const done = new Set<BufferGeometry>();
+  for (const parts of variants.flat()) {
+    const leaves = parts.filter((p) => isLeafy(p.material) && !done.has(p.geometry));
+    leaves.forEach((p) => done.add(p.geometry));
+    if (leaves.length > 0) crownNormals(leaves.map((p) => p.geometry));
+  }
+};
+
 const withWind = (variants: readonly ModelLevels[], wind: number): readonly ModelLevels[] => {
+  leafCrowns(variants);
   const made = new Map<Material, Material>();
   return variants.map((levels) => {
     const box = new Box3();

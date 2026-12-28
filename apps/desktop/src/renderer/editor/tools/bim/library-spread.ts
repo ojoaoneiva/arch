@@ -12,7 +12,7 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const MODULUS = 2_147_483_647;
 
 /** A repeatable stream of numbers in [0, 1) from a seed (the Park–Miller generator). */
-const stream = (seed: number): (() => number) => {
+export const stream = (seed: number): (() => number) => {
   let state = (Math.abs(Math.floor(seed)) % (MODULUS - 1)) + 1;
   return () => {
     state = (state * 48_271) % MODULUS;

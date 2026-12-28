@@ -39,6 +39,17 @@ export interface MaterialSource {
     readonly roughness: number;
     readonly metalness?: number;
   };
+  /**
+   * A ground cover baked from a Poly Haven grass scan (cover-bake.ts): a square `size`
+   * metres wide; `tufts` lets the realistic views grow blades over it (lawns, not moss);
+   * clumps named with a `skip` part (seed heads) are left out.
+   */
+  readonly cover?: {
+    readonly asset: string;
+    readonly size: number;
+    readonly tufts: boolean;
+    readonly skip?: readonly string[];
+  };
   /** A map the pipeline draws itself (fluted glass ribs). */
   readonly generated?: "flutes";
 }
@@ -57,6 +68,8 @@ export interface ModelSource {
   readonly split?: boolean;
   /** Scale the model so its tallest variant is this tall, in mm (a scan's odd scale). */
   readonly height?: number;
+  /** Largest texture side in pixels (default 1024): a scanned frond atlas needs more. */
+  readonly textureMax?: number;
   /** Triangle budget of the closest level of detail. */
   readonly budget?: number;
   readonly emitter?: number;

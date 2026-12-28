@@ -1,5 +1,5 @@
 import { libraryEntry } from "@grafita/content";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   browse,
   detailsOf,
@@ -9,6 +9,12 @@ import {
   storeFavourites,
   toggled,
 } from "./library-browser.ts";
+
+// The bundled library holds only plants (ADR-067): objects come from the test fixture.
+vi.mock("@grafita/content", async (importOriginal) => {
+  const { withTestObjects } = await import("@grafita/content/testing");
+  return withTestObjects(await importOriginal());
+});
 
 const memory = (value: string | null) => {
   let kept = value;
@@ -26,9 +32,9 @@ describe("library panel state (M8)", () => {
   it("keeps the favourites on this machine and ignores anything else stored", () => {
     const storage = memory(null);
     expect(storedFavourites(storage).size).toBe(0);
-    storeFavourites(storage, toggled(new Set(["monstera"]), "jacaranda"));
-    expect([...storedFavourites(storage)]).toEqual(["monstera", "jacaranda"]);
-    expect([...toggled(storedFavourites(storage), "monstera")]).toEqual(["jacaranda"]);
+    storeFavourites(storage, toggled(new Set(["mirror"]), "coconut-palm"));
+    expect([...storedFavourites(storage)]).toEqual(["mirror", "coconut-palm"]);
+    expect([...toggled(storedFavourites(storage), "mirror")]).toEqual(["coconut-palm"]);
     expect(storedFavourites(memory('["ok", 3, "../x", "Bad"]'))).toEqual(new Set(["ok"]));
     expect(storedFavourites(memory("{not json")).size).toBe(0);
     expect(storedFavourites(memory('{"a":1}')).size).toBe(0);
@@ -48,15 +54,30 @@ describe("library panel state (M8)", () => {
 
   it("lists a tab, a category, a search and the favourites", () => {
     const vegetation = browse(INITIAL_FILTER, new Set(), nameOf);
-    expect(vegetation.length).toBeGreaterThanOrEqual(30);
-    const palms = browse({ ...INITIAL_FILTER, category: "palm" }, new Set(), nameOf);
-    expect(palms.map((e) => e.id)).toEqual(["coconut-palm", "royal-palm", "areca-palm"]);
-    const found = browse({ ...INITIAL_FILTER, text: "costela" }, new Set(), nameOf);
-    expect(found.map((e) => e.id)).toEqual(["monstera"]);
-    const only = { ...INITIAL_FILTER, favouritesOnly: true };
-    expect(browse(only, new Set(["jacaranda", "sofa-modern"]), nameOf).map((e) => e.id)).toEqual([
-      "jacaranda",
+    expect(vegetation.map((e) => e.id)).toEqual([
+      "coconut-palm",
+      "beccariophoenix",
+      "areca",
+      "licuala",
+      "ficus",
+      "tipuana",
+      "olive",
+      "oak",
+      "pandanus",
+      "cordyline",
+      "boxwood",
+      "banana",
+      "guzmania",
+      "stachys",
     ]);
+    const palms = browse({ ...INITIAL_FILTER, category: "palm" }, new Set(), nameOf);
+    expect(palms.map((e) => e.id)).toEqual(["coconut-palm", "beccariophoenix", "areca", "licuala"]);
+    const found = browse({ ...INITIAL_FILTER, text: "praia" }, new Set(), nameOf);
+    expect(found.map((e) => e.id)).toEqual(["coconut-palm", "pandanus"]);
+    const only = { ...INITIAL_FILTER, favouritesOnly: true };
+    expect(browse(only, new Set(["coconut-palm", "sofa-modern"]), nameOf).map((e) => e.id)).toEqual(
+      ["coconut-palm"],
+    );
     expect(sectionCategories("materials")).toContain("marble");
   });
 
@@ -64,8 +85,7 @@ describe("library panel state (M8)", () => {
     const palm = libraryEntry("coconut-palm");
     const sofa = libraryEntry("sofa-modern");
     const marble = libraryEntry("marble-carrara");
-    const tree = libraryEntry("tree-ipe-yellow");
-    if (!palm || !sofa || !marble || !tree) throw new Error("catalog");
+    if (!palm || !sofa || !marble) throw new Error("catalog");
     const keys = (lines: ReturnType<typeof detailsOf>) => lines.map((l) => l.labelKey);
     expect(detailsOf(palm, 1)[1]).toEqual({
       labelKey: "library.details.license",
@@ -86,7 +106,6 @@ describe("library panel state (M8)", () => {
     );
     const maps = detailsOf(marble).find((l) => l.labelKey === "library.details.maps");
     expect(maps?.value).toContain("normal");
-    expect(detailsOf(tree).map((l) => l.value)).toContain("library.license.mit");
     const glass = libraryEntry("glass-clear");
     if (glass === undefined) throw new Error("glass");
     expect(detailsOf(glass).find((l) => l.labelKey === "library.details.maps")?.value).toBe("—");

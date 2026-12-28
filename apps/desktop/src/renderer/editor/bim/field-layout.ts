@@ -50,6 +50,7 @@ const SECTIONS: Readonly<Record<string, string>> = {
   rise: "geometry",
   interval: "geometry",
   setback: "constraints",
+  cover: "finishes",
   top: "constraints",
 };
 

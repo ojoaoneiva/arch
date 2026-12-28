@@ -1,9 +1,8 @@
 /**
  * The chosen library entry (M8): its preview, its facts and its action. A model is inserted
  * with the Biblioteca tool, in the variant and at the scale chosen here; a material is laid
- * with Materiais, on the surface chosen here; a tree species is planted with Vegetação.
+ * with Materiais, on the surface chosen here.
  */
-import { SPECIES_SIZE, VEGETATION_SPECIES, type VegetationSpecies } from "@grafita/core";
 import type { CatalogEntry } from "@grafita/content";
 import type { PreviewTarget } from "@grafita/render3d";
 import { isPlant } from "@grafita/views";
@@ -29,9 +28,6 @@ const SCALES = [50, 75, 100, 125, 150, 200] as const;
 /** Plants per click (library-spread.ts): a single plant up to a bed or a patch of grass. */
 const SPREADS = [1, 3, 5, 9, 15, 25] as const;
 
-const isSpecies = (value: string): value is VegetationSpecies =>
-  (VEGETATION_SPECIES as readonly string[]).includes(value);
-
 const targetOf = (entry: CatalogEntry, d: BimDefaults): PreviewTarget =>
   entry.kind === "model"
     ? {
@@ -39,7 +35,7 @@ const targetOf = (entry: CatalogEntry, d: BimDefaults): PreviewTarget =>
         model: entry.id,
         variant: d.library.model === entry.id ? d.library.variant : 0,
       }
-    : { kind: entry.kind, id: entry.id };
+    : { kind: "material", id: entry.id };
 
 /** Puts the entry in the defaults and starts the tool that places it. */
 const placeEntry = (
@@ -51,17 +47,6 @@ const placeEntry = (
   if (entry.kind === "material") {
     session.setDefaults({ material: entry.id });
     activate("materials");
-    return;
-  }
-  if (entry.kind === "species") {
-    if (!isSpecies(entry.species)) return;
-    const vegetation = {
-      ...d.placed["vegetation"],
-      species: entry.species,
-      ...SPECIES_SIZE[entry.species],
-    };
-    session.setDefaults({ placed: { ...d.placed, vegetation } });
-    activate("vegetation");
     return;
   }
   const keep = d.library.model === entry.id;
@@ -136,17 +121,13 @@ const MaterialControls = (p: {
   </div>
 );
 
-/** A model's variant and scale, a material's surface; nothing for a tree species. */
-const controlsOf = (
-  p: LibraryEntryDetailsProps,
-  d: BimDefaults,
-  t: Translate,
-): JSX.Element | undefined => {
-  if (p.entry.kind === "model")
-    return <ModelControls d={d} entry={p.entry} session={p.session} t={t} />;
-  if (p.entry.kind === "material") return <MaterialControls d={d} session={p.session} t={t} />;
-  return undefined;
-};
+/** A model's variant and scale, a material's surface. */
+const controlsOf = (p: LibraryEntryDetailsProps, d: BimDefaults, t: Translate): JSX.Element =>
+  p.entry.kind === "model" ? (
+    <ModelControls d={d} entry={p.entry} session={p.session} t={t} />
+  ) : (
+    <MaterialControls d={d} session={p.session} t={t} />
+  );
 
 export const LibraryEntryDetails = (p: LibraryEntryDetailsProps): JSX.Element => {
   const t = useTranslate();

@@ -91,7 +91,7 @@ export interface DetailLine {
 }
 
 /** Licences as i18n key segments (a key cannot hold the dot of "CC0-1.0"). */
-const LICENSE_KEY = { "CC0-1.0": "cc0", own: "own", MIT: "mit" } as const;
+const LICENSE_KEY = { "CC0-1.0": "cc0", own: "own" } as const;
 
 const MIB = 1024 * 1024;
 const size = (bytes: number): string =>
@@ -127,7 +127,7 @@ const materialLines = (entry: Extract<CatalogEntry, { kind: "material" }>): Deta
 
 const ownLines = (entry: CatalogEntry, variant: number): DetailLine[] => {
   if (entry.kind === "model") return modelLines(entry, variant);
-  return entry.kind === "material" ? materialLines(entry) : [];
+  return materialLines(entry);
 };
 
 /** What the panel says of an entry, its source first. */

@@ -3,11 +3,19 @@
  * the contour lines (thin, every fifth heavier) and each spot as a small cross with its height.
  * 3D: the triangulated surface. Both come from the same TIN (geometry/terrain).
  */
-import { TERRAIN, vec2, type Element, type TerrainProps, type Vec2 } from "@grafita/core";
+import {
+  TERRAIN,
+  vec2,
+  type Element,
+  type Model,
+  type TerrainProps,
+  type Vec2,
+} from "@grafita/core";
 import { contourSegments, offsetPolyline, terrainTin, tinMesh } from "@grafita/geometry";
 import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import type { Solid, SolidRepresentation } from "../solids/solids.ts";
+import { finishMaterial } from "../bim/finish-materials.ts";
 
 const CROSS = 80;
 const TEXT = 100;
@@ -86,10 +94,16 @@ export const createTerrainPlan = (formatLevel: (mm: number) => string): PlanRepr
 export const TERRAIN_SOLIDS: readonly SolidRepresentation[] = [
   {
     kind: TERRAIN,
-    solids: (element: Element): readonly Solid[] => {
+    solids: (element: Element, model: Model): readonly Solid[] => {
       const p = element.props as unknown as TerrainProps;
       const mesh = tinMesh(terrainTin(p.boundary, p.points));
-      return mesh.indices.length === 0 ? [] : [{ source: element.id, mesh, material: "terrain" }];
+      if (mesh.indices.length === 0) return [];
+      const cover = finishMaterial(p.cover, model.project);
+      const solid: Solid = { source: element.id, mesh, material: "terrain" };
+      if (cover === undefined) return [solid];
+      const { pattern, sheen, relief, texture } = cover;
+      const finish = { pattern, sheen, relief, ...(texture === undefined ? {} : { texture }) };
+      return [{ ...solid, color: cover.color, finish }];
     },
   },
 ];

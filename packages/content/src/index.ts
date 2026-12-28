@@ -10,20 +10,19 @@ export {
   type CatalogEntry,
   type CatalogMaterial,
   type CatalogModel,
-  type CatalogSpecies,
   type LibrarySection,
   type MapFile,
   type MaterialCategory,
   type ModelCategory,
   type ModelVariant,
 } from "./catalog-schema.ts";
+export { DAYLIGHT_SKIES, type DaylightSky } from "./daylight.ts";
 export {
   indexCatalog,
   libraryEntries,
   libraryEntry,
   materialEntry,
   modelEntry,
-  speciesEntry,
 } from "./catalog.ts";
 export {
   categoriesIn,
