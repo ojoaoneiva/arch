@@ -117,6 +117,18 @@ describe("the isolated level (M10.20)", () => {
     expect(session.state().space.blocks).toEqual({});
   });
 
+  it("draws a repetition as its source, only higher", () => {
+    const { session, floors } = tipo();
+    const model = session.document.model();
+    const alone = (level: LevelId | undefined) =>
+      deriveSolids(model, SOLIDS, shownFilter(model, { level }, undefined)).map((s) => [
+        s.source,
+        s.material,
+        s.mesh.positions.filter((_value, i) => i % 3 !== 2),
+      ]);
+    expect(alone(floors[3])).toEqual(alone(floors[0]));
+  });
+
   it("shows every level when the isolated one no longer exists", () => {
     const model = openSession().session.document.model();
     expect(shownFilter(model, { level: "gone" as LevelId, explode: 1 }, undefined)).toEqual({

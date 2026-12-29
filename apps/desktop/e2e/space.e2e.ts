@@ -1,6 +1,6 @@
 // M10 acceptance: enter a pavimento tipo in 3D, move, paint and isolate, all through commands.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { launchApp, saveScreenshot, type RunningApp } from "./app.ts";
+import { canScreenshot, launchApp, saveScreenshot, type RunningApp } from "./app.ts";
 
 let running: RunningApp;
 test.beforeAll(async () => {
@@ -69,4 +69,42 @@ test("shows one level alone, open and in isometric", async () => {
   await saveScreenshot(page, "space-isolated.png");
   await page.getByRole("menuitemradio", { name: "Juntos" }).click();
   await expect(view3d(page)).toHaveAttribute("data-solids", String(every));
+});
+
+/** How many pixels of the picture are clearly bluer than red: the selection's colour. */
+const bluePixels = async (page: Page): Promise<number> => {
+  const picture = (await view3d(page).screenshot()).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    Object.assign(canvas, { width: image.width, height: image.height });
+    const context = canvas.getContext("2d");
+    if (context === null) return 0;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4)
+      if ((pixels[i + 2] ?? 0) - (pixels[i] ?? 0) > 60) count += 1;
+    return count;
+  }, picture);
+};
+
+test("shows what is selected in every working style (M10.5)", async () => {
+  test.skip(!canScreenshot, "needs a picture of the page");
+  const { page } = running;
+  for (const style of ["Maquete de papel", "Maquete de madeira", "Padrão (cinza)"]) {
+    await page.getByRole("menuitemradio", { name: style }).click();
+    const { x, y } = await middle(page);
+    await page.mouse.click(x + 300, y - 200);
+    await page.mouse.move(x + 300, y - 205);
+    const before = await bluePixels(page);
+    await page.mouse.dblclick(x, y);
+    await page.mouse.click(x, y);
+    await page.mouse.move(x + 300, y - 205);
+    expect(await bluePixels(page), style).toBeGreaterThan(before + 200);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  }
 });
