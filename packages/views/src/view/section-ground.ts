@@ -10,6 +10,7 @@ import { TERRAIN, type ElementId, type Model, type Vec2, type View } from "@graf
 import { differenceRings, type Ring } from "@grafita/geometry";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import type { DrawnBox } from "./section-annotations.ts";
+import type { Tri } from "./occluder-grid.ts";
 import type { Segment } from "./section-cut.ts";
 
 /** Earth drawn below its line, and past the building on flat ground. */
@@ -17,7 +18,7 @@ const DEPTH = 700;
 const OVERHANG = 1500;
 /** A cut ring this wide is a slab, not a wall. */
 const SLAB_WIDTH = 1000;
-const SKY = 1e6;
+const SKY = 1e5;
 
 const spanOf = (values: readonly number[]): readonly [number, number] => [
   Math.min(...values),
@@ -110,3 +111,15 @@ export const styledGround = (input: GroundInput): DrawingPrimitive[] => {
     ...surfaceEdges(source, ring, top),
   ]);
 };
+
+/** The earth an elevation's plane cuts, as what hides whatever stands below its line. */
+export const groundCover = (terrain: readonly Segment[]): Tri[] =>
+  terrain.flatMap(([a, b]): Tri[] => {
+    const at = (s: number, z: number) => ({ s, z, t: 0 });
+    const [p, q] = [at(a.x, a.y), at(b.x, b.y)];
+    const [deepP, deepQ] = [at(a.x, a.y - SKY), at(b.x, b.y - SKY)];
+    return [
+      [p, q, deepQ],
+      [p, deepQ, deepP],
+    ];
+  });

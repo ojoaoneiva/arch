@@ -87,6 +87,10 @@ const middle = ({ ring, depth }: Face): Point3 => ({
   t: depth,
 });
 
+/** The faces whose middle nothing hides. */
+export const facesSeen = (faces: readonly Face[], hidden: (p: Point3) => boolean): Face[] =>
+  faces.filter((f) => !hidden(middle(f)));
+
 /**
  * The faces behind a joined cut. Rooms are one tone, so their order does not matter: they go
  * first; glass, frames and furniture follow where nothing stands in front of their middle (a

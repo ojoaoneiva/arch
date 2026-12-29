@@ -71,3 +71,13 @@ export const unionPolygons = (
   ];
   return polygonClipping.union(first, ...rest).map((p) => p.map(fromPair));
 };
+
+/** The part of a polygon (outline first, then holes) that lies inside a region. */
+export const intersectPolygons = (
+  polygon: readonly Ring[],
+  region: readonly (readonly Ring[])[],
+): readonly (readonly Ring[])[] => {
+  if (region.length === 0) return [];
+  const clip = region.map((p) => p.map(toPair));
+  return polygonClipping.intersection([polygon.map(toPair)], clip).map((p) => p.map(fromPair));
+};

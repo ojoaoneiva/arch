@@ -4,18 +4,29 @@
  * only sees. The joined styles (M10.24) unite what is cut and paint what is behind it; a
  * perspective section (M10.23) moves the points behind the plane and hides lines the same way.
  */
-import { TERRAIN, type ElementId, type Model, type Vec2, type View } from "@grafita/core";
+import {
+  TERRAIN,
+  type ElementId,
+  type Model,
+  type Vec2,
+  type View,
+  type ViewLine,
+} from "@grafita/core";
 import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import { deriveSolids, type SolidRegistry, type Solid } from "../solids/solids.ts";
+import { hasDrawing } from "../figure/figure-cards.ts";
 import { covered, joinedCut } from "../style/joined-cut.ts";
 import { styleTraits, type StyleTraits } from "../style/style-traits.ts";
-import { faceFills, sectionFills } from "./elevation-faces.ts";
+import { faceFills, facesSeen, sectionFills } from "./elevation-faces.ts";
 import { collect, type Collected, type Scope, type SeenEdge } from "./section-collect.ts";
 import { chainRings, type Segment } from "./section-cut.ts";
+import { figureCover, figureDrawing, seenFigures } from "./section-figures.ts";
 import { sectionFrame } from "./section-frame.ts";
+import type { Tri } from "./occluder-grid.ts";
+import { groundCover } from "./section-ground.ts";
 import { createOccluders, visibleParts, type Occluders } from "./section-hidden.ts";
 import { drawnInSection } from "./section-pens.ts";
-import { perspectiveOf, squeezeAt, warpOf } from "./section-perspective.ts";
+import { perspectiveOf, squeezeAt, warpOf, type Perspective } from "./section-perspective.ts";
 
 export interface SectionDrawing {
   readonly primitives: readonly DrawingPrimitive[];
@@ -108,9 +119,13 @@ const facesOf = (view: View, traits: StyleTraits): Scope["faces"] => {
 const facesDrawn = (
   { faces }: Collected,
   scope: Scope,
-  occluders: Occluders,
-): DrawingPrimitive[] =>
-  scope.faces === "section" ? sectionFills(faces, occluders.hidden) : faceFills(faces);
+  { building, earth }: { readonly building: Occluders; readonly earth: readonly Tri[] },
+): DrawingPrimitive[] => {
+  if (scope.faces === "section") return sectionFills(faces, building.hidden);
+  return faceFills(
+    earth.length === 0 ? faces : facesSeen(faces, createOccluders(earth, []).hidden),
+  );
+};
 
 /** The solids a section or elevation looks at. */
 export const sectionSolids = (
@@ -122,34 +137,56 @@ export const sectionSolids = (
   return deriveSolids(model, registry, filter).filter((s) => drawnInSection(model, s));
 };
 
+const scopeOf = (
+  view: View,
+  line: ViewLine,
+  perspective: Perspective | undefined,
+  traits: StyleTraits,
+): Scope => ({
+  frame: sectionFrame(line),
+  cut: view.kind === "section",
+  // A perspective looks through the whole building.
+  depth: perspective === undefined ? (view.depth ?? 10_000) : Infinity,
+  warp: perspective === undefined ? undefined : warpOf(perspective),
+  faces: facesOf(view, traits),
+  groundApart: traits.joinedCut,
+});
+
+/** The stand-in volume of a plant that this style draws as a figure. */
+const replaced = (model: Model, { proxy, source }: Solid, traits: StyleTraits): boolean =>
+  proxy === true && traits.plants !== "symbol" && hasDrawing(model.elements.get(source));
+
 const draw = (model: Model, view: View, solids: readonly Solid[]): SectionDrawing => {
   if (view.line === undefined) return EMPTY;
   const traits = styleTraits(view.style);
   const perspective = perspectiveOf(view, solids);
-  const scope: Scope = {
-    frame: sectionFrame(view.line),
-    cut: view.kind === "section",
-    // A perspective looks through the whole building.
-    depth: perspective === undefined ? (view.depth ?? 10_000) : Infinity,
-    warp: perspective === undefined ? undefined : warpOf(perspective),
-    faces: facesOf(view, traits),
-    groundApart: traits.joinedCut,
-  };
-  const collected = collect(solids, scope);
+  const scope = scopeOf(view, view.line, perspective, traits);
+  const collected = collect(
+    solids.filter((s) => !replaced(model, s, traits)),
+    scope,
+  );
   const all = cutsOf(collected.cuts);
   const isTerrain = (source: ElementId): boolean => model.elements.get(source)?.kind === TERRAIN;
   const cuts = traits.joinedCut ? all.filter((c) => !isTerrain(c.source)) : all;
   const rings = cuts.flatMap((c) => c.rings);
   const squeeze = perspective === undefined ? undefined : squeezeAt(perspective);
-  const occluders = createOccluders(collected.occluders, rings, squeeze);
+  const terrain = all.filter((c) => isTerrain(c.source)).flatMap((c) => c.segments);
+  // An elevation sees nothing of what the ground in its plane covers (a lift pit).
+  const earth = scope.cut || !scope.groundApart ? [] : groundCover(terrain);
+  const building = createOccluders([...collected.occluders, ...earth], rings, squeeze);
+  const figures = seenFigures(model, view, { traits, scope });
+  const front = createOccluders(figureCover(figures), [], squeeze);
+  const seen: Occluders =
+    figures.length === 0 ? building : { hidden: (p) => building.hidden(p) || front.hidden(p) };
   return {
     primitives: [
-      ...facesDrawn(collected, scope, occluders),
+      ...facesDrawn(collected, scope, { building, earth }),
+      ...figureDrawing(figures, traits, { building, all: seen }),
       ...(traits.joinedCut ? joined(cuts, view) : apart(cuts)),
-      ...seenLines(collected.edges, occluders, traits),
+      ...seenLines(collected.edges, seen, traits),
     ],
     cuts: rings,
-    terrain: all.filter((c) => isTerrain(c.source)).flatMap((c) => c.segments),
+    terrain,
   };
 };
 

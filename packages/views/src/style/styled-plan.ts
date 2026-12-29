@@ -27,6 +27,7 @@ import type { DrawingPrimitive, FillTone } from "../primitives/primitives.ts";
 import { wallInfo } from "../bim/wall-model.ts";
 import { cutRings } from "../bim/wall-plan.ts";
 import { rampRing, stairRings } from "../circulation/circulation-model.ts";
+import { plantPlan } from "../figure/figure-plan.ts";
 import { covered, joinedCut, type CutPiece } from "./joined-cut.ts";
 import type { StyleTraits } from "./style-traits.ts";
 
@@ -93,6 +94,12 @@ const cutPieces = (
   return out;
 };
 
+/** What an element adds before its own lines, and the drawing that takes their place. */
+const prepared = (element: Element, traits: StyleTraits) => {
+  const plant = element.phase === "demolished" ? undefined : plantPlan(element, traits.plants);
+  return { added: [...builtFills(element), ...(plant ?? [])], replaced: plant !== undefined };
+};
+
 export const styledPlan = (
   model: Model,
   view: View,
@@ -101,14 +108,16 @@ export const styledPlan = (
 ): readonly DrawingPrimitive[] => {
   if (!traits.joinedCut) return drawn;
   const pieces = cutPieces(model, drawn);
-  const built = new Set<ElementId>();
+  const seen = new Map<ElementId, boolean>();
   const out: DrawingPrimitive[] = [];
   for (const p of drawn) {
     const element = model.elements.get(p.source);
-    if (element !== undefined && !built.has(p.source)) {
-      built.add(p.source);
-      out.push(...builtFills(element));
+    if (element !== undefined && !seen.has(p.source)) {
+      const { added, replaced } = prepared(element, traits);
+      seen.set(p.source, replaced);
+      out.push(...added);
     }
+    if (seen.get(p.source) === true) continue;
     if (p.style === "floor" && !traits.floorPatterns) continue;
     if (!pieces.has(p.source)) out.push(redrawn(p, element));
     else if (p.kind !== "fill") out.push(covered(p));

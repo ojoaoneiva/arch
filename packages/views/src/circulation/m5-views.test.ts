@@ -150,7 +150,12 @@ describe("markers", () => {
   it("files comments in their own category, hidden in every saved view", () => {
     expect(categoryOf(at(1, "comment", {}))).toBe("comments");
     expect(categoryOf(at(1, "column", {}))).toBe("walls");
-    const view = { kind: "plan", template: "general", hidden: [] } as unknown as View;
+    const view = {
+      kind: "plan",
+      template: "general",
+      style: "technical",
+      hidden: [],
+    } as unknown as View;
     expect(hiddenCategories(view).has("comments")).toBe(true);
   });
 });

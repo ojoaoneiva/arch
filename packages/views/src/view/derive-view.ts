@@ -4,6 +4,7 @@
  * sections and elevations from the 3D solids. Texts are written for 1:50 and scaled to the
  * view's scale, so they keep their size on paper.
  */
+import { inItsView } from "../figure/figure-cards.ts";
 import { joineryDetail } from "../joinery/joinery-detail.ts";
 import { ROOM, DEVICE, type DeviceProps, type Element, type Model, type View } from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
@@ -128,7 +129,8 @@ export const deriveView = (
   }
   const hidden = hiddenCategories(view);
   const phases = view.phases === undefined ? undefined : new Set(view.phases);
-  const include = (element: Element): boolean => !hidden.has(categoryOf(element));
+  const include = (element: Element): boolean =>
+    !hidden.has(categoryOf(element)) && inItsView(model, element, view.id);
   const elements = derivePlan(model, view.levelId, registries.plans, { phases, include });
   const styled = styledPlan(model, view, elements, styleTraits(view.style));
   const below =
