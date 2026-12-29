@@ -147,7 +147,7 @@ const scaleBar = (source: ElementId, x: number, y: number, format: ViewFormat) =
       { x: x + to, y: y + BAR.height },
       { x: x + from, y: y + BAR.height },
     ];
-    const tone = i === 1 ? ("paper" as const) : ("cut" as const);
+    const tone = i === 1 ? ("paper" as const) : ("ink" as const);
     return { kind: "fill", source, ring, tone, style: "detail" } as const;
   });
   const outline: DrawingPrimitive[] = [

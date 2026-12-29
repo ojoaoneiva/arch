@@ -160,6 +160,17 @@ export const createRampPlan = (labels: CirculationLabels): PlanRepresentation =>
   },
 });
 
+/** What a stair covers in plan: its treads and its landing. */
+export const stairRings = (element: Element): readonly (readonly Vec2[])[] => {
+  const layout = stairLayout(element.props as unknown as StairProps);
+  return [...layout.treads, ...(layout.landing === undefined ? [] : [layout.landing])].map(
+    (s) => s.ring,
+  );
+};
+
+export const rampRing = (element: Element): readonly Vec2[] =>
+  rampFrame(element.props as unknown as RampProps).ring;
+
 /** A box whose top is `zStart` high at the start edge and `zEnd` at the end edge. */
 export const wedge = (ring: readonly Vec2[], zStart: number, zEnd: number): Mesh => {
   const [a, b, c, d] = ring;

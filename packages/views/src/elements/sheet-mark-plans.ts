@@ -78,7 +78,7 @@ export const northArrowPlan: PlanRepresentation = {
           at(NEEDLE, 0),
           at(NEEDLE, tip - NEEDLE),
         ],
-        tone: "cut",
+        tone: "ink",
         style: "detail",
       },
       { ...n, rotation: turn },
@@ -102,7 +102,7 @@ const barBlocks = (source: Element["id"], p: ScaleBarProps): DrawingPrimitive[] 
       vec2(o.x + to, o.y + bar),
       vec2(o.x + from, o.y + bar),
     ];
-    if (i % 2 === 0) out.push({ kind: "fill", source, ring, tone: "cut", style: "detail" });
+    if (i % 2 === 0) out.push({ kind: "fill", source, ring, tone: "ink", style: "detail" });
   });
   for (const y of [o.y, o.y + bar])
     out.push({ kind: "line", source, a: vec2(o.x, y), b: vec2(o.x + end, y), style: "detail" });

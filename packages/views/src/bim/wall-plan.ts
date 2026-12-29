@@ -87,7 +87,7 @@ const outlineLines = (info: WallInfo): DrawingPrimitive[] => {
 };
 
 /** The cut, one ring per stretch between openings. */
-const cutRings = (info: WallInfo): (readonly Vec2[])[] =>
+export const cutRings = (info: WallInfo): (readonly Vec2[])[] =>
   solidSpans(info)
     .map((span) =>
       clipBand(info.shape.outline, {

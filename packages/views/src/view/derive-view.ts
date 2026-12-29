@@ -7,7 +7,7 @@
 import { joineryDetail } from "../joinery/joinery-detail.ts";
 import { ROOM, DEVICE, type DeviceProps, type Element, type Model, type View } from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
-import { derivePlan } from "../plan/derive-plan.ts";
+import { derivePlan, scopeAt } from "../plan/derive-plan.ts";
 import type { PlanRegistry } from "../plan/plan-registry.ts";
 import type { SolidRegistry } from "../solids/solids.ts";
 import { deviceLabelPoint } from "../technical/device-plan.ts";
@@ -16,10 +16,14 @@ import { viewMarkers } from "./markers.ts";
 import { ceilingRoomPrimitives } from "./plan-ceiling.ts";
 import { roomFinishPrimitives } from "./plan-finishes.ts";
 import { floorLevelPrimitives, openingTagPrimitives } from "./plan-tags.ts";
-import { deriveSection } from "./section-view.ts";
+import { styledGround } from "./section-ground.ts";
+import { sectionDrawing, type SectionDrawing } from "./section-view.ts";
 import { levelDimensions } from "./level-dimensions.ts";
 import { groundBand, levelMarks } from "./level-marks.ts";
 import { drawnBox, sectionAxes, sectionTitle } from "./section-annotations.ts";
+import { levelsBelowPlan } from "../style/levels-below.ts";
+import { styledPlan } from "../style/styled-plan.ts";
+import { styleTraits } from "../style/style-traits.ts";
 import { BASE_SCALE, type ViewFormat } from "./view-format.ts";
 
 export interface ViewRegistries {
@@ -98,6 +102,13 @@ const sectionExtras = (
   ];
 };
 
+const groundOf = (model: Model, view: View, section: SectionDrawing): DrawingPrimitive[] => {
+  const { primitives, cuts, terrain } = section;
+  if (!styleTraits(view.style).joinedCut) return groundBand(model, primitives, view.kind);
+  const box = drawnBox(model, primitives);
+  return box === undefined ? [] : styledGround({ model, view, box, terrain, cuts });
+};
+
 export const deriveView = (
   model: Model,
   view: View,
@@ -106,19 +117,34 @@ export const deriveView = (
 ): readonly DrawingPrimitive[] => {
   if (view.kind === "joinery") return joineryDetail(model, view, format);
   if (view.kind === "section" || view.kind === "elevation") {
-    const drawn = deriveSection(model, view, registries.solids);
+    const section = sectionDrawing(model, view, registries.solids);
+    const drawn = section.primitives;
     const dims = view.kind === "section" ? sectionExtras(model, view, drawn, format) : [];
-    const marks = [...levelMarks(model, drawn, format), ...groundBand(model, drawn, view.kind)];
-    return scaledTexts([...drawn, ...marks, ...dims], view.scale);
+    const ground = groundOf(model, view, section);
+    return scaledTexts(
+      [...ground, ...drawn, ...levelMarks(model, drawn, format), ...dims],
+      view.scale,
+    );
   }
   const hidden = hiddenCategories(view);
   const phases = view.phases === undefined ? undefined : new Set(view.phases);
-  const elements = derivePlan(model, view.levelId, registries.plans, {
-    phases,
-    include: (element) => !hidden.has(categoryOf(element)),
-  });
+  const include = (element: Element): boolean => !hidden.has(categoryOf(element));
+  const elements = derivePlan(model, view.levelId, registries.plans, { phases, include });
+  const styled = styledPlan(model, view, elements, styleTraits(view.style));
+  const below =
+    view.kind === "plan" && view.showBelow === true
+      ? levelsBelowPlan(model, view, {
+          include: (e) => include(e) && (phases === undefined || phases.has(e.phase ?? "new")),
+          draw: (e) => registries.plans.draw(e, scopeAt(model, registries.plans, 0)),
+        })
+      : [];
   return scaledTexts(
-    [...elements, ...templateOverlays(model, view, format), ...viewMarkers(model, view.levelId)],
+    [
+      ...below,
+      ...styled,
+      ...templateOverlays(model, view, format),
+      ...viewMarkers(model, view.levelId),
+    ],
     view.scale,
   );
 };

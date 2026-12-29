@@ -4,8 +4,10 @@ import { insidePolygon, segmentDistance } from "@grafita/geometry";
 import type {
   ArcPrimitive,
   DrawingPrimitive,
+  FillPrimitive,
   FillTone,
   LinePrimitive,
+  LineStyle,
 } from "../primitives/primitives.ts";
 
 const TAU = 2 * Math.PI;
@@ -43,14 +45,23 @@ export const arcDistance = (p: Vec2, arc: ArcPrimitive): number => {
   return Math.min(toStart, toEnd);
 };
 
+const insideFill = ({ ring, holes = [] }: FillPrimitive, p: Vec2): boolean =>
+  insidePolygon(ring, p) && !holes.some((hole) => insidePolygon(hole, p));
+
 const distanceTo = (p: Vec2, primitive: DrawingPrimitive, tolerance: number): number => {
   if (primitive.kind === "line") return lineDistance(p, primitive, tolerance);
   if (primitive.kind === "arc") return arcDistance(p, primitive);
   // A point inside a fill picks it, but any stroke within the tolerance is nearer.
-  if (primitive.kind === "fill") return insidePolygon(primitive.ring, p) ? tolerance : Infinity;
+  if (primitive.kind === "fill") return insideFill(primitive, p) ? tolerance : Infinity;
   // Text is picked by its anchor until the text layer measures glyph boxes.
   return Math.hypot(p.x - primitive.position.x, p.y - primitive.position.y) - primitive.height;
 };
+
+/**
+ * The joints of a floor belong to its fill, which already picks the room; a joined contour
+ * belongs to no element (its pieces are picked); the levels below are only seen (M10.32).
+ */
+const NOT_PICKED: ReadonlySet<LineStyle> = new Set(["floor", "outline", "below"]);
 
 /**
  * Fills all count as one distance; the one drawn on top wins, so a click on a bed picks the bed
@@ -67,8 +78,7 @@ export const pickElement = (
   let best:
     { readonly id: ElementId; readonly distance: number; readonly rank: number } | undefined;
   for (const primitive of primitives) {
-    // The joints of a floor belong to its fill, which already picks the room.
-    if (primitive.style === "floor") continue;
+    if (NOT_PICKED.has(primitive.style)) continue;
     const distance = distanceTo(point, primitive, toleranceMm);
     if (distance > toleranceMm) continue;
     const rank = rankOf(primitive);

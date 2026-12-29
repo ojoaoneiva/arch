@@ -118,5 +118,5 @@ export const groundBand = (
     { x: x1, y: z - depth },
     { x: x0, y: z - depth },
   ];
-  return [{ kind: "fill", source, ring, tone: "cut", style: "detail" }];
+  return [{ kind: "fill", source, ring, tone: "ground", style: "detail" }];
 };

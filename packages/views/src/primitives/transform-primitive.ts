@@ -15,7 +15,7 @@ import {
   type ElementId,
   type Vec2,
 } from "@grafita/core";
-import type { ArcPrimitive, DrawingPrimitive } from "./primitives.ts";
+import type { ArcPrimitive, DrawingPrimitive, FillPrimitive } from "./primitives.ts";
 
 const angleOf = (from: Vec2, to: Vec2): number => Math.atan2(to.y - from.y, to.x - from.x);
 
@@ -33,6 +33,12 @@ const transformArc = (p: ArcPrimitive, m: Affine2): ArcPrimitive => {
   };
 };
 
+const transformFill = (p: FillPrimitive, m: Affine2): FillPrimitive => {
+  const moved = { ...p, ring: p.ring.map((q) => applyAffine(m, q)) };
+  if (p.holes === undefined) return moved;
+  return { ...moved, holes: p.holes.map((hole) => hole.map((q) => applyAffine(m, q))) };
+};
+
 export const transformPrimitive = (p: DrawingPrimitive, m: Affine2): DrawingPrimitive => {
   switch (p.kind) {
     case "line":
@@ -47,7 +53,7 @@ export const transformPrimitive = (p: DrawingPrimitive, m: Affine2): DrawingPrim
         rotation: p.rotation + Math.atan2(m.b, m.a),
       };
     case "fill":
-      return { ...p, ring: p.ring.map((point) => applyAffine(m, point)) };
+      return transformFill(p, m);
   }
 };
 

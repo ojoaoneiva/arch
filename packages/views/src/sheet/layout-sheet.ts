@@ -15,8 +15,11 @@ import {
   type Model,
   type Sheet,
   type View,
+  type MonochromeInk,
   type ViewId,
+  type ViewStyle,
 } from "@grafita/core";
+import { inkOfView } from "../style/ink-tones.ts";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import { transformPrimitive } from "../primitives/transform-primitive.ts";
 import { deriveView, type ViewRegistries } from "../view/derive-view.ts";
@@ -34,7 +37,24 @@ export interface PlacedViewport {
   readonly rect: Rect;
   /** The view's scale, for the pens of its lines (M5C.15). */
   readonly scale: number;
+  readonly style: ViewStyle;
+  readonly ink: MonochromeInk;
+  /** The style's background is painted under the view (M10.24). */
+  readonly background: boolean;
 }
+
+/** How far a view's background reaches past its drawing, in paper mm. */
+const BACKGROUND_MARGIN = 6;
+
+const withMargin = (r: Rect): Rect => ({
+  x: r.x - BACKGROUND_MARGIN,
+  y: r.y - BACKGROUND_MARGIN,
+  w: r.w + 2 * BACKGROUND_MARGIN,
+  h: r.h + 2 * BACKGROUND_MARGIN,
+});
+
+/** The area a view's background covers on the sheet. */
+export const backgroundRect = (viewport: PlacedViewport): Rect => withMargin(viewport.rect);
 
 export interface SheetLayout {
   readonly width: number;
@@ -43,8 +63,12 @@ export interface SheetLayout {
   readonly viewports: readonly PlacedViewport[];
 }
 
-const viewTitle = (view: View, index: number, rect: Rect): DrawingPrimitive[] => {
-  const source = view.id as unknown as ElementId;
+/** The title under a view belongs to the sheet: it keeps the sheet's ink whatever the style. */
+const viewTitle = (
+  view: View,
+  index: number,
+  { rect, source }: { readonly rect: Rect; readonly source: ElementId },
+): DrawingPrimitive[] => {
   const c = { x: rect.x + 5, y: rect.y - 9 };
   return [
     {
@@ -129,8 +153,15 @@ export const layoutSheet = (
     if (view === undefined) return;
     views.push(view);
     const drawn = placed({ model, reg, format }, view, viewport.center);
-    out.push(...drawn.primitives, ...viewTitle(view, i + 1, drawn.rect));
-    viewports.push({ view: view.id, rect: drawn.rect, scale: view.scale });
+    out.push(...drawn.primitives, ...viewTitle(view, i + 1, { rect: drawn.rect, source }));
+    viewports.push({
+      view: view.id,
+      rect: drawn.rect,
+      scale: view.scale,
+      style: view.style,
+      ink: inkOfView(model, view),
+      background: view.plainBackground !== true,
+    });
     const legend = legendOf(model, view, format);
     if (legend === undefined) return;
     const m = translation({ x: legendX, y: inner.y + 3 + legend.height });

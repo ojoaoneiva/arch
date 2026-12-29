@@ -4,5 +4,8 @@ import type { Vec2 } from "@grafita/core";
 import type { FillPrimitive } from "./primitives.ts";
 
 /** Three points per triangle. */
-export const fillTriangles = (fill: FillPrimitive): readonly Vec2[] =>
-  triangulate(fill.ring).map((index) => fill.ring[index] as Vec2);
+export const fillTriangles = ({ ring, holes }: FillPrimitive): readonly Vec2[] => {
+  if (holes === undefined) return triangulate(ring).map((index) => ring[index] as Vec2);
+  const points = [ring, ...holes].flat();
+  return triangulate(ring, holes).map((index) => points[index] as Vec2);
+};
