@@ -198,7 +198,12 @@
       "technical": "Técnico",
       "executive": "Ejecutivo",
       "humanized": "Humanizado",
-      "presentation": "Presentación"
+      "presentation": "Blanco y negro",
+      "soft": "Suave",
+      "sage": "Salvia",
+      "brutalist": "Brutalista",
+      "garden": "Jardín",
+      "monochrome": "Monocromático"
     },
     "category": {
       "walls": "Muros",
@@ -210,9 +215,23 @@
       "lighting": "Iluminación",
       "annotations": "Anotaciones",
       "drawing": "Dibujo 2D",
-      "comments": "Comentarios"
+      "comments": "Comentarios",
+      "people": "Personas"
     },
-    "levelPlan": "Planta · {{level}}"
+    "levelPlan": "Planta · {{level}}",
+    "projection": {
+      "orthographic": "Ortogonal",
+      "perspective": "Perspectiva"
+    },
+    "note": {
+      "sageBackground": "Sin el fondo, la impresión no separa la construcción del terreno."
+    },
+    "hiddenCategory": "Oculto",
+    "inkFill": {
+      "0": "Suave",
+      "1": "Lleno",
+      "05": "Medio"
+    }
   },
   "workspace": {
     "label": "Área de trabajo",
@@ -507,7 +526,13 @@
       "scale": "Escala",
       "template": "Plantilla",
       "style": "Estilo",
-      "depth": "Profundidad (mm)"
+      "depth": "Profundidad (mm)",
+      "background": "Fondo en la impresión",
+      "showBelow": "Plantas inferiores",
+      "projection": "Proyección",
+      "inkColor": "Color",
+      "inkFill": "Relleno",
+      "inkOwn": "Color solo en esta vista"
     },
     "sheet": {
       "number": "Número",
@@ -686,7 +711,11 @@
       "auto": "Automático (por el nombre)",
       "true": "Sí",
       "false": "No"
-    }
+    },
+    "yes": "Sí",
+    "no": "No",
+    "colorSwatch": "Color {{color}}",
+    "colorOther": "Otro color"
   },
   "furniture": {
     "sofa": "Sofá",

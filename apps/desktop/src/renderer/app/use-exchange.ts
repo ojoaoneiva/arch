@@ -8,7 +8,7 @@ import { writeDxf, writePdf, writeSheetsPdf } from "@grafita/interop";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { dxfItems } from "../editor/exchange/export-drawing.ts";
-import { pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
+import { pdfBackground, pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
 import { pdfSheets } from "../editor/exchange/export-sheets.ts";
 import { planImport } from "../editor/exchange/import-drawing.ts";
 import { placeImage } from "../editor/exchange/place-image.ts";
@@ -167,7 +167,7 @@ const exportSkp = ({ platform, session, settle, setNotice, t }: ActionContext): 
 };
 
 const exportDxf = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
-  const items = dxfItems(session.document.model(), session.state().scene.primitives);
+  const items = dxfItems(session.document.model(), session.exchangePrimitives());
   settle(platform.exchange.exportFile("dxf", writeDxf(items)), () => {
     setNotice(t("exchange.exported"));
   });
@@ -177,7 +177,8 @@ const exportPdf = (context: ActionContext): void => {
   const { scene, model } = context.session.state();
   const caption = (scale: number): string => context.t("exchange.scale", { scale: String(scale) });
   const input = {
-    items: pdfItems(scene.primitives),
+    items: pdfItems(scene.primitives, scene.inks),
+    papers: pdfBackground(scene.primitives, scene.inks, scene.papers),
     images: pdfImages(model, scene.images),
     caption,
   };

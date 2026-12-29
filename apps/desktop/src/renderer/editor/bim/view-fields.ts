@@ -10,12 +10,14 @@ import {
   VIEW_STYLES,
   type View,
   type ViewCategory,
+  type ViewStyle,
 } from "@grafita/core";
+import { drawingStyle } from "@grafita/render2d";
 import type { Field } from "./element-fields.ts";
 
 const YES_NO = [
   { value: "shown", label: "properties.shown" },
-  { value: "hidden", label: "properties.hidden" },
+  { value: "hidden", label: "views.hiddenCategory" },
 ] as const;
 
 const select = (key: string, value: string, values: readonly string[], prefix: string): Field => ({
@@ -56,29 +58,62 @@ const nameField = (view: View): Field => ({
   value: view.name,
 });
 
-const planLikeFields = (view: View): readonly Field[] => [
+const toggle = (key: string, on: boolean): Field => ({
+  key,
+  labelKey: `properties.view.${key}`,
+  kind: "select",
+  value: on ? "yes" : "no",
+  options: [
+    { value: "yes", label: "properties.yes" },
+    { value: "no", label: "properties.no" },
+  ],
+});
+
+const number = (key: string, value: number): Field => ({
+  key,
+  labelKey: `properties.view.${key}`,
+  kind: "number",
+  value,
+});
+
+/** Projection of a section (M10.23): a perspective sees the whole building, so has no depth. */
+const projectionFields = (view: View): readonly Field[] => {
+  if (!lineView(view)) return [];
+  const { perspective } = view;
+  const kind = perspective === undefined ? "orthographic" : "perspective";
+  const field = select("projection", kind, ["orthographic", "perspective"], "views.projection");
+  return [field, ...(perspective === undefined ? [number("depth", view.depth ?? 0)] : [])];
+};
+
+/** What only some styles have: a background to print, the levels below, a warning (M10.24). */
+const styleFields = (view: View): readonly Field[] => {
+  const painted = drawingStyle(view.style).background !== undefined;
+  return [
+    ...(painted ? [toggle("background", view.plainBackground !== true)] : []),
+    ...(view.kind === "plan" ? [toggle("showBelow", view.showBelow === true)] : []),
+  ];
+};
+
+const planLikeFields = (view: View, ink: readonly Field[]): readonly Field[] => [
   nameField(view),
   scaleField(view),
   ...(view.kind === "plan"
     ? [select("template", view.template, PLAN_TEMPLATES, "views.template")]
     : []),
   select("style", view.style, VIEW_STYLES, "views.style"),
-  ...(lineView(view)
-    ? [
-        {
-          key: "depth",
-          labelKey: "properties.view.depth",
-          kind: "number" as const,
-          value: view.depth ?? 0,
-        },
-      ]
-    : []),
+  ...ink,
+  ...styleFields(view),
+  ...projectionFields(view),
   ...categoryFields(view),
 ];
 
+/** Without its background, Sálvia loses what tells the house from the ground (M10.31). */
+export const viewNote = (view: View): string | undefined =>
+  view.style === "sage" && view.plainBackground === true ? "views.note.sageBackground" : undefined;
+
 /** A joinery detail draws its run whole: only its name and scale are set (M4.3). */
-export const viewFields = (view: View): readonly Field[] =>
-  view.kind === "joinery" ? [nameField(view), scaleField(view)] : planLikeFields(view);
+export const viewFields = (view: View, ink: readonly Field[] = []): readonly Field[] =>
+  view.kind === "joinery" ? [nameField(view), scaleField(view)] : planLikeFields(view, ink);
 
 const withHidden = (view: View, category: ViewCategory, hidden: boolean): View => {
   const others = view.hidden.filter((c) => c !== category);
@@ -93,6 +128,29 @@ const positive = (raw: string): number | undefined => {
   return Number.isFinite(value) && value > 0 ? value : undefined;
 };
 
+/**
+ * A style brings what its references show: Sálvia the levels below (M10.32), Brutalista the
+ * perspective of its sections (M10.23). Both can be turned off again, and leave with the style
+ * that brought them, unless the perspective was placed by hand.
+ */
+const withoutStyle = (view: View): View => {
+  const untouched = view.perspective !== undefined && Object.keys(view.perspective).length === 0;
+  return {
+    ...view,
+    ...(view.style === "sage" ? { showBelow: undefined } : {}),
+    ...(view.style === "brutalist" && untouched ? { perspective: undefined } : {}),
+  };
+};
+
+const withStyle = (view: View, style: ViewStyle): View => ({
+  ...withoutStyle(view),
+  style,
+  ...(style === "sage" && view.kind === "plan" ? { showBelow: true } : {}),
+  ...(style === "brutalist" && view.kind === "section" && view.perspective === undefined
+    ? { perspective: {} }
+    : {}),
+});
+
 type Change = (view: View, raw: string) => View | undefined;
 
 const CHANGES: Readonly<Record<string, Change>> = {
@@ -102,7 +160,13 @@ const CHANGES: Readonly<Record<string, Change>> = {
     return scale === undefined ? undefined : { ...view, scale };
   },
   template: (view, raw) => (isOneOf(PLAN_TEMPLATES, raw) ? { ...view, template: raw } : undefined),
-  style: (view, raw) => (isOneOf(VIEW_STYLES, raw) ? { ...view, style: raw } : undefined),
+  style: (view, raw) => (isOneOf(VIEW_STYLES, raw) ? withStyle(view, raw) : undefined),
+  background: (view, raw) => ({ ...view, plainBackground: raw === "no" ? true : undefined }),
+  showBelow: (view, raw) => ({ ...view, showBelow: raw === "yes" ? true : undefined }),
+  projection: (view, raw) => ({
+    ...view,
+    perspective: raw === "perspective" ? (view.perspective ?? {}) : undefined,
+  }),
   depth: (view, raw) => {
     const depth = positive(raw);
     return depth === undefined ? undefined : { ...view, depth };

@@ -11,13 +11,13 @@ import {
   type ModelSnapshot,
 } from "@grafita/core";
 import { describe, expect, it, vi } from "vitest";
-import { ELECTRICAL_INK, NOTE_INK, pdfSheets, sheetPdfItems } from "../exchange/export-sheets.ts";
+import { pdfSheets, sheetPdfItems } from "../exchange/export-sheets.ts";
 import { openEditor } from "../open-editor.ts";
 import { DEVICE_HINTS } from "../tools/bim/device-tool.ts";
 import { SECTION_HINTS } from "../tools/bim/section-tool.ts";
 import { UNAVAILABLE_HINT } from "../editor-session.ts";
 import { LEVEL_TARGET } from "../view-target.ts";
-import { FILL_THEMES } from "@grafita/render2d";
+import { drawingStyle } from "@grafita/render2d";
 import { addViewport, newPlanView, newSheet, removeViewport, sortedViews } from "./saved-views.ts";
 
 const snapshot: ModelSnapshot = {
@@ -157,12 +157,15 @@ describe("documentation in the editor (M3)", () => {
     const construction = newPlanView(model, session.levelId, "construction", t);
     expect(construction.phases).toEqual(["existing", "new"]);
     expect(newPlanView(model, session.levelId, "general", t).phases).toBeUndefined();
-    const levelFills = session.state().scene.fills;
+    const level = session.state().scene;
     const shown = { ...construction, style: "presentation" as const };
     expect(session.execute(putView(shown))).toBe(true);
     session.openView({ kind: "view", id: shown.id });
-    expect(session.state().scene.fills).toBe(FILL_THEMES.presentation);
-    expect(levelFills).toBe(FILL_THEMES.technical);
+    const { inks, papers } = session.state().scene;
+    expect(inks.base.style).toBe(drawingStyle("presentation"));
+    expect(papers).toEqual([{ color: [1, 1, 1] }]);
+    expect(level.inks.base.style).toBe(drawingStyle("technical"));
+    expect(level.papers).toEqual([]);
   });
 
   it("lays out sheets and turns them into coloured PDF pages", () => {
@@ -183,7 +186,8 @@ describe("documentation in the editor (M3)", () => {
     const [layout] = session.sheetLayouts();
     expect(layout?.width).toBe(841);
     const pages = pdfSheets(session.sheetLayouts());
-    expect(pages[0]?.items.some((i) => i.color === ELECTRICAL_INK)).toBe(true);
+    const { electrical } = drawingStyle("technical").lines;
+    expect(pages[0]?.items.some((i) => i.color === electrical)).toBe(true);
     expect(session.execute(addViewport(sheet, view.id))).toBe(true);
     const twice = session.document.model().sheets.get(sheet.id);
     expect(twice?.viewports).toHaveLength(2);
@@ -208,10 +212,10 @@ describe("documentation in the editor (M3)", () => {
         source: "a" as never,
       },
     ]);
-    expect(items.map((i) => i.pen)).toEqual(["detail", "hatch", "dimension", "detail"]);
-    expect(items[0]?.color).toBe(NOTE_INK);
-    expect(items[3]?.color).toBe(NOTE_INK);
-    expect(items[1]?.color).toBeUndefined();
+    // The fills are painted first; the preview is not printed.
+    expect(items.map((i) => i.pen)).toEqual(["detail", "detail", "hatch", "dimension"]);
+    const { lines, fills } = drawingStyle("technical");
+    expect(items.map((i) => i.color)).toEqual([fills.note, lines.note, lines.beyond, lines.line]);
   });
 
   it("keeps unknown tools unavailable", () => {

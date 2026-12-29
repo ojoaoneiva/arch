@@ -30,7 +30,12 @@ export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProp
   usePlanRenderer(canvasRef, scene, view, onRendererError);
   useTextLayer(textRef, scene, view);
   const model = useEditorValue(session, (state) => state.model, session.document.model());
-  useImageLayer(imageRef, { images: scene.images, assets: model.assets, view });
+  useImageLayer(imageRef, {
+    images: scene.images,
+    papers: scene.papers,
+    assets: model.assets,
+    view,
+  });
   const handlers = useCanvasPointer(session, view, setView);
   const cursor = useEditorValue(session, (state) => state.cursor, "default");
   // Opening a view or sheet frames it whole (paper millimetres differ from plan millimetres).

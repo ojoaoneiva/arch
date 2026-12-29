@@ -18,7 +18,7 @@ export interface FormField {
   readonly key: string;
   readonly labelKey: string;
   readonly labelValues?: Readonly<Record<string, string>>;
-  readonly kind: "number" | "select" | "text";
+  readonly kind: "number" | "select" | "text" | "color";
   readonly value: number | string;
   readonly options?: readonly FormOption[];
   readonly section?: string;

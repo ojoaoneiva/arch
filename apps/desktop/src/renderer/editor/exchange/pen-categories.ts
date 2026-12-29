@@ -20,6 +20,14 @@ const CATEGORY: Readonly<Record<LineStyle, PenCategory>> = {
   note: "fine",
   electrical: "fine",
   preview: "fine",
+  outline: "cut",
+  covered: "fine",
+  ground: "cut",
+  swing: "fine",
+  distant: "fine",
+  below: "fine",
+  plant: "fine",
+  person: "fine",
 };
 
 /** A line's pen kind; texts and fills have none (their size is their own). */

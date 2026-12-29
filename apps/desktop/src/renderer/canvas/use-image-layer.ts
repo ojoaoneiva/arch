@@ -5,7 +5,7 @@
  */
 import type { AssetId, ImageAsset } from "@grafita/core";
 import { imageSize } from "@grafita/interop";
-import { drawImages, type Viewport } from "@grafita/render2d";
+import { drawImages, drawPapers, type Paper, type Viewport } from "@grafita/render2d";
 import type { ImagePlacement } from "@grafita/views";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { bytesOfBase64 } from "../editor/exchange/place-image.ts";
@@ -14,6 +14,7 @@ export interface ImageLayerInput {
   readonly images: readonly ImagePlacement[];
   readonly assets: ReadonlyMap<AssetId, ImageAsset>;
   readonly view: Viewport;
+  readonly papers: readonly Paper[];
 }
 
 const decode = async (asset: ImageAsset): Promise<ImageBitmap | undefined> => {
@@ -53,7 +54,7 @@ const useBitmaps = (
 
 export const useImageLayer = (
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  { images, assets, view }: ImageLayerInput,
+  { images, assets, view, papers }: ImageLayerInput,
 ): void => {
   const { bitmaps, version } = useBitmaps(images, assets);
   useEffect(() => {
@@ -65,10 +66,11 @@ export const useImageLayer = (
       canvas.width = Math.round(view.width * ratio);
       canvas.height = Math.round(view.height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawPapers(context, papers, view);
       drawImages(context, images, bitmaps, view);
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [canvasRef, images, bitmaps, version, view]);
+  }, [canvasRef, images, bitmaps, version, view, papers]);
 };

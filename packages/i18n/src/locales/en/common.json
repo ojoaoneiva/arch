@@ -198,7 +198,12 @@
       "technical": "Technical",
       "executive": "Executive",
       "humanized": "Humanized",
-      "presentation": "Presentation"
+      "presentation": "Black and white",
+      "soft": "Soft",
+      "sage": "Sage",
+      "brutalist": "Brutalist",
+      "garden": "Garden",
+      "monochrome": "Monochrome"
     },
     "category": {
       "walls": "Walls",
@@ -210,9 +215,23 @@
       "lighting": "Lighting",
       "annotations": "Annotations",
       "drawing": "2D drawing",
-      "comments": "Comments"
+      "comments": "Comments",
+      "people": "People"
     },
-    "levelPlan": "Plan · {{level}}"
+    "levelPlan": "Plan · {{level}}",
+    "projection": {
+      "orthographic": "Orthographic",
+      "perspective": "Perspective"
+    },
+    "note": {
+      "sageBackground": "Without the background, the print does not tell the building from the ground."
+    },
+    "hiddenCategory": "Hidden",
+    "inkFill": {
+      "0": "Light",
+      "1": "Full",
+      "05": "Medium"
+    }
   },
   "workspace": {
     "label": "Workspace",
@@ -507,7 +526,13 @@
       "scale": "Scale",
       "template": "Template",
       "style": "Style",
-      "depth": "Depth (mm)"
+      "depth": "Depth (mm)",
+      "background": "Printed background",
+      "showBelow": "Levels below",
+      "projection": "Projection",
+      "inkColor": "Colour",
+      "inkFill": "Fill",
+      "inkOwn": "Colour for this view only"
     },
     "sheet": {
       "number": "Number",
@@ -686,7 +711,11 @@
       "auto": "Automatic (by name)",
       "true": "Yes",
       "false": "No"
-    }
+    },
+    "yes": "Yes",
+    "no": "No",
+    "colorSwatch": "Colour {{color}}",
+    "colorOther": "Another colour"
   },
   "furniture": {
     "sofa": "Sofa",

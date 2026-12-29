@@ -23,12 +23,20 @@ export const FILL_SHADE: Readonly<Record<FillTone, number>> = {
   facade: 1,
   glass: 0.93,
   frame: 0.55,
+  ink: 0.1,
+  ground: 0.35,
+  fixture: 0.95,
+  built: 0.97,
+  below: 0.97,
+  plant: 0.9,
+  person: 0.95,
 };
 export const INTERFACE_ONLY: ReadonlySet<LineStyle> = new Set([
   "preview",
   "guide",
   "frame",
   "axis",
+  "covered",
 ]);
 
 export const shapeOf = (p: DrawingPrimitive): DxfShape => {
@@ -55,7 +63,12 @@ export const shapeOf = (p: DrawingPrimitive): DxfShape => {
         align: p.align,
       };
     case "fill":
-      return { kind: "fill", points: p.ring, shade: FILL_SHADE[p.tone] };
+      return {
+        kind: "fill",
+        points: p.ring,
+        shade: FILL_SHADE[p.tone],
+        ...(p.holes === undefined ? {} : { holes: p.holes }),
+      };
   }
 };
 

@@ -2,12 +2,7 @@
  * Owns the WebGL renderer of one canvas and draws at most once per frame. Without WebGL the
  * editor keeps working (the model is unaffected); the failure goes to the local log.
  */
-import {
-  createRenderer2d,
-  DEFAULT_DRAWING_THEME,
-  type Renderer2d,
-  type Viewport,
-} from "@grafita/render2d";
+import { createRenderer2d, type Renderer2d, type Viewport } from "@grafita/render2d";
 import { useEffect, useRef, type RefObject } from "react";
 import type { EditorScene } from "../editor/editor-session.ts";
 
@@ -26,7 +21,7 @@ export const usePlanRenderer = (
     if (canvas === null) return undefined;
     try {
       // Transparent: the base images are drawn on a canvas underneath.
-      renderer.current = createRenderer2d(canvas, DEFAULT_DRAWING_THEME, null);
+      renderer.current = createRenderer2d(canvas, null);
     } catch (error) {
       reportError.current(error instanceof Error ? error.message : "webgl unavailable");
     }

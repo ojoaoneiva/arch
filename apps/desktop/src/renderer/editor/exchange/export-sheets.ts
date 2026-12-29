@@ -1,32 +1,50 @@
 /**
- * Sheets as PDF input (M3.6): every primitive of the laid-out sheet with its pen and ink. Notes
- * print red and electrical annotations blue, as on the approved boards; what lies beyond a
- * section cut prints with the thin hatch pen. Paper millimetres go to the PDF as they are.
+ * Sheets as PDF input (M3.6): every primitive of the laid-out sheet with its pen and the ink of
+ * its view's style (M10.24), so the page has the colours of the screen. Paper millimetres go to
+ * the PDF as they are.
  */
-import type { PdfColor, PdfItem, PdfSheet, Pen } from "@grafita/interop";
-import type { DrawingPrimitive, FillTone, LineStyle, SheetLayout } from "@grafita/views";
+import type { PdfItem, PdfPaper, PdfSheet, Pen } from "@grafita/interop";
+import {
+  inkOf,
+  isGround,
+  paintOrder,
+  primitiveColor,
+  type Inks,
+  type Paper,
+} from "@grafita/render2d";
+import type { DrawingPrimitive, LineStyle, SheetLayout } from "@grafita/views";
+import { sheetInks, WORKING_INKS } from "../drawing-inks.ts";
 import { INTERFACE_ONLY, shapeOf } from "./export-drawing.ts";
 import { penCategory } from "./pen-categories.ts";
 
-export const NOTE_INK: PdfColor = [0.75, 0.15, 0.11];
-export const ELECTRICAL_INK: PdfColor = [0.11, 0.31, 0.72];
+const THIN: ReadonlySet<LineStyle> = new Set(["hatch", "beyond", "object", "floor"]);
 
-const LINE_INK: Partial<Record<LineStyle, PdfColor>> = {
-  note: NOTE_INK,
-  electrical: ELECTRICAL_INK,
-};
-const FILL_INK: Partial<Record<FillTone, PdfColor>> = {
-  note: NOTE_INK,
-  electrical: ELECTRICAL_INK,
-};
-
-const sheetPen = (style: LineStyle): Pen => {
+const penOf = (style: LineStyle): Pen => {
   if (style === "dimension") return "dimension";
-  return ["hatch", "beyond", "object", "floor"].includes(style) ? "hatch" : "detail";
+  return THIN.has(style) ? "hatch" : "detail";
 };
 
-const inkOf = (p: DrawingPrimitive): PdfColor | undefined =>
-  p.kind === "fill" ? FILL_INK[p.tone] : LINE_INK[p.style];
+/** Every drawn primitive as a PDF item, in painting order and in its style's colour. */
+export const inkedItems = (
+  primitives: readonly DrawingPrimitive[],
+  inks: Inks,
+  scaled: (p: DrawingPrimitive) => Partial<PdfItem>,
+): PdfItem[] =>
+  // A union under its pieces has a tone of its own; only its lines may be interface.
+  paintOrder(primitives.filter((p) => p.kind === "fill" || !INTERFACE_ONLY.has(p.style))).map(
+    (p) => {
+      const { style } = inkOf(inks, p.source);
+      const width = p.kind === "fill" || p.kind === "text" ? undefined : style.widths[p.style];
+      return {
+        shape: shapeOf(p),
+        pen: penOf(p.style),
+        color: primitiveColor(style, p),
+        ...(isGround(p) ? { ground: true as const } : {}),
+        ...(width === undefined ? {} : { width }),
+        ...scaled(p),
+      };
+    },
+  );
 
 /**
  * The sheet's items; a line drawn by a viewport prints with the pen of its kind at its view's
@@ -35,21 +53,24 @@ const inkOf = (p: DrawingPrimitive): PdfColor | undefined =>
 export const sheetPdfItems = (
   primitives: readonly DrawingPrimitive[],
   scales: ReadonlyMap<string, number> = new Map(),
+  inks: Inks = WORKING_INKS,
 ): PdfItem[] =>
-  primitives
-    .filter((p) => !INTERFACE_ONLY.has(p.style))
-    .map((p) => {
-      const scale = scales.get(p.source);
-      const item = { shape: shapeOf(p), pen: sheetPen(p.style), color: inkOf(p) };
-      return scale === undefined ? item : { ...item, category: penCategory(p), scale };
-    });
+  inkedItems(primitives, inks, (p) => {
+    const scale = scales.get(p.source);
+    return scale === undefined ? {} : { category: penCategory(p), scale };
+  });
+
+export const pdfPapers = (papers: readonly Paper[]): PdfPaper[] =>
+  papers.flatMap(({ rect, color }) => (rect === undefined ? [] : [{ ...rect, color }]));
 
 export const pdfSheets = (layouts: readonly SheetLayout[]): PdfSheet[] =>
-  layouts.map((layout) => ({
-    width: layout.width,
-    height: layout.height,
-    items: sheetPdfItems(
-      layout.primitives,
-      new Map(layout.viewports.map((v) => [v.view as string, v.scale])),
-    ),
-  }));
+  layouts.map((layout) => {
+    const { inks, papers } = sheetInks(layout);
+    const scales = new Map(layout.viewports.map((v) => [v.view as string, v.scale]));
+    return {
+      width: layout.width,
+      height: layout.height,
+      papers: pdfPapers(papers),
+      items: sheetPdfItems(layout.primitives, scales, inks),
+    };
+  });

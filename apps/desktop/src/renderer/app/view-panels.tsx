@@ -12,9 +12,10 @@ import {
   type ViewId,
 } from "@grafita/core";
 import type { JSX } from "react";
+import { inkCommand, inkFields } from "../editor/bim/ink-fields.ts";
 import { finishChange, finishFields } from "../editor/bim/finish-fields.ts";
 import { infoChange, infoFields, sheetChange, sheetFields } from "../editor/bim/sheet-fields.ts";
-import { viewChange, viewFields } from "../editor/bim/view-fields.ts";
+import { viewChange, viewFields, viewNote } from "../editor/bim/view-fields.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { FormSection } from "../layout/form-section.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
@@ -22,13 +23,17 @@ import { useEditorValue } from "./use-editor-value.ts";
 type Props = { readonly session: EditorSession };
 
 const ViewProperties = ({ session, id }: Props & { readonly id: ViewId }): JSX.Element | null => {
-  const view = session.state().model.views.get(id);
+  const { model } = session.state();
+  const view = model.views.get(id);
   if (view === undefined) return null;
   return (
     <FormSection
       deleteKey="panel.deleteView"
-      fields={viewFields(view)}
+      fields={viewFields(view, inkFields(model, view))}
+      noteKey={viewNote(view)}
       onChange={(key, value) => {
+        const ink = inkCommand(model, view, key, value);
+        if (ink !== undefined) session.execute(ink);
         const changed = viewChange(view, key, value);
         if (changed !== undefined) session.execute(putView(changed));
       }}
