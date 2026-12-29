@@ -41,7 +41,13 @@ export type DxfShape =
       readonly align?: "left" | "center" | "right";
     }
   /** A solid fill; `shade` from 0 (black) to 1 (white). */
-  | { readonly kind: "fill"; readonly points: readonly P[]; readonly shade: number };
+  | {
+      readonly kind: "fill";
+      readonly points: readonly P[];
+      readonly shade: number;
+      /** Openings inside the area; the PDF leaves them empty. */
+      readonly holes?: readonly (readonly P[])[];
+    };
 
 export interface DxfItem {
   readonly shape: DxfShape;
