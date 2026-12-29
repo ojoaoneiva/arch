@@ -291,7 +291,7 @@ Cores médias medidas (já com a luz, para comparar o resultado): fundo `#fefefe
 - A biblioteca não tem pessoas nem carros (seção 11); as figuras da referência ficam para quando ela tiver.
 - Cobogó, armários e esquadrias aparecem se estiverem modelados; o estilo não os cria.
 
-## 15. Pavimento isolado (M10.20) [DECIDIDO o recurso; PROPOSTOS os detalhes, ADR-071]
+## 15. Pavimento isolado (M10.20) [DECIDIDO o recurso; IMPLEMENTADO no M10 bloco 1, ADR-071]
 
 Pedido do autor em 2026-12-29: "uma visão isométrica de um pavimento tipo isolado, sem ter todos os outros".
 
@@ -303,7 +303,7 @@ Pedido do autor em 2026-12-29: "uma visão isométrica de um pavimento tipo isol
 - **Edição:** o pavimento isolado já está "dentro do bloco" (M10.10): um clique seleciona o elemento, e pintar ou mover muda toda a série.
 - **Guardar e exportar:** Câmera salva a vista com o pavimento; a imagem sai pela foto da vista (PNG). Vista 3D em prancha ainda não existe e fica fora deste item.
 
-## 16. Padrão cinza refinado (M10.21) [DECIDIDO o resultado; PROPOSTA a técnica, ADR-072]
+## 16. Padrão cinza refinado (M10.21) [DECIDIDO o resultado; IMPLEMENTADO no M10 bloco 1, ADR-072]
 
 Pedido do autor em 2026-12-29, com duas imagens (fora do repositório): "tem um contorno externo mais forte e internamente as linhas são bem finas e cinzas e suaves [...] quero que modifique o default cinza pra ser exatamente assim". Substitui a aparência do Padrão definida no M5C.5.
 

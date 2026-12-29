@@ -366,13 +366,13 @@ Pedido do autor em 2026-12-29; decisões nas ADR-068, ADR-069 e ADR-071. [DECIDI
 | Mover | contorno; depois da base, prévia do movimento | base, depois destino | - | cancela |
 | Materiais | prévia do material na face | pinta a face | entra no bloco | volta ao Selecionar |
 
-- Arrastar no vazio com o botão esquerdo continua orbitando. Arrastar um elemento já selecionado, com Mover ativo, move. [PROPOSTO]
+- Arrastar no vazio com o botão esquerdo continua orbitando. Arrastar um elemento já selecionado, com Selecionar ou Mover ativo, move. [PROPOSTO, implementado no M10]
 - **Eixos do Mover:** seta para a direita trava X, para a esquerda Y, para cima Z; a mesma seta solta. Enquanto o Mover espera o destino, as setas não deslocam a câmera. [PROPOSTO]
 
 ### Dentro do bloco
 - Bloco no 3D: **pavimento tipo** e **grupo**. [DECIDIDO o pavimento tipo; PROPOSTO o grupo]
-- Dentro dele, todo o resto fica esmaecido, inclusive as outras repetições, que ainda assim mostram a mudança na hora. [DECIDIDO] Opacidade de 25% [PROPOSTO].
-- Uma faixa no alto da vista diz o que está em edição e em quantos pavimentos, com o botão Sair. [PROPOSTO]
+- Dentro dele, todo o resto fica esmaecido, inclusive as outras repetições, que ainda assim mostram a mudança na hora. [DECIDIDO] Opacidade de 12% (os 25% propostos deixavam o miolo do prédio visível demais). [PROPOSTO]
+- Uma faixa embaixo, no centro da vista (o alto já tem a barra e as vistas salvas), diz o que está em edição e em quantos pavimentos, com o botão Sair. [PROPOSTO]
 
 ### Balde de tinta
 - O cursor é um balde com a amostra do material escolhido. [DECIDIDO o ícone de tinta; PROPOSTA a amostra]
