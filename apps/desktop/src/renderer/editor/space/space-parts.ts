@@ -22,6 +22,7 @@ export interface SpaceParts extends SpaceDeps {
 export const SPACE_HINTS = {
   planOnly: "hint.planOnly",
   enter: "hint.enterBlock",
+  inside: "hint.insideBlock",
   nothing: "hint.spaceNothing",
   move: "hint.spaceMove",
   paint: "hint.spacePaint",

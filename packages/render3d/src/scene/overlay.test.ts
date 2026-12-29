@@ -85,6 +85,8 @@ describe("what is drawn over the model while editing (M10.6)", () => {
     const grip = group.children.find((o) => o.userData["grip"] === true);
     // 10 px at 5 m with a 40° view 200 px tall.
     expect(grip?.scale.x).toBeCloseTo((10 * 2 * 5025 * Math.tan(Math.PI / 9)) / 200, 0);
+    fillOverlay(group, {});
+    expect(group.children).toHaveLength(0);
     clearOverlay(group);
     expect(group.children).toHaveLength(0);
   });

@@ -20,6 +20,7 @@ import {
   INITIAL_VIEW3D,
   midMonthDay,
   passableOf,
+  shownStyle,
   sunVector,
 } from "./view3d-options.ts";
 
@@ -160,6 +161,11 @@ describe("3D view settings and phase filters", () => {
     expect(
       environmentInput(model, { ...INITIAL_VIEW3D, sun: false, hour: 23 }).sun.z,
     ).toBeGreaterThan(0);
+  });
+
+  it("opens a view saved in wireframe, which is gone, in the default grey (M10.14)", () => {
+    expect(shownStyle("wireframe")).toBe("grey");
+    expect(shownStyle("model-paper")).toBe("model-paper");
   });
 
   it("walks through doors only", () => {

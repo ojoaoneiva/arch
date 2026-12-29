@@ -400,12 +400,13 @@
     "floorEntered": "Piso abierto: haga clic en una esquina para moverla. Esc sale.",
     "floorStretch": "Haga clic donde debe quedar la esquina del piso. Esc cancela.",
     "roomEntered": "Piso del ambiente abierto: cambie el material en Propiedades, o haga clic donde debe empezar el despiece. Esc sale.",
-    "planOnly": "Esta herramienta trabaja en la planta. En 3D use mover, copiar, rotar, escala, simetría, matriz o materiales.",
-    "enterBlock": "Esta planta es un bloque: haga doble clic para entrar y editar",
+    "planOnly": "Esta herramienta trabaja en la planta",
+    "enterBlock": "Esta planta es un bloque: doble clic para entrar",
     "spaceNothing": "Haga clic en el elemento que quiere modificar",
-    "spaceMove": "Haga clic en el destino o escriba la distancia. Las flechas bloquean el eje: → X, ← Y, ↑ altura",
-    "spacePaint": "Haga clic en una cara para pintarla. Shift pinta todas las paredes del ambiente, Alt toma el material, Esc termina",
-    "spaceNoSurface": "Esta cara no recibe material"
+    "spaceMove": "Haga clic en el destino o escriba · → X, ← Y, ↑ altura",
+    "spacePaint": "Clic para pintar · Shift: ambiente · Alt: captura",
+    "spaceNoSurface": "Esta cara no recibe material",
+    "insideBlock": "Dentro del bloque: la edición vale para todas las copias. Esc sale"
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",

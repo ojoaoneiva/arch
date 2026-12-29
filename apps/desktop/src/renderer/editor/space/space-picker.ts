@@ -1,5 +1,6 @@
 /** Selecionar on the 3D view (M10.6, M10.10): elements, blocks, entering and leaving them. */
 import { FLOOR, ROOM, TERRAIN, type ElementId } from "@grafita/core";
+import { SELECT_HINT } from "../tools/select-tool.ts";
 import { closedFloor, groupOf, leaving } from "./blocks.ts";
 import { clickSelection } from "./click-selection.ts";
 import { SPACE_HINTS, type SpaceParts } from "./space-parts.ts";
@@ -14,7 +15,9 @@ const closedAt = ({ setup, store }: SpaceParts, { hit }: SpaceEvent) =>
     : closedFloor(setup.document.model(), store.get().space.blocks, hit);
 
 const select = ({ driver, store }: SpaceParts, ids: readonly ElementId[]): void => {
-  driver.apply({ ...store.get().step, selection: new Set(ids) });
+  const { step, space } = store.get();
+  const hintKey = space.blocks.level === undefined ? SELECT_HINT : SPACE_HINTS.inside;
+  driver.apply({ ...step, hintKey, selection: new Set(ids) });
 };
 
 export const leaveBlock = (parts: SpaceParts): boolean => {

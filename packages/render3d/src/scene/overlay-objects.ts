@@ -106,7 +106,7 @@ export const fillOverlay = (group: Group, overlay: Overlay3d): void => {
   clearOverlay(group);
   const meshes = (solids: readonly Solid[] | undefined): readonly Solid[] =>
     (solids ?? []).filter((s) => s.mesh.indices.length > 0);
-  group.add(
+  const drawn = [
     ...meshes(overlay.ghost).map(ghostOf),
     ...meshes(overlay.ghost)
       .filter((s) => s.color === undefined)
@@ -114,7 +114,9 @@ export const fillOverlay = (group: Group, overlay: Overlay3d): void => {
     ...meshes(overlay.hover).map(outlineOf),
     ...(overlay.lines ?? []).map(lineOf),
     ...(overlay.grips ?? []).map(gripOf),
-  );
+  ];
+  // `add()` without arguments is an error in Three.js.
+  if (drawn.length > 0) group.add(...drawn);
   for (const child of group.children) {
     const onTop = child instanceof LineSegments || child.userData["grip"] === true;
     Object.assign(child, { renderOrder: onTop ? 21 : 20, frustumCulled: false });

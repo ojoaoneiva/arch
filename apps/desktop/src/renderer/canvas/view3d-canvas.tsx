@@ -35,6 +35,7 @@ import { useLiveScene } from "./use-live-scene.ts";
 import { useRenderer3d } from "./use-renderer3d.ts";
 import { isDoubleClick } from "./use-canvas-pointer.ts";
 
+const NO_SELECTION: ReadonlySet<ElementId> = new Set();
 const SOLIDS = createSolidRegistry(BIM_SOLIDS);
 export interface View3dCanvasProps {
   readonly session: EditorSession;
@@ -221,9 +222,16 @@ const useSceneOn = (
   const { model, filter, near, whole, solids } = shown;
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   const space = useSpaceOverlay(session, renderer, { solids, filter, version });
-  const style = styleShown(settings.style, space.cursor === "bucket");
+  const painting = space.cursor === "bucket";
+  const style = styleShown(settings.style, painting);
   const drawn = useMemo(() => ({ ...settings, style }), [settings, style]);
-  useScene(renderer, solids, { settings: drawn, model, selection, version });
+  useScene(renderer, solids, {
+    settings: drawn,
+    model,
+    // The selection's tint would change the colour being painted.
+    selection: painting ? NO_SELECTION : selection,
+    version,
+  });
   useIsometric(renderer, props.isometric ?? 0);
   useLiveScene(renderer, { model, settings, filter: near, quality, version });
   usePhotoreal(renderer, { solids: whole, settings, model, filter }, props.photoreal);

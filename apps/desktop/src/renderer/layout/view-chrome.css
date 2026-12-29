@@ -389,6 +389,7 @@
   align-items: center;
   background: var(--ui-surface);
   border-radius: 10px;
+  bottom: 14px;
   box-shadow: 0 4px 14px rgb(20 28 30 / 0.12);
   display: flex;
   font-size: 12px;
@@ -396,8 +397,8 @@
   left: 50%;
   padding: 6px 12px;
   position: absolute;
-  top: 60px;
   translate: -50% 0;
+  white-space: nowrap;
   z-index: 2;
 }
 .app-block-leave {
@@ -429,4 +430,7 @@
   margin-left: 18px;
   max-height: 160px;
   overflow: auto;
+}
+.app-workspace-pane:has(.app-sun-bar, .app-cut-panel, .app-scene-notice) .app-block-banner {
+  bottom: 104px;
 }

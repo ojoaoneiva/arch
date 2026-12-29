@@ -400,12 +400,13 @@
     "floorEntered": "Floor open: click a corner to move it. Esc leaves.",
     "floorStretch": "Click where the floor's corner should go. Esc cancels.",
     "roomEntered": "Room floor open: change its material in Properties, or click where the tiles should start. Esc leaves.",
-    "planOnly": "This tool works on the plan. In 3D use move, copy, rotate, scale, mirror, array or materials.",
-    "enterBlock": "This floor is a block: double-click to enter and edit it",
+    "planOnly": "This tool works on the plan",
+    "enterBlock": "This floor is a block: double-click to enter",
     "spaceNothing": "Click the element you want to modify",
-    "spaceMove": "Click the destination or type the distance. Arrow keys lock the axis: → X, ← Y, ↑ height",
-    "spacePaint": "Click a face to paint it. Shift paints every wall of the room, Alt picks up the material, Esc ends",
-    "spaceNoSurface": "This face takes no material"
+    "spaceMove": "Click the destination or type · → X, ← Y, ↑ height",
+    "spacePaint": "Click to paint · Shift: whole room · Alt: pick up",
+    "spaceNoSurface": "This face takes no material",
+    "insideBlock": "Inside the block: edits apply to every copy. Esc leaves"
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
