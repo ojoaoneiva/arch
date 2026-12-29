@@ -2,6 +2,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { canScreenshot, launchApp, saveScreenshot, type RunningApp } from "./app.ts";
 
+// Runners without a GPU draw the building in software: seconds per frame, not milliseconds.
+test.describe.configure({ timeout: 180_000 });
+
 let running: RunningApp;
 test.beforeAll(async () => {
   running = await launchApp();
@@ -94,22 +97,21 @@ const bluePixels = async (page: Page): Promise<number> => {
 test("shows what is selected in every working style (M10.5)", async () => {
   test.skip(!canScreenshot, "needs a picture of the page");
   const { page } = running;
+  const menu = page.getByRole("button", { name: "Projeção e estilo" });
+  // The menu covers the middle of a small window: it is closed before the clicks.
+  if ((await menu.getAttribute("aria-expanded")) === "true") await menu.click();
+  const { x, y } = await middle(page);
+  await page.mouse.dblclick(x, y);
+  await expect(page.getByText(/^Editando: /)).toBeVisible();
   for (const style of ["Maquete de papel", "Maquete de madeira", "Padrão (cinza)"]) {
-    // The menu covers the middle of a small window: it is closed before the clicks.
-    const menu = page.getByRole("button", { name: "Projeção e estilo" });
-    if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
-    await page.getByRole("menuitemradio", { name: style }).click();
     await menu.click();
-    const { x, y } = await middle(page);
-    // Away from the model, so only the selection is blue and not the hover outline.
-    await menu.hover();
+    await page.getByRole("menuitemradio", { name: style }).click();
+    // Closing it leaves the pointer off the model: only the selection is blue, not the hover.
+    await menu.click();
     const before = await bluePixels(page);
-    await page.mouse.dblclick(x, y);
-    await expect(page.getByText(/^Editando: /)).toBeVisible();
     await page.mouse.click(x, y);
     await menu.hover();
     await expect.poll(() => bluePixels(page), { message: style }).toBeGreaterThan(before + 200);
-    await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
   }
 });
