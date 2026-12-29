@@ -3,7 +3,7 @@
  * element is ("Parede", "Porta"), or its own name when it has one (a cabinet, a room, an
  * imported object), or its family ("Sofá"). Registered by kind (rule 4).
  */
-import type { Element } from "@grafita/core";
+import { importedAsset, type Element } from "@grafita/core";
 import type { Translate } from "../../i18n/i18n-context.tsx";
 
 const named = (fallbackKey: string) => (e: Element, t: Translate) => {
@@ -20,6 +20,12 @@ const TITLES: Readonly<Record<string, (e: Element, t: Translate) => string>> = {
   object3d: named("toolbar.import"),
   dimension: (_e, t) => t("toolbar.menu.dimensions"),
   "block-insert": (_e, t) => t("panel.blocks"),
+  "library-object": (e, t) => {
+    const model = String(e.props["model"]);
+    return importedAsset(model) === undefined
+      ? t(`content:${model}`)
+      : named("toolbar.import")(e, t);
+  },
 };
 
 /** The title of one element; a kind without a name of its own reads "Elemento". */

@@ -9,6 +9,7 @@ import type { ElementDefinition } from "../registry/registry.ts";
 import { applyAffine } from "../transform2.ts";
 import type { Vec2 } from "../vector.ts";
 import { coordinateSchema, mapPoints, pointSchema } from "../elements/plan-geometry.ts";
+import { plainText } from "../views/view-schemas.ts";
 
 export const TERRAIN = "terrain";
 export const TERRAIN_MAX_POINTS = 5000;
@@ -27,6 +28,8 @@ export interface TerrainProps {
   readonly interval: number;
   /** Setback drawn inside the boundary; 0 draws none. */
   readonly setback: number;
+  /** What covers the ground in 3D (M9): a library material id, a lawn by default. */
+  readonly cover?: string | undefined;
 }
 
 export const TERRAIN_DEFAULTS = { interval: 500, setback: 0 } as const;
@@ -38,6 +41,7 @@ export const terrainSchema = z.object({
   points: z.array(spotSchema).max(TERRAIN_MAX_POINTS),
   interval: z.number().min(10).max(100_000),
   setback: z.number().min(0).max(100_000),
+  cover: plainText(48).optional(),
 });
 
 export const terrainDefinition: ElementDefinition = {

@@ -34,6 +34,7 @@ export const browserPlatform = (): PlatformServices => {
       importDxf: () => Promise.resolve(err({ code: "cancelled" })),
       importImage: () => Promise.resolve(err({ code: "cancelled" })),
       importSkp: () => Promise.resolve(err({ code: "cancelled" })),
+      importModel: () => Promise.resolve(err({ code: "cancelled" })),
       exportSkp: () => Promise.resolve(err({ code: "cancelled" })),
       exportFile: () => Promise.resolve(err({ code: "cancelled" })),
     },

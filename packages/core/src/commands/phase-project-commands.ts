@@ -42,7 +42,7 @@ export const setElementsPhase = (ids: readonly ElementId[], phase: Phase | undef
   setPhases(ids.map((id) => ({ id, phase })));
 
 export type ProjectPatch = Partial<
-  Pick<Project, "name" | "latitude" | "north" | "info" | "finishes">
+  Pick<Project, "name" | "latitude" | "north" | "info" | "finishes" | "materials">
 >;
 
 export const updateProject = (patch: ProjectPatch): Command => ({

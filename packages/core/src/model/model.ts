@@ -29,6 +29,26 @@ export interface Project {
   readonly info?: ProjectInfo | undefined;
   /** The finishes rooms are coded with (M3.8). */
   readonly finishes?: readonly Finish[] | undefined;
+  /** Materials the designer imported (M8): their maps are the project's image assets. */
+  readonly materials?: readonly ProjectMaterial[] | undefined;
+}
+
+/**
+ * An imported material (M8, ADR-063): a colour map and, when given, a normal map and a
+ * roughness map, all image assets of the project, laid one copy every `size` metres. Rooms
+ * name it `asset:<colour asset id>` like a library material's id.
+ */
+export interface ProjectMaterial {
+  readonly name: string;
+  readonly color: AssetId;
+  readonly normal?: AssetId | undefined;
+  readonly roughnessMap?: AssetId | undefined;
+  /** Metres one copy of the maps covers, across and along. */
+  readonly size: readonly [number, number];
+  readonly roughness: number;
+  readonly metalness: number;
+  /** The colour map's average (sRGB, 0 to 1): flat styles and plan. */
+  readonly average: readonly [number, number, number];
 }
 
 /** Latitude used when the project has none: Brasília, a national default. */
@@ -96,8 +116,13 @@ export interface BlockDefinition {
 }
 
 export type ImageMime = "image/png" | "image/jpeg";
-/** Images, and the triangles of imported 3D objects (M4.11, mesh/mesh-asset.ts). */
-export type AssetMime = ImageMime | "model/vnd.grafita.mesh";
+/** A glTF binary imported into the content library (M8, ADR-063). */
+export const GLB_MIME = "model/gltf-binary";
+/**
+ * Images, the triangles of imported 3D objects (M4.11, mesh/mesh-asset.ts) and imported glTF
+ * models (M8).
+ */
+export type AssetMime = ImageMime | "model/vnd.grafita.mesh" | typeof GLB_MIME;
 
 /**
  * A file kept inside the project (doc 04): for now base images (M1.7). The bytes are base64 so

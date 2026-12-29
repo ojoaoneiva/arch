@@ -67,21 +67,42 @@ const edgeSkins = (region: readonly Vec2[], walls: readonly WallInfo[], z: Inter
   });
 };
 
-const surfaceOf = ({ pattern, sheen, relief }: SurfaceFinish): SurfaceFinish => ({
+const surfaceOf = ({ pattern, sheen, relief, texture }: SurfaceFinish): SurfaceFinish => ({
   pattern,
   sheen,
   relief,
+  ...(texture === undefined ? {} : { texture }),
 });
+
+/** The ceiling's finish (M8): a thin skin just under the ceiling height. */
+const ceilingSkin = (element: Element, region: readonly Vec2[], top: number, model: Model) => {
+  const p = element.props as unknown as RoomProps;
+  const ceiling = finishMaterial(p.ceilingMaterial, model.project);
+  if (ceiling === undefined) return [];
+  const skin: Solid[] = [
+    {
+      source: element.id,
+      mesh: extrude(region, top - SKIN.floor, top - SKIN.gap),
+      material: "ceiling",
+      color: ceiling.color,
+      finish: surfaceOf(ceiling),
+      pickThrough: true,
+      skin: true,
+    },
+  ];
+  return skin;
+};
 
 const roomSolids = (element: Element, model: Model): readonly Solid[] => {
   const p = element.props as unknown as RoomProps;
-  const floor = finishMaterial(p.floorMaterial);
-  const wall = finishMaterial(p.wallMaterial);
-  if (floor === undefined && wall === undefined) return [];
+  const floor = finishMaterial(p.floorMaterial, model.project);
+  const wall = finishMaterial(p.wallMaterial, model.project);
+  if (floor === undefined && wall === undefined && p.ceilingMaterial === undefined) return [];
   const region = roomRegion(model, element);
   if (region === undefined) return [];
   const base = p.floorLevel ?? 0;
-  const out: Solid[] = [];
+  const top = base + (p.ceilingHeight ?? DEFAULT_WALL_HEIGHT);
+  const out: Solid[] = ceilingSkin(element, region, top, model);
   if (floor !== undefined)
     out.push({
       source: element.id,
@@ -92,7 +113,7 @@ const roomSolids = (element: Element, model: Model): readonly Solid[] => {
       skin: true,
     });
   if (wall !== undefined) {
-    const z = { from: base + SKIN.floor, to: base + (p.ceilingHeight ?? DEFAULT_WALL_HEIGHT) };
+    const z = { from: base + SKIN.floor, to: top };
     const walls = [...levelWalls(model, element.levelId).values()];
     out.push({
       source: element.id,

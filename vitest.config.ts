@@ -15,6 +15,7 @@ export default defineConfig({
       provider: "v8",
       include: [
         "packages/core/src/**/*.ts",
+        "packages/content/src/**/*.ts",
         "packages/store/src/**/*.ts",
         "packages/ui/src/**/*.{ts,tsx}",
         "apps/desktop/src/main/**/*.ts",
@@ -42,6 +43,9 @@ export default defineConfig({
         // The live realistic view (M7.3) draws on the GPU too; its pure parts (quality, batches)
         // are tested in live/live.test.ts and the navigation in navigation/*.test.ts.
         "packages/render3d/src/live/gpu/**",
+        // The library's models and materials on the GPU (M8); their placement, variation and
+        // levels of detail are tested in library/model-instances.test.ts.
+        "packages/render3d/src/library/gpu/**",
         "**/*.stories.tsx",
         "**/index.ts",
         "**/testing/**",
@@ -52,6 +56,8 @@ export default defineConfig({
         "apps/desktop/src/main/exchange/dxf-worker.ts",
         // Worker entry: wiring only (readSkp and writeSkp are tested in interop).
         "apps/desktop/src/main/exchange/skp-worker.ts",
+        // Worker entry: wiring only (readGlb is tested in interop).
+        "apps/desktop/src/main/exchange/glb-worker.ts",
         // Reads the author's local corpus; skipped elsewhere.
         "packages/interop/src/dxf/dxf-corpus.test.ts",
         "apps/desktop/src/main/security/serve-renderer.ts",
@@ -63,7 +69,7 @@ export default defineConfig({
         "packages/store/src/**": { lines: 90, functions: 90, branches: 75, statements: 90 },
         "apps/desktop/src/**": { lines: 90, functions: 90, branches: 85, statements: 90 },
         "packages/ui/src/**": { lines: 90, functions: 90, branches: 90, statements: 90 },
-        "packages/{geometry,views,render2d,render3d,interop}/src/**": {
+        "packages/{content,geometry,views,render2d,render3d,interop}/src/**": {
           lines: 90,
           functions: 90,
           branches: 90,

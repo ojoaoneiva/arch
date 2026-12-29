@@ -13,6 +13,7 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 import { PanelHeader } from "../layout/panel-header.tsx";
 import { PropertiesForm, type FormField } from "../layout/properties-form.tsx";
 import { BuildingProperties } from "./building-panels.tsx";
+import { FiguresContainer } from "./figures-container.tsx";
 import { LevelSeriesPanel } from "./level-series-panel.tsx";
 import { SelectionContainer } from "./use-drawing-panels.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
@@ -122,6 +123,7 @@ export const PropertiesContent = ({
 }: Props & { readonly toolId: string | undefined }): JSX.Element => {
   const panel = useToolPanel(session, toolId);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
+  if (toolId === "figures") return <FiguresContainer session={session} />;
   if (panel !== undefined && toolId !== undefined)
     return <ToolProperties session={session} toolId={toolId} />;
   return selection.size > 0 ? (

@@ -17,7 +17,10 @@ import {
   SRGBColorSpace,
   type Texture,
 } from "three";
+import { materialEntry } from "@grafita/content";
 import type { Solid } from "@grafita/views";
+import { libraryMaterials, type LibraryMaterials } from "../../library/gpu/library-materials.ts";
+import { projectMaterial } from "../../library/project-materials.ts";
 import { colorOf } from "../../scene/scene-objects.ts";
 import { lookOf } from "../../scene/styles.ts";
 import {
@@ -97,6 +100,8 @@ export interface MaterialSet {
    * at night the glazing glows warm, lit from inside.
    */
   readonly weather: (wetness: number, night: number) => void;
+  /** Resolves when the content library's images it uses have loaded (M8). */
+  readonly ready: () => Promise<void>;
   readonly dispose: () => void;
 }
 
@@ -112,7 +117,9 @@ const weathered =
         return;
       }
       if (!(material instanceof MeshStandardMaterial)) return;
-      Object.assign(material, { roughness: 1 - 0.65 * wetness });
+      // Where a map holds the roughness (factor 1); a mirror keeps its own.
+      if (material.roughnessMap !== null)
+        Object.assign(material, { roughness: 1 - 0.65 * wetness });
       const base = bases.get(material);
       if (base !== undefined) material.color.copy(base).multiplyScalar(1 - 0.35 * wetness);
     });
@@ -135,10 +142,33 @@ const glass = (color: Color): Material =>
 
 type Textured = (recipe: SurfaceRecipe, color: number, key: string) => Material;
 
+/** A content library material (M8), kept with the others so rain and night reach it too. */
+const libraryOf = (
+  materials: Map<string, Material>,
+  bases: Map<Material, Color>,
+  library: LibraryMaterials,
+  id: string | undefined,
+): Material | undefined => {
+  if (id === undefined) return undefined;
+  const entry = materialEntry(id) ?? projectMaterial(id);
+  if (entry === undefined) return undefined;
+  const material = library.of(entry);
+  if (!materials.has(`library:${entry.id}`) && material instanceof MeshStandardMaterial)
+    bases.set(material, material.color.clone());
+  materials.set(`library:${entry.id}`, material);
+  return material;
+};
+
 /** The material of a solid: glass, a library finish (M7.7) or its own material's surface. */
 const materialOf =
-  (materials: Map<string, Material>, textured: Textured) =>
+  (
+    materials: Map<string, Material>,
+    textured: Textured,
+    library: (id?: string) => Material | undefined,
+  ) =>
   (solid: Solid): Material => {
+    const fromLibrary = library(solid.finish?.texture);
+    if (fromLibrary !== undefined) return fromLibrary;
     // The terrain is a lawn unless a finish says otherwise.
     const lawn = solid.material === "terrain" && solid.color === undefined;
     const color = lawn ? GROUND_COLOR : colorOf("realistic", solid);
@@ -160,6 +190,7 @@ export const materialSet = (): MaterialSet => {
   const maps = new Map<SurfaceRecipe, SurfaceMaps>();
   const materials = new Map<string, Material>();
   const bases = new Map<Material, Color>();
+  const library = libraryMaterials();
   const mapsOf = (recipe: SurfaceRecipe): SurfaceMaps => {
     const found = maps.get(recipe) ?? surfaceMaps(recipe);
     maps.set(recipe, found);
@@ -180,12 +211,14 @@ export const materialSet = (): MaterialSet => {
     return material;
   };
   return {
-    of: materialOf(materials, textured),
+    of: materialOf(materials, textured, (id) => libraryOf(materials, bases, library, id)),
     ground: (recipe, color) => textured(recipe, color, `ground:${color.toString()}`),
     weather: weathered(materials, bases),
+    ready: library.ready,
     dispose: () => {
-      materials.forEach((m) => {
-        m.dispose();
+      library.dispose();
+      materials.forEach((m, key) => {
+        if (!key.startsWith("library:")) m.dispose();
       });
       maps.forEach((set) => {
         Object.values(set).forEach((texture: Texture) => {

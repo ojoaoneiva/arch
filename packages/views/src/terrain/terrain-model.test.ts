@@ -56,5 +56,14 @@ describe("terrain", () => {
     };
     expect(createSolidRegistry(BIM_SOLIDS).solids(flat, modelOf([]))).toEqual([]);
     expect(solids[0]?.material).toBe("terrain");
+    expect(solids[0]?.finish).toBeUndefined();
+  });
+
+  it("covers the surface with a library ground cover when one is chosen (M9)", () => {
+    const covered = { ...terrain([]), props: { ...terrain([]).props, cover: "lawn-bermuda" } };
+    const [solid] = createSolidRegistry(BIM_SOLIDS).solids(covered, modelOf([]));
+    expect(solid?.material).toBe("terrain");
+    expect(solid?.finish?.texture).toBe("lawn-bermuda");
+    expect(solid?.color?.[1]).toBeGreaterThan(solid?.color?.[0] ?? 1);
   });
 });

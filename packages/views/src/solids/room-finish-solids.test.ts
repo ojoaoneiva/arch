@@ -43,3 +43,21 @@ describe("room finishes in 3D (M5B.21)", () => {
     expect(boxes).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe("room finishes from the content library (M8)", () => {
+  it("lays a library material with its maps and closes the ceiling under its height", () => {
+    const solids = solidsOf(
+      roomWith({
+        floorMaterial: "marble-carrara",
+        ceilingMaterial: "plaster-white-rough",
+        ceilingHeight: 2700,
+      }),
+    );
+    const floor = solids.find((s) => s.material === "floor");
+    const ceiling = solids.find((s) => s.material === "ceiling");
+    expect(floor?.finish?.texture).toBe("marble-carrara");
+    expect(ceiling?.finish?.texture).toBe("plaster-white-rough");
+    const z = heights((ceiling?.mesh.positions ?? []).filter((_, i) => i % 3 === 2));
+    expect(z).toEqual([2694, 2699]);
+  });
+});

@@ -2,7 +2,7 @@
 /**
  * The architectural render (M5C.16, M7.10, ADR-059, ADR-060): a picture in seconds to a couple
  * of minutes, in the style of architectural real-time renderers: physical sky and sun (or moon
- * and lamps at night), weather, procedural PBR materials, grown trees and grass, ambient
+ * and lamps at night), weather, procedural PBR materials, library plants and grass, ambient
  * occlusion and a little bloom (post-pipeline.ts). It rasterises; quality comes from the
  * preset (render-presets.ts): size, shadow map and the number of frames averaged for
  * antialiasing and soft shadows. The path tracer (path-trace.ts) stays as the "fotorrealista"
@@ -14,23 +14,25 @@
 import { ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, Vector3 } from "three";
 import { WebGPURenderer } from "three/webgpu";
 import type { Vec3 } from "@grafita/core";
-import type { Solid } from "@grafita/views";
+import type { LibraryPlacement, Solid } from "@grafita/views";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
 import { pngBytes } from "../../webgl/pick.ts";
 import { FOV } from "../../webgl/stage.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { toScene } from "../realistic-geometry.ts";
 import { PRESETS, type PresetSettings, type RenderPreset } from "../render-presets.ts";
-import type { TreeRequest } from "../tree-placement.ts";
 import { accumulateFrames } from "./accumulate-frames.ts";
 import { nightLights } from "./night-lights.ts";
 import { postPipeline } from "./post-pipeline.ts";
 import { realisticContent } from "./realistic-content.ts";
 import { realisticStage } from "./realistic-scene.ts";
+import { loadDaylight } from "./daylight.ts";
 
 export interface RealisticRequest {
   readonly solids: readonly Solid[];
-  readonly trees: readonly TreeRequest[];
+  /** The content library's models (M8). */
+  readonly models?: readonly LibraryPlacement[] | undefined;
+  readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
   readonly eye: Vec3;
   readonly target: Vec3;
   readonly environment: EnvironmentInput;
@@ -85,9 +87,10 @@ type Disposers = (() => void)[];
 
 const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: Disposers) => {
   const preset = PRESETS[request.preset];
-  const content = await realisticContent(request);
+  const content = await realisticContent({ ...request, eye: toScene(request.eye) });
   d.push(content.dispose);
   const environment = environmentOf(request.environment);
+  await loadDaylight();
   const stage = realisticStage(renderer, content.root, content.bounds, {
     materials: content.materials,
     environment,

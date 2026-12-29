@@ -28,6 +28,7 @@ const BY_KIND: Readonly<Record<string, ViewCategory>> = {
   furniture: "furniture",
   joinery: "furniture",
   object3d: "furniture",
+  "library-object": "furniture",
   "block-insert": "furniture",
   text: "annotations",
   dimension: "annotations",

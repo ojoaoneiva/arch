@@ -7,6 +7,7 @@ const IMPORT_FILTERS: Readonly<Record<ImportKind, FileFilter[]>> = {
   dxf: [{ name: "DXF", extensions: ["dxf"] }],
   skp: [{ name: "SketchUp", extensions: ["skp"] }],
   image: [{ name: "PNG, JPEG", extensions: ["png", "jpg", "jpeg"] }],
+  model: [{ name: "glTF (GLB)", extensions: ["glb"] }],
 };
 const EXPORT_FILTERS: Readonly<Record<ExportFormat, FileFilter[]>> = {
   dxf: [{ name: "DXF", extensions: ["dxf"] }],

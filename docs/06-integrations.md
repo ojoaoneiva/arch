@@ -67,6 +67,8 @@ O formato .skp é fechado e não documentado. Há duas formas de ler e gravar: o
 
 Importar para a biblioteca de componentes (com escala/unidade e materiais). Exportar a cena 3D.
 
+**Implementado no M8 (ADR-063) [DECIDIDO]:** Arquivo › Importar modelo lê GLB (glTF binário) até 32 MiB por um leitor próprio em worker: contêiner, schema e limites conferidos; `uri` externa e extensões que pedem decodificador (Draco, meshopt, Basis) recusadas. O GLB fica no projeto como anexo e entra como objeto da biblioteca, com contorno em planta calculado das caixas dos acessores. glTF com arquivos separados e OBJ ainda não. Exportar glTF continua pendente.
+
 ## Objetos 3D importados em planta, corte e elevação [DECIDIDO, ADR-036]
 
 Vale para SKP, glTF e OBJ.

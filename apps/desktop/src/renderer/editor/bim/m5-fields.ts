@@ -13,11 +13,11 @@ import {
   STAIR_SHAPES,
   STRUCTURE_MATERIALS,
   TURNS,
-  VEGETATION_SPECIES,
   type Element,
   type Model,
 } from "@grafita/core";
 import type { Field } from "./field.ts";
+import { coverField } from "./library-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 
 type Fields = (model: Model, element: Element) => Field[];
@@ -97,13 +97,10 @@ export const M5_FIELDS: Readonly<Record<string, Fields>> = {
     selectField(e, "infill", RAILING_INFILLS, "properties.railingInfills"),
   ],
   "scale-bar": scaleBarFields,
-  terrain: (_model, e) => [numberField(e, "interval"), numberField(e, "setback")],
-  vegetation: (_model, e) => [
-    selectField(e, "species", VEGETATION_SPECIES, "properties.vegetationSpecies"),
-    numberField(e, "height"),
-    numberField(e, "canopy"),
-    numberField(e, "seed"),
-    numberField(e, "baseOffset"),
+  terrain: (model, e) => [
+    numberField(e, "interval"),
+    numberField(e, "setback"),
+    coverField(model, e),
   ],
   "grid-axis": (_model, e) => [textField(e, "label")],
   "level-mark": (_model, e) => [numberField(e, "level")],

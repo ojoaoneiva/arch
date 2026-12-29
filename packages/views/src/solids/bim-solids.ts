@@ -23,13 +23,13 @@ import { clipBand, extrude, mergeMeshes, type Mesh } from "@grafita/geometry";
 import { furnitureParts } from "../furniture/furniture-plan.ts";
 import { JOINERY_SOLIDS } from "../joinery/joinery-model.ts";
 import { OBJECT3D_SOLIDS } from "../object3d/object3d-model.ts";
+import { LIBRARY_OBJECT_SOLIDS } from "../library/library-object-model.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
 import type { Solid, SolidRepresentation } from "./solids.ts";
 import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
 import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
 import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
-import { VEGETATION_SOLIDS } from "../vegetation/vegetation-model.ts";
 import { ELEVATOR_SOLIDS } from "../circulation/elevator-model.ts";
 import { parapetStrips } from "../bim/parapet.ts";
 import { ROOM_SOLIDS } from "./room-finish-solids.ts";
@@ -139,5 +139,5 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ...TERRAIN_SOLIDS,
   ...CIRCULATION_SOLIDS,
   ...RAILING_SOLIDS,
-  VEGETATION_SOLIDS,
+  LIBRARY_OBJECT_SOLIDS,
 ];

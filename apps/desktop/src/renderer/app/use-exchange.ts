@@ -14,6 +14,7 @@ import { planImport } from "../editor/exchange/import-drawing.ts";
 import { placeImage } from "../editor/exchange/place-image.ts";
 import { skpExport } from "../editor/exchange/export-skp.ts";
 import { placeSkp } from "../editor/exchange/import-skp.ts";
+import { averageColour, importMaterial, placeGlb } from "../editor/exchange/import-library.ts";
 import type { Translate } from "../i18n/i18n-context.tsx";
 
 export type ExchangeAction =
@@ -21,6 +22,8 @@ export type ExchangeAction =
   | "importDxf"
   | "importImage"
   | "importSkp"
+  | "importModel"
+  | "importMaterial"
   | "exportDxf"
   | "exportPdf"
   | "exportSheets"
@@ -120,6 +123,35 @@ const importSkp = ({ platform, session, settle, setNotice, t }: ActionContext): 
   });
 };
 
+/** A glTF binary becomes a library object of the project (M8, ADR-063). */
+const importModel = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  settle(platform.exchange.importModel(), (raw) => {
+    const command = placeGlb(session.levelId, raw, t("exchange.glbObject"));
+    const placed = command !== undefined && session.execute(command);
+    setNotice(t(placed ? "exchange.modelImported" : "exchange.failed"));
+  });
+};
+
+/** A picture becomes a material of the project, chosen next in Materiais (M8, ADR-063). */
+const importMaterialFile = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
+  settle(platform.exchange.importImage(), (file) => {
+    const grey = [0.5, 0.5, 0.5] as const;
+    void averageColour(file)
+      .catch(() => grey)
+      .then((average) => {
+        const model = session.document.model();
+        const n = String((model.project.materials?.length ?? 0) + 1);
+        const made = importMaterial(model, file, {
+          name: t("exchange.materialName", { n }),
+          average,
+        });
+        const done = made !== undefined && session.execute(made.command);
+        if (done) session.setDefaults({ material: made.id });
+        setNotice(t(done ? "exchange.materialImported" : "exchange.failed"));
+      });
+  });
+};
+
 /** The model's 3D, grouped by category, written by the platform as a .skp. */
 const exportSkp = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
   const model = skpExport(session.document.model(), (material) =>
@@ -182,6 +214,8 @@ const RUNNERS: Readonly<Record<ExchangeAction, (context: ActionContext) => void>
   importDxf,
   importImage,
   importSkp,
+  importModel,
+  importMaterial: importMaterialFile,
   exportDxf,
   exportPdf,
   exportSheets,
@@ -204,6 +238,8 @@ export const useExchange = (
       importDxf: run("importDxf"),
       importImage: run("importImage"),
       importSkp: run("importSkp"),
+      importModel: run("importModel"),
+      importMaterial: run("importMaterial"),
       exportDxf: run("exportDxf"),
       exportPdf: run("exportPdf"),
       exportSheets: run("exportSheets"),

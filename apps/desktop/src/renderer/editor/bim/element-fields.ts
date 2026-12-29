@@ -23,7 +23,6 @@ import {
   vec2,
 } from "@grafita/core";
 import {
-  FINISH_MATERIALS,
   type MaterialGroup,
   FURNITURE_FAMILIES,
   furnitureFamily,
@@ -34,9 +33,11 @@ import type { Field, FieldOption } from "./field.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
+import { libraryObjectFields, materialOptions } from "./library-fields.ts";
 import { wallTypeField } from "./wall-type-field.ts";
 
 export type { Field, FieldOption } from "./field.ts";
+export { materialOptions } from "./library-fields.ts";
 
 /** The value a type picker sends for "+ Novo tipo", followed by the new type's name. */
 export const NEW_TYPE = "+new:";
@@ -97,23 +98,15 @@ const finishCodeFields = (e: Element): Field[] => {
   });
 };
 
-/** Library finishes in blocks (Pisos, Paredes), as the furniture list (M5B.21). */
-export const materialOptions = (group?: MaterialGroup): FieldOption[] =>
-  FINISH_MATERIALS.filter((m) => group === undefined || m.group === group).map((m) => ({
-    value: m.id,
-    label: `materials.${m.id}`,
-    group: `materials.group.${m.group}`,
-  }));
-
-const materialField = (e: Element, key: string, group: MaterialGroup): Field => ({
+const materialField = (model: Model, e: Element, key: string, group: MaterialGroup): Field => ({
   key,
   labelKey: `properties.${key}`,
   kind: "select",
   value: typeof e.props[key] === "string" ? e.props[key] : "",
-  options: [{ value: "", label: "materials.none" }, ...materialOptions(group)],
+  options: [{ value: "", label: "materials.none" }, ...materialOptions(model, group)],
 });
 
-const roomFields = (_model: Model, e: Element): Field[] => [
+const roomFields = (model: Model, e: Element): Field[] => [
   textField(e, "name"),
   textField(e, "number"),
   optionalNumber(e, "floorLevel", 0),
@@ -122,8 +115,9 @@ const roomFields = (_model: Model, e: Element): Field[] => [
     ...selectField(e, "ceilingFinish", CEILING_FINISHES, "ceiling"),
     value: typeof e.props["ceilingFinish"] === "string" ? e.props["ceilingFinish"] : "gypsum",
   },
-  materialField(e, "floorMaterial", "floor"),
-  materialField(e, "wallMaterial", "wall"),
+  materialField(model, e, "floorMaterial", "floor"),
+  materialField(model, e, "wallMaterial", "wall"),
+  materialField(model, e, "ceilingMaterial", "wall"),
   ...finishCodeFields(e),
 ];
 
@@ -228,6 +222,7 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   device: deviceFields,
   joinery: joineryFields,
   ...M5_FIELDS,
+  "library-object": libraryObjectFields,
 };
 
 /** The fields of one element; none for kinds without building properties. */

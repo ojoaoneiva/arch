@@ -11,7 +11,7 @@ import type { Solid } from "@grafita/views";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { photoSolids } from "../../photoreal/photo-scene.ts";
-import { coverOf, scatterGrass } from "../../realistic/grass-scatter.ts";
+import { coverOf, growsGrass, scatterGrass } from "../../realistic/grass-scatter.ts";
 import { sceneGeometry, type SceneGeometry } from "../../realistic/realistic-geometry.ts";
 import { grassMesh } from "../../realistic/gpu/realistic-grass.ts";
 import { materialSet, type MaterialSet } from "../../realistic/gpu/realistic-materials.ts";
@@ -51,7 +51,7 @@ const keyer = (materials: MaterialSet) => {
     const material = materials.of(solid);
     const id = ids.get(material) ?? ids.size;
     ids.set(material, id);
-    return `${solid.material}:${String(id)}`;
+    return `${solid.material}:${String(id)}${solid.proxy === true ? ":proxy" : ""}`;
   };
 };
 
@@ -64,9 +64,10 @@ const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D
   for (const batch of batchSolids(solids, keyer(materials))) {
     const parts = batch.solids.map((s) => sceneGeometry(s.mesh));
     const first = batch.solids[0] as Solid;
-    if (first.material === "terrain") terrains.push(...parts);
+    if (growsGrass(first)) terrains.push(...parts);
     if (COVERS.has(first.material)) covers.push(...parts);
-    const plant = first.material === "vegetation";
+    // Plants and the library's stand-ins are drawn by their real models; theirs stay pickable.
+    const plant = first.material === "vegetation" || first.proxy === true;
     const mesh = new Mesh(bufferOf(joined(parts)), plant ? PROXY : materials.of(first));
     mesh.castShadow = !plant && first.material !== "glass" && first.material !== "terrain";
     mesh.receiveShadow = !plant;

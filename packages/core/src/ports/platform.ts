@@ -100,6 +100,8 @@ export interface ExchangeFiles {
   readonly importImage: () => Promise<Result<ImageFile, PlatformError>>;
   /** A SketchUp model as triangle groups (interop's SkpImport, validated there). */
   readonly importSkp: () => Promise<Result<unknown, PlatformError>>;
+  /** A glTF binary with its footprint and height (interop's GlbImport, validated there; M8). */
+  readonly importModel: () => Promise<Result<unknown, PlatformError>>;
   readonly exportSkp: (model: MeshExport) => Promise<Result<null, PlatformError>>;
   readonly exportFile: (
     format: ExportFormat,

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * The live realistic view (M7.3, ADR-060): the render's scene (physical sky, sun or moon and
- * lamps, weather, PBR materials, grown trees, grass) drawn in real time, navigable like the
+ * lamps, weather, PBR materials, library plants, grass) drawn in real time, navigable like the
  * working view (orbit, walk, gliding presets) and with the same selection. It speaks the
  * working view's interface (Renderer3d), so the app swaps one for the other with the style.
  *
@@ -13,7 +13,6 @@ import { Raycaster, Vector2 } from "three";
 import { ACESFilmicToneMapping, PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import type { ElementId } from "@grafita/core";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
-import type { TreeRequest } from "../../realistic/tree-placement.ts";
 import {
   boundsOf,
   fitDistance,
@@ -28,11 +27,21 @@ import { FOV } from "../../webgl/stage.ts";
 import { integratedGpu, type GpuInfo, type Quality } from "../quality.ts";
 import { liveCamera } from "./live-camera.ts";
 import { drawLive, pixelRatioOf, wake, type TurnListener } from "./live-loop.ts";
-import { disposeLive, initialLive, rebuild, regrowTrees, relamp, type Live } from "./live-state.ts";
+import type { LibraryPlacement } from "@grafita/views";
+import {
+  disposeLive,
+  initialLive,
+  rebuild,
+  relamp,
+  reloadModels,
+  type Live,
+} from "./live-state.ts";
 
 export interface LiveScenery {
-  readonly trees: readonly TreeRequest[];
   readonly luminaires: readonly CameraPose["eye"][];
+  /** The content library's models (M8) and the project's imported model files. */
+  readonly models?: readonly LibraryPlacement[] | undefined;
+  readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
 }
 
 export interface LiveRenderer extends Renderer3d {
@@ -58,6 +67,8 @@ interface Backend {
 }
 
 /** The GL renderer's name, when the browser tells it (WEBGL_debug_renderer_info). */
+const NO_MODELS: readonly LibraryPlacement[] = [];
+
 const glName = (gl: WebGL2RenderingContext | undefined): string => {
   const info = gl?.getExtension("WEBGL_debug_renderer_info");
   if (gl === undefined || info === null || info === undefined) return "";
@@ -255,9 +266,9 @@ const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi =
     live.selection.show(live.solids, ids);
     draw();
   },
-  scenery: ({ trees, luminaires }) => {
+  scenery: ({ luminaires, models, imported }) => {
     relamp(live, luminaires);
-    regrowTrees(live, trees, draw);
+    reloadModels(live, models ?? NO_MODELS, imported ?? (() => undefined), draw);
     draw();
   },
   environment: (input, exposure) => {
