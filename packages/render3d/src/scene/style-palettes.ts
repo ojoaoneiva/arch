@@ -39,17 +39,17 @@ export const SHADED: Palette = {
   vegetation: { color: 0x7f9a6a, opacity: 1 },
 };
 
-/** Ref3D: one light grey for every volume, the light giving the tone of each face. */
+/** Ref3D (M10.21): one grey for every volume, the light giving the tone of each face; dark glass. */
 export const GREY: Palette = {
   wall: { color: 0xdedede, opacity: 1 },
-  slab: { color: 0xd6d6d6, opacity: 1 },
-  floor: { color: 0xdadada, opacity: 1 },
-  ceiling: { color: 0xe2e2e2, opacity: 1 },
-  glass: { color: 0xcfd8dc, opacity: 0.3 },
-  frame: { color: 0xbdbdbd, opacity: 1 },
-  furniture: { color: 0xe4e4e4, opacity: 1 },
-  structure: { color: 0xd2d2d2, opacity: 1 },
-  terrain: { color: 0xd0d0d0, opacity: 1 },
+  slab: { color: 0xdedede, opacity: 1 },
+  floor: { color: 0xdedede, opacity: 1 },
+  ceiling: { color: 0xdedede, opacity: 1 },
+  glass: { color: 0x84888b, opacity: 0.6 },
+  frame: { color: 0xc6c6c6, opacity: 1 },
+  furniture: { color: 0xe6e6e6, opacity: 1 },
+  structure: { color: 0xdedede, opacity: 1 },
+  terrain: { color: 0xdedede, opacity: 1 },
   vegetation: { color: 0xd8d8d8, opacity: 1 },
 };
 

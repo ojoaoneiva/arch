@@ -27,7 +27,7 @@ import type { Sphere } from "../scene/camera-math.ts";
 /** The colour of what the plane cuts (Ref3D). */
 export const CUT_COLOR = 0x505050;
 /** The surface id the edge pass gives the cut faces. */
-export const CUT_SURFACE_ID = 48;
+export const CUT_SURFACE_ID = 32;
 
 const stencilMaterial = (side: Side, plane: Plane): MeshBasicMaterial => {
   const op = side === BackSide ? IncrementWrapStencilOp : DecrementWrapStencilOp;

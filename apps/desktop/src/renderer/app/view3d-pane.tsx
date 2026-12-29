@@ -9,7 +9,7 @@ import type { CameraPose } from "@grafita/render3d";
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { View3dCanvas } from "../canvas/view3d-canvas.tsx";
 import { new3dView, sortedViews } from "../editor/bim/saved-views.ts";
-import { INITIAL_VIEW3D, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { INITIAL_VIEW3D, shownStyle, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { SceneNotice, SceneSwitch } from "../layout/scene-notice.tsx";
@@ -32,7 +32,7 @@ export interface View3dPaneProps {
 
 const settingsOf = (scene: Scene3d): View3dSettings => ({
   projection: scene.projection,
-  style: scene.style,
+  style: shownStyle(scene.style),
   sun: scene.sun,
   month: scene.month,
   hour: scene.hour,

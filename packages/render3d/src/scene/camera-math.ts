@@ -83,7 +83,8 @@ export const presetDirection = (preset: ViewPreset, north: number): Vec3 => {
     case "right":
       return turn(1, 0, 0);
     case "iso":
-      return turn(1, -1, 0.9);
+      // The three axes equally tilted: the camera 35.264 degrees above the horizon (M10.20).
+      return turn(1, -1, 1);
   }
 };
 

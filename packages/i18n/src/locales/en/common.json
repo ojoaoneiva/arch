@@ -741,7 +741,6 @@
     "style": "Style",
     "porcelain": "Porcelain",
     "shaded": "Shaded",
-    "wireframe": "Wireframe",
     "sun": "Sun and shadows",
     "month": "Sun month: {{month}}",
     "hour": "Sun hour: {{hour}}",

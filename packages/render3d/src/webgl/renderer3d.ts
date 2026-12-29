@@ -1,20 +1,20 @@
 /// <reference lib="dom" />
 /**
  * The 3D view (M2.7): Three.js glue around derived solids. Perspective or axonometric
- * (orthographic) projection, porcelain, shaded or wireframe style, a sun with shadows, standard
+ * (orthographic) projection, the styles of scene/styles.ts, a sun with shadows, standard
  * views and picking. The camera is interface state, never model data (rule 1); saved views come
  * with M3.
  */
 import { Group, type Plane } from "three";
 import type { CutPlane } from "../scene/cut-plane.ts";
-import { applyCut, planeOf, type CutScene } from "./cut-view.ts";
+import { planeOf, showCutAndSelection, type CutScene } from "./cut-view.ts";
 import type { ElementId, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { boundsOf, presetDirection, sphereOf, type ViewPreset } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
 import { cubeMatrix } from "../scene/cube-turn.ts";
-import { styleLook, type Style3d } from "../scene/styles.ts";
-import { applyLook, placeKey, sunFor } from "./style-stage.ts";
+import { evenEdges, styleLook, type Style3d } from "../scene/styles.ts";
+import { applyLook, placeKey, setKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
 import { pickAt, photoOf } from "./pick.ts";
 import { clearCaps } from "./cut-caps.ts";
@@ -121,7 +121,11 @@ const cutScene = (state: State): CutScene => ({
 });
 
 /** The grey style's edges while cut: lighter, as the building turns white (Ref3D). */
-const CUT_EDGES = { color: 0x6f7475, strength: 0.85 };
+const CUT_EDGES = evenEdges(0x6f7475, 0.85);
+
+const recut = (state: State): void => {
+  showCutAndSelection(cutScene(state), state);
+};
 
 interface Built {
   readonly objects: Group;
@@ -132,10 +136,9 @@ interface Built {
 const replace = (stage: Stage, state: State, built: Built): void => {
   stage.scene.remove(state.objects);
   disposeSceneObjects(state.objects);
-  applySelection(built.objects, state.selection);
   stage.scene.add(built.objects);
   Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
-  applyCut(cutScene(state), state.plane);
+  recut(state);
 };
 
 const project = (stage: Stage, state: State, projection: Projection): void => {
@@ -175,8 +178,10 @@ const updateScene = (
   }
   Object.assign(state, { north: options.north });
   project(stage, state, options.projection);
-  const sun = sunFor(styleLook(options.style), options.sun);
-  placeSun(stage, state, options.style === "wireframe" ? undefined : sun);
+  const styled = styleLook(options.style);
+  const sun = sunFor(styled, options.sun);
+  setKey(stage, styled.light, sun !== undefined);
+  placeSun(stage, state, sun);
   Object.assign(state, { framed: framedOnce(stage, state, solids.length) });
 };
 
@@ -260,7 +265,7 @@ export const createRenderer3d = (
     pick: (x, y) => pickAt(state, x, y, state.plane),
     cut: redraw((cut: CutPlane | undefined) => {
       state.plane = planeOf(cut);
-      applyCut(cutScene(state), state.plane);
+      recut(state);
     }),
     select: redraw((ids: ReadonlySet<ElementId>) => {
       state.selection = ids;

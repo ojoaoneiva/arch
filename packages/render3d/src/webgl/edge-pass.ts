@@ -1,15 +1,18 @@
 /// <reference lib="dom" />
 /**
- * The edge pass (M5C.4), see edge-shaders.ts for what it draws. Each frame renders the scene
- * twice into textures, first in colour and then as surfaces (normal, material, depth), and a
- * last full-screen triangle mixes the two onto the canvas. Glass is left out of the surface
- * pass, so a window shows its frame's edges and not the pane's.
+ * The edge pass (M5C.4, M10.21), see edge-shaders.ts for what it draws. Each frame renders the
+ * scene twice into textures, first in colour and then as surfaces (normal, material, depth). A
+ * full-screen triangle finds the lines and sorts them in classes, and a last one lays them,
+ * smoothed, over the colour. Glass is left out of the surface pass, so a window shows its
+ * frame's edges and not the pane's.
  */
 import {
   Color,
   BufferAttribute,
   BufferGeometry,
   FloatType,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   NearestFilter,
   OrthographicCamera,
@@ -23,25 +26,21 @@ import {
   type Plane,
   type WebGLRenderer,
 } from "three";
-import { EDGE_COLOR } from "../scene/styles.ts";
+import type { EdgeClass, EdgeLook } from "../scene/styles.ts";
+import { SELECTED_ID, SELECTION_COLOR } from "../scene/selection-look.ts";
 import { CAP_STENCIL } from "./cut-caps.ts";
 import {
   COMPOSITE_FRAGMENT,
   COMPOSITE_VERTEX,
   GBUFFER_FRAGMENT,
   GBUFFER_VERTEX,
+  LINES_FRAGMENT,
 } from "./edge-shaders.ts";
 
 /** A relative jump in depth (1 %) that draws an outline in perspective. */
 const PERSPECTIVE_STEP = 0.01;
 /** The same in the axonometric view, in millimetres. */
 const ORTHO_STEP = 30;
-
-export interface EdgeLook {
-  readonly color: number;
-  /** 0 to 1: how far an edge pixel goes from the face colour to the edge colour. */
-  readonly strength: number;
-}
 
 export interface EdgePass {
   /** Draws the groups (the solids and the cut faces), cut by the planes when any. */
@@ -58,6 +57,8 @@ export interface EdgePass {
 interface Targets {
   readonly color: WebGLRenderTarget;
   readonly surface: WebGLRenderTarget;
+  /** One class of line per channel, and the occlusion; its mip levels tell how crowded it is. */
+  readonly lines: WebGLRenderTarget;
 }
 
 const createTargets = (): Targets => ({
@@ -67,6 +68,12 @@ const createTargets = (): Targets => ({
     stencilBuffer: true,
     minFilter: NearestFilter,
     magFilter: NearestFilter,
+  }),
+  lines: new WebGLRenderTarget(1, 1, {
+    depthBuffer: false,
+    generateMipmaps: true,
+    minFilter: LinearMipmapLinearFilter,
+    magFilter: LinearFilter,
   }),
 });
 
@@ -81,26 +88,80 @@ const screenTriangle = (): BufferGeometry => {
   return geometry;
 };
 
-const compositeUniforms = (targets: Targets) => ({
+const classUniform = () => ({ value: { color: new Color(), strength: 0, relative: 0 } });
+
+const screenUniforms = (targets: Targets) => ({
   tColor: { value: targets.color.texture },
   tSurface: { value: targets.surface.texture },
+  tLines: { value: targets.lines.texture },
   uTexel: { value: new Vector2(1, 1) },
   uPerspective: { value: 1 },
   uDepthStep: { value: PERSPECTIVE_STEP },
-  uEdge: { value: new Color(EDGE_COLOR) },
-  uStrength: { value: 0.92 },
+  /** Pixels one millimetre takes at 1 mm (perspective) or anywhere (axonometric). */
+  uScale: { value: 1 },
+  /** Device pixels per CSS pixel, for the outline's width. */
+  uRatio: { value: 1 },
+  uWide: { value: 0 },
+  uOcclusion: { value: 0 },
+  uContour: classUniform(),
+  uJump: classUniform(),
+  uCrease: classUniform(),
+  uAccent: { value: new Color(SELECTION_COLOR) },
+  uSelected: { value: SELECTED_ID },
 });
 
-type CompositeUniforms = ReturnType<typeof compositeUniforms>;
+type ScreenUniforms = ReturnType<typeof screenUniforms>;
 
-const compositeMaterial = (uniforms: CompositeUniforms): ShaderMaterial =>
-  new ShaderMaterial({
+const setClass = (uniform: ReturnType<typeof classUniform>, line: EdgeClass): void => {
+  uniform.value.color.setHex(line.color);
+  Object.assign(uniform.value, {
+    strength: line.strength,
+    relative: line.relative === true ? 1 : 0,
+  });
+};
+
+const setNumber = (uniform: { value: number }, value: number): void => {
+  Object.assign(uniform, { value });
+};
+
+const setLook = (uniforms: ScreenUniforms, look: EdgeLook): void => {
+  setClass(uniforms.uContour, look.contour);
+  setClass(uniforms.uJump, look.jump);
+  setClass(uniforms.uCrease, look.crease);
+  setNumber(uniforms.uWide, look.wide === true ? 1 : 0);
+  setNumber(uniforms.uOcclusion, look.occlusion ?? 0);
+};
+
+const setCamera = (uniforms: ScreenUniforms, camera: Camera, height: number): void => {
+  const perspective = camera instanceof OrthographicCamera ? 0 : 1;
+  setNumber(uniforms.uPerspective, perspective);
+  setNumber(uniforms.uDepthStep, perspective === 1 ? PERSPECTIVE_STEP : ORTHO_STEP);
+  setNumber(uniforms.uScale, (camera.projectionMatrix.elements[5] * height) / 2);
+};
+
+interface ScreenStep {
+  readonly scene: Scene;
+  readonly dispose: () => void;
+}
+
+/** A full-screen triangle drawn with `fragmentShader`. */
+const screenStep = (fragmentShader: string, uniforms: ScreenUniforms): ScreenStep => {
+  const material = new ShaderMaterial({
     vertexShader: COMPOSITE_VERTEX,
-    fragmentShader: COMPOSITE_FRAGMENT,
+    fragmentShader,
     depthTest: false,
     depthWrite: false,
     uniforms,
   });
+  const geometry = screenTriangle();
+  const scene = new Scene();
+  scene.add(Object.assign(new Mesh(geometry, material), { frustumCulled: false }));
+  const dispose = (): void => {
+    geometry.dispose();
+    material.dispose();
+  };
+  return { scene, dispose };
+};
 
 interface SurfaceMaterials {
   /** The material for a surface id and depth push; a cap takes the cut square's stencil. */
@@ -189,42 +250,38 @@ const renderSurfaces = (
 
 export const createEdgePass = (renderer: WebGLRenderer, scene: Scene): EdgePass => {
   const targets = createTargets();
-  const uniforms = compositeUniforms(targets);
-  const composite = compositeMaterial(uniforms);
-  const screen = new Scene();
-  screen.add(Object.assign(new Mesh(screenTriangle(), composite), { frustumCulled: false }));
+  const uniforms = screenUniforms(targets);
+  const lines = screenStep(LINES_FRAGMENT, uniforms);
+  const composite = screenStep(COMPOSITE_FRAGMENT, uniforms);
   const screenCamera = new OrthographicCamera();
   const materials = surfaceMaterials();
   return {
     render: (groups, camera, edges, planes) => {
       materials.clip(planes);
-      uniforms.uEdge.value.setHex(edges.color);
-      uniforms.uStrength.value = edges.strength;
+      setLook(uniforms, edges);
+      setCamera(uniforms, camera, targets.color.height);
+      uniforms.uRatio.value = Math.max(1, Math.round(renderer.getPixelRatio()));
       renderer.setRenderTarget(targets.color);
       renderer.clear();
       renderer.render(scene, camera);
       const undo = swapIn(groups, materials);
       renderSurfaces(renderer, scene, camera, targets.surface);
       undo();
-      const perspective = camera instanceof OrthographicCamera ? 0 : 1;
-      uniforms.uPerspective.value = perspective;
-      uniforms.uDepthStep.value = perspective === 1 ? PERSPECTIVE_STEP : ORTHO_STEP;
+      renderer.setRenderTarget(targets.lines);
+      renderer.render(lines.scene, screenCamera);
       renderer.setRenderTarget(null);
-      renderer.render(screen, screenCamera);
+      renderer.render(composite.scene, screenCamera);
     },
     resize: (width, height) => {
-      targets.color.setSize(width, height);
-      targets.surface.setSize(width, height);
+      for (const target of Object.values(targets) as WebGLRenderTarget[])
+        target.setSize(width, height);
       uniforms.uTexel.value.set(1 / width, 1 / height);
     },
     dispose: () => {
-      targets.color.dispose();
-      targets.surface.dispose();
+      for (const target of Object.values(targets) as WebGLRenderTarget[]) target.dispose();
+      lines.dispose();
       composite.dispose();
       for (const m of materials.all()) m.dispose();
-      screen.traverse((o) => {
-        if (o instanceof Mesh) (o.geometry as BufferGeometry).dispose();
-      });
     },
   };
 };

@@ -49,7 +49,6 @@ const STYLES: readonly { readonly value: Style3d; readonly key: string }[] = [
   { value: "model-paper", key: "view3d.modelPaper" },
   { value: "model-wood", key: "view3d.modelWood" },
   { value: "realistic", key: "view3d.realistic" },
-  { value: "wireframe", key: "view3d.wireframe" },
 ];
 
 /** Pavimentos juntos or explodidos (M5C.10). */

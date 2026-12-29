@@ -21,7 +21,7 @@ import type { StyleLook } from "../scene/styles.ts";
 import type { Stage } from "./stage.ts";
 
 /** The key light comes from the camera's upper left and a little in front. */
-const KEY_FROM = new Vector3(-0.35, 0.9, 0.25).normalize();
+const KEY_FROM = new Vector3(-0.55, 0.55, 0.63).normalize();
 const hex = (c: number): string => `#${c.toString(16).padStart(6, "0")}`;
 
 const gradient = (top: number, bottom: number): Texture => {
@@ -60,7 +60,6 @@ export const applyLook = (stage: Stage, look: StyleLook): void => {
   stage.hemisphere.groundColor.setHex(light.ground);
   Object.assign(stage.hemisphere, { intensity: light.hemisphere });
   Object.assign(stage.ambient, { intensity: light.ambient });
-  Object.assign(stage.key, { intensity: light.key });
   stage.sun.color.setHex(light.sunColor);
   Object.assign(stage.sun, { intensity: light.sun });
   Object.assign(stage.sun.shadow, { radius: light.softness });
@@ -85,6 +84,11 @@ export const placeKey = (stage: Stage, camera: Camera): void => {
   const reach = camera.position.distanceTo(target) + 1;
   stage.key.position.copy(target).addScaledVector(from, reach);
   stage.key.target.position.copy(target);
+};
+
+/** The key light grows when no sun shines, or the faces would all read alike. */
+export const setKey = (stage: Stage, light: StyleLook["light"], sunny: boolean): void => {
+  Object.assign(stage.key, { intensity: sunny ? light.key : (light.keyAlone ?? light.key) });
 };
 
 /** The sun's direction for the style: the view's sun, else the studio lamp, if any. */

@@ -16,7 +16,12 @@ import {
 import { sunDirection, sunPosition } from "@grafita/geometry";
 
 export type Projection = "perspective" | "orthographic";
-export type Style3d = (typeof SCENE_STYLES)[number];
+type SavedStyle = (typeof SCENE_STYLES)[number];
+/** The styles the view offers; wireframe left in M10.14 and stays only in files saved with it. */
+export type Style3d = Exclude<SavedStyle, "wireframe">;
+
+/** The style a saved view opens in: an old wireframe view opens in the default grey. */
+export const shownStyle = (saved: SavedStyle): Style3d => (saved === "wireframe" ? "grey" : saved);
 export type Weather = (typeof SCENE_WEATHERS)[number];
 
 export interface View3dSettings {

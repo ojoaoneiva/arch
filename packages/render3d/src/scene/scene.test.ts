@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LineSegments, Mesh, MeshStandardMaterial } from "three";
+import { Group, LineSegments, Mesh, MeshStandardMaterial, Plane, Vector3 } from "three";
 import { vec3, type ElementId } from "@grafita/core";
 import { box } from "@grafita/geometry";
 import type { Solid } from "@grafita/views";
@@ -8,6 +8,7 @@ import { buildSceneObjects, colorOf, disposeSceneObjects } from "./scene-objects
 import { sunSetup } from "./sun-light.ts";
 import { applySelection, pickable, SELECTION_COLOR } from "./selection-look.ts";
 import { lookOf, styleLook, STYLES_3D } from "./styles.ts";
+import { showCutAndSelection } from "../webgl/cut-view.ts";
 
 const solid = (material: Solid["material"]): Solid => ({
   source: "w" as ElementId,
@@ -16,7 +17,7 @@ const solid = (material: Solid["material"]): Solid => ({
 });
 
 describe("3D scene", () => {
-  it("builds meshes with their element and edges, and none in wireframe", () => {
+  it("builds meshes with their element, and lines only for furniture seen through a cut", () => {
     const empty: Solid = {
       source: "e" as ElementId,
       mesh: { positions: [], indices: [] },
@@ -28,12 +29,10 @@ describe("3D scene", () => {
     expect(meshes[0]?.userData["source"]).toBe("w");
     expect(meshes[1]?.castShadow).toBe(false);
     expect(group.children.some((o) => o instanceof LineSegments)).toBe(false);
-    const wire = buildSceneObjects([solid("wall")], "wireframe");
-    expect(wire.children.filter((o) => o.visible).every((o) => o instanceof LineSegments)).toBe(
-      true,
-    );
+    const sofa = buildSceneObjects([solid("furniture")], "grey");
+    expect(sofa.children.filter((o) => o instanceof LineSegments)).toHaveLength(1);
     disposeSceneObjects(group);
-    disposeSceneObjects(wire);
+    disposeSceneObjects(sofa);
     expect(lookOf("shaded", "floor").color).not.toBe(lookOf("porcelain", "floor").color);
   });
 
@@ -52,6 +51,8 @@ describe("3D scene", () => {
       const d = presetDirection(preset, 0);
       expect(Math.hypot(d.x, d.y, d.z)).toBeCloseTo(1);
     }
+    const iso = presetDirection("iso", 0);
+    expect((Math.asin(iso.z) * 180) / Math.PI).toBeCloseTo(35.264, 3);
   });
 
   it("keeps the depth range tight around what the camera orbits (M5B.6)", () => {
@@ -89,13 +90,28 @@ describe("finish colours (M5B.21)", () => {
 
 describe("selection in 3D (M5C.3)", () => {
   const skin: Solid = { ...solid("wall"), source: "skin" as ElementId, pickThrough: true };
-  it("picks through paint skins and keeps a hidden mesh to pick in wireframe", () => {
+  it("picks through paint skins", () => {
     const group = buildSceneObjects([solid("wall"), skin], "porcelain");
     expect(pickable(group).map((m) => m.userData["source"] as string)).toEqual(["w"]);
-    const wire = buildSceneObjects([solid("wall")], "wireframe");
-    expect(pickable(wire)).toHaveLength(1);
     disposeSceneObjects(group);
-    disposeSceneObjects(wire);
+  });
+
+  it("keeps the tint when the cut plane is put on or taken away after it (M10.5)", () => {
+    const group = buildSceneObjects([solid("wall")], "grey");
+    const mesh = group.children[0] as Mesh;
+    const ids = new Set(["w" as ElementId]);
+    const hex = (): number =>
+      (mesh.material as unknown as { color: { getHex: () => number } }).color.getHex();
+    const state = { objects: group, caps: new Group(), sphere: sphereOf(undefined), ghost: true };
+    showCutAndSelection(state, { plane: undefined, selection: ids });
+    const tinted = hex();
+    expect(tinted).not.toBe(lookOf("grey", "wall").color);
+    showCutAndSelection(state, { plane: new Plane(new Vector3(0, 0, -1), 1000), selection: ids });
+    showCutAndSelection(state, { plane: undefined, selection: ids });
+    expect(hex()).toBe(tinted);
+    showCutAndSelection(state, { plane: undefined, selection: new Set() });
+    expect(hex()).toBe(lookOf("grey", "wall").color);
+    disposeSceneObjects(group);
   });
 
   it("tints the selection, outlines it apart and puts it back", () => {
@@ -126,7 +142,9 @@ describe("render styles (M5C.5)", () => {
     const real = buildSceneObjects([solid("wall")], "realistic");
     expect((real.children[0] as Mesh).material).toBeInstanceOf(MeshStandardMaterial);
     expect(styleLook("realistic").edges).toBeUndefined();
-    expect(styleLook("grey").background).toEqual([0xffffff, 0xffffff]);
+    const grey = styleLook("grey").edges;
+    expect(grey?.contour.relative).toBeUndefined();
+    expect([grey?.jump.relative, grey?.crease.relative]).toEqual([true, true]);
     const finish = { ...solid("floor"), color: [1, 0, 0] as const };
     expect(colorOf("realistic", finish)).toBe(0xff0000);
     expect(colorOf("grey", finish)).toBe(lookOf("grey", "floor").color);

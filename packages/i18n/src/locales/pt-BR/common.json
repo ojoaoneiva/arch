@@ -741,7 +741,6 @@
     "style": "Estilo",
     "porcelain": "Porcelana",
     "shaded": "Sombreado",
-    "wireframe": "Aramado",
     "sun": "Sol e sombras",
     "month": "Mês do sol: {{month}}",
     "hour": "Hora do sol: {{hour}}",

@@ -9,8 +9,8 @@ import type { ElementId } from "@grafita/core";
 /** The accent of the selection (doc 08), mixed into the faces. */
 export const SELECTION_COLOR = 0x2f7de1;
 const TINT = 0.45;
-/** Added to a selected mesh's surface id, so its outline differs from what it touches. */
-const SELECTED_ID = 32;
+/** Added to a selected mesh's surface id: the edge pass outlines those in the accent colour. */
+export const SELECTED_ID = 64;
 
 interface Selectable {
   readonly mesh: Mesh | LineSegments;
