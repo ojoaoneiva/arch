@@ -114,6 +114,7 @@ describe("views and sheets", () => {
         weather: "rain",
         wind: 0.6,
         exposure: 1,
+        lens: 16,
       },
     };
     const put = putView(scene3d).apply(model, ctx);

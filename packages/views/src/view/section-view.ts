@@ -26,6 +26,7 @@ import type { Tri } from "./occluder-grid.ts";
 import { groundCover } from "./section-ground.ts";
 import { createOccluders, visibleParts, type Occluders } from "./section-hidden.ts";
 import { drawnInSection } from "./section-pens.ts";
+import { toneViewOf, type ToneView } from "./section-tones.ts";
 import { perspectiveOf, squeezeAt, warpOf, type Perspective } from "./section-perspective.ts";
 
 export interface SectionDrawing {
@@ -33,9 +34,19 @@ export interface SectionDrawing {
   /** The rings the plane cuts, and where it cuts the terrain (for the ground, M10.24). */
   readonly cuts: readonly Vec2[][];
   readonly terrain: readonly Segment[];
+  /** What the 3D engine paints under the lines, in the styles with tones from it (M10.23). */
+  readonly tones: ToneView | undefined;
+  /** Where the lines of a perspective section meet. */
+  readonly vanish: Vec2 | undefined;
 }
 
-const EMPTY: SectionDrawing = { primitives: [], cuts: [], terrain: [] };
+const EMPTY: SectionDrawing = {
+  primitives: [],
+  cuts: [],
+  terrain: [],
+  tones: undefined,
+  vanish: undefined,
+};
 
 interface CutOf {
   readonly source: ElementId;
@@ -161,10 +172,8 @@ const draw = (model: Model, view: View, solids: readonly Solid[]): SectionDrawin
   const traits = styleTraits(view.style);
   const perspective = perspectiveOf(view, solids);
   const scope = scopeOf(view, view.line, perspective, traits);
-  const collected = collect(
-    solids.filter((s) => !replaced(model, s, traits)),
-    scope,
-  );
+  const kept = solids.filter((s) => !replaced(model, s, traits));
+  const collected = collect(kept, scope);
   const all = cutsOf(collected.cuts);
   const isTerrain = (source: ElementId): boolean => model.elements.get(source)?.kind === TERRAIN;
   const cuts = traits.joinedCut ? all.filter((c) => !isTerrain(c.source)) : all;
@@ -178,16 +187,15 @@ const draw = (model: Model, view: View, solids: readonly Solid[]): SectionDrawin
   const front = createOccluders(figureCover(figures), [], squeeze);
   const seen: Occluders =
     figures.length === 0 ? building : { hidden: (p) => building.hidden(p) || front.hidden(p) };
-  return {
-    primitives: [
-      ...facesDrawn(collected, scope, { building, earth }),
-      ...figureDrawing(figures, traits, { building, all: seen }),
-      ...(traits.joinedCut ? joined(cuts, view) : apart(cuts)),
-      ...seenLines(collected.edges, seen, traits),
-    ],
-    cuts: rings,
-    terrain,
-  };
+  const primitives = [
+    ...facesDrawn(collected, scope, { building, earth }),
+    ...figureDrawing(figures, traits, { building, all: seen }),
+    ...(traits.joinedCut ? joined(cuts, view) : apart(cuts)),
+    ...seenLines(collected.edges, seen, traits),
+  ];
+  const eye = { solids: kept, line: view.line, perspective, depth: scope.depth };
+  const tones = traits.tones === "image" ? toneViewOf({ ...eye, primitives, terrain }) : undefined;
+  return { primitives, cuts: rings, terrain, tones, vanish: perspective?.vanish };
 };
 
 const cache = new WeakMap<Model, Map<View, SectionDrawing>>();

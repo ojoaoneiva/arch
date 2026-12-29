@@ -14,6 +14,7 @@ import {
   type ElementId,
   type Model,
   type Sheet,
+  type Vec2,
   type View,
   type MonochromeInk,
   type ViewId,
@@ -35,6 +36,8 @@ export interface PlacedViewport {
   readonly view: ViewId;
   /** Where the view's drawing landed, in paper mm. */
   readonly rect: Rect;
+  /** Where the drawing's own (0, 0) falls on the sheet, for what is laid under its lines. */
+  readonly origin: Vec2;
   /** The view's scale, for the pens of its lines (M5C.15). */
   readonly scale: number;
   readonly style: ViewStyle;
@@ -96,6 +99,7 @@ interface SheetContext {
 interface Placed {
   readonly primitives: readonly DrawingPrimitive[];
   readonly rect: Rect;
+  readonly origin: Vec2;
 }
 
 const placed = (ctx: SheetContext, view: View, center: { x: number; y: number }): Placed => {
@@ -118,6 +122,7 @@ const placed = (ctx: SheetContext, view: View, center: { x: number; y: number })
       source: view.id as unknown as ElementId,
     })),
     rect,
+    origin: { x: center.x - c.x / view.scale, y: center.y - c.y / view.scale },
   };
 };
 
@@ -157,6 +162,7 @@ export const layoutSheet = (
     viewports.push({
       view: view.id,
       rect: drawn.rect,
+      origin: drawn.origin,
       scale: view.scale,
       style: view.style,
       ink: inkOfView(model, view),

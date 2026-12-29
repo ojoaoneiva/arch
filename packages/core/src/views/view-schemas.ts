@@ -51,6 +51,7 @@ const sceneSchema = z.object({
   weather: z.enum(SCENE_WEATHERS).optional(),
   wind: z.number().min(0).max(1).optional(),
   exposure: z.number().min(-3).max(3).optional(),
+  lens: z.number().min(5).max(90).optional(),
 });
 
 export const monochromeInkSchema = z.object({

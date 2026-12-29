@@ -52,6 +52,8 @@ export interface Scene3d {
   readonly wind?: number | undefined;
   /** Exposure compensation in stops (EV), −3 to 3; 0 when absent. */
   readonly exposure?: number | undefined;
+  /** Vertical angle of view in degrees (M10.16): a small one is a long lens; 45 when absent. */
+  readonly lens?: number | undefined;
 }
 
 export const SCENE_WEATHERS = ["clear", "partly-cloudy", "overcast", "fog", "rain"] as const;
