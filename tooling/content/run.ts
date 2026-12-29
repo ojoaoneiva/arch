@@ -3,8 +3,9 @@
  *
  *   pnpm content materials   fetch and build the materials
  *   pnpm content models      fetch, simplify and build the models
+ *   pnpm content figures     draw the plants' illustrated figures from the built models
  *   pnpm content catalog     check everything built and write the catalog and the names
- *   pnpm content all         the three in order
+ *   pnpm content all         materials, models and catalog, in order
  *
  * `--only id,id` limits a step to some entries. Each step keeps its entries in
  * `.cache/content/built/`, so the catalog can be written again without fetching.
@@ -63,6 +64,9 @@ const STEPS: Readonly<Record<string, () => Promise<void>>> = {
   materials,
   models: async () => {
     await (await import("./model-run.ts")).models(only());
+  },
+  figures: async () => {
+    await (await import("./plant-figures.ts")).plantFigures(only());
   },
   catalog: async () => {
     (await import("./catalog-write.ts")).writeCatalog();
