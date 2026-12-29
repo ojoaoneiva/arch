@@ -8,6 +8,7 @@ import { applyAffine } from "../transform2.ts";
 import type { Vec2 } from "../vector.ts";
 import { pointSchema } from "../elements/plan-geometry.ts";
 import { plainText } from "../views/view-schemas.ts";
+import { wallMaterialsSchema, type WallMaterials } from "./paint.ts";
 
 export const ROOM = "room";
 export const ROOM_NAME_MAX = 100;
@@ -41,6 +42,8 @@ export interface RoomProps {
   readonly floorMaterial?: string | undefined;
   readonly wallMaterial?: string | undefined;
   readonly ceilingMaterial?: string | undefined;
+  /** Walls painted apart from the others (M10.12): the wall's id and its material. */
+  readonly wallMaterials?: WallMaterials | undefined;
   /**
    * Whether the plan draws the floor's tiles (M10.3): only wet areas do. Absent, the room's name
    * decides (views, wet-area.ts).
@@ -64,6 +67,7 @@ export const roomSchema = z.object({
   floorMaterial: plainText(48).optional(),
   wallMaterial: plainText(48).optional(),
   ceilingMaterial: plainText(48).optional(),
+  wallMaterials: wallMaterialsSchema.optional(),
   wetArea: z.boolean().optional(),
   patternOrigin: pointSchema.optional(),
 });

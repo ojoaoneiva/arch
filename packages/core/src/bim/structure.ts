@@ -8,6 +8,7 @@ import type { ElementDefinition } from "../registry/registry.ts";
 import { applyAffine, type Affine2 } from "../transform2.ts";
 import { vec2, type Vec2 } from "../vector.ts";
 import { angleSchema, lengthSchema, pointSchema } from "../elements/plan-geometry.ts";
+import { materialIdSchema } from "./paint.ts";
 
 export const COLUMN = "column";
 export const FOUNDATION = "foundation";
@@ -26,6 +27,8 @@ export interface ColumnProps {
   readonly height: number;
   readonly baseOffset: number;
   readonly material: StructureMaterial;
+  /** The material painted over the whole piece (M10.12). */
+  readonly finish?: string | undefined;
 }
 
 export interface FoundationProps {
@@ -36,6 +39,8 @@ export interface FoundationProps {
   readonly thickness: number;
   /** Top face relative to the level (negative below it). */
   readonly top: number;
+  /** The material painted over the whole piece (M10.12). */
+  readonly finish?: string | undefined;
 }
 
 const offsetSchema = z.number().min(-100_000).max(100_000);
@@ -49,6 +54,7 @@ export const columnSchema = z.object({
   height: lengthSchema,
   baseOffset: offsetSchema,
   material: z.enum(STRUCTURE_MATERIALS),
+  finish: materialIdSchema.optional(),
 });
 
 export const foundationSchema = z.object({
@@ -58,6 +64,7 @@ export const foundationSchema = z.object({
   depth: lengthSchema,
   thickness: lengthSchema,
   top: offsetSchema,
+  finish: materialIdSchema.optional(),
 });
 
 /** Moves the point and turns the rotation with the transform (mirror included). */

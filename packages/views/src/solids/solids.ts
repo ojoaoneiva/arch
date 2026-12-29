@@ -5,7 +5,8 @@
  */
 import { seriesOf, type Element, type LevelId, type Model, type Phase } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
-import type { SurfaceFinish } from "../bim/finish-materials.ts";
+import { openedSolids } from "./open-storey.ts";
+import { finishMaterial, surfaceOf, type SurfaceFinish } from "../bim/finish-materials.ts";
 
 /** What a surface looks like in the 3D styles; colours belong to the renderer. */
 export type SolidMaterial =
@@ -39,6 +40,10 @@ export interface Solid {
    * draw the model itself.
    */
   readonly proxy?: true;
+  /** The level this copy stands on: a pavimento tipo draws one element on many (M10.10). */
+  readonly level?: LevelId;
+  /** Outside the block being edited: drawn faint, and not hit by clicks (M10.10). */
+  readonly faded?: true;
 }
 
 export interface SolidRepresentation {
@@ -55,7 +60,24 @@ export const createSolidRegistry = (
   representations: readonly SolidRepresentation[],
 ): SolidRegistry => {
   const byKind = new Map(representations.map((r) => [r.kind, r]));
-  return { solids: (element, model) => byKind.get(element.kind)?.solids(element, model) ?? [] };
+  return {
+    solids: (element, model) => {
+      const solids = byKind.get(element.kind)?.solids(element, model) ?? [];
+      return painted(solids, element, model);
+    },
+  };
+};
+
+/** The element's own `finish` over what has no finish yet; glass stays glass (M10.12). */
+const painted = (solids: readonly Solid[], element: Element, model: Model): readonly Solid[] => {
+  const id = element.props["finish"];
+  const finish = typeof id === "string" ? finishMaterial(id, model.project) : undefined;
+  if (finish === undefined) return solids;
+  return solids.map((s) =>
+    s.material === "glass" || s.finish !== undefined
+      ? s
+      : { ...s, color: finish.color, finish: surfaceOf(finish) },
+  );
 };
 
 export interface SolidFilter {
@@ -65,12 +87,14 @@ export interface SolidFilter {
   readonly phases?: ReadonlySet<Phase> | undefined;
   /** Pavimentos explodidos (M5C.10): the n-th level from the bottom rises n times this. */
   readonly explode?: number | undefined;
+  /** Each level without its lid (M10.20): no ceilings nor upper slabs, stairs up to its top. */
+  readonly open?: boolean | undefined;
 }
 
-const lifted = (solid: Solid, dz: number): Solid => {
-  if (dz === 0) return solid;
+const lifted = (solid: Solid, level: LevelId, dz: number): Solid => {
+  if (dz === 0) return { ...solid, level };
   const positions = solid.mesh.positions.map((value, i) => (i % 3 === 2 ? value + dz : value));
-  return { ...solid, mesh: { ...solid.mesh, positions } };
+  return { ...solid, level, mesh: { ...solid.mesh, positions } };
 };
 
 /**
@@ -105,10 +129,11 @@ export const deriveSolids = (
       (id) => filter.levels === undefined || filter.levels.has(id),
     );
     if (levels.length === 0) continue;
-    const solids = registry.solids(element, model);
+    const whole = registry.solids(element, model);
+    const solids = filter.open === true ? openedSolids(whole, element, model) : whole;
     for (const id of levels) {
       const height = heights.get(id) ?? 0;
-      out.push(...solids.map((solid) => lifted(solid, height)));
+      out.push(...solids.map((solid) => lifted(solid, id, height)));
     }
   }
   return out;

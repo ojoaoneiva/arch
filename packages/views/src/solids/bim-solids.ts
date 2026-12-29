@@ -33,6 +33,7 @@ import { RAILING_SOLIDS } from "../circulation/railing-model.ts";
 import { ELEVATOR_SOLIDS } from "../circulation/elevator-model.ts";
 import { parapetStrips } from "../bim/parapet.ts";
 import { ROOM_SOLIDS } from "./room-finish-solids.ts";
+import { wallPaintSolids } from "./wall-skins.ts";
 import { windowFrame } from "./window-frame-solids.ts";
 
 const band = (info: WallInfo, from: number, to: number): readonly { x: number; y: number }[] =>
@@ -119,7 +120,9 @@ const furnitureSolids = (element: Element): readonly Solid[] => {
 
 const wallSolids = (element: Element, model: Model): readonly Solid[] => {
   const info = wallInfo(model, element);
-  return info === undefined ? [] : [{ source: element.id, mesh: wallMesh(info), material: "wall" }];
+  if (info === undefined) return [];
+  const body: Solid = { source: element.id, mesh: wallMesh(info), material: "wall" };
+  return [body, ...wallPaintSolids(element, model)];
 };
 
 export const BIM_SOLIDS: readonly SolidRepresentation[] = [

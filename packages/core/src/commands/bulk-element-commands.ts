@@ -10,6 +10,9 @@ import { emptyChanges } from "./changes.ts";
 import type { Command } from "./command.ts";
 import { prepareElement } from "./element-commands.ts";
 import { findDependant } from "./relations.ts";
+import { restoreElements } from "./restore-elements.ts";
+import { transaction } from "./transaction.ts";
+import { withoutWallPaint } from "../bim/paint.ts";
 
 export const addElements = (elements: readonly Element[]): Command => ({
   type: "element.add-many",
@@ -30,6 +33,13 @@ export const addElements = (elements: readonly Element[]): Command => ({
   },
 });
 
+/** Puts back what was removed and, when rooms lost paint with it, the rooms as they were. */
+const undoRemoval = (removed: readonly Element[], rooms: readonly Element[]): Command =>
+  rooms.length === 0
+    ? addElements(removed)
+    : transaction("element.unremove-many", [addElements(removed), restoreElements(rooms)]);
+
+/** Removes elements; a room forgets the paint of a removed wall in the same step (ADR-069). */
 export const removeElements = (ids: readonly ElementId[]): Command => ({
   type: "element.remove-many",
   apply: (model, context) => {
@@ -39,12 +49,17 @@ export const removeElements = (ids: readonly ElementId[]): Command => ({
     }
     // Model order puts every host before what it hosts, so the inverse can add them back.
     const removed = [...model.elements.values()].filter((element) => !next.has(element.id));
-    const dependant = findDependant(next.values(), context.registry, new Set(ids));
+    const gone = new Set(ids);
+    const dependant = findDependant(next.values(), context.registry, gone);
     if (dependant !== undefined) return err({ code: "element-in-use", id: dependant.id });
+    const rooms = withoutWallPaint([...next.values()], gone);
+    for (const room of rooms) next.set(room.id, room);
+    const updated = rooms.map((room) => room.id);
+    const before = updated.map((id) => model.elements.get(id) as Element);
     return ok({
       model: { ...model, elements: next },
-      changes: { ...emptyChanges(), elements: { added: [], updated: [], removed: [...ids] } },
-      inverse: addElements(removed),
+      changes: { ...emptyChanges(), elements: { added: [], updated, removed: [...ids] } },
+      inverse: undoRemoval(removed, before),
     });
   },
 });

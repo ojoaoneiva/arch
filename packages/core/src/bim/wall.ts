@@ -17,6 +17,7 @@ import {
 } from "../model/standard-types.ts";
 import { plainText } from "../views/view-schemas.ts";
 import { pointSchema } from "../elements/plan-geometry.ts";
+import { materialIdSchema } from "./paint.ts";
 
 export const WALL = "wall";
 export const WALL_ALIGNMENTS = ["center", "left", "right"] as const;
@@ -39,6 +40,9 @@ export interface WallProps {
    * replaces its type's layers until saved as a type or dropped ("Voltar ao tipo").
    */
   readonly layers?: readonly WallLayer[] | undefined;
+  /** What each face shows where no room paints it (M10.12), looking from start to end. */
+  readonly leftMaterial?: string | undefined;
+  readonly rightMaterial?: string | undefined;
 }
 
 export const wallLayerSchema = z.object({
@@ -60,6 +64,8 @@ export const wallSchema = z
     baseOffset: z.number().min(-WALL_MAX_HEIGHT).max(WALL_MAX_HEIGHT),
     alignment: z.enum(WALL_ALIGNMENTS),
     layers: layersSchema.optional(),
+    leftMaterial: materialIdSchema.optional(),
+    rightMaterial: materialIdSchema.optional(),
   })
   .refine((wall) => !equals2(wall.start, wall.end), { error: "zero-length wall" });
 
@@ -85,6 +91,13 @@ const MIRRORED_ALIGNMENT: Readonly<Record<WallAlignment, WallAlignment>> = {
   right: "left",
 };
 
+/** A mirror turns the left face into the right one, and its paint with it. */
+const mirroredPaint = ({ leftMaterial, rightMaterial }: WallProps): Partial<WallProps> => ({
+  ...(leftMaterial === undefined && rightMaterial === undefined
+    ? {}
+    : { leftMaterial: rightMaterial, rightMaterial: leftMaterial }),
+});
+
 export const wallDefinition: ElementDefinition = {
   kind: WALL,
   schema: wallSchema,
@@ -99,6 +112,7 @@ export const wallDefinition: ElementDefinition = {
       alignment: mirrors(m) ? MIRRORED_ALIGNMENT[wall.alignment] : wall.alignment,
       // Its own layers run from the left face, which a mirror turns into the right one.
       ...(wall.layers !== undefined && mirrors(m) ? { layers: [...wall.layers].reverse() } : {}),
+      ...(mirrors(m) ? mirroredPaint(wall) : {}),
     };
   },
   references: (props) => ({ elements: [], types: [(props as unknown as WallProps).typeId] }),

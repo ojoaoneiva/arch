@@ -152,6 +152,14 @@ const projectFinish = (id: string, project: Project | undefined): FinishMaterial
   };
 };
 
+/** What the realistic material needs of a finish, without its name and group. */
+export const surfaceOf = ({ pattern, sheen, relief, texture }: SurfaceFinish): SurfaceFinish => ({
+  pattern,
+  sheen,
+  relief,
+  ...(texture === undefined ? {} : { texture }),
+});
+
 export const finishMaterial = (
   id: string | undefined,
   project?: Project,

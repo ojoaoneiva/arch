@@ -10,6 +10,7 @@ import { z } from "zod";
 import type { ElementId } from "../ids.ts";
 import type { ElementDefinition, References } from "../registry/registry.ts";
 import { mirrors, type Affine2 } from "../transform2.ts";
+import { materialIdSchema } from "./paint.ts";
 import { WALL, WALL_MAX_HEIGHT } from "./wall.ts";
 import { COORDINATE_LIMIT_MM } from "../elements/plan-geometry.ts";
 
@@ -40,6 +41,8 @@ interface OpeningProps {
 
 export interface DoorProps extends OpeningProps {
   readonly operation: DoorOperation;
+  /** The material of the leaf (M10.12). */
+  readonly finish?: string | undefined;
 }
 
 /** One leaf of a configured window (M5B.17): how it opens and, when fixed, its width in mm. */
@@ -63,6 +66,8 @@ export interface WindowProps extends OpeningProps {
   /** The leaves one by one (configurator); absent: `leaves` equal leaves of `operation`. */
   readonly panels?: readonly WindowPanel[] | undefined;
   readonly transom?: WindowTransom | undefined;
+  /** The material of the frame (M10.12). */
+  readonly finish?: string | undefined;
 }
 
 const openingShape = {
@@ -82,7 +87,11 @@ export interface WallOpeningProps extends OpeningProps {
   readonly sill: number;
 }
 
-export const doorSchema = z.object({ ...openingShape, operation: z.enum(DOOR_OPERATIONS) });
+export const doorSchema = z.object({
+  ...openingShape,
+  operation: z.enum(DOOR_OPERATIONS),
+  finish: materialIdSchema.optional(),
+});
 
 export const windowSchema = z.object({
   ...openingShape,
@@ -105,6 +114,7 @@ export const windowSchema = z.object({
       operation: z.enum(WINDOW_OPERATIONS),
     })
     .optional(),
+  finish: materialIdSchema.optional(),
 });
 
 export const wallOpeningSchema = z.object({
