@@ -2,6 +2,7 @@
 import { LineSegments, Mesh, type Group, type Material } from "three";
 import type { Vec3 } from "@grafita/core";
 import type { StyleLook } from "../scene/style-look.ts";
+import { recolourFigures } from "../scene/figure-cards.ts";
 import { LAMP, recolourTone, setToneScene, type ToneScene } from "../scene/tone-material.ts";
 
 /** Every material once: the shared ones, and the copies the selection tinted. */
@@ -28,4 +29,5 @@ export const setTones = (
 
 export const recolourScene = (objects: Group, look: StyleLook): void => {
   for (const material of materialsIn(objects)) recolourTone(material, look);
+  recolourFigures(objects, look.tones?.figures);
 };

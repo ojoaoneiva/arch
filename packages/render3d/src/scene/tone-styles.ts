@@ -5,7 +5,7 @@
  */
 import { DEFAULT_INK, type MonochromeInk } from "@grafita/core";
 import { mix, monochromeTones, toHex, type Rgb, type SolidMaterial } from "@grafita/views";
-import type { FaceTones, LightLook, StyleLook, ToneLook } from "./style-look.ts";
+import type { FaceTones, FigureLook, LightLook, StyleLook, ToneLook } from "./style-look.ts";
 import type { MaterialLook, Palette } from "./style-palettes.ts";
 
 /** Only the direction and the shadow of these lights count. */
@@ -74,6 +74,15 @@ const allFaces = (
 });
 
 const WHITE_SHADOW = { under: 0xd6d7d1, shadow: 0xc6c7c0 };
+type Four = readonly [number, number, number, number];
+/** Every family in the same four tones. */
+const oneFamily = (tones: Four): FigureLook["plants"] => ({
+  cool: tones,
+  olive: tones,
+  bark: tones,
+  flower: tones,
+});
+
 const OLIVE = faces(0xb9b9a8, 0xa9a997, 0x8f8f7c, { under: 0x8f8f7c, shadow: 0x9a9a88 });
 
 const WHITE = drawn({
@@ -88,6 +97,7 @@ const WHITE = drawn({
     }),
     joints: { color: 0xdfe0d8, size: 600 },
     base: { color: 0x59654d, height: 120 },
+    figures: { plants: oneFamily([0x8f8f7c, 0xa9a997, 0xb9b9a8, 0xcfcfc2]), person: 0xffffff },
   },
   glass: 0.4,
   paper: 0xfefefe,
@@ -113,6 +123,10 @@ const BRUTALIST = drawn({
     }),
     joints: { color: 0xb1aea5, size: 1000 },
     hatch: { ink: BRUTALIST_INK },
+    figures: {
+      plants: oneFamily([0xc0bdb4, 0xd4d0c5, 0xe2ded2, 0xece8dc]),
+      person: BRUTALIST_PAPER,
+    },
   },
   glass: 1,
   paper: BRUTALIST_PAPER,
@@ -121,6 +135,7 @@ const BRUTALIST = drawn({
     contour: { color: BRUTALIST_INK, strength: 1 },
     jump: { color: BRUTALIST_INK, strength: 1, fade: 0.3 },
     crease: { color: BRUTALIST_INK, strength: 0.95, fade: 0.5 },
+    figures: true,
     grain: 0.02,
   },
 });
@@ -135,6 +150,15 @@ const GARDEN = drawn({
       vegetation: faces(0xbac9a5, 0xa8b69a, 0x97a48a, { under: 0x97a48a, shadow: 0x97a48a }),
     }),
     patches: [0xdde6ca, 0xd3dfba],
+    figures: {
+      plants: {
+        cool: [0x97a48a, 0xa8b69a, 0xbac9a5, 0xcfd6bd],
+        olive: [0x5a6a48, 0x6e7f55, 0x93a76e, 0xc3cc94],
+        bark: [0x8c8a80, 0xa5a399, 0xbdbbb2, 0xd4d2ca],
+        flower: [0xb8483c, 0xcf6350, 0xe0a63f, 0xf0c765],
+      },
+      person: 0xb5b5b5,
+    },
   },
   glass: 0.45,
   paper: 0xffffff,
@@ -170,6 +194,10 @@ const monochrome = (ink: MonochromeInk): StyleLook => {
         }),
         vegetation: light,
       }),
+      figures: {
+        plants: oneFamily([hex(shade), hex(lit), hex(floor), hex(mix(white, floor, 0.5))]),
+        person: 0xffffff,
+      },
     },
     glass: 0.55,
     paper: 0xffffff,
@@ -178,6 +206,7 @@ const monochrome = (ink: MonochromeInk): StyleLook => {
       contour: { color: hex(line), strength: 1 },
       jump: { color: hex(line), strength: 0.9, fade: 0.4 },
       crease: { color: hex(line), strength: 0.75, fade: 0.6 },
+      figures: true,
       occlusion: 0.1,
     },
   });

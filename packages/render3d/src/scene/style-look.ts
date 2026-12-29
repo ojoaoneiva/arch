@@ -1,5 +1,5 @@
 /** What a 3D style is made of (M5C.5, M10.21, M10.19): its colours, lines, light and faces. */
-import type { SolidMaterial } from "@grafita/views";
+import type { PlantFamily, SolidMaterial } from "@grafita/views";
 import type { Palette } from "./style-palettes.ts";
 
 export interface LightLook {
@@ -44,6 +44,8 @@ export interface EdgeLook {
   readonly wide?: true;
   /** 0 to 1: how much the inside of recesses and corners darkens. */
   readonly occlusion?: number;
+  /** Plants and people get a line around them too. */
+  readonly figures?: true;
   /** 0 to 1: the grain of the paper, fixed on the screen (Brutalista). */
   readonly grain?: number;
 }
@@ -60,6 +62,13 @@ export interface FaceTones {
   readonly shadow: number;
 }
 
+/** The flat drawings of plants and people (M10.26, M10.27). */
+export interface FigureLook {
+  /** Each family's four tones, from the darkest to the lightest. */
+  readonly plants: Readonly<Record<PlantFamily, readonly [number, number, number, number]>>;
+  readonly person: number;
+}
+
 export interface ToneLook {
   readonly faces: Readonly<Record<SolidMaterial, FaceTones>>;
   /** Joints drawn on the floors, in millimetres. */
@@ -70,6 +79,7 @@ export interface ToneLook {
   readonly hatch?: { readonly ink: number };
   /** The terrain in patches of two tones over its own (Jardim). */
   readonly patches?: readonly [number, number];
+  readonly figures: FigureLook;
 }
 
 export interface StyleLook {

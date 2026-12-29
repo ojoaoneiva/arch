@@ -91,6 +91,7 @@ uniform float uScale;
 uniform float uRatio;
 uniform float uWide;
 uniform float uOcclusion;
+uniform float uFigures;
 
 vec3 octDecode(vec2 e) {
   vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
@@ -103,7 +104,12 @@ vec3 octDecode(vec2 e) {
 float depthOf(vec4 s) { return uPerspective > 0.5 ? 1.0 / max(s.a, 1.0) : s.a; }
 
 /** Terrain (9) and plants (10) stand around the building; they do not take its outline. */
-bool building(vec4 s) { return !empty(s) && (materialOf(s) < 8.5 || materialOf(s) > 10.5); }
+bool building(vec4 s) {
+  float m = materialOf(s);
+  return !empty(s) && (m < 8.5 || (m > 10.5 && m < 11.5));
+}
+/** The flat drawings of plants (12) and people (13). */
+bool figure(vec4 s) { return materialOf(s) > 11.5; }
 bool ground(vec4 s) { return empty(s) || abs(materialOf(s) - 9.0) < 0.5; }
 
 /** The building ends between this pixel and the one at o. */
@@ -125,7 +131,7 @@ bool alike(vec4 p, vec4 q) {
  */
 bool crease(vec4 c, vec2 o) {
   vec4 a = at(o);
-  if (empty(a)) return false;
+  if (empty(a) || figure(a)) return false;
   return !alike(c, a) && !alike(c, at(2.0 * o));
 }
 
@@ -140,6 +146,7 @@ bool speck(vec4 c, vec2 o) {
 bool depthJump(vec4 c, vec2 o) {
   vec4 a = at(o);
   vec4 b = at(-o);
+  if (uFigures < 0.5 && (figure(c) || figure(a) || figure(b))) return false;
   if (empty(c)) return uWide > 0.5 && (!empty(a) || !empty(b));
   if (empty(a) || empty(b)) return true;
   float ahead = abs(depthOf(a) - depthOf(c));
@@ -180,7 +187,7 @@ void main() {
   bool outline = contour(c, x) || contour(c, -x) || contour(c, y) || contour(c, -y);
   bool jump = !outline && (depthJump(c, x) || depthJump(c, y));
   bool lone = speck(c, x) || speck(c, y);
-  bool corner = !outline && !jump && !empty(c) && !lone && (crease(c, x) || crease(c, y));
+  bool corner = !outline && !jump && !empty(c) && !figure(c) && !lone && (crease(c, x) || crease(c, y));
   gl_FragColor = vec4(outline ? 1.0 : 0.0, jump ? 1.0 : 0.0, corner ? 1.0 : 0.0, occlusion(c));
 }
 `;

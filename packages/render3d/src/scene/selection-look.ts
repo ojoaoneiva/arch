@@ -5,13 +5,12 @@
  */
 import { Color, LineSegments, Mesh, type Group, type Material } from "three";
 import type { ElementId } from "@grafita/core";
+import { selectFigures } from "./figure-cards.ts";
+import { SELECTED_ID, SELECTION_COLOR } from "./selection-ids.ts";
 import { tintTone } from "./tone-material.ts";
 
-/** The accent of the selection (doc 08), mixed into the faces. */
-export const SELECTION_COLOR = 0x2f7de1;
+export { SELECTED_ID, SELECTION_COLOR };
 const TINT = 0.45;
-/** Added to a selected mesh's surface id: the edge pass outlines those in the accent colour. */
-export const SELECTED_ID = 64;
 
 interface Selectable {
   readonly mesh: Mesh | LineSegments;
@@ -48,6 +47,7 @@ export const applySelection = (group: Group, ids: ReadonlySet<ElementId>): void 
     const selected = ids.has(child.userData["source"] as ElementId);
     if (child instanceof Mesh || child instanceof LineSegments) select({ mesh: child, selected });
   }
+  selectFigures(group, ids);
 };
 
 /** The meshes a click can hit, in the group's order. */

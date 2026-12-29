@@ -9,7 +9,7 @@ import { Group, type Plane } from "three";
 import type { CutPlane } from "../scene/cut-plane.ts";
 import { planeOf, showCutAndSelection, type CutScene } from "./cut-view.ts";
 import type { ElementId, MonochromeInk, Vec3 } from "@grafita/core";
-import type { Solid } from "@grafita/views";
+import type { FigureCard, Solid } from "@grafita/views";
 import { boundsOf, presetDirection, sphereOf, type ViewPreset } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
 import { cubeMatrix } from "../scene/cube-turn.ts";
@@ -29,6 +29,7 @@ import {
   cameraFor,
   fitDepth,
   fitOrtho,
+  framedSolids,
   look,
   placeSun,
   type Framing,
@@ -40,6 +41,8 @@ export type { NavigationMode, NavigationState, WalkOptions } from "./navigator.t
 
 export interface View3dOptions {
   readonly style: Style3d;
+  /** Plants and people for the styles that draw them flat; keep the array while unchanged. */
+  readonly cards?: readonly FigureCard[] | undefined;
   /** Lines joining the exploded levels, in the style's own line colour (M10.28). */
   readonly links?: readonly Segment3[] | undefined;
   /** The colour of the Monocromático style (M10.28). */
@@ -88,6 +91,7 @@ export interface CameraPose {
 interface State extends Framing {
   objects: Group;
   solids: readonly Solid[] | undefined;
+  cards: View3dOptions["cards"];
   style: Style3d | undefined;
   look: StyleLook | undefined;
   /** The lowest height of what is shown (the foot in Branco). */
@@ -108,11 +112,11 @@ interface State extends Framing {
 const rebuilt = (
   state: State,
   solids: readonly Solid[],
-  { style, ink }: View3dOptions,
+  { style, ink, cards }: View3dOptions,
 ): Group | undefined =>
-  solids === state.solids && style === state.style
+  solids === state.solids && style === state.style && cards === state.cards
     ? undefined
-    : buildSceneObjects(solids, style, ink);
+    : buildSceneObjects(solids, style, { ink, cards });
 
 const resizeTo = (stage: Stage, state: State, width: number, height: number): void => {
   Object.assign(state, { width: Math.max(1, width), height: Math.max(1, height) });
@@ -129,6 +133,7 @@ const initialState = (stage: Stage): State => ({
   camera: stage.perspective,
   objects: new Group(),
   solids: undefined,
+  cards: undefined,
   style: undefined,
   look: undefined,
   bottom: 0,
@@ -164,12 +169,6 @@ interface Built {
   readonly solids: readonly Solid[];
   readonly style: Style3d;
 }
-
-/** What the view frames: the block being edited when there is one, else everything. */
-const framedSolids = (solids: readonly Solid[]): readonly Solid[] => {
-  const open = solids.filter((s) => s.faded !== true);
-  return open.length === 0 ? solids : open;
-};
 
 const replace = (stage: Stage, state: State, built: Built): void => {
   stage.scene.remove(state.objects);
@@ -224,7 +223,7 @@ const updateScene = (
     recolourScene(state.objects, styled);
     recut(state);
   }
-  Object.assign(state, { north: options.north });
+  Object.assign(state, { north: options.north, cards: options.cards });
   project(stage, state, options.projection);
   const sun = sunFor(styled, options.sun);
   setKey(stage, styled.light, sun !== undefined);

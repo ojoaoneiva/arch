@@ -9,7 +9,9 @@ import {
   createSolidRegistry,
   deriveSolids,
   explodedLinks,
+  figureCards,
   inkOfView,
+  type FigureCard,
 } from "@grafita/views";
 import {
   boundsOf,
@@ -139,10 +141,12 @@ const useScene = (
     settings,
     model,
     ink,
+    cards,
     selection,
     version,
   }: {
     ink: MonochromeInk;
+    cards: readonly FigureCard[] | undefined;
     settings: View3dSettings;
     model: Model;
     selection: ReadonlySet<ElementId>;
@@ -153,6 +157,7 @@ const useScene = (
     renderer.current?.update(solids, {
       style: settings.style,
       ink,
+      cards,
       links: linksShown(settings) ? explodedLinks(solids) : undefined,
       projection: settings.projection,
       sun: sunVector(model, settings),
@@ -160,7 +165,7 @@ const useScene = (
     });
     renderer.current?.select(selection);
     renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
-  }, [renderer, solids, settings, model, ink, selection, version]);
+  }, [renderer, solids, settings, model, ink, cards, selection, version]);
 };
 
 /** The style drawn: while the bucket is on, one that shows the finishes (M10.11). */
@@ -205,6 +210,20 @@ const useIsometric = (renderer: React.RefObject<Renderer3d | undefined>, asked: 
   }, [renderer, asked]);
 };
 
+/** Plants and people as flat drawings, in the styles that draw them (M10.26, M10.27). */
+const useCards = (
+  { model, near }: Pick<ReturnType<typeof useShown>, "model" | "near">,
+  style: View3dSettings["style"],
+  view: View | undefined,
+): readonly FigureCard[] | undefined => {
+  const drawn = styleLook(style).tones !== undefined;
+  const people = view?.people ?? true;
+  return useMemo(
+    () => (drawn ? figureCards(model, { ...near, people, view: view?.id }) : undefined),
+    [model, near, drawn, people, view?.id],
+  );
+};
+
 /** The dimension being dragged, beside the pointer. */
 const Readout = ({
   text,
@@ -241,6 +260,7 @@ const useSceneOn = (
   useScene(renderer, solids, {
     settings: drawn,
     model,
+    cards: useCards(shown, style, props.view),
     ink: inkOfView(model, props.view),
     // The selection's tint would change the colour being painted.
     selection: painting ? NO_SELECTION : selection,

@@ -16,8 +16,9 @@ import {
   MeshStandardMaterial,
   type Material,
 } from "three";
-import type { Solid } from "@grafita/views";
+import type { FigureCard, Solid } from "@grafita/views";
 import type { MonochromeInk } from "@grafita/core";
+import { addFigures, disposeFigures } from "./figure-cards.ts";
 import { createToneMaterial } from "./tone-material.ts";
 import { EDGE_ANGLE_DEG, lookOf, styleLook, type Style3d } from "./styles.ts";
 
@@ -144,6 +145,12 @@ const meshOf = (solid: Solid, drawn: Drawn, style: Style3d): Mesh => {
   return mesh;
 };
 
+export interface SceneExtras {
+  readonly ink?: MonochromeInk | undefined;
+  /** Plants and people drawn as flat figures, in the styles that have them (M10.26). */
+  readonly cards?: readonly FigureCard[] | undefined;
+}
+
 /** The furniture's lines while the cut plane is on (Ref3D). */
 const GHOST_COLOR = 0xb4b9ba;
 
@@ -155,7 +162,7 @@ const GHOST_COLOR = 0xb4b9ba;
 export const buildSceneObjects = (
   solids: readonly Solid[],
   style: Style3d,
-  ink?: MonochromeInk,
+  { ink, cards = [] }: SceneExtras = {},
 ): Group => {
   const group = new Group();
   const materialOf = materialsOf(style, ink);
@@ -173,11 +180,13 @@ export const buildSceneObjects = (
     mesh.userData["ghosted"] = true;
     group.add(edges);
   }
+  addFigures(group, cards, styleLook(style, ink).tones?.figures);
   return group;
 };
 
 /** Frees the GPU resources of a group built by buildSceneObjects. */
 export const disposeSceneObjects = (group: Group): void => {
+  disposeFigures(group);
   const materials = new Set<Material>();
   group.traverse((object) => {
     if (object instanceof Mesh || object instanceof LineSegments) {

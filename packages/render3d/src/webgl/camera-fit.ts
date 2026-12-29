@@ -2,11 +2,18 @@
 /** Fitting the cameras and the sun to the model (M2.7, M5B.6). */
 import type { OrthographicCamera, PerspectiveCamera } from "three";
 import type { Vec3 } from "@grafita/core";
+import type { Solid } from "@grafita/views";
 import { depthRange, fitDistance, type Sphere } from "../scene/camera-math.ts";
 import { sunSetup } from "../scene/sun-light.ts";
 import { FOV, type Stage } from "./stage.ts";
 
 export type Projection = "perspective" | "orthographic";
+
+/** What the view frames: the block being edited when there is one, else everything. */
+export const framedSolids = (solids: readonly Solid[]): readonly Solid[] => {
+  const open = solids.filter((s) => s.faded !== true);
+  return open.length === 0 ? solids : open;
+};
 
 /** What the fitting reads of the view's state. */
 export interface Framing {
