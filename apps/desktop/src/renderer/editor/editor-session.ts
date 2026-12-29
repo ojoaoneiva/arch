@@ -46,7 +46,7 @@ import {
   type WorkingStore,
 } from "./session-working.ts";
 import type { ToolFactory } from "./tools/tool.ts";
-import { canvasCursor, hoverOutline, type CanvasCursor } from "./hover.ts";
+import { canvasCursor, hoverOutline, roomOutlines, type CanvasCursor } from "./hover.ts";
 import type { BimDefaults } from "./tools/bim/bim-defaults.ts";
 import {
   drawable,
@@ -160,8 +160,9 @@ const fillsOf = (model: Model, target: ViewTarget): FillTheme => {
 /** The tool's rubber band, the snap guides and the outline of what Selecionar would pick. */
 const previewOf = (working: Working): readonly DrawingPrimitive[] => {
   const hover = hoverOutline(working.primitives, working.step.hover);
-  if (working.guides.length === 0 && hover.length === 0) return working.step.preview;
-  return [...hover, ...working.step.preview, ...working.guides];
+  const rooms = roomOutlines(working.primitives, working.selection);
+  if (working.guides.length + hover.length + rooms.length === 0) return working.step.preview;
+  return [...rooms, ...hover, ...working.step.preview, ...working.guides];
 };
 
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */

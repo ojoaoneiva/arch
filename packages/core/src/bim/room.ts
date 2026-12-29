@@ -41,6 +41,13 @@ export interface RoomProps {
   readonly floorMaterial?: string | undefined;
   readonly wallMaterial?: string | undefined;
   readonly ceilingMaterial?: string | undefined;
+  /**
+   * Whether the plan draws the floor's tiles (M10.3): only wet areas do. Absent, the room's name
+   * decides (views, wet-area.ts).
+   */
+  readonly wetArea?: boolean | undefined;
+  /** Where the floor's pattern starts (M10.4); the project's origin when absent. */
+  readonly patternOrigin?: Vec2 | undefined;
 }
 
 const code = plainText(10).optional();
@@ -57,6 +64,8 @@ export const roomSchema = z.object({
   floorMaterial: plainText(48).optional(),
   wallMaterial: plainText(48).optional(),
   ceilingMaterial: plainText(48).optional(),
+  wetArea: z.boolean().optional(),
+  patternOrigin: pointSchema.optional(),
 });
 
 export const roomDefinition: ElementDefinition = {
@@ -65,6 +74,8 @@ export const roomDefinition: ElementDefinition = {
   transform: (props, m) => {
     const room = props as unknown as RoomProps;
     const label = room.label === undefined ? {} : { label: applyAffine(m, room.label) };
-    return { ...room, seed: applyAffine(m, room.seed), ...label };
+    const origin =
+      room.patternOrigin === undefined ? {} : { patternOrigin: applyAffine(m, room.patternOrigin) };
+    return { ...room, seed: applyAffine(m, room.seed), ...label, ...origin };
   },
 };

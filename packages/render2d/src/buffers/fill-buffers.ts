@@ -89,6 +89,9 @@ const ORDER: Readonly<Record<FillTone, number>> = {
   note: 7,
 };
 
+/** A selected room covers a lot of paper: it takes a lighter tint than a wall (M10.4). */
+const FLOORS: ReadonlySet<FillTone> = new Set(["room", "surface"]);
+
 export const toFillBuffers = (input: FillInput): LineBuffers => {
   const positions: number[] = [];
   const colors: number[] = [];
@@ -96,7 +99,9 @@ export const toFillBuffers = (input: FillInput): LineBuffers => {
   fills.sort((a, b) => ORDER[a.tone] - ORDER[b.tone]);
   for (const primitive of fills) {
     const base = input.fills[primitive.tone];
-    const color = input.selected.has(primitive.source) ? mix(base, input.selection, 0.35) : base;
+    const color = input.selected.has(primitive.source)
+      ? mix(base, input.selection, FLOORS.has(primitive.tone) ? 0.12 : 0.35)
+      : base;
     for (const p of fillTriangles(primitive)) {
       positions.push(p.x - input.origin.x, p.y - input.origin.y, -1);
       colors.push(...color);

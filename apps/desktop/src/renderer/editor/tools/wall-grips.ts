@@ -112,6 +112,8 @@ const near = (a: Vec2, b: Vec2, r: number): boolean => Math.hypot(a.x - b.x, a.y
 /** Grip dragging: a click on an end takes it, the next click drops it. */
 export interface WallGrips {
   readonly reset: () => void;
+  /** An end was taken and not put down yet. */
+  readonly holding: () => boolean;
   readonly down: (c: ToolContext, point: Vec2) => ToolStep | undefined;
   readonly move: (c: ToolContext, point: Vec2) => ToolStep | undefined;
 }
@@ -122,6 +124,7 @@ export const createWallGrips = (): WallGrips => {
     reset: () => {
       held = undefined;
     },
+    holding: () => held !== undefined,
     /** The step of a click: takes a grip, drops a held one, or undefined (not a grip). */
     down: (c: ToolContext, point: Vec2): ToolStep | undefined => {
       if (held !== undefined) {

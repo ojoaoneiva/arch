@@ -395,7 +395,10 @@
     "wallStretch": "Clique onde a ponta da parede deve ficar. Esc cancela.",
     "libraryPlace": "Clique para posicionar. Plantas entram com um clique; Espaço gira 90°.",
     "libraryTurn": "Clique para onde a frente aponta (passos de 15°).",
-    "libraryNone": "Escolha um modelo na Biblioteca."
+    "libraryNone": "Escolha um modelo na Biblioteca.",
+    "floorEntered": "Piso aberto: clique num canto para movê-lo. Esc sai.",
+    "floorStretch": "Clique onde o canto do piso deve ficar. Esc cancela.",
+    "roomEntered": "Piso do ambiente aberto: troque o material nas Propriedades, ou clique onde a paginação deve começar. Esc sai."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -669,7 +672,13 @@
       "numeric": "Numérica"
     },
     "seed": "Variação da forma",
-    "ceilingMaterial": "Teto"
+    "ceilingMaterial": "Teto",
+    "wetArea": "Área molhada",
+    "wetAreas": {
+      "auto": "Automático (pelo nome)",
+      "true": "Sim",
+      "false": "Não"
+    }
   },
   "furniture": {
     "sofa": "Sofá",

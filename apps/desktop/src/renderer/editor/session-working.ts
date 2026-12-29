@@ -200,7 +200,9 @@ export const snapper =
   (raw: Vec2, tolerance: number): Vec2 => {
     store.set({ tolerance, cursor: raw });
     // A section, an elevation or a sheet picks nothing: no snap marks where nothing responds.
-    if (store.get().pickable.length === 0) {
+    // Selecionar takes the raw point while it holds nothing (M10.1).
+    const { pickable, tool } = store.get();
+    if (pickable.length === 0 || tool.snaps?.() === false) {
       store.set({ guides: NO_PREVIEW, snapKind: undefined });
       return raw;
     }

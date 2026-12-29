@@ -7,8 +7,8 @@
  * - window: the sill at both faces, the frame at both ends, the glass as two close lines and a
  *   mullion between leaves.
  * A configured window (M5B.17) draws each leaf as its own operation, a mullion between them.
- * Since M5B.8 the parts have their thickness (opening-parts.ts): white gap and jambs, the leaf
- * as a thin rectangle.
+ * Since M5B.8 the parts have their thickness (opening-parts.ts): white jambs, the leaf as a thin
+ * rectangle; since M10.2 a door's gap has the floor's tone.
  */
 import {
   DOOR,
@@ -112,7 +112,9 @@ const slidingLeaves = (f: Frame, leaves: number): DrawingPrimitive[] => {
 };
 
 const doorSymbol = (f: Frame, door: DoorProps): DrawingPrimitive[] =>
-  door.operation === "opening" ? [] : [gapFill(f), ...jambs(f, DOOR_JAMB), ...doorLeaves(f, door)];
+  door.operation === "opening"
+    ? [gapFill(f, "room")]
+    : [gapFill(f, "room"), ...jambs(f, DOOR_JAMB), ...doorLeaves(f, door)];
 
 const doorLeaves = (f: Frame, door: DoorProps): DrawingPrimitive[] => {
   const width = f.to - f.from;
@@ -171,7 +173,7 @@ const windowSymbol = (f: Frame, window: WindowProps): DrawingPrimitive[] => {
   const groups = groupsOf(f, window);
   const mullions = groups.slice(1).flatMap((g) => mullion(f, g.from));
   const leaves = groups.flatMap((g, i) => groupParts(f, g, i));
-  return [gapFill(f), ...sill, ...frame, ...leaves, ...mullions];
+  return [gapFill(f, "paper"), ...sill, ...frame, ...leaves, ...mullions];
 };
 
 const hostFrame = (element: Element, scope: PlanScope): Frame | undefined => {
@@ -202,12 +204,13 @@ export const wallOpeningPlan: PlanRepresentation = {
   draw: (element, scope) => {
     const f = hostFrame(element, scope);
     if (f === undefined) return [];
-    return [f.info.left, -f.info.right].map((offset) => ({
+    const head = [f.info.left, -f.info.right].map((offset): DrawingPrimitive => ({
       kind: "line",
       source: f.source,
       a: wallPoint(f.info, f.from, offset),
       b: wallPoint(f.info, f.to, offset),
       style: "beyond",
     }));
+    return [gapFill(f, "room"), ...head];
   },
 };

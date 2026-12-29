@@ -395,7 +395,10 @@
     "wallStretch": "Haga clic donde debe quedar el extremo del muro. Esc cancela.",
     "libraryPlace": "Haga clic para colocar. Las plantas entran con un clic; Espacio gira 90°.",
     "libraryTurn": "Haga clic hacia donde mira el frente (pasos de 15°).",
-    "libraryNone": "Elija un modelo en la Biblioteca."
+    "libraryNone": "Elija un modelo en la Biblioteca.",
+    "floorEntered": "Piso abierto: haga clic en una esquina para moverla. Esc sale.",
+    "floorStretch": "Haga clic donde debe quedar la esquina del piso. Esc cancela.",
+    "roomEntered": "Piso del ambiente abierto: cambie el material en Propiedades, o haga clic donde debe empezar el despiece. Esc sale."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -669,7 +672,13 @@
       "numeric": "Numérica"
     },
     "seed": "Variación de la forma",
-    "ceilingMaterial": "Techo"
+    "ceilingMaterial": "Techo",
+    "wetArea": "Área húmeda",
+    "wetAreas": {
+      "auto": "Automático (por el nombre)",
+      "true": "Sí",
+      "false": "No"
+    }
   },
   "furniture": {
     "sofa": "Sofá",

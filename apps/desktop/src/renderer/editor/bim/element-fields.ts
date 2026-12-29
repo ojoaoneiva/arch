@@ -4,9 +4,7 @@
  * tested without React; the panel only renders the fields.
  */
 import {
-  CEILING_FINISHES,
   DOOR_OPERATIONS,
-  FINISH_KINDS,
   VOLTAGES,
   HINGES,
   OPENING_SIDES,
@@ -23,7 +21,6 @@ import {
   vec2,
 } from "@grafita/core";
 import {
-  type MaterialGroup,
   FURNITURE_FAMILIES,
   furnitureFamily,
   resolveParams,
@@ -33,7 +30,8 @@ import type { Field, FieldOption } from "./field.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
-import { libraryObjectFields, materialOptions } from "./library-fields.ts";
+import { libraryObjectFields } from "./library-fields.ts";
+import { roomFields } from "./room-fields.ts";
 import { wallTypeField } from "./wall-type-field.ts";
 
 export type { Field, FieldOption } from "./field.ts";
@@ -75,51 +73,6 @@ const furnitureFields = (_model: Model, e: Element): Field[] => {
     numberField(e, "elevation"),
   ];
 };
-
-/** A number that may be absent from props: the fallback is shown until it is set. */
-const optionalNumber = (e: Element, key: string, fallback: number): Field => ({
-  key,
-  labelKey: `properties.${key}`,
-  kind: "number",
-  value: typeof e.props[key] === "number" ? e.props[key] : fallback,
-});
-
-const finishCodeFields = (e: Element): Field[] => {
-  const codes = (e.props["finishes"] ?? {}) as Readonly<Record<string, unknown>>;
-  return FINISH_KINDS.map((kind) => {
-    const code = codes[kind];
-    return {
-      key: `finishes.${kind}`,
-      labelKey: `properties.finishes.${kind}`,
-      kind: "text" as const,
-      value: typeof code === "string" ? code : "",
-      path: ["finishes", kind],
-    };
-  });
-};
-
-const materialField = (model: Model, e: Element, key: string, group: MaterialGroup): Field => ({
-  key,
-  labelKey: `properties.${key}`,
-  kind: "select",
-  value: typeof e.props[key] === "string" ? e.props[key] : "",
-  options: [{ value: "", label: "materials.none" }, ...materialOptions(model, group)],
-});
-
-const roomFields = (model: Model, e: Element): Field[] => [
-  textField(e, "name"),
-  textField(e, "number"),
-  optionalNumber(e, "floorLevel", 0),
-  optionalNumber(e, "ceilingHeight", 2600),
-  {
-    ...selectField(e, "ceilingFinish", CEILING_FINISHES, "ceiling"),
-    value: typeof e.props["ceilingFinish"] === "string" ? e.props["ceilingFinish"] : "gypsum",
-  },
-  materialField(model, e, "floorMaterial", "floor"),
-  materialField(model, e, "wallMaterial", "wall"),
-  materialField(model, e, "ceilingMaterial", "wall"),
-  ...finishCodeFields(e),
-];
 
 const symbolOf = (e: Element): Field => ({
   key: "symbol",

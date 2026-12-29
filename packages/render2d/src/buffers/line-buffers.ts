@@ -65,6 +65,9 @@ export const styleColor = (theme: DrawingTheme, style: DrawingPrimitive["style"]
  */
 export const HOVER_SOURCE = "hover" as ElementId;
 
+/** Preview primitives with this source take the selection's colour: a selected floor's outline. */
+export const SELECTED_SOURCE = "selected" as ElementId;
+
 export interface LineBuffers {
   readonly positions: Float32Array;
   readonly colors: Float32Array;
@@ -78,9 +81,16 @@ export interface BufferInput {
   readonly theme: DrawingTheme;
 }
 
+const previewColor = (theme: DrawingTheme, source: ElementId): Rgb => {
+  if (source === HOVER_SOURCE) return theme.hover;
+  return source === SELECTED_SOURCE ? theme.selected : theme.preview;
+};
+
 const colorOf = (input: BufferInput, primitive: DrawingPrimitive, isPreview: boolean): Rgb => {
-  if (isPreview) return primitive.source === HOVER_SOURCE ? input.theme.hover : input.theme.preview;
-  if (input.selected.has(primitive.source)) return input.theme.selected;
+  if (isPreview) return previewColor(input.theme, primitive.source);
+  // A selected floor shows its outline and a light tone; its joints stay as they are (M10.4).
+  if (primitive.style !== "floor" && input.selected.has(primitive.source))
+    return input.theme.selected;
   return styleColor(input.theme, primitive.style);
 };
 

@@ -10,11 +10,11 @@ const partsOf = (n: number, model = house()) =>
   derivePlan(model, LEVEL, plans).filter((p) => p.source === id(n));
 
 describe("doors and windows with their thickness (M5B.8)", () => {
-  it("draws a door with a white gap, two jambs and a leaf rectangle", () => {
+  it("draws a door with two white jambs and a leaf rectangle", () => {
     const door = partsOf(20);
     const white = door.filter((p) => p.kind === "fill" && p.tone === "paper");
-    // gap, two jambs, the leaf
-    expect(white).toHaveLength(4);
+    // two jambs, the leaf; the gap has the floor's tone (M10.2)
+    expect(white).toHaveLength(3);
     expect(door.filter((p) => p.kind === "arc")).toHaveLength(1);
   });
 

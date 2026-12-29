@@ -395,7 +395,10 @@
     "wallStretch": "Click where the wall's end should go. Esc cancels.",
     "libraryPlace": "Click to place. Plants go in with one click; Space turns 90°.",
     "libraryTurn": "Click where the front faces (15° steps).",
-    "libraryNone": "Choose a model in the Library."
+    "libraryNone": "Choose a model in the Library.",
+    "floorEntered": "Floor open: click a corner to move it. Esc leaves.",
+    "floorStretch": "Click where the floor's corner should go. Esc cancels.",
+    "roomEntered": "Room floor open: change its material in Properties, or click where the tiles should start. Esc leaves."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -669,7 +672,13 @@
       "numeric": "Numeric"
     },
     "seed": "Shape variation",
-    "ceilingMaterial": "Ceiling"
+    "ceilingMaterial": "Ceiling",
+    "wetArea": "Wet area",
+    "wetAreas": {
+      "auto": "Automatic (by name)",
+      "true": "Yes",
+      "false": "No"
+    }
   },
   "furniture": {
     "sofa": "Sofa",

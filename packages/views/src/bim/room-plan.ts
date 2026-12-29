@@ -19,15 +19,18 @@ import type { PlanRepresentation } from "../plan/plan-registry.ts";
 import { roomRegion } from "./room-region.ts";
 import { finishMaterial } from "./finish-materials.ts";
 import { floorPattern } from "./floor-pattern.ts";
+import { isWetArea } from "./wet-area.ts";
 
 const patternLines = (
   element: Element,
   region: readonly Vec2[],
   project: Project,
 ): DrawingPrimitive[] => {
-  const material = finishMaterial((element.props as unknown as RoomProps).floorMaterial, project);
-  if (material === undefined) return [];
-  return floorPattern(region, material.pattern).map(([a, b]) => ({
+  const room = element.props as unknown as RoomProps;
+  const material = finishMaterial(room.floorMaterial, project);
+  // Tiles are drawn in wet areas only (M10.3); elsewhere the material shows in 3D.
+  if (material === undefined || !isWetArea(room)) return [];
+  return floorPattern(region, material.pattern, room.patternOrigin).map(([a, b]) => ({
     kind: "line",
     source: element.id,
     a,

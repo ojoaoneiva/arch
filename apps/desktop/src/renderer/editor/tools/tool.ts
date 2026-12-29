@@ -62,6 +62,11 @@ export interface Tool {
    * back to Selecionar once what they insert is in (M5B): a step with a command and no anchor.
    */
   readonly repeats?: true;
+  /**
+   * Whether the next point goes through the snap engine; always when absent. Selecionar snaps
+   * only while it holds something: idle, it neither draws guides nor moves the click (M10.1).
+   */
+  readonly snaps?: () => boolean;
 }
 
 export type ToolFactory = () => Tool;

@@ -1,6 +1,6 @@
 /**
  * Parts of doors and windows in plan with their real thickness (M5B.8, design board "Planta
- * baixa · padrão de desenho"): the opening reads white, the jambs are white rectangles across
+ * baixa · padrão de desenho"): a window's gap reads white, a door's like the floor, the jambs are white rectangles across
  * the wall, a door leaf is a thin rectangle, a window has its frame, the glass as two close
  * lines and a mullion between leaves. All in the wall's frame: `along` from the wall's start,
  * `offset` to its left.
@@ -50,12 +50,12 @@ export const box = (
   ];
 };
 
-/** The gap through the wall, white. */
-export const gapFill = (s: Span): DrawingPrimitive => ({
+/** The gap through the wall: white in a window, the floor's tone in a door (M10.2). */
+export const gapFill = (s: Span, tone: "paper" | "room"): DrawingPrimitive => ({
   kind: "fill",
   source: s.source,
   ring: ring(s, [s.from, s.to], [s.info.left, -s.info.right]),
-  tone: "paper",
+  tone,
   style: "detail",
 });
 
