@@ -4,15 +4,7 @@
  * The Realista style draws in the live realistic view (M7.3); the others in the working view.
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
-import {
-  BIM_SOLIDS,
-  createSolidRegistry,
-  deriveSolids,
-  explodedLinks,
-  figureCards,
-  inkOfView,
-  type FigureCard,
-} from "@grafita/views";
+import { explodedLinks, figureCards, inkOfView, type FigureCard, type Solid } from "@grafita/views";
 import {
   boundsOf,
   cutPlaneOf,
@@ -21,18 +13,18 @@ import {
   type CameraPose,
   type Quality,
   type Renderer3d,
+  type ViewPreset,
 } from "@grafita/render3d";
 import type { ElementId, Model, MonochromeInk, View } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import {
   linksShown,
+  liveStyle,
   passableOf,
-  shownFilter,
   sunVector,
   type View3dSettings,
 } from "../editor/bim/view3d-options.ts";
-import { fadedOutside } from "../editor/space/blocks.ts";
 import type { SpaceView } from "../editor/space/space-types.ts";
 import { useAxisKeys, useSpaceCursor, useSpaceOverlay, useSpacePointer } from "./use-space.ts";
 import type { WalkSettings } from "../layout/walk-panel.tsx";
@@ -41,11 +33,15 @@ import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { ViewCube } from "../layout/view-cube.tsx";
 import { useLiveScene } from "./use-live-scene.ts";
+import { useDrawn, useShown, type Shown } from "./use-shown.ts";
 import { useRenderer3d } from "./use-renderer3d.ts";
 import { isDoubleClick } from "./use-canvas-pointer.ts";
 
 const NO_SELECTION: ReadonlySet<ElementId> = new Set();
-const SOLIDS = createSolidRegistry(BIM_SOLIDS);
+export interface AskedLook {
+  readonly from: ViewPreset;
+}
+
 export interface View3dCanvasProps {
   readonly session: EditorSession;
   readonly settings: View3dSettings;
@@ -70,8 +66,8 @@ export interface View3dCanvasProps {
   readonly onWalkMode?: ((mode: WalkSettings["mode"]) => void) | undefined;
   /** How much the live realistic view asks of the machine (M7.10). */
   readonly quality?: Quality | undefined;
-  /** Raised by one to look at the model in isometric (M10.20). */
-  readonly isometric?: number | undefined;
+  /** A new object looks at the whole model from there (M10.16, M10.20). */
+  readonly look?: AskedLook | undefined;
 }
 
 /** Takes a photo whenever `photo` goes up (not on the first render). */
@@ -136,7 +132,7 @@ const useWalk = (
 /** Hands the solids, settings, selection and cut to the renderer whenever one changes. */
 const useScene = (
   renderer: React.RefObject<Renderer3d | undefined>,
-  solids: ReturnType<typeof deriveSolids>,
+  solids: readonly Solid[],
   {
     settings,
     model,
@@ -160,6 +156,7 @@ const useScene = (
       cards,
       links: linksShown(settings) ? explodedLinks(solids) : undefined,
       projection: settings.projection,
+      lens: settings.lens,
       sun: sunVector(model, settings),
       north: model.project.north ?? 0,
     });
@@ -168,51 +165,19 @@ const useScene = (
   }, [renderer, solids, settings, model, ink, cards, selection, version]);
 };
 
-/** The style drawn: while the bucket is on, one that shows the finishes (M10.11). */
-const styleShown = (style: View3dSettings["style"], painting: boolean): View3dSettings["style"] =>
-  painting && !styleLook(style).finishes ? "shaded" : style;
-
-/** What the view shows: the solids, the same ones with the rest of the block faint. */
-const useShown = (session: EditorSession, settings: View3dSettings) => {
-  const model = useEditorValue(session, (s) => s.model, session.state().model);
-  const phases = useEditorValue(session, (s) => s.phases, undefined);
-  const blocks = useEditorValue(session, (s) => s.space.blocks, session.state().space.blocks);
-  const { level, explode } = settings;
-  const filter = useMemo(
-    () => shownFilter(model, { level, explode }, phases),
-    [model, level, explode, phases],
-  );
-  const isolated = filter.open === true ? level : undefined;
+/** Looks at the model from where it is asked to, once the solids are in. */
+const useLook = (
+  renderer: React.RefObject<Renderer3d | undefined>,
+  asked: AskedLook | undefined,
+): void => {
   useEffect(() => {
-    session.space.setScene({ isolated, explode: filter.explode });
-  }, [session, isolated, filter]);
-  const whole = useMemo(() => deriveSolids(model, SOLIDS, filter), [model, filter]);
-  const { level: entered, group } = blocks;
-  const solids = useMemo(
-    () => fadedOutside(whole, model, { level: entered, group }),
-    [whole, model, entered, group],
-  );
-  // The library's models have no faint look: inside a block only its own are placed.
-  const near = useMemo(
-    () => (entered === undefined ? filter : { ...filter, levels: new Set([entered]) }),
-    [filter, entered],
-  );
-  return { model, filter, near, whole, solids };
-};
-
-/** Raised by one to look at the model in isometric, once the solids are in (M10.20). */
-const useIsometric = (renderer: React.RefObject<Renderer3d | undefined>, asked: number): void => {
-  const taken = useRef(asked);
-  useEffect(() => {
-    if (asked === taken.current) return;
-    taken.current = asked;
-    renderer.current?.showPreset("iso");
+    if (asked !== undefined) renderer.current?.showPreset(asked.from);
   }, [renderer, asked]);
 };
 
 /** Plants and people as flat drawings, in the styles that draw them (M10.26, M10.27). */
 const useCards = (
-  { model, near }: Pick<ReturnType<typeof useShown>, "model" | "near">,
+  { model, near }: Pick<Shown, "model" | "near">,
   style: View3dSettings["style"],
   view: View | undefined,
 ): readonly FigureCard[] | undefined => {
@@ -248,25 +213,23 @@ const follow = (label: HTMLElement | null, event: React.PointerEvent<HTMLElement
 const useSceneOn = (
   renderer: React.RefObject<Renderer3d | undefined>,
   props: View3dCanvasProps,
-  { shown, version }: { readonly shown: ReturnType<typeof useShown>; readonly version: number },
+  { shown, version }: { readonly shown: Shown; readonly version: number },
 ): SpaceView => {
   const { session, settings, onBounds, quality = "auto" } = props;
   const { model, filter, near, whole, solids } = shown;
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   const space = useSpaceOverlay(session, renderer, { solids, filter, version });
   const painting = space.cursor === "bucket";
-  const style = styleShown(settings.style, painting);
-  const drawn = useMemo(() => ({ ...settings, style }), [settings, style]);
   useScene(renderer, solids, {
-    settings: drawn,
+    settings,
     model,
-    cards: useCards(shown, style, props.view),
+    cards: useCards(shown, settings.style, props.view),
     ink: inkOfView(model, props.view),
     // The selection's tint would change the colour being painted.
     selection: painting ? NO_SELECTION : selection,
     version,
   });
-  useIsometric(renderer, props.isometric ?? 0);
+  useLook(renderer, props.look);
   useLiveScene(renderer, { model, settings, filter: near, quality, version });
   usePhotoreal(renderer, { solids: whole, settings, model, filter }, props.photoreal);
   useWalk(renderer, model, props.walk, version);
@@ -277,18 +240,19 @@ const useSceneOn = (
 };
 
 export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
-  const { session, settings, onRendererError, photo = 0, onPhoto } = props;
+  const { session, onRendererError, photo = 0, onPhoto } = props;
   const t = useTranslate();
   const canvas = useRef<HTMLCanvasElement>(null);
   const cube = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLOutputElement>(null);
   const events = { onError: onRendererError, onWalkMode: props.onWalkMode };
-  const wanted = settings.style === "realistic" ? "live" : "work";
+  const drawn = useDrawn(session, props.settings);
+  const wanted = liveStyle(drawn) ? "live" : "work";
   const { renderer, version, engine } = useRenderer3d(canvas, cube, events, wanted);
   usePhoto(renderer, photo, onPhoto);
   useCamera(renderer, props);
-  const shown = useShown(session, settings);
-  const space = useSceneOn(renderer, props, { shown, version });
+  const shown = useShown(session, drawn);
+  const space = useSceneOn(renderer, { ...props, settings: drawn }, { shown, version });
   const pointer = useSpacePointer(session, renderer, props.walk?.mode === "walk");
   const middle = useMiddleClick(renderer);
   useAxisKeys(session);

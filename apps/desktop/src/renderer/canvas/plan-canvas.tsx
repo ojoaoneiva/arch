@@ -3,7 +3,8 @@
  * pointer input for the active tool.
  */
 import type { JSX } from "react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import type { Viewport } from "@grafita/render2d";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -12,6 +13,7 @@ import { fitView, useCanvasView } from "./use-canvas-view.ts";
 import { useImageLayer } from "./use-image-layer.ts";
 import { usePlanRenderer } from "./use-plan-renderer.ts";
 import { useTextLayer } from "./use-text-layer.ts";
+import { VanishingHandle } from "./vanishing-handle.tsx";
 
 export interface PlanCanvasProps {
   readonly session: EditorSession;
@@ -20,24 +22,19 @@ export interface PlanCanvasProps {
   readonly fit?: number;
 }
 
-export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProps): JSX.Element => {
-  const t = useTranslate();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const textRef = useRef<HTMLCanvasElement>(null);
-  const imageRef = useRef<HTMLCanvasElement>(null);
-  const scene = useEditorValue(session, (state) => state.scene, session.state().scene);
-  const [view, setView] = useCanvasView(canvasRef);
-  usePlanRenderer(canvasRef, scene, view, onRendererError);
-  useTextLayer(textRef, scene, view);
-  const model = useEditorValue(session, (state) => state.model, session.document.model());
-  useImageLayer(imageRef, {
-    images: scene.images,
-    papers: scene.papers,
-    assets: model.assets,
+/** Frames the drawing: when a view or project opens, and when Enquadrar is clicked. */
+const useFraming = (
+  session: EditorSession,
+  {
     view,
-  });
-  const handlers = useCanvasPointer(session, view, setView);
-  const cursor = useEditorValue(session, (state) => state.cursor, "default");
+    setView,
+    fit,
+  }: {
+    readonly view: Viewport;
+    readonly setView: Dispatch<SetStateAction<Viewport>>;
+    readonly fit: number;
+  },
+): void => {
   // Opening a view or sheet frames it whole (paper millimetres differ from plan millimetres).
   const target = useEditorValue(session, (state) => state.target, session.state().target);
   useEffect(() => {
@@ -53,6 +50,28 @@ export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProp
   useEffect(() => {
     if (fit > 0) setView((current) => fitView(current, session.state().scene.primitives));
   }, [fit, session, setView]);
+};
+
+export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProps): JSX.Element => {
+  const t = useTranslate();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLCanvasElement>(null);
+  const imageRef = useRef<HTMLCanvasElement>(null);
+  const scene = useEditorValue(session, (state) => state.scene, session.state().scene);
+  const [view, setView] = useCanvasView(canvasRef);
+  usePlanRenderer(canvasRef, scene, view, onRendererError);
+  useTextLayer(textRef, scene, view);
+  const model = useEditorValue(session, (state) => state.model, session.document.model());
+  useImageLayer(imageRef, {
+    images: scene.images,
+    papers: scene.papers,
+    tones: scene.tones,
+    assets: model.assets,
+    view,
+  });
+  const handlers = useCanvasPointer(session, view, setView);
+  const cursor = useEditorValue(session, (state) => state.cursor, "default");
+  useFraming(session, { view, setView, fit });
   return (
     <>
       <canvas aria-hidden="true" className="app-image-canvas" ref={imageRef} />
@@ -68,6 +87,9 @@ export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProp
         {...handlers}
       />
       <canvas aria-hidden="true" className="app-text-canvas" ref={textRef} />
+      {scene.vanish === undefined ? null : (
+        <VanishingHandle session={session} view={view} vanish={scene.vanish} />
+      )}
     </>
   );
 };

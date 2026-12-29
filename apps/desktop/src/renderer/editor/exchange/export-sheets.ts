@@ -3,7 +3,7 @@
  * its view's style (M10.24), so the page has the colours of the screen. Paper millimetres go to
  * the PDF as they are.
  */
-import type { PdfItem, PdfPaper, PdfSheet, Pen } from "@grafita/interop";
+import type { PdfImage, PdfItem, PdfPaper, PdfSheet, Pen } from "@grafita/interop";
 import {
   inkOf,
   isGround,
@@ -63,14 +63,19 @@ export const sheetPdfItems = (
 export const pdfPapers = (papers: readonly Paper[]): PdfPaper[] =>
   papers.flatMap(({ rect, color }) => (rect === undefined ? [] : [{ ...rect, color }]));
 
-export const pdfSheets = (layouts: readonly SheetLayout[]): PdfSheet[] =>
-  layouts.map((layout) => {
+/** `images` holds, sheet by sheet, the pictures under its views (M10.23). */
+export const pdfSheets = (
+  layouts: readonly SheetLayout[],
+  images: readonly (readonly PdfImage[])[] = [],
+): PdfSheet[] =>
+  layouts.map((layout, i) => {
     const { inks, papers } = sheetInks(layout);
     const scales = new Map(layout.viewports.map((v) => [v.view as string, v.scale]));
     return {
       width: layout.width,
       height: layout.height,
       papers: pdfPapers(papers),
+      images: images[i] ?? [],
       items: sheetPdfItems(layout.primitives, scales, inks),
     };
   });

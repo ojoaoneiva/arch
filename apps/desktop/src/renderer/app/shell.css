@@ -297,6 +297,18 @@ body {
   position: absolute;
   width: 100%;
 }
+/* The vanishing point of a perspective section (M10.23). */
+.app-vanishing-handle {
+  background: radial-gradient(circle, var(--ui-accent) 0 2px, transparent 3px);
+  border: 1.5px solid var(--ui-accent);
+  border-radius: 50%;
+  cursor: move;
+  height: 20px;
+  padding: 0;
+  position: absolute;
+  touch-action: none;
+  width: 20px;
+}
 .app-text-entry {
   font: inherit;
   left: var(--ui-space-3);

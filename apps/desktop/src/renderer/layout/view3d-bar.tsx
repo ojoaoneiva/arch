@@ -6,7 +6,7 @@
  */
 import type { LevelId } from "@grafita/core";
 import { useState, type JSX } from "react";
-import type { View3dSettings } from "../editor/bim/view3d-options.ts";
+import { maquetteKind, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { RenderPreset } from "@grafita/render3d";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LineIcon } from "../icons/line-icon.tsx";
@@ -21,6 +21,8 @@ export interface View3dBarProps {
   readonly levels: readonly { readonly id: LevelId; readonly name: string }[];
   readonly currentLevel: LevelId;
   readonly onIsolate: (level: LevelId | undefined) => void;
+  /** Câmera de maquete (M10.16), offered in the maquette styles. */
+  readonly onMaquette: (on: boolean) => void;
   /** The colour and fill of Monocromático (M10.28), and an edit of one. */
   readonly ink: readonly FormField[];
   readonly onInk: (key: string, value: string) => void;
@@ -156,6 +158,16 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
             setMenu((open) => (open === "style" ? undefined : "style"));
           }}
         />
+        {maquetteKind(props.settings.style) === undefined ? null : (
+          <GlassButton
+            icon="maquette"
+            label={t("view3d.maquetteCamera")}
+            onClick={() => {
+              props.onMaquette(props.settings.lens === undefined);
+            }}
+            pressed={props.settings.lens !== undefined}
+          />
+        )}
         <SceneButtons {...props} />
         <span aria-hidden className="app-glass-divider" />
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />

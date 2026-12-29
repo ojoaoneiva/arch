@@ -16,7 +16,7 @@ import {
   type Vec3,
 } from "@grafita/core";
 import { sunDirection, sunPosition } from "@grafita/geometry";
-import type { SolidFilter } from "@grafita/views";
+import type { MaquetteKind, SolidFilter } from "@grafita/views";
 
 export type Projection = "perspective" | "orthographic";
 type SavedStyle = (typeof SCENE_STYLES)[number];
@@ -47,6 +47,8 @@ export interface View3dSettings {
   readonly weather?: Weather | undefined;
   readonly wind?: number | undefined;
   readonly exposure?: number | undefined;
+  /** Vertical angle of view in degrees; the maquette camera's is long (M10.16). */
+  readonly lens?: number | undefined;
 }
 
 export const INITIAL_VIEW3D: View3dSettings = {
@@ -56,6 +58,23 @@ export const INITIAL_VIEW3D: View3dSettings = {
   month: 6,
   hour: 10,
 };
+
+/** The maquette camera's angle of view: about an 85 mm lens (M10.16). */
+export const MAQUETTE_LENS = 16;
+
+/** Which maquette a style is; none for the others. */
+export const maquetteKind = (style: Style3d): MaquetteKind | undefined => {
+  if (style === "model-paper") return "paper";
+  return style === "model-wood" ? "wood" : undefined;
+};
+
+/**
+ * The live view draws what it does better: the realistic style and the paper maquette, which it
+ * cannot cut nor draw in axonometric (M10.16).
+ */
+export const liveStyle = ({ style, cut, projection }: View3dSettings): boolean =>
+  style === "realistic" ||
+  (style === "model-paper" && cut === undefined && projection === "perspective");
 
 /** The gap between exploded levels (M5C.10), in millimetres. */
 export const EXPLODE_GAP = 6000;

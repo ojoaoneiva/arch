@@ -18,6 +18,8 @@ import { propertyChange } from "./property-change.ts";
 import {
   environmentInput,
   INITIAL_VIEW3D,
+  liveStyle,
+  maquetteKind,
   midMonthDay,
   passableOf,
   shownStyle,
@@ -166,6 +168,17 @@ describe("3D view settings and phase filters", () => {
   it("opens a view saved in wireframe, which is gone, in the default grey (M10.14)", () => {
     expect(shownStyle("wireframe")).toBe("grey");
     expect(shownStyle("model-paper")).toBe("model-paper");
+  });
+
+  it("draws the paper maquette live, unless it is cut or in axonometric (M10.16)", () => {
+    const paper = { ...INITIAL_VIEW3D, style: "model-paper" } as const;
+    expect(liveStyle(paper)).toBe(true);
+    expect(liveStyle({ ...paper, projection: "orthographic" })).toBe(false);
+    expect(liveStyle({ ...paper, cut: { direction: "horizontal", position: 0 } })).toBe(false);
+    expect(liveStyle({ ...paper, style: "realistic" })).toBe(true);
+    expect(liveStyle(INITIAL_VIEW3D)).toBe(false);
+    expect(maquetteKind("model-wood")).toBe("wood");
+    expect(maquetteKind("grey")).toBeUndefined();
   });
 
   it("walks through doors only", () => {

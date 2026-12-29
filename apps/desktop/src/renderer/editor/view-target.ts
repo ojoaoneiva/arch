@@ -18,6 +18,7 @@ import {
   type ViewFormat,
 } from "@grafita/views";
 
+import { NO_EYE, sheetTones, viewEye, type DrawingEye } from "./drawing-tones.ts";
 import { sheetInks, viewInks, WORKING, type DrawingInks } from "./drawing-inks.ts";
 
 export type ViewTarget =
@@ -65,7 +66,7 @@ export const levelOfTarget = (model: Model, target: ViewTarget, current: LevelId
   return view !== undefined && drawable(model, target) ? view.levelId : current;
 };
 
-export interface ShownDrawing extends DrawingInks {
+export interface ShownDrawing extends DrawingInks, DrawingEye {
   readonly primitives: readonly DrawingPrimitive[];
 }
 
@@ -74,21 +75,23 @@ export const shownDrawing = (model: Model, shown: Shown, setup: ViewSetup): Show
   const target = resolveTarget(model, shown.target);
   if (target.kind === "sheet") {
     const sheet = model.sheets.get(target.id);
-    if (sheet === undefined) return { primitives: [], ...WORKING };
+    if (sheet === undefined) return { primitives: [], ...WORKING, ...NO_EYE };
     const layout = layoutSheet(model, sheet, setup, setup.format);
-    return { primitives: layout.primitives, ...sheetInks(layout) };
+    const tones = sheetTones(model, layout, setup.solids);
+    return { primitives: layout.primitives, ...sheetInks(layout), ...NO_EYE, tones };
   }
   const view = target.kind === "view" ? model.views.get(target.id) : undefined;
   if (view !== undefined)
     return {
       primitives: deriveView(model, view, setup, setup.format),
       ...viewInks(model, view.id),
+      ...viewEye(model, view.id, setup.solids),
     };
   const primitives = derivePlan(model, shown.levelId, setup.plans, {
     phases: shown.phases,
     separators: shown.separators,
   });
-  return { primitives, ...WORKING };
+  return { primitives, ...WORKING, ...NO_EYE };
 };
 
 export const exchangePrimitives = (

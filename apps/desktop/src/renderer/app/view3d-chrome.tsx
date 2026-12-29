@@ -34,8 +34,9 @@ export const useWalk = (scene: SceneState): Walk => {
   const [settings, setSettings] = useState<WalkSettings>(INITIAL_WALK);
   const change = (patch: Partial<WalkSettings>): void => {
     setSettings((current) => ({ ...current, ...patch }));
-    if (patch.mode === "walk" && scene.settings.projection !== "perspective")
-      scene.change({ projection: "perspective" });
+    const { projection, lens } = scene.settings;
+    if (patch.mode === "walk" && (projection !== "perspective" || lens !== undefined))
+      scene.change({ projection: "perspective", lens: undefined });
   };
   const setMode = (mode: WalkSettings["mode"]): void => {
     change({ mode });
@@ -73,6 +74,7 @@ interface BarProps {
   readonly cards: Cards;
   readonly session: EditorSession;
   readonly onIsolate: (level: LevelId | undefined) => void;
+  readonly onMaquette: (on: boolean) => void;
   /** The saved 3D view that is open, which may have a colour of its own. */
   readonly open: View | undefined;
 }
@@ -102,6 +104,7 @@ export const Bar = ({
   session,
   open,
   onIsolate,
+  onMaquette,
   scene,
   bounds,
   mode,
@@ -115,6 +118,7 @@ export const Bar = ({
     currentLevel={session.levelId}
     levels={useLevels(session)}
     onIsolate={onIsolate}
+    onMaquette={onMaquette}
     {...useInk(session, open)}
     environmentOpen={cards.environment}
     full={mode === "3d"}

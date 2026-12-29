@@ -5,16 +5,26 @@
  */
 import type { AssetId, ImageAsset } from "@grafita/core";
 import { imageSize } from "@grafita/interop";
-import { drawImages, drawPapers, type Paper, type Viewport } from "@grafita/render2d";
-import type { ImagePlacement } from "@grafita/views";
+import {
+  drawImages,
+  drawPapers,
+  drawPictures,
+  type Paper,
+  type Picture,
+  type Viewport,
+} from "@grafita/render2d";
+import type { ImagePlacement, ToneView } from "@grafita/views";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import type { PlacedTones } from "../editor/drawing-tones.ts";
 import { bytesOfBase64 } from "../editor/exchange/place-image.ts";
+import { useTonePictures } from "./tone-pictures.ts";
 
 export interface ImageLayerInput {
   readonly images: readonly ImagePlacement[];
   readonly assets: ReadonlyMap<AssetId, ImageAsset>;
   readonly view: Viewport;
   readonly papers: readonly Paper[];
+  readonly tones: readonly PlacedTones[];
 }
 
 const decode = async (asset: ImageAsset): Promise<ImageBitmap | undefined> => {
@@ -52,11 +62,21 @@ const useBitmaps = (
   return { bitmaps: cache.current, version };
 };
 
+const placedPictures = (
+  tones: readonly PlacedTones[],
+  pictures: ReadonlyMap<ToneView, ImageBitmap>,
+): Picture[] =>
+  tones.flatMap(({ view, rect }) => {
+    const bitmap = pictures.get(view);
+    return bitmap === undefined ? [] : [{ bitmap, rect }];
+  });
+
 export const useImageLayer = (
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  { images, assets, view, papers }: ImageLayerInput,
+  { images, assets, view, papers, tones }: ImageLayerInput,
 ): void => {
   const { bitmaps, version } = useBitmaps(images, assets);
+  const pictures = useTonePictures(tones);
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
@@ -67,10 +87,11 @@ export const useImageLayer = (
       canvas.height = Math.round(view.height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       drawPapers(context, papers, view);
+      drawPictures(context, placedPictures(tones, pictures), view);
       drawImages(context, images, bitmaps, view);
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [canvasRef, images, bitmaps, version, view, papers]);
+  }, [canvasRef, images, bitmaps, version, view, papers, tones, pictures]);
 };
