@@ -60,6 +60,21 @@ export const differenceRings = (
   return polygonClipping.difference([toPair(ring)], ...clips).map((p) => p.map(fromPair));
 };
 
+/** What of a region, as polygons with holes, is left outside another. */
+export const differencePolygons = (
+  region: readonly (readonly Ring[])[],
+  cover: readonly (readonly Ring[])[],
+): readonly (readonly Ring[])[] => {
+  if (region.length === 0 || cover.length === 0) return region;
+  const clip = cover.map((p) => p.map(toPair));
+  return polygonClipping
+    .difference(
+      region.map((p) => p.map(toPair)),
+      clip,
+    )
+    .map((p) => p.map(fromPair));
+};
+
 /** Union of polygons that may already have holes. */
 export const unionPolygons = (
   polygons: readonly (readonly Ring[])[],
