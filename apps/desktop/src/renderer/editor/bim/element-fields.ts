@@ -27,6 +27,7 @@ import {
   TECHNICAL_SYMBOLS,
 } from "@grafita/views";
 import type { Field, FieldOption } from "./field.ts";
+import { entourageFields } from "./entourage-fields.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
@@ -176,6 +177,7 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   joinery: joineryFields,
   ...M5_FIELDS,
   "library-object": libraryObjectFields,
+  entourage: entourageFields,
 };
 
 /** The fields of one element; none for kinds without building properties. */

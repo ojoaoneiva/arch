@@ -182,3 +182,14 @@
 .app-figure-thumb img {
   object-fit: contain;
 }
+
+.app-figure-title {
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-figure-outline {
+  height: 100%;
+  fill: #9a9f9c;
+}

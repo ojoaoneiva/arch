@@ -19,6 +19,7 @@ import {
   type WallTypes,
 } from "./model-core.ts";
 import { AXES_X, AXES_Y, DEPTH, WIDTH } from "./model-plan.ts";
+import { siteLife } from "./model-site.ts";
 
 type Level = ModelSnapshot["levels"][number];
 
@@ -154,4 +155,5 @@ export const building = (b: Builder, types: WallTypes): void => {
   };
   add(b, "slab", roof, ROOF);
   coreEnds(b, { roof: ROOF, site: SITE }, types);
+  siteLife(b, SITE, GROUND);
 };

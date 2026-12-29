@@ -15,6 +15,8 @@ import {
 import { drawingStyle } from "@grafita/render2d";
 import type { Field } from "./element-fields.ts";
 
+const PEOPLE = ["style", "always", "never"] as const;
+
 const YES_NO = [
   { value: "shown", label: "properties.shown" },
   { value: "hidden", label: "views.hiddenCategory" },
@@ -29,7 +31,7 @@ const select = (key: string, value: string, values: readonly string[], prefix: s
 });
 
 const categoryFields = (view: View): Field[] =>
-  VIEW_CATEGORIES.map((category) => ({
+  VIEW_CATEGORIES.filter((category) => category !== "people").map((category) => ({
     key: `hide.${category}`,
     labelKey: `views.category.${category}`,
     kind: "select",
@@ -94,6 +96,12 @@ const styleFields = (view: View): readonly Field[] => {
   ];
 };
 
+/** People show by the view's style, or always, or never (M10.27). */
+const peopleField = (view: View): Field => {
+  const shown = view.people === true ? "always" : "never";
+  return select("people", view.people === undefined ? "style" : shown, PEOPLE, "views.people");
+};
+
 const planLikeFields = (view: View, ink: readonly Field[]): readonly Field[] => [
   nameField(view),
   scaleField(view),
@@ -104,6 +112,7 @@ const planLikeFields = (view: View, ink: readonly Field[]): readonly Field[] => 
   ...ink,
   ...styleFields(view),
   ...projectionFields(view),
+  peopleField(view),
   ...categoryFields(view),
 ];
 
@@ -163,6 +172,7 @@ const CHANGES: Readonly<Record<string, Change>> = {
   style: (view, raw) => (isOneOf(VIEW_STYLES, raw) ? withStyle(view, raw) : undefined),
   background: (view, raw) => ({ ...view, plainBackground: raw === "no" ? true : undefined }),
   showBelow: (view, raw) => ({ ...view, showBelow: raw === "yes" ? true : undefined }),
+  people: (view, raw) => ({ ...view, people: raw === "style" ? undefined : raw === "always" }),
   projection: (view, raw) => ({
     ...view,
     perspective: raw === "perspective" ? (view.perspective ?? {}) : undefined,

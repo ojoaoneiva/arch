@@ -129,7 +129,8 @@ const fromLibrary: LibraryPick = (defaults) => defaults.library;
 
 /** Figuras (M9): the plant chosen in its picker, one per click, as it is. */
 export const fromFigure: LibraryPick = (defaults) => ({
-  ...defaults.figure,
+  model: defaults.figure.model,
+  variant: defaults.figure.variant,
   scale: 1,
   spread: 1,
 });
