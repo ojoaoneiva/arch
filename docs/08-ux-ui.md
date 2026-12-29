@@ -391,7 +391,11 @@ Pedido do autor em 2026-12-29; decisões nas ADR-068, ADR-069 e ADR-071. [DECIDI
 - **Pavimentos de baixo:** opção nas Propriedades da planta, em qualquer estilo; o Sálvia a liga ao ser escolhido. O que aparece por ela não recebe clique, destaque nem snap. [PROPOSTO]
 - **Monocromático:** ao escolher o estilo, no menu do 3D ou nas Propriedades da vista, aparecem ali mesmo as amostras de cor, o seletor livre e a força do preenchimento. A troca vale para o projeto; "Cor só nesta vista" limita à vista aberta. [DECIDIDA a troca fácil; PROPOSTOS os controles]
 
-### Figuras: vegetação e entourage [PROPOSTO, ADR-074]
+- **Câmera de maquete:** botão na barra do 3D, só nas maquetes; lente longa, vista de cima, base inteira no quadro. [PROPOSTO, implementado no M10]
+- **Ponto de fuga:** arrastar a alça redesenha o corte ao soltar, num único passo de desfazer; as setas movem 100 mm e dois cliques devolvem o padrão. [PROPOSTO, implementado no M10]
+- **Fundo na impressão:** opção nas Propriedades da vista, nos estilos com fundo colorido; desligada, o PDF sai sem a cor de fundo. [PROPOSTO, implementado no M10]
+
+### Figuras: vegetação e entourage [PROPOSTO, ADR-074; implementado no M10]
 - A ferramenta Figuras ganha dois grupos: **Vegetação** (as plantas de hoje) e **Pessoas** (entourage; objetos ficam para depois).
 - A planta colocada é uma só para todas as vistas; o estilo muda o desenho dela.
 - O entourage aparece nos estilos ilustrados. A visibilidade da vista tem a categoria Entourage, e a figura selecionada tem a opção "Só nesta vista".

@@ -208,7 +208,7 @@ A ADR-061 previa um registro dentro do `render3d` e um elemento `site-asset`. O 
 
 Ver estado no [12](12-implementation-plan.md), seções M7 e M8. Pendentes: resolução de textura por qualidade; mapas normal e de rugosidade do material importado pela interface; malha real do GLB no 3D de trabalho; miniaturas renderizadas para as 28 entradas geradas. Depois do M8: pessoas e carros, água, reflexos em tela (SSR), HDRI de cidade, vídeo de percurso.
 
-## 13. Maquete de papel fiel à referência (M10) [DECIDIDO o objetivo; PROPOSTA a técnica, ADR-070]
+## 13. Maquete de papel fiel à referência (M10) [DECIDIDO o objetivo; IMPLEMENTADO no M10 bloco 2, ADR-070]
 
 Referência do autor (2026-12-29): `Gemini_Generated_Image_09bd70fdab265a92` (864 × 1152). A imagem não está no repositório. Objetivo dele: "tente se aproximar ao máximo dessa imagem", com "terreno com curvas de nível e isopor realista" e materiais "como se fosse uma maquete física mesmo".
 
@@ -260,7 +260,14 @@ O terreno do modelo é uma malha de triângulos (TIN). Para virar uma pilha de p
 ### 13.6 Próximos estilos [ABERTO]
 O autor pode enviar outras imagens, para outros estilos de 3D (as primeiras estão na seção 14). Cada uma ganha aqui uma ficha como a 13.1 e um item no M10. Nada é implementado antes disso.
 
-## 14. Estilo Branco (M10.19) [DECIDIDO o estilo; PROPOSTA a técnica, ADR-071]
+**Como ficou (2026-12-29):**
+- Pérola do isopor de 200 mm no modelo (2 mm na maquete), no limite de baixo da faixa: com 300 mm o grão parecia pedrisco.
+- A nervura vai em toda peça de estrutura deitada (vigas e faixas). As divisórias internas ficam em papel, porque o modelo não as distingue das outras paredes.
+- O fundo não tem brilho, para não desenhar um horizonte. As plantas viram árvores de bolinhas de papel.
+- Em axonométrica ou com plano de corte vale o motor de trabalho, com a paleta simples. O render em alta e o fotorrealista usam a cena realista, não a maquete.
+- Órbita da cena de validação: 54 fps (mediana de 16,7 ms) no computador do autor.
+
+## 14. Estilo Branco (M10.19) [DECIDIDO o estilo; IMPLEMENTADO no M10 bloco 2, ADR-071]
 
 Pedido do autor em 2026-12-29: "um outro estilo de render com tons bem brancos igual essas imagens de referência". Ele mandou duas imagens, que não estão no repositório, e decidiu no mesmo dia: **um estilo só, baseado na isométrica** (a axonometria ilustrada de um pavimento). A outra, uma maquete branca fotografada, deixa de ser alvo.
 
@@ -290,6 +297,10 @@ Cores médias medidas (já com a luz, para comparar o resultado): fundo `#fefefe
 ### 14.3 Limites
 - A biblioteca não tem pessoas nem carros (seção 11); as figuras da referência ficam para quando ela tiver.
 - Cobogó, armários e esquadrias aparecem se estiverem modelados; o estilo não os cria.
+
+**Como ficou (2026-12-29):**
+- O creme só nos muros externos ficou fora: o modelo não diz qual parede é externa.
+- Pessoas em silhueta branca; as plantas usam as figuras do M10.26 em oliva.
 
 ## 15. Pavimento isolado (M10.20) [DECIDIDO o recurso; IMPLEMENTADO no M10 bloco 1, ADR-071]
 
@@ -342,7 +353,7 @@ Hoje o passe de linhas (`edge-shaders.ts`) marca cada pixel como "linha" ou "nã
 - Paredes do mesmo material continuam sem linha no encontro (M5C.4). A seleção (M10.5) e a tampa do corte continuam legíveis.
 - Sem perda perceptível na órbita: o tempo de quadro no projeto modelo sobe no máximo 20 % em relação ao atual.
 
-## 17. Estilo Brutalista: 3D, corte e planta (M10.22 a M10.24) [DECIDIDO o estilo; PROPOSTA a técnica, ADR-073]
+## 17. Estilo Brutalista: 3D, corte e planta (M10.22 a M10.24) [DECIDIDO o estilo; IMPLEMENTADO no M10 bloco 2, ADR-073]
 
 Pedido do autor em 2026-12-29: "crie um novo estilo pra 3d e corte e planta chamado brutalista [...] perceba a cor de fundo e de corte e linhas e todo o estilo. perceba que em corte tem uma perspectiva dentro dos andares cortados". São quatro imagens (fora do repositório): duas axonometrias de edifícios e dois cortes. Parecem gravura em preto sobre papel: **tom feito de linhas, não de cinza chapado**.
 
@@ -417,7 +428,12 @@ Essa transformação leva reta em reta e plano em plano. O cálculo de linhas oc
 - Corte do projeto modelo pronto em no máximo 2 vezes o tempo do corte ortogonal atual.
 - As mesmas cores na tela, na prancha e no PDF.
 
-## 18. Estilo Jardim: arquitetura branca e vegetação ilustrada (M10.25 a M10.27) [DECIDIDO o estilo; PROPOSTOS o nome e a técnica, ADR-074]
+**Como ficou (2026-12-29):**
+- A imagem de tons sai do motor 3D com a mesma transformação das linhas, com 2.560 px na tela e 4.096 px no PDF; as linhas continuam vetoriais. O DXF sai sem ela.
+- O chão atrás mostra a grade de piso em perspectiva até o fim do lote, no lugar das linhas que rareiam até o horizonte. Os tracinhos inclinados sob a linha de solo ficaram fora. O corte só tem cotas automáticas, todas no plano cortado, então o aviso de cota em perspectiva não foi preciso.
+- O corte em perspectiva fica dentro de 2 vezes o tempo do ortogonal; há um teste de desempenho que confere isso.
+
+## 18. Estilo Jardim: arquitetura branca e vegetação ilustrada (M10.25 a M10.27) [DECIDIDO o estilo; IMPLEMENTADO no M10 bloco 2; PROPOSTO o nome, ADR-074]
 
 Pedido do autor em 2026-12-29: um estilo "tanto de planta quanto de perspectiva que deixa toda a arquitetura nesses tons brancos e adiciona a vegetação com esse estilo simplificado 3D e com esses tons de verde". Duas referências, fora do repositório. O autor perguntou se vegetação e pessoas 2D deveriam ser entourage, colocadas só em algumas vistas, ou as mesmas plantas do 3D realista com outro desenho. A resposta está em 18.2.
 
@@ -485,7 +501,11 @@ Hoje uma planta é um símbolo genérico em planta e uma caixa extrudada no cort
 - Jardim tropical (cerca de 400 plantas) orbita acima de 30 fps neste estilo. No Realista ele fica hoje perto de 3 fps (M9.7).
 - PDF da planta com vegetação vetorial.
 
-## 19. Estilo Monocromático: uma cor para tudo (M10.28) [DECIDIDO o estilo, o azul padrão e a troca de cor; PROPOSTOS o nome e a técnica, ADR-075]
+**Como ficou (2026-12-29):**
+- 126 desenhos em polígonos, 594 KiB no pacote, refeitos por `pnpm content`. No 3D cada planta é um cartão voltado para a câmera, que troca de desenho conforme a altura do olhar.
+- Órbita com 468 elementos, quase todos plantas: 60 fps no computador do autor.
+
+## 19. Estilo Monocromático: uma cor para tudo (M10.28) [DECIDIDO o estilo, o azul padrão e a troca de cor; IMPLEMENTADO no M10 bloco 2; PROPOSTO o nome, ADR-075]
 
 Pedido do autor em 2026-12-29: um estilo "tanto pra cortes e isométrica quanto pra plantas, com linhas coloridas. O default vai ser esse tom de azul nas linhas, mas posso facilmente no mesmo estilo mudar a cor geral". Três referências, fora do repositório: um conjunto em azul e um edifício em rosa, em detalhe e em axonometria explodida.
 
@@ -538,7 +558,10 @@ Tudo sai da **cor base** misturada com branco. As porcentagens foram estimadas d
 - Testes: a cor base gera os tons da tabela; cor muito clara mantém o contraste da linha; trocar a cor do projeto atualiza todas as vistas, menos as que têm cor própria; mesma cor na tela, na prancha e no PDF; arquivo antigo abre com o azul padrão.
 - Trocar a cor não refaz a geometria: a vista responde na hora.
 
-## 20. Estilo Preto e branco: planta e corte (M10.29) [DECIDIDO o estilo; PROPOSTOS o nome e os detalhes, ADR-076]
+**Como ficou (2026-12-29):**
+- As linhas de ligação vêm ligadas neste estilo e são opção da vista nos outros.
+
+## 20. Estilo Preto e branco: planta e corte (M10.29) [DECIDIDO o estilo; IMPLEMENTADO no M10 bloco 2; PROPOSTO o nome, ADR-076]
 
 Pedido do autor em 2026-12-29: "novo estilo de planta e corte com fundo branco e linhas pretas e cortado preto. mais simples esse estilo. o estilo da planta atual é o default". Só para vistas 2D: não entra no menu do 3D. O **Técnico** continua sendo o padrão das vistas novas.
 
@@ -579,7 +602,10 @@ Brutalista tem papel creme, hachuras e sombras; Monocromático usa tons de uma c
 ### 20.6 Fora deste marco
 **Ambientes numerados com legenda** aparecem numa das referências. O ambiente já tem número; falta a legenda automática, prevista no [07](07-domain.md) como referência de estilo. Entra se o autor pedir.
 
-## 21. Estilo Suave: planta e corte (M10.30) [DECIDIDO o estilo; PROPOSTOS o nome e os detalhes, ADR-077]
+**Como ficou (2026-12-29):**
+- Vistas salvas como `presentation` abrem já com a aparência nova.
+
+## 21. Estilo Suave: planta e corte (M10.30) [DECIDIDO o estilo; IMPLEMENTADO no M10 bloco 2; PROPOSTO o nome, ADR-077]
 
 Pedido do autor em 2026-12-29: "adicione um novo estilo de planta e cortes baseado nessa imagem". Só para vistas 2D. O **Técnico** continua o padrão.
 
@@ -615,7 +641,10 @@ No Preto e branco a parede cortada é o que mais pesa; no Suave ela é o que mai
 - Planta do projeto modelo ao lado da referência; o corte, que não tem referência, é aprovado à parte pelo autor.
 - Testes: as cores do tema na tela, na prancha e no PDF; paredes em L, T e X e o encontro de parede e laje sem linha interna; nenhuma hachura de piso; vista salva como `soft` abre; vistas existentes e o padrão não mudam.
 
-## 22. Estilo Sálvia: planta e corte (M10.31 e M10.32) [DECIDIDO o estilo; PROPOSTOS o nome e os detalhes, ADR-078]
+**Como ficou (2026-12-29):**
+- O contorno do cortado é a união das peças, também no encontro de parede e laje no corte.
+
+## 22. Estilo Sálvia: planta e corte (M10.31 e M10.32) [DECIDIDO o estilo; IMPLEMENTADO no M10 bloco 2; PROPOSTO o nome, ADR-078]
 
 Pedido do autor em 2026-12-29: "adicione um novo estilo de planta e cortes baseado nessa imagem". São três plantas, fora do repositório: um pavimento superior de uma casa, e o superior e o térreo de outra. Nenhuma é corte. Só para vistas 2D; o **Técnico** continua o padrão.
 
@@ -663,3 +692,6 @@ Os dois têm fundo cinza e parede clara. No Suave tudo é leve: contorno cinza e
 - Planta do térreo e do pavimento superior ao lado das referências, num projeto com terreno e vegetação; corte e elevação aprovados à parte pelo autor.
 - Testes do estilo: cores do tema na tela, na prancha e no PDF; contorno sem linha interna nos encontros; vista salva como `sage` abre; vistas existentes e o padrão não mudam.
 - Testes dos pavimentos de baixo: nada aparece sob a área construída do pavimento aberto; o interior de baixo não aparece; o clique e o snap ignoram o desenho; um pavimento tipo com muitas repetições desenha a série uma vez; opção desligada dá o mesmo resultado de hoje.
+
+**Como ficou (2026-12-29):**
+- Parede cortada em branco. Os pavimentos de baixo não recebem clique nem snap e não vão para o DXF.
