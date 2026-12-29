@@ -3,9 +3,8 @@
  * screen, the sheets and the PDF read the same object, so a view prints as it shows.
  */
 import type { ElementId } from "@grafita/core";
-import type { DrawingPrimitive, FillPrimitive, LineStyle, PlantFamily } from "@grafita/views";
-import type { FillTheme } from "../buffers/fill-buffers.ts";
-import { styleColor, type DrawingTheme, type Rgb } from "../buffers/line-buffers.ts";
+import type { DrawingPrimitive, FillPrimitive, LineStyle, PlantFamily, Rgb } from "@grafita/views";
+import { styleColor, type DrawingTheme, type FillTheme } from "./theme-colors.ts";
 
 /** The four tones of each family of plants, from the darkest to the lightest (M10.26). */
 export type PlantPalette = Readonly<Record<PlantFamily, readonly [Rgb, Rgb, Rgb, Rgb]>>;

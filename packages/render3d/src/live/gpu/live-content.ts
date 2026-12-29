@@ -17,13 +17,14 @@ import { grassMesh } from "../../realistic/gpu/realistic-grass.ts";
 import { materialSet, type MaterialSet } from "../../realistic/gpu/realistic-materials.ts";
 import { batchSolids, joined } from "../solid-batches.ts";
 import { maquetteMaterials } from "./maquette-materials.ts";
-import type { LiveLook } from "./live-state.ts";
 
 export interface Pickable {
   readonly mesh: Mesh;
   readonly sources: readonly ElementId[];
   readonly levels: readonly (LevelId | undefined)[];
 }
+
+export type LiveLook = "realistic" | "maquette";
 
 export interface LiveContent {
   readonly root: Object3D;

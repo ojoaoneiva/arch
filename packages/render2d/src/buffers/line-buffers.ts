@@ -8,73 +8,9 @@
 import type { ElementId, Vec2 } from "@grafita/core";
 import { segmentCount, segmentsOf, type DrawingPrimitive, type Rgb } from "@grafita/views";
 import { inkOf, type Inks } from "../theme/drawing-style.ts";
+import { styleColor, type DrawingTheme } from "../theme/theme-colors.ts";
 
 export type { Rgb };
-
-/** Drawing colours are configurable and independent of the interface accent (doc 08). */
-export interface DrawingTheme {
-  readonly line: Rgb;
-  readonly selected: Rgb;
-  /** What Selecionar would pick under the cursor (M5B). */
-  readonly hover: Rgb;
-  readonly preview: Rgb;
-  /** What a renovation removes (M2.9). */
-  readonly demolished: Rgb;
-  /** What a section or elevation sees beyond its line (M3.1). */
-  readonly beyond: Rgb;
-  /** Red annotation: tags, callouts, 220 V points (M3.4, M3.8). */
-  readonly note: Rgb;
-  /** Blue: 127 V points and lighting (M3.8). */
-  readonly electrical: Rgb;
-  /** The pens of the drawing standard (M5B.8): doors and windows, furniture, floor patterns. */
-  readonly opening: Rgb;
-  readonly object: Rgb;
-  readonly floor: Rgb;
-  /** M10.24: what a style draws unlike its plain lines; `line` when absent. */
-  readonly text?: Rgb;
-  readonly outline?: Rgb;
-  readonly ground?: Rgb;
-  readonly swing?: Rgb;
-  readonly distant?: Rgb;
-  readonly below?: Rgb;
-  readonly plant?: Rgb;
-  readonly person?: Rgb;
-}
-
-export const DEFAULT_DRAWING_THEME: DrawingTheme = {
-  line: [0.11, 0.137, 0.133],
-  selected: [0.227, 0.435, 0.69],
-  hover: [0.47, 0.64, 0.86],
-  preview: [0.624, 0.165, 0.18],
-  demolished: [0.82, 0.58, 0.12],
-  beyond: [0.45, 0.47, 0.46],
-  note: [0.75, 0.15, 0.11],
-  electrical: [0.11, 0.31, 0.72],
-  opening: [0.486, 0.486, 0.486],
-  object: [0.604, 0.604, 0.604],
-  floor: [0.894, 0.894, 0.894],
-};
-
-const STYLE_COLOR: Partial<Record<DrawingPrimitive["style"], keyof DrawingTheme>> = {
-  demolished: "demolished",
-  beyond: "beyond",
-  note: "note",
-  electrical: "electrical",
-  opening: "opening",
-  object: "object",
-  floor: "floor",
-  outline: "outline",
-  ground: "ground",
-  swing: "swing",
-  distant: "distant",
-  below: "below",
-  plant: "plant",
-  person: "person",
-};
-
-/** The colour a style is drawn in, before selection and preview. */
-export const styleColor = (theme: DrawingTheme, style: DrawingPrimitive["style"]): Rgb =>
-  theme[STYLE_COLOR[style] ?? "line"] ?? theme.line;
 
 /**
  * Preview primitives with this source are the element under the cursor, drawn in the hover

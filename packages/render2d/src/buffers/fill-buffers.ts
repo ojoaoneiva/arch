@@ -14,34 +14,6 @@ import {
 import { fillColor, inkOf, type Inks } from "../theme/drawing-style.ts";
 import type { LineBuffers, Rgb } from "./line-buffers.ts";
 
-export type FillTheme = Readonly<Record<FillTone, Rgb>>;
-
-export const DEFAULT_FILL_THEME: FillTheme = {
-  // The drawing standard of the design (board "Planta baixa · padrão de desenho"): walls #494949,
-  // rooms #f7f7f7, furniture white (M5B.8).
-  cut: [0.286, 0.286, 0.286],
-  "cut-light": [0.72, 0.74, 0.73],
-  room: [0.969, 0.969, 0.969],
-  surface: [0.93, 0.94, 0.93],
-  object: [1, 1, 1],
-  paper: [1, 1, 1],
-  electrical: [0.11, 0.31, 0.72],
-  note: [0.75, 0.15, 0.11],
-  ceiling: [0.98, 0.95, 0.78],
-  // "Fachadas · referência principal" (M5C.13): white walls, glass #ebeff0, grey frames.
-  facade: [1, 1, 1],
-  glass: [0.922, 0.937, 0.941],
-  frame: [0.55, 0.56, 0.56],
-  // The marks and grounds that were drawn as cut until the styles told them apart (M10.24).
-  ink: [0.286, 0.286, 0.286],
-  ground: [0.286, 0.286, 0.286],
-  fixture: [1, 1, 1],
-  built: [0.969, 0.969, 0.969],
-  below: [0.969, 0.969, 0.969],
-  plant: [0.93, 0.94, 0.93],
-  person: [1, 1, 1],
-};
-
 export interface FillInput {
   readonly primitives: readonly DrawingPrimitive[];
   readonly selected: ReadonlySet<ElementId>;

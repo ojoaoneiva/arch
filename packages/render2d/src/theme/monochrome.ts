@@ -1,7 +1,8 @@
 /** The Monocromático drawing style (M10.28): every colour from the ink's tones (views). */
 import type { MonochromeInk } from "@grafita/core";
 import { mix, monochromeTones } from "@grafita/views";
-import { DEFAULT_DRAWING_THEME, type Rgb } from "../buffers/line-buffers.ts";
+import type { Rgb } from "../buffers/line-buffers.ts";
+import { DEFAULT_DRAWING_THEME } from "./theme-colors.ts";
 import type { DrawingStyle, PlantPalette } from "./drawing-style.ts";
 
 const WHITE: Rgb = [1, 1, 1];

@@ -13,7 +13,7 @@ import {
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LineIcon } from "../icons/line-icon.tsx";
 import { PropertiesForm } from "./properties-form.tsx";
-import type { View3dBarProps } from "./view3d-bar.tsx";
+import type { View3dBarProps } from "./view3d-bar-props.ts";
 
 const PROJECTIONS: readonly { readonly value: Projection; readonly key: string }[] = [
   { value: "orthographic", key: "view3d.axonometric" },

@@ -27,6 +27,7 @@ import type { CameraPose, Renderer3d, View3dOptions } from "../../webgl/renderer
 import { FOV } from "../../webgl/stage.ts";
 import { integratedGpu, type GpuInfo, type Quality } from "../quality.ts";
 import { liveCamera } from "./live-camera.ts";
+import type { LiveLook } from "./live-content.ts";
 import { drawLive, pixelRatioOf, wake } from "./live-loop.ts";
 import type { TurnListener } from "../../scene/cube-turn.ts";
 import type { LibraryPlacement, Solid } from "@grafita/views";
@@ -37,7 +38,6 @@ import {
   relamp,
   reloadModels,
   type Live,
-  type LiveLook,
 } from "./live-state.ts";
 
 export interface LiveScenery {

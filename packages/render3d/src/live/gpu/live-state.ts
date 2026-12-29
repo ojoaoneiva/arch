@@ -31,7 +31,7 @@ import {
   type QualityLevel,
   type Resolution,
 } from "../quality.ts";
-import { liveContent, type LiveContent } from "./live-content.ts";
+import { liveContent, type LiveContent, type LiveLook } from "./live-content.ts";
 import type { LiveCamera } from "./live-camera.ts";
 import { maquetteStage } from "./maquette-stage.ts";
 import { liveSelection, type LiveSelection } from "./live-selection.ts";
@@ -44,8 +44,6 @@ export interface Blend {
   readonly to: Environment;
   readonly start: number;
 }
-
-export type LiveLook = "realistic" | "maquette";
 
 export interface Live {
   renderer: WebGPURenderer | undefined;

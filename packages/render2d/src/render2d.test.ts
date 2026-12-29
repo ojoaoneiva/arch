@@ -2,7 +2,8 @@ import { vec2, type ElementId } from "@grafita/core";
 import type { LinePrimitive } from "@grafita/views";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DRAWING_THEME, HOVER_SOURCE, toLineBuffers } from "./buffers/line-buffers.ts";
+import { HOVER_SOURCE, toLineBuffers } from "./buffers/line-buffers.ts";
+import { DEFAULT_DRAWING_THEME } from "./theme/theme-colors.ts";
 import { drawingStyle } from "./theme/drawing-styles.ts";
 import { chooseOrigin, REBASE_DISTANCE_MM } from "./buffers/origin.ts";
 import {

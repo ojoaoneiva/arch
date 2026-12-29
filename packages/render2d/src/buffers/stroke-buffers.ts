@@ -7,7 +7,8 @@
 import type { ElementId, Vec2 } from "@grafita/core";
 import { segmentsOf, type DrawingPrimitive, type Segment } from "@grafita/views";
 import { inkOf, type Ink, type Inks } from "../theme/drawing-style.ts";
-import { styleColor, type LineBuffers, type Rgb } from "./line-buffers.ts";
+import { styleColor } from "../theme/theme-colors.ts";
+import type { LineBuffers, Rgb } from "./line-buffers.ts";
 
 const WHITE: Rgb = [1, 1, 1];
 /** On paper: the selected line and the white edge around it. */

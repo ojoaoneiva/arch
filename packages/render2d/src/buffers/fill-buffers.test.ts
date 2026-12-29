@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ElementId } from "@grafita/core";
 import type { DrawingPrimitive } from "@grafita/views";
 import { drawingStyle } from "../theme/drawing-styles.ts";
-import { DEFAULT_FILL_THEME, toFillBuffers } from "./fill-buffers.ts";
+import { DEFAULT_FILL_THEME } from "../theme/theme-colors.ts";
+import { toFillBuffers } from "./fill-buffers.ts";
 import { strokeQuad, toStrokeBuffers } from "./stroke-buffers.ts";
 
 const a = "a" as ElementId;

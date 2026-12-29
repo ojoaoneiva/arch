@@ -4,8 +4,9 @@
  * docs/14 sections 17, 18 and 20 to 22.
  */
 import { DEFAULT_INK, type MonochromeInk, type ViewStyle } from "@grafita/core";
-import { DEFAULT_FILL_THEME, type FillTheme } from "../buffers/fill-buffers.ts";
-import { DEFAULT_DRAWING_THEME, type Rgb } from "../buffers/line-buffers.ts";
+import { DEFAULT_FILL_THEME, type FillTheme } from "./theme-colors.ts";
+import type { Rgb } from "../buffers/line-buffers.ts";
+import { DEFAULT_DRAWING_THEME } from "./theme-colors.ts";
 import { rgb } from "@grafita/views";
 import type { DrawingStyle, PlantPalette } from "./drawing-style.ts";
 import { monochromeStyle } from "./monochrome.ts";
