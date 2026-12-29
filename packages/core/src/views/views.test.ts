@@ -235,3 +235,34 @@ describe("devices and room finishes", () => {
     expect(roomSchema.safeParse({ ...room, ceilingFinish: "glass" }).success).toBe(false);
   });
 });
+
+describe("what the drawing styles add to a view (M10.24)", () => {
+  const styled: View = {
+    ...section,
+    style: "monochrome",
+    ink: { color: "#b57b93", fill: 1 },
+    perspective: { distance: 9000, vanish: { x: 2000, y: 1500 } },
+    plainBackground: true,
+  };
+
+  const saved = (view: View) => {
+    const ground = level(uid(1));
+    const levels = new Map([[ground.id, ground]]);
+    return fromSnapshot(toSnapshot({ ...emptyModel(), levels, views: new Map([[view.id, view]]) }));
+  };
+
+  it("keeps the new fields, and opens a view without them as it was", () => {
+    for (const view of [styled, plan]) {
+      const back = saved(view);
+      expect(back.ok ? back.value.views.get(view.id) : back.error).toEqual(view);
+    }
+  });
+
+  it("refuses an ink that is not a colour or a fill", () => {
+    for (const ink of [
+      { color: "blue", fill: 0 },
+      { color: "#173289", fill: 2 },
+    ])
+      expect(saved({ ...styled, ink }).ok).toBe(false);
+  });
+});

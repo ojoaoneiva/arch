@@ -12,7 +12,7 @@ import type {
   TypeId,
   ViewId,
 } from "../ids.ts";
-import type { Finish, ProjectInfo, Sheet, View } from "../views/views.ts";
+import type { Finish, MonochromeInk, ProjectInfo, Sheet, View } from "../views/views.ts";
 import type { Millimeters } from "../units.ts";
 
 export interface Project {
@@ -31,6 +31,8 @@ export interface Project {
   readonly finishes?: readonly Finish[] | undefined;
   /** Materials the designer imported (M8): their maps are the project's image assets. */
   readonly materials?: readonly ProjectMaterial[] | undefined;
+  /** The ink of every view in the Monocromático style (M10.28); the default blue when absent. */
+  readonly ink?: MonochromeInk | undefined;
 }
 
 /**

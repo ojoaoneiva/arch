@@ -76,8 +76,41 @@ export const PLAN_TEMPLATES = ["general", "base", "finishes", "electrical", "lig
 export type PlanTemplate = (typeof PLAN_TEMPLATES)[number];
 
 /** Graphic styles of the 2D views (M3.2). */
-export const VIEW_STYLES = ["technical", "executive", "humanized", "presentation"] as const;
+/** M10 (ADR-073 to ADR-078): `presentation` is shown as Preto e branco since M10.29. */
+export const VIEW_STYLES = [
+  "technical",
+  "executive",
+  "humanized",
+  "presentation",
+  "soft",
+  "sage",
+  "brutalist",
+  "garden",
+  "monochrome",
+] as const;
 export type ViewStyle = (typeof VIEW_STYLES)[number];
+
+/**
+ * The ink of the Monocromático style (M10.28, ADR-075): every tone is a mix of this one colour
+ * with white; `fill` goes from light faces (0, the line leads) to full ones (1).
+ */
+export interface MonochromeInk {
+  /** Six hexadecimal digits, "#173289". */
+  readonly color: string;
+  readonly fill: number;
+}
+export const DEFAULT_INK: MonochromeInk = { color: "#173289", fill: 0 };
+
+/**
+ * A section seen in one-point perspective (M10.23, ADR-073): the cut plane keeps its true size
+ * and what lies behind shrinks towards the vanishing point. Absent parts take their defaults.
+ */
+export interface ViewPerspective {
+  /** Vanishing point on the drawing: along the line and height, in millimetres. */
+  readonly vanish?: Vec2 | undefined;
+  /** The viewer's distance from the cut plane, in millimetres. */
+  readonly distance?: number | undefined;
+}
 
 /** Categories a view can hide (M3.2); each element kind belongs to one (views package). */
 export const VIEW_CATEGORIES = [
@@ -91,6 +124,7 @@ export const VIEW_CATEGORIES = [
   "annotations",
   "drawing",
   "comments",
+  "people",
 ] as const;
 export type ViewCategory = (typeof VIEW_CATEGORIES)[number];
 
@@ -121,6 +155,16 @@ export interface View {
   readonly element?: ElementId | undefined;
   /** 3D view only. */
   readonly scene?: Scene3d | undefined;
+  /** Sheets and PDF leave out the style's background colour (M10.24); painted when absent. */
+  readonly plainBackground?: boolean | undefined;
+  /** Plan only: the levels below show where this one does not cover them (M10.32). */
+  readonly showBelow?: boolean | undefined;
+  /** Section and elevation only; orthogonal when absent (M10.23). */
+  readonly perspective?: ViewPerspective | undefined;
+  /** "Cor só nesta vista": the view's own ink in the Monocromático style (M10.28). */
+  readonly ink?: MonochromeInk | undefined;
+  /** Whether people show, whatever the style (M10.27); the style decides when absent. */
+  readonly people?: boolean | undefined;
 }
 
 /** The usual scales of architecture drawings (ADR-058), as the denominator of 1:n. */
