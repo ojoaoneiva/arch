@@ -231,6 +231,11 @@
       "0": "Suave",
       "1": "Lleno",
       "05": "Medio"
+    },
+    "people": {
+      "style": "Según el estilo",
+      "always": "Mostrar",
+      "never": "Ocultar"
     }
   },
   "workspace": {
@@ -425,7 +430,8 @@
     "spaceMove": "Haga clic en el destino o escriba · → X, ← Y, ↑ altura",
     "spacePaint": "Clic para pintar · Shift: ambiente · Alt: captura",
     "spaceNoSurface": "Esta cara no recibe material",
-    "insideBlock": "Dentro del bloque: la edición vale para todas las copias. Esc sale"
+    "insideBlock": "Dentro del bloque: la edición vale para todas las copias. Esc sale",
+    "personPlace": "Haga clic para insertar la persona; Espacio la gira 90°. Aparece en los estilos ilustrados."
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -532,7 +538,8 @@
       "projection": "Proyección",
       "inkColor": "Color",
       "inkFill": "Relleno",
-      "inkOwn": "Color solo en esta vista"
+      "inkOwn": "Color solo en esta vista",
+      "people": "Personas"
     },
     "sheet": {
       "number": "Número",
@@ -715,7 +722,8 @@
     "yes": "Sí",
     "no": "No",
     "colorSwatch": "Color {{color}}",
-    "colorOther": "Otro color"
+    "colorOther": "Otro color",
+    "figure": "Figura"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -1231,6 +1239,22 @@
   "figures": {
     "subtitle": "Elija una; cada clic en la planta la inserta",
     "option": "{{name}} {{n}}",
-    "empty": "La biblioteca aún no tiene vegetación."
+    "empty": "La biblioteca aún no tiene vegetación.",
+    "vegetation": "Vegetación",
+    "people": "Personas",
+    "facing": "Mira hacia (°)",
+    "mirrored": "Reflejada",
+    "onlyView": "Mostrar en",
+    "everyView": "Todas las vistas con personas",
+    "person": {
+      "standing": "De pie",
+      "waiting": "Esperando",
+      "walking": "Caminando",
+      "strolling": "Paseando con bolso",
+      "sitting": "Sentada",
+      "phone": "Con el móvil",
+      "pair": "Pareja",
+      "child": "Niño"
+    }
   }
 }

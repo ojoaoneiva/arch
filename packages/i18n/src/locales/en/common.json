@@ -231,6 +231,11 @@
       "0": "Light",
       "1": "Full",
       "05": "Medium"
+    },
+    "people": {
+      "style": "As the style",
+      "always": "Show",
+      "never": "Hide"
     }
   },
   "workspace": {
@@ -425,7 +430,8 @@
     "spaceMove": "Click the destination or type · → X, ← Y, ↑ height",
     "spacePaint": "Click to paint · Shift: whole room · Alt: pick up",
     "spaceNoSurface": "This face takes no material",
-    "insideBlock": "Inside the block: edits apply to every copy. Esc leaves"
+    "insideBlock": "Inside the block: edits apply to every copy. Esc leaves",
+    "personPlace": "Click to place the person; Space turns it 90°. Shown in the illustrated styles."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -532,7 +538,8 @@
       "projection": "Projection",
       "inkColor": "Colour",
       "inkFill": "Fill",
-      "inkOwn": "Colour for this view only"
+      "inkOwn": "Colour for this view only",
+      "people": "People"
     },
     "sheet": {
       "number": "Number",
@@ -715,7 +722,8 @@
     "yes": "Yes",
     "no": "No",
     "colorSwatch": "Colour {{color}}",
-    "colorOther": "Another colour"
+    "colorOther": "Another colour",
+    "figure": "Figure"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -1231,6 +1239,22 @@
   "figures": {
     "subtitle": "Pick one; each click on the plan inserts it",
     "option": "{{name}} {{n}}",
-    "empty": "The library has no vegetation yet."
+    "empty": "The library has no vegetation yet.",
+    "vegetation": "Vegetation",
+    "people": "People",
+    "facing": "Facing (°)",
+    "mirrored": "Mirrored",
+    "onlyView": "Show in",
+    "everyView": "Every view with people",
+    "person": {
+      "standing": "Standing",
+      "waiting": "Waiting",
+      "walking": "Walking",
+      "strolling": "Strolling with a bag",
+      "sitting": "Sitting",
+      "phone": "On the phone",
+      "pair": "Pair",
+      "child": "Child"
+    }
   }
 }

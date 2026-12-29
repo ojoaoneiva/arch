@@ -231,6 +231,11 @@
       "0": "Leve",
       "1": "Cheio",
       "05": "Médio"
+    },
+    "people": {
+      "style": "Conforme o estilo",
+      "always": "Mostrar",
+      "never": "Ocultar"
     }
   },
   "workspace": {
@@ -425,7 +430,8 @@
     "spaceMove": "Clique no destino ou digite · → X, ← Y, ↑ altura",
     "spacePaint": "Clique para pintar · Shift: ambiente · Alt: captura",
     "spaceNoSurface": "Esta face não recebe material",
-    "insideBlock": "Dentro do bloco: a edição vale para todas as repetições. Esc sai"
+    "insideBlock": "Dentro do bloco: a edição vale para todas as repetições. Esc sai",
+    "personPlace": "Clique para inserir a pessoa; Espaço gira 90°. Aparece nos estilos ilustrados."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -532,7 +538,8 @@
       "projection": "Projeção",
       "inkColor": "Cor",
       "inkFill": "Preenchimento",
-      "inkOwn": "Cor só nesta vista"
+      "inkOwn": "Cor só nesta vista",
+      "people": "Pessoas"
     },
     "sheet": {
       "number": "Número",
@@ -715,7 +722,8 @@
     "yes": "Sim",
     "no": "Não",
     "colorSwatch": "Cor {{color}}",
-    "colorOther": "Outra cor"
+    "colorOther": "Outra cor",
+    "figure": "Figura"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -1231,6 +1239,22 @@
   "figures": {
     "subtitle": "Clique para escolher; cada clique na planta insere uma",
     "option": "{{name}} {{n}}",
-    "empty": "A biblioteca ainda não tem vegetação."
+    "empty": "A biblioteca ainda não tem vegetação.",
+    "vegetation": "Vegetação",
+    "people": "Pessoas",
+    "facing": "Olha para (°)",
+    "mirrored": "Espelhada",
+    "onlyView": "Mostrar em",
+    "everyView": "Todas as vistas com pessoas",
+    "person": {
+      "standing": "Em pé",
+      "waiting": "Esperando",
+      "walking": "Caminhando",
+      "strolling": "Passeando com bolsa",
+      "sitting": "Sentada",
+      "phone": "Ao celular",
+      "pair": "Dupla",
+      "child": "Criança"
+    }
   }
 }
