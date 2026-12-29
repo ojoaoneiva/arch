@@ -6,9 +6,10 @@
  * to `origin` (the viewport center), where numbers stay small. The camera does the same.
  */
 import type { ElementId, Vec2 } from "@grafita/core";
-import { segmentCount, segmentsOf, type DrawingPrimitive } from "@grafita/views";
+import { segmentCount, segmentsOf, type DrawingPrimitive, type Rgb } from "@grafita/views";
+import { inkOf, type Inks } from "../theme/drawing-style.ts";
 
-export type Rgb = readonly [number, number, number];
+export type { Rgb };
 
 /** Drawing colours are configurable and independent of the interface accent (doc 08). */
 export interface DrawingTheme {
@@ -29,6 +30,15 @@ export interface DrawingTheme {
   readonly opening: Rgb;
   readonly object: Rgb;
   readonly floor: Rgb;
+  /** M10.24: what a style draws unlike its plain lines; `line` when absent. */
+  readonly text?: Rgb;
+  readonly outline?: Rgb;
+  readonly ground?: Rgb;
+  readonly swing?: Rgb;
+  readonly distant?: Rgb;
+  readonly below?: Rgb;
+  readonly plant?: Rgb;
+  readonly person?: Rgb;
 }
 
 export const DEFAULT_DRAWING_THEME: DrawingTheme = {
@@ -53,11 +63,18 @@ const STYLE_COLOR: Partial<Record<DrawingPrimitive["style"], keyof DrawingTheme>
   opening: "opening",
   object: "object",
   floor: "floor",
+  outline: "outline",
+  ground: "ground",
+  swing: "swing",
+  distant: "distant",
+  below: "below",
+  plant: "plant",
+  person: "person",
 };
 
 /** The colour a style is drawn in, before selection and preview. */
 export const styleColor = (theme: DrawingTheme, style: DrawingPrimitive["style"]): Rgb =>
-  theme[STYLE_COLOR[style] ?? "line"];
+  theme[STYLE_COLOR[style] ?? "line"] ?? theme.line;
 
 /**
  * Preview primitives with this source are the element under the cursor, drawn in the hover
@@ -78,7 +95,7 @@ export interface BufferInput {
   readonly selected: ReadonlySet<ElementId>;
   readonly preview: readonly DrawingPrimitive[];
   readonly origin: Vec2;
-  readonly theme: DrawingTheme;
+  readonly inks: Inks;
 }
 
 const previewColor = (theme: DrawingTheme, source: ElementId): Rgb => {
@@ -87,15 +104,19 @@ const previewColor = (theme: DrawingTheme, source: ElementId): Rgb => {
 };
 
 const colorOf = (input: BufferInput, primitive: DrawingPrimitive, isPreview: boolean): Rgb => {
-  if (isPreview) return previewColor(input.theme, primitive.source);
+  const theme = inkOf(input.inks, primitive.source).style.lines;
+  if (isPreview) return previewColor(theme, primitive.source);
   // A selected floor shows its outline and a light tone; its joints stay as they are (M10.4).
-  if (primitive.style !== "floor" && input.selected.has(primitive.source))
-    return input.theme.selected;
-  return styleColor(input.theme, primitive.style);
+  if (primitive.style !== "floor" && input.selected.has(primitive.source)) return theme.selected;
+  return styleColor(theme, primitive.style);
 };
 
 export const toLineBuffers = (input: BufferInput): LineBuffers => {
-  const all = [...input.primitives, ...input.preview];
+  // Lines under a joined contour show only while their element is selected.
+  const shown = input.primitives.filter(
+    (p) => p.style !== "covered" || input.selected.has(p.source),
+  );
+  const all = [...shown, ...input.preview];
   let count = 0;
   for (const primitive of all) count += segmentCount(primitive);
   const positions = new Float32Array(count * 6);
@@ -117,7 +138,7 @@ export const toLineBuffers = (input: BufferInput): LineBuffers => {
     o += 6;
   };
   all.forEach((primitive, index) => {
-    const color = colorOf(input, primitive, index >= input.primitives.length);
+    const color = colorOf(input, primitive, index >= shown.length);
     if (primitive.kind === "line" && primitive.style !== "axis")
       write(primitive.a, primitive.b, color);
     else for (const [a, b] of segmentsOf(primitive)) write(a, b, color);

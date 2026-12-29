@@ -6,3 +6,6 @@ export * from "./webgl/renderer.ts";
 export * from "./text/text-layer.ts";
 export * from "./image/image-layer.ts";
 export * from "./buffers/fill-buffers.ts";
+export * from "./theme/drawing-style.ts";
+export * from "./theme/drawing-styles.ts";
+export * from "./theme/monochrome.ts";

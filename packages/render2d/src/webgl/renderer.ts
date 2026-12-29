@@ -5,7 +5,6 @@
  */
 import { OrthographicCamera, Scene, WebGLRenderer } from "three";
 import type { Vec2 } from "@grafita/core";
-import { DEFAULT_DRAWING_THEME, type DrawingTheme } from "../buffers/line-buffers.ts";
 import { chooseOrigin } from "../buffers/origin.ts";
 import type { Viewport } from "../viewport/viewport.ts";
 import { createLineLayers, type DrawingScene } from "./line-layers.ts";
@@ -29,7 +28,6 @@ const frustumOf = (
 /** `background` null leaves the canvas transparent, so base images under it show through. */
 export const createRenderer2d = (
   canvas: HTMLCanvasElement,
-  theme: DrawingTheme = DEFAULT_DRAWING_THEME,
   background: number | null = 0xfdfdfd,
 ): Renderer2d => {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: background === null });
@@ -37,7 +35,7 @@ export const createRenderer2d = (
   else renderer.setClearColor(background);
   const scene = new Scene();
   const camera = new OrthographicCamera();
-  const layers = createLineLayers(scene, theme);
+  const layers = createLineLayers(scene);
   let origin: Vec2 | undefined;
 
   return {

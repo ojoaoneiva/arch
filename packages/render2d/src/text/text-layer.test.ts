@@ -1,7 +1,7 @@
 import { vec2, type ElementId } from "@grafita/core";
 import type { TextPrimitive } from "@grafita/views";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DRAWING_THEME } from "../buffers/line-buffers.ts";
+import { drawingStyle } from "../theme/drawing-styles.ts";
 import { drawTexts, type TextContext } from "./text-layer.ts";
 
 const recorder = () => {
@@ -36,8 +36,14 @@ describe("text layer", () => {
   it("draws readable text at its screen place, as plain glyphs", () => {
     const { context, calls } = recorder();
     const view = { center: vec2(0, 0), mmPerPixel: 10, width: 200, height: 100 };
-    const scene = { primitives: [text(125), text(1)], preview: [], selected: new Set<ElementId>() };
-    expect(drawTexts(context, scene, view, DEFAULT_DRAWING_THEME)).toBe(1);
+    const scene = {
+      primitives: [text(125), text(1)],
+      preview: [],
+      selected: new Set<ElementId>(),
+      inks: { base: { style: drawingStyle("sage"), unit: 50 } },
+    };
+    expect(drawTexts(context, scene, view)).toBe(1);
+    expect(context.fillStyle).toBe("rgb(18 20 19)");
     expect(calls).toContain("translate 100 50");
     expect(calls).toContain("text <b>Sala</b>");
     expect(context.font).toContain("12.5px");

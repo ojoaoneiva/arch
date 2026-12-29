@@ -9,7 +9,9 @@
  */
 import type { AssetId } from "@grafita/core";
 import type { ImagePlacement } from "@grafita/views";
-import type { Viewport } from "../viewport/viewport.ts";
+import type { Rgb } from "../buffers/line-buffers.ts";
+import { css } from "../text/text-layer.ts";
+import { worldToScreen, type Viewport } from "../viewport/viewport.ts";
 
 export const BASE_IMAGE_ALPHA = 0.6;
 
@@ -19,9 +21,20 @@ export interface Bitmap {
   readonly height: number;
 }
 
+/** A view's background (M10.24): its rectangle on the drawing, or the whole canvas without one. */
+export interface Paper {
+  readonly color: Rgb;
+  readonly rect?: {
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+  };
+}
+
 export type ImageContext<B extends Bitmap> = Pick<
   CanvasRenderingContext2D,
-  "save" | "restore" | "transform" | "clearRect" | "globalAlpha"
+  "save" | "restore" | "transform" | "globalAlpha"
 > & { readonly drawImage: (image: B, dx: number, dy: number) => void };
 
 type Matrix = readonly [number, number, number, number, number, number];
@@ -46,6 +59,23 @@ export const pixelToScreen = (
   ];
 };
 
+/** Clears the canvas and paints the backgrounds; the images go over them. */
+export const drawPapers = (
+  context: Pick<CanvasRenderingContext2D, "clearRect" | "fillStyle" | "fillRect">,
+  papers: readonly Paper[],
+  view: Viewport,
+): void => {
+  context.clearRect(0, 0, view.width, view.height);
+  for (const { color, rect } of papers) {
+    Object.assign(context, { fillStyle: css(color) });
+    if (rect === undefined) context.fillRect(0, 0, view.width, view.height);
+    else {
+      const at = worldToScreen(view, { x: rect.x, y: rect.y + rect.h });
+      context.fillRect(at.x, at.y, rect.w / view.mmPerPixel, rect.h / view.mmPerPixel);
+    }
+  }
+};
+
 /** Draws every placement whose bitmap is ready; returns how many were drawn. */
 export const drawImages = <B extends Bitmap>(
   context: ImageContext<B>,
@@ -53,7 +83,6 @@ export const drawImages = <B extends Bitmap>(
   bitmaps: ReadonlyMap<AssetId, B>,
   view: Viewport,
 ): number => {
-  context.clearRect(0, 0, view.width, view.height);
   let drawn = 0;
   for (const placement of placements) {
     const bitmap = bitmaps.get(placement.assetId);

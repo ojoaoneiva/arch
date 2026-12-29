@@ -6,7 +6,8 @@
  */
 import type { ElementId } from "@grafita/core";
 import type { DrawingPrimitive, TextPrimitive } from "@grafita/views";
-import { styleColor, type DrawingTheme, type Rgb } from "../buffers/line-buffers.ts";
+import type { Rgb } from "../buffers/line-buffers.ts";
+import { inkOf, primitiveColor, type Inks } from "../theme/drawing-style.ts";
 import { worldToScreen, type Viewport } from "../viewport/viewport.ts";
 
 export const MIN_TEXT_PIXELS = 3;
@@ -27,24 +28,20 @@ export type TextContext = Pick<
   | "clearRect"
 >;
 
-const css = ([r, g, b]: Rgb): string =>
+export const css = ([r, g, b]: Rgb): string =>
   `rgb(${String(Math.round(r * 255))} ${String(Math.round(g * 255))} ${String(Math.round(b * 255))})`;
 
 export interface TextScene {
   readonly primitives: readonly DrawingPrimitive[];
   readonly preview: readonly DrawingPrimitive[];
   readonly selected: ReadonlySet<ElementId>;
+  readonly inks: Inks;
 }
 
 const texts = (list: readonly DrawingPrimitive[]): TextPrimitive[] =>
   list.filter((p): p is TextPrimitive => p.kind === "text");
 
-export const drawTexts = (
-  context: TextContext,
-  scene: TextScene,
-  view: Viewport,
-  theme: DrawingTheme,
-): number => {
+export const drawTexts = (context: TextContext, scene: TextScene, view: Viewport): number => {
   context.clearRect(0, 0, view.width, view.height);
   let drawn = 0;
   const draw = (p: TextPrimitive, color: Rgb): void => {
@@ -67,8 +64,9 @@ export const drawTexts = (
     drawn += 1;
   };
   for (const p of texts(scene.primitives)) {
-    draw(p, scene.selected.has(p.source) ? theme.selected : styleColor(theme, p.style));
+    const { style } = inkOf(scene.inks, p.source);
+    draw(p, scene.selected.has(p.source) ? style.lines.selected : primitiveColor(style, p));
   }
-  for (const p of texts(scene.preview)) draw(p, theme.preview);
+  for (const p of texts(scene.preview)) draw(p, scene.inks.base.style.lines.preview);
   return drawn;
 };
