@@ -128,8 +128,8 @@ describe("the model as a maquette (M10.15)", () => {
     const faded = deriveSolids(model, registries.solids).map((s) => ({
       ...s,
       level: LEVEL,
-      faded: true,
-      pickThrough: true,
+      faded: true as const,
+      pickThrough: true as const,
     }));
     const pieces = maquetteSolids(model, faded, "paper").filter((s) => s.source === id(90));
     expect(pieces.length).toBeGreaterThan(3);

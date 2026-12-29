@@ -1,14 +1,6 @@
 import { DEFAULT_ENTOURAGE, vec3, type ElementId } from "@grafita/core";
 import type { FigureCard } from "@grafita/views";
-import {
-  Group,
-  Mesh,
-  PerspectiveCamera,
-  Plane,
-  type Color,
-  type InstancedBufferGeometry,
-  type ShaderMaterial,
-} from "three";
+import { Group, Mesh, PerspectiveCamera, Plane, type Color, type ShaderMaterial } from "three";
 import { describe, expect, it } from "vitest";
 import { ANGLES, shareOf } from "./card-shader.ts";
 import {
@@ -99,7 +91,7 @@ describe("the flat figures in 3D (M10.26)", () => {
       camera.updateMatrixWorld();
       return cardMeshes(group).map((mesh) => {
         (mesh.onBeforeRender as (...args: unknown[]) => void)(null, null, camera);
-        return (mesh.geometry as InstancedBufferGeometry).instanceCount;
+        return (mesh.geometry as unknown as { instanceCount: number }).instanceCount;
       });
     };
     // From the ground the palm (two of them) and the person show their side alone.

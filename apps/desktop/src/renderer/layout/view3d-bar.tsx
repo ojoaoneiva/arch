@@ -4,13 +4,10 @@
  * button shows the sun dial (sun-dial.tsx). Presentational:
  * settings come from the container.
  */
-import type { LevelId } from "@grafita/core";
 import { useState, type JSX } from "react";
-import { maquetteKind, type View3dSettings } from "../editor/bim/view3d-options.ts";
-import type { RenderPreset } from "@grafita/render3d";
+import { maquetteKind } from "../editor/bim/view3d-options.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LineIcon } from "../icons/line-icon.tsx";
-import type { FormField } from "./form-field.ts";
 import { RenderMenu } from "./render-menu.tsx";
 import type { View3dBarProps } from "./view3d-bar-props.ts";
 import { StyleMenu } from "./view3d-style-menu.tsx";

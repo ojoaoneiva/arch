@@ -12,7 +12,7 @@ import {
   type FillTone,
 } from "@grafita/views";
 import { fillColor, inkOf, type Inks } from "../theme/drawing-style.ts";
-import type { LineBuffers, Rgb } from "./line-buffers.ts";
+import type { LineBuffers } from "./line-buffers.ts";
 
 export interface FillInput {
   readonly primitives: readonly DrawingPrimitive[];
