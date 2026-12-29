@@ -187,7 +187,7 @@ void main() {
 
 export const COMPOSITE_FRAGMENT = /* glsl */ `
 ${SURFACE}
-struct Line { vec3 color; float strength; float relative; };
+struct Line { vec3 color; float strength; float relative; float fade; };
 uniform sampler2D tColor;
 uniform sampler2D tLines;
 uniform Line uContour;
@@ -195,6 +195,14 @@ uniform Line uJump;
 uniform Line uCrease;
 uniform vec3 uAccent;
 uniform float uOcclusion;
+uniform float uGrain;
+
+/** The paper's grain: fixed on the screen, as the sheet is. */
+float grain(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z) - 0.5;
+}
 
 /** The darkest an inner line gets, #707070 as light. */
 const float FLOOR = 0.162;
@@ -213,7 +221,7 @@ vec4 marks() {
 vec3 lay(vec3 face, Line line, float amount, float crowd) {
   vec3 darker = max(face * line.color, min(face, vec3(FLOOR)));
   vec3 target = line.relative > 0.5 ? darker : line.color;
-  float fade = line.relative > 0.5 ? 1.0 - 0.85 * smoothstep(0.22, 0.6, crowd) : 1.0;
+  float fade = 1.0 - line.fade * smoothstep(0.22, 0.6, crowd);
   return mix(face, target, clamp(amount, 0.0, 1.0) * line.strength * fade);
 }
 
@@ -235,6 +243,7 @@ void main() {
   color = lay(color, uCrease, line.b * 1.7, crowd);
   color = lay(color, uJump, line.g * 1.7, crowd);
   color = lay(color, uContour, line.r * 1.25, 0.0);
+  color *= 1.0 + 2.0 * uGrain * grain(floor(gl_FragCoord.xy));
   if (selectionEdge()) color = uAccent;
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>

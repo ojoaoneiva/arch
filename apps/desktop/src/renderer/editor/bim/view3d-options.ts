@@ -39,6 +39,8 @@ export interface View3dSettings {
   readonly cut?: SceneCut | undefined;
   /** Pavimentos explodidos (M5C.10): the gap added between levels; none keeps them together. */
   readonly explode?: number | undefined;
+  /** Lines joining the exploded levels (M10.28); the style decides when absent. */
+  readonly links?: boolean | undefined;
   /** Pavimento isolado (M10.20): only this level, without its lid. */
   readonly level?: LevelId | undefined;
   /** Weather, wind (0 to 1) and exposure compensation (stops) of the realistic view (M7.6). */
@@ -70,6 +72,14 @@ export const shownFilter = (
   level !== undefined && model.levels.has(level)
     ? { phases, levels: new Set([level]), open: true }
     : { phases, explode };
+
+/** Whether exploded levels are joined by lines: asked for, or on by default in Monocromático. */
+export const linksShown = ({
+  explode,
+  links,
+  style,
+}: Pick<View3dSettings, "explode" | "links" | "style">): boolean =>
+  explode !== undefined && (links ?? style === "monochrome");
 
 /** Day of the year in the middle of `month` (1 to 12). */
 export const midMonthDay = (month: number): number => Math.round((month - 0.5) * (365 / 12));

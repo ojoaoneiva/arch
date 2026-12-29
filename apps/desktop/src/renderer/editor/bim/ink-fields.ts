@@ -32,8 +32,19 @@ const nearestFill = (fill: number): string =>
 
 const HEX = /^#[0-9a-f]{6}$/;
 
-export const inkFields = (model: Model, view: View): readonly Field[] => {
-  if (view.style !== "monochrome") return [];
+const ownField = (view: View): Field => ({
+  key: "ink.own",
+  labelKey: "properties.view.inkOwn",
+  kind: "select",
+  value: view.ink === undefined ? "no" : "yes",
+  options: [
+    { value: "yes", label: "properties.yes" },
+    { value: "no", label: "properties.no" },
+  ],
+});
+
+/** Its fields, for a 2D or 3D view; without a view (the live 3D one) only the project's. */
+export const inkFields = (model: Model, view: View | undefined): readonly Field[] => {
   const ink = inkOfView(model, view);
   return [
     {
@@ -50,16 +61,7 @@ export const inkFields = (model: Model, view: View): readonly Field[] => {
       value: nearestFill(ink.fill),
       options: FILLS.map((value) => ({ value, label: `views.inkFill.${value.replace(".", "")}` })),
     },
-    {
-      key: "ink.own",
-      labelKey: "properties.view.inkOwn",
-      kind: "select",
-      value: view.ink === undefined ? "no" : "yes",
-      options: [
-        { value: "yes", label: "properties.yes" },
-        { value: "no", label: "properties.no" },
-      ],
-    },
+    ...(view === undefined ? [] : [ownField(view)]),
   ];
 };
 

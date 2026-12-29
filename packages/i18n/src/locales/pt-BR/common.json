@@ -889,7 +889,12 @@
     "editingCopies": "Editando: {{name}} (×{{n}})",
     "leaveBlock": "Sair",
     "group": "Grupo",
-    "levelIsolated": "Isolado"
+    "levelIsolated": "Isolado",
+    "white": "Branco",
+    "brutalist": "Brutalista",
+    "garden": "Jardim",
+    "monochrome": "Monocromático",
+    "levelLinks": "Linhas de ligação"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

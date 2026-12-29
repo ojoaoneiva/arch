@@ -30,6 +30,7 @@ export * from "./furniture/families.ts";
 export * from "./furniture/furniture-plan.ts";
 export * from "./solids/solids.ts";
 export * from "./solids/open-storey.ts";
+export * from "./solids/exploded-links.ts";
 export * from "./solids/bim-solids.ts";
 export * from "./structure/structure-model.ts";
 export * from "./elements/marker-plans.ts";

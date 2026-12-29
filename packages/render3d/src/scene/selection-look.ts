@@ -5,6 +5,7 @@
  */
 import { Color, LineSegments, Mesh, type Group, type Material } from "three";
 import type { ElementId } from "@grafita/core";
+import { tintTone } from "./tone-material.ts";
 
 /** The accent of the selection (doc 08), mixed into the faces. */
 export const SELECTION_COLOR = 0x2f7de1;
@@ -19,6 +20,7 @@ interface Selectable {
 
 const tinted = (material: Material, amount: number): Material => {
   const copy = material.clone();
+  if (tintTone(copy, SELECTION_COLOR, amount)) return copy;
   const color = (copy as Material & { color?: Color }).color;
   color?.lerp(new Color(SELECTION_COLOR), amount);
   return copy;

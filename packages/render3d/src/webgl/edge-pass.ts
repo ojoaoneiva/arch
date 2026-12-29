@@ -42,6 +42,9 @@ const PERSPECTIVE_STEP = 0.01;
 /** The same in the axonometric view, in millimetres. */
 const ORTHO_STEP = 30;
 
+/** How much a relative line fades in a crowd (M10.21). */
+const RELATIVE_FADE = 0.85;
+
 export interface EdgePass {
   /** Draws the groups (the solids and the cut faces), cut by the planes when any. */
   readonly render: (
@@ -88,7 +91,7 @@ const screenTriangle = (): BufferGeometry => {
   return geometry;
 };
 
-const classUniform = () => ({ value: { color: new Color(), strength: 0, relative: 0 } });
+const classUniform = () => ({ value: { color: new Color(), strength: 0, relative: 0, fade: 0 } });
 
 const screenUniforms = (targets: Targets) => ({
   tColor: { value: targets.color.texture },
@@ -103,6 +106,7 @@ const screenUniforms = (targets: Targets) => ({
   uRatio: { value: 1 },
   uWide: { value: 0 },
   uOcclusion: { value: 0 },
+  uGrain: { value: 0 },
   uContour: classUniform(),
   uJump: classUniform(),
   uCrease: classUniform(),
@@ -117,6 +121,7 @@ const setClass = (uniform: ReturnType<typeof classUniform>, line: EdgeClass): vo
   Object.assign(uniform.value, {
     strength: line.strength,
     relative: line.relative === true ? 1 : 0,
+    fade: line.fade ?? (line.relative === true ? RELATIVE_FADE : 0),
   });
 };
 
@@ -130,6 +135,7 @@ const setLook = (uniforms: ScreenUniforms, look: EdgeLook): void => {
   setClass(uniforms.uCrease, look.crease);
   setNumber(uniforms.uWide, look.wide === true ? 1 : 0);
   setNumber(uniforms.uOcclusion, look.occlusion ?? 0);
+  setNumber(uniforms.uGrain, look.grain ?? 0);
 };
 
 const setCamera = (uniforms: ScreenUniforms, camera: Camera, height: number): void => {

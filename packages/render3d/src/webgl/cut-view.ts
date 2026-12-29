@@ -41,6 +41,8 @@ export interface CutScene {
   readonly objects: Group;
   readonly caps: Group;
   readonly sphere: Sphere;
+  /** The cut faces' colour. */
+  readonly cap: number;
   /** Whether the style draws the cut building white with furniture in lines (grey). */
   readonly ghost: boolean;
 }
@@ -58,7 +60,7 @@ const applyCut = (scene: CutScene, plane: Plane | undefined): void => {
     else if (child.userData["ghosted"] === true) Object.assign(child, { visible: !ghost });
   }
   if (plane === undefined) clearCaps(scene.caps);
-  else fillCaps(scene.caps, scene.objects, plane, scene.sphere);
+  else fillCaps(scene.caps, scene.objects, plane, { sphere: scene.sphere, color: scene.cap });
 };
 
 /**

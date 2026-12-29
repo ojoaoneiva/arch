@@ -434,3 +434,7 @@
 .app-workspace-pane:has(.app-sun-bar, .app-cut-panel, .app-scene-notice) .app-block-banner {
   bottom: 104px;
 }
+.app-menu-ink {
+  padding: 6px 8px;
+  width: 210px;
+}

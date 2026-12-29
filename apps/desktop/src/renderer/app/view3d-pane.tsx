@@ -39,6 +39,7 @@ const settingsOf = (scene: Scene3d): View3dSettings => ({
   hour: scene.hour,
   cut: scene.cut,
   explode: scene.explode,
+  links: scene.links,
   level: scene.level,
   weather: scene.weather,
   wind: scene.wind,
@@ -201,6 +202,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         onBounds={setBounds}
         photoreal={photoreal.job}
         settings={scene.settings}
+        view={scene.open}
         walk={walk.settings}
         onWalkMode={walk.setMode}
         quality={cards.quality}
@@ -213,6 +215,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         cards={cards}
         session={session}
         onIsolate={isolate}
+        open={scene.open}
         mode={mode}
         onCapture={capture.ask}
         onMode={onMode}

@@ -8,18 +8,20 @@
 import { Group, type Plane } from "three";
 import type { CutPlane } from "../scene/cut-plane.ts";
 import { planeOf, showCutAndSelection, type CutScene } from "./cut-view.ts";
-import type { ElementId, Vec3 } from "@grafita/core";
+import type { ElementId, MonochromeInk, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { boundsOf, presetDirection, sphereOf, type ViewPreset } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
 import { cubeMatrix } from "../scene/cube-turn.ts";
-import { evenEdges, styleLook, type Style3d } from "../scene/styles.ts";
+import { evenEdges, styleLook, type Style3d, type StyleLook } from "../scene/styles.ts";
 import { applyLook, placeKey, setKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
 import { hitAt, photoOf, rayAt } from "./pick.ts";
 import type { Hit3d, Ray3d } from "../scene/hit.ts";
 import { clearOverlay, fillOverlay, fitGrips, type Overlay3d } from "../scene/overlay-objects.ts";
-import { clearCaps } from "./cut-caps.ts";
+import { clearCaps, CUT_COLOR } from "./cut-caps.ts";
+import { recolourScene, setTones } from "./tone-stage.ts";
+import { fillLinks, type Segment3 } from "../scene/link-lines.ts";
 import { createStage, type Stage } from "./stage.ts";
 import type { NavigationMode, NavigationState, Navigator, WalkOptions } from "./navigator.ts";
 import { gliding, poseOf, setPose, stageNavigator, viewDirection } from "./stage-navigation.ts";
@@ -38,6 +40,10 @@ export type { NavigationMode, NavigationState, WalkOptions } from "./navigator.t
 
 export interface View3dOptions {
   readonly style: Style3d;
+  /** Lines joining the exploded levels, in the style's own line colour (M10.28). */
+  readonly links?: readonly Segment3[] | undefined;
+  /** The colour of the Monocromático style (M10.28). */
+  readonly ink?: MonochromeInk | undefined;
   readonly projection: Projection;
   /** Unit vector towards the sun; undefined for no sun (soft light only). */
   readonly sun: Vec3 | undefined;
@@ -83,19 +89,30 @@ interface State extends Framing {
   objects: Group;
   solids: readonly Solid[] | undefined;
   style: Style3d | undefined;
+  look: StyleLook | undefined;
+  /** The lowest height of what is shown (the foot in Branco). */
+  bottom: number;
   north: number;
   framed: boolean;
   selection: ReadonlySet<ElementId>;
   /** The cut plane (M5C.6) and the cut faces it fills. */
   plane: Plane | undefined;
   caps: Group;
+  /** The lines between exploded levels (M10.28). */
+  readonly links: Group;
   /** Hover, previews and grips (M10.6). */
   readonly overlay: Group;
 }
 
 /** New scene objects when the solids or the style changed. */
-const rebuilt = (state: State, solids: readonly Solid[], style: Style3d): Group | undefined =>
-  solids === state.solids && style === state.style ? undefined : buildSceneObjects(solids, style);
+const rebuilt = (
+  state: State,
+  solids: readonly Solid[],
+  { style, ink }: View3dOptions,
+): Group | undefined =>
+  solids === state.solids && style === state.style
+    ? undefined
+    : buildSceneObjects(solids, style, ink);
 
 const resizeTo = (stage: Stage, state: State, width: number, height: number): void => {
   Object.assign(state, { width: Math.max(1, width), height: Math.max(1, height) });
@@ -113,6 +130,8 @@ const initialState = (stage: Stage): State => ({
   objects: new Group(),
   solids: undefined,
   style: undefined,
+  look: undefined,
+  bottom: 0,
   sphere: sphereOf(undefined),
   north: 0,
   width: 1,
@@ -121,6 +140,7 @@ const initialState = (stage: Stage): State => ({
   selection: new Set(),
   plane: undefined,
   caps: Object.assign(new Group(), { name: "cut-caps" }),
+  links: new Group(),
   overlay: new Group(),
 });
 
@@ -128,6 +148,7 @@ const cutScene = (state: State): CutScene => ({
   objects: state.objects,
   caps: state.caps,
   sphere: state.sphere,
+  cap: state.look?.cap ?? CUT_COLOR,
   ghost: state.style === "grey",
 });
 
@@ -154,7 +175,8 @@ const replace = (stage: Stage, state: State, built: Built): void => {
   stage.scene.remove(state.objects);
   disposeSceneObjects(state.objects);
   stage.scene.add(built.objects);
-  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(framedSolids(built.solids))) });
+  const bounds = boundsOf(framedSolids(built.solids));
+  Object.assign(state, { ...built, sphere: sphereOf(bounds), bottom: bounds?.min.z ?? 0 });
   recut(state);
 };
 
@@ -180,6 +202,7 @@ const disposeAll = (stage: Stage, state: State): void => {
   disposeSceneObjects(state.objects);
   clearCaps(state.caps);
   clearOverlay(state.overlay);
+  fillLinks(state.links, []);
   stage.renderer.dispose();
 };
 
@@ -189,17 +212,25 @@ const updateScene = (
   solids: readonly Solid[],
   options: View3dOptions,
 ): void => {
-  const objects = rebuilt(state, solids, options.style);
+  const styled = styleLook(options.style, options.ink);
+  const objects = rebuilt(state, solids, options);
+  const inked = objects === undefined && styled !== state.look;
+  Object.assign(state, { look: styled });
   if (objects !== undefined) {
-    if (options.style !== state.style) applyLook(stage, styleLook(options.style));
+    if (options.style !== state.style) applyLook(stage, styled);
     replace(stage, state, { objects, solids, style: options.style });
+  }
+  if (inked) {
+    recolourScene(state.objects, styled);
+    recut(state);
   }
   Object.assign(state, { north: options.north });
   project(stage, state, options.projection);
-  const styled = styleLook(options.style);
   const sun = sunFor(styled, options.sun);
   setKey(stage, styled.light, sun !== undefined);
   placeSun(stage, state, sun);
+  fillLinks(state.links, options.links ?? [], styled.edges?.crease.color);
+  setTones(state.objects, styled, { sun, bottom: state.bottom });
   Object.assign(state, { framed: framedOnce(stage, state, solids.length) });
 };
 
@@ -207,11 +238,17 @@ const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefi
   fitDepth(stage, state);
   placeKey(stage, state.camera);
   fitGrips(state.overlay, state.camera, state.height);
-  const look = state.style === undefined ? undefined : styleLook(state.style).edges;
+  const look = state.look?.edges;
   const edges = look !== undefined && cutScene(state).ghost && state.plane ? CUT_EDGES : look;
   const planes = state.plane === undefined ? null : [state.plane];
   if (edges === undefined) stage.renderer.render(stage.scene, state.camera);
-  else stage.edges.render([state.objects, state.caps, state.overlay], state.camera, edges, planes);
+  else
+    stage.edges.render(
+      [state.objects, state.caps, state.links, state.overlay],
+      state.camera,
+      edges,
+      planes,
+    );
   onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
 };
 
@@ -280,7 +317,7 @@ export const createRenderer3d = (
 ): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
-  stage.scene.add(state.caps, state.overlay);
+  stage.scene.add(state.caps, state.links, state.overlay);
   const draw = (): void => {
     drawFrame(stage, state, onTurn);
   };

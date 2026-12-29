@@ -43,6 +43,7 @@ const sceneSchema = z.object({
   hour: z.number().min(0).max(24),
   cut: z.object({ direction: z.enum(SCENE_CUT_DIRECTIONS), position: coordinate }).optional(),
   explode: z.number().min(0).max(100_000).optional(),
+  links: z.boolean().optional(),
   level: z
     .uuid()
     .transform((v) => v as LevelId)

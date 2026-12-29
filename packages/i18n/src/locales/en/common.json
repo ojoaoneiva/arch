@@ -889,7 +889,12 @@
     "editingCopies": "Editing: {{name}} (×{{n}})",
     "leaveBlock": "Leave",
     "group": "Group",
-    "levelIsolated": "Isolated"
+    "levelIsolated": "Isolated",
+    "white": "White",
+    "brutalist": "Brutalist",
+    "garden": "Garden",
+    "monochrome": "Monochrome",
+    "levelLinks": "Linking lines"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

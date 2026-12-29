@@ -24,7 +24,7 @@ import {
 } from "three";
 import type { Sphere } from "../scene/camera-math.ts";
 
-/** The colour of what the plane cuts (Ref3D). */
+/** The colour of what the plane cuts (Ref3D), unless the style has its own. */
 export const CUT_COLOR = 0x505050;
 /** The surface id the edge pass gives the cut faces. */
 export const CUT_SURFACE_ID = 32;
@@ -56,11 +56,16 @@ export const CAP_STENCIL = {
   stencilZPass: ReplaceStencilOp,
 } as const;
 
-const capSquare = (plane: Plane, sphere: Sphere): Mesh => {
+export interface CapLook {
+  readonly sphere: Sphere;
+  readonly color: number;
+}
+
+const capSquare = (plane: Plane, { sphere, color }: CapLook): Mesh => {
   const size = sphere.radius * 4;
   const square = new Mesh(
     new PlaneGeometry(size, size),
-    new MeshBasicMaterial({ color: CUT_COLOR, ...CAP_STENCIL }),
+    new MeshBasicMaterial({ color, ...CAP_STENCIL }),
   );
   const center = new Vector3(sphere.center.x, sphere.center.y, sphere.center.z);
   const point = plane.projectPoint(center, new Vector3());
@@ -84,7 +89,7 @@ export const clearCaps = (caps: Group): void => {
 };
 
 /** The stencil copies of the opaque solids and the painted square, for `plane`. */
-export const fillCaps = (caps: Group, objects: Group, plane: Plane, sphere: Sphere): void => {
+export const fillCaps = (caps: Group, objects: Group, plane: Plane, look: CapLook): void => {
   clearCaps(caps);
   const back = stencilMaterial(BackSide, plane);
   const front = stencilMaterial(FrontSide, plane);
@@ -99,5 +104,5 @@ export const fillCaps = (caps: Group, objects: Group, plane: Plane, sphere: Sphe
       caps.add(copy);
     }
   }
-  caps.add(capSquare(plane, sphere));
+  caps.add(capSquare(plane, look));
 };

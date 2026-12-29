@@ -29,7 +29,7 @@ const ViewProperties = ({ session, id }: Props & { readonly id: ViewId }): JSX.E
   return (
     <FormSection
       deleteKey="panel.deleteView"
-      fields={viewFields(view, inkFields(model, view))}
+      fields={viewFields(view, view.style === "monochrome" ? inkFields(model, view) : [])}
       noteKey={viewNote(view)}
       onChange={(key, value) => {
         const ink = inkCommand(model, view, key, value);

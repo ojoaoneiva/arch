@@ -50,9 +50,9 @@ const opened = () => {
 };
 
 describe("the Monocromático colour (M10.28)", () => {
-  it("shows its fields only in that style, with the default blue in an old project", () => {
+  it("shows its fields, with the default blue in an old project", () => {
     const model = opened().model();
-    expect(inkFields(model, { ...blue, style: "soft" })).toEqual([]);
+    expect(inkFields(model, undefined).map((f) => f.key)).toEqual(["ink.color", "ink.fill"]);
     expect(inkFields(model, blue).map((f) => f.value)).toEqual([DEFAULT_INK.color, "0", "no"]);
     expect(inkFields(model, own).map((f) => f.value)).toEqual(["#b57b93", "1", "yes"]);
   });

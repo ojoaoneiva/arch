@@ -17,6 +17,8 @@ import {
   type Material,
 } from "three";
 import type { Solid } from "@grafita/views";
+import type { MonochromeInk } from "@grafita/core";
+import { createToneMaterial } from "./tone-material.ts";
 import { EDGE_ANGLE_DEG, lookOf, styleLook, type Style3d } from "./styles.ts";
 
 export const geometryOf = (solid: Solid): BufferGeometry => {
@@ -46,7 +48,7 @@ export const colorOf = (style: Style3d, solid: Solid): number => {
 /** How much of what lies outside the block being edited still shows (M10.10). */
 export const FADED = 0.12;
 
-const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
+const litMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
   const push = depthPush(solid.material);
   const opacity = look.opacity * (solid.faded === true ? FADED : 1);
@@ -69,6 +71,32 @@ const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   return new MeshLambertMaterial(common);
 };
 
+type MaterialOf = (solid: Solid) => Material;
+
+/**
+ * The material each solid takes. A flat-tone style has one for each kind of solid, shared: they
+ * differ only in colours, and a new ink changes them in place (M10.28).
+ */
+const materialsOf = (style: Style3d, ink: MonochromeInk | undefined): MaterialOf => {
+  const { tones, palette } = styleLook(style, ink);
+  if (tones === undefined) return (solid) => litMaterial(style, solid);
+  const made = new Map<string, Material>();
+  return ({ material, faded }) => {
+    const key = `${material}:${String(faded === true)}`;
+    const opacity = palette[material].opacity * (faded === true ? FADED : 1);
+    const known =
+      made.get(key) ??
+      createToneMaterial(tones, {
+        material,
+        opacity,
+        depthPush: depthPush(material),
+        depthWrite: faded !== true,
+      });
+    made.set(key, known);
+    return known;
+  };
+};
+
 const SOLID_MATERIALS: readonly Solid["material"][] = [
   "wall",
   "slab",
@@ -86,8 +114,13 @@ const SOLID_MATERIALS: readonly Solid["material"][] = [
 export const surfaceIdOf = (material: Solid["material"]): number =>
   SOLID_MATERIALS.indexOf(material) + 1;
 
-const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh => {
-  const mesh = new Mesh(geometry, surfaceMaterial(style, solid));
+interface Drawn {
+  readonly geometry: BufferGeometry;
+  readonly material: Material;
+}
+
+const meshOf = (solid: Solid, drawn: Drawn, style: Style3d): Mesh => {
+  const mesh = new Mesh(drawn.geometry, drawn.material);
   Object.assign(mesh.userData, {
     source: solid.source,
     level: solid.level,
@@ -119,13 +152,18 @@ const GHOST_COLOR = 0xb4b9ba;
  * pass (M5C.4), so walls of one material that meet show no joint; only furniture keeps an edge
  * set of its own, for the cut view.
  */
-export const buildSceneObjects = (solids: readonly Solid[], style: Style3d): Group => {
+export const buildSceneObjects = (
+  solids: readonly Solid[],
+  style: Style3d,
+  ink?: MonochromeInk,
+): Group => {
   const group = new Group();
+  const materialOf = materialsOf(style, ink);
   const ghostMaterial = new LineBasicMaterial({ color: GHOST_COLOR });
   for (const solid of solids) {
     if (solid.mesh.indices.length === 0) continue;
     const geometry = geometryOf(solid);
-    const mesh = meshOf(solid, geometry, style);
+    const mesh = meshOf(solid, { geometry, material: materialOf(solid) }, style);
     group.add(mesh);
     if (solid.material !== "furniture") continue;
     // Furniture seen through a cut is drawn in thin light-grey lines (M5C.6, cut-view.ts).

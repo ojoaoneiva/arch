@@ -4,7 +4,13 @@
  * The Realista style draws in the live realistic view (M7.3); the others in the working view.
  * Without WebGL the editor keeps working and the failure goes to the local log.
  */
-import { BIM_SOLIDS, createSolidRegistry, deriveSolids } from "@grafita/views";
+import {
+  BIM_SOLIDS,
+  createSolidRegistry,
+  deriveSolids,
+  explodedLinks,
+  inkOfView,
+} from "@grafita/views";
 import {
   boundsOf,
   cutPlaneOf,
@@ -14,10 +20,11 @@ import {
   type Quality,
   type Renderer3d,
 } from "@grafita/render3d";
-import type { ElementId, Model } from "@grafita/core";
+import type { ElementId, Model, MonochromeInk, View } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import {
+  linksShown,
   passableOf,
   shownFilter,
   sunVector,
@@ -40,6 +47,8 @@ const SOLIDS = createSolidRegistry(BIM_SOLIDS);
 export interface View3dCanvasProps {
   readonly session: EditorSession;
   readonly settings: View3dSettings;
+  /** The saved view that is open, whose own colour Monocromático takes (M10.28). */
+  readonly view?: View | undefined;
   readonly onRendererError: (message: string) => void;
   /** Raised by one to take a photo of the view (M5B.19), handed to `onPhoto`. */
   readonly photo?: number;
@@ -129,9 +138,11 @@ const useScene = (
   {
     settings,
     model,
+    ink,
     selection,
     version,
   }: {
+    ink: MonochromeInk;
     settings: View3dSettings;
     model: Model;
     selection: ReadonlySet<ElementId>;
@@ -141,13 +152,15 @@ const useScene = (
   useEffect(() => {
     renderer.current?.update(solids, {
       style: settings.style,
+      ink,
+      links: linksShown(settings) ? explodedLinks(solids) : undefined,
       projection: settings.projection,
       sun: sunVector(model, settings),
       north: model.project.north ?? 0,
     });
     renderer.current?.select(selection);
     renderer.current?.cut(settings.cut === undefined ? undefined : cutPlaneOf(settings.cut));
-  }, [renderer, solids, settings, model, selection, version]);
+  }, [renderer, solids, settings, model, ink, selection, version]);
 };
 
 /** The style drawn: while the bucket is on, one that shows the finishes (M10.11). */
@@ -228,6 +241,7 @@ const useSceneOn = (
   useScene(renderer, solids, {
     settings: drawn,
     model,
+    ink: inkOfView(model, props.view),
     // The selection's tint would change the colour being painted.
     selection: painting ? NO_SELECTION : selection,
     version,

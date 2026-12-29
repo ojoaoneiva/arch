@@ -889,7 +889,12 @@
     "editingCopies": "Editando: {{name}} (×{{n}})",
     "leaveBlock": "Salir",
     "group": "Grupo",
-    "levelIsolated": "Aislado"
+    "levelIsolated": "Aislado",
+    "white": "Blanco",
+    "brutalist": "Brutalista",
+    "garden": "Jardín",
+    "monochrome": "Monocromático",
+    "levelLinks": "Líneas de unión"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",
