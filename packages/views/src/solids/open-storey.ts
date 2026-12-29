@@ -15,7 +15,7 @@ import {
   type Model,
   type SurfaceProps,
 } from "@grafita/core";
-import type { Solid } from "./solids.ts";
+import type { Solid } from "./solid.ts";
 
 const THROUGH: ReadonlySet<string> = new Set([STAIR, RAMP, ELEVATOR]);
 
