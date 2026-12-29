@@ -406,6 +406,101 @@ Objetivo: vegetação que pareça natural, com volume e integrada à luz da cena
 - [ ] M9.11 Testes de aceite, relatório no doc 13 e PR do bloco.
 - **Aceite**: na cena "jardim tropical", ao vivo e no render, as copas têm volume e brilho contra o sol, a luz do dia vem de céu fotografado, e a órbita fica acima de 30 fps no nível automático.
 
+### M10 - Refinamento de uso, edição no 3D e maquete de papel [DECIDIDO pelo autor, 2026-12-29]
+Pedido do autor em 2026-12-29, depois do M9: "crie um novo m de refinamento para ser feito agora". Entra antes do M6, como os anteriores, e não renumera os marcos. As pendências do M9 (M9.7 a M9.11) continuam abertas e esperam este marco. Comportamento de tela no [08](08-ux-ui.md) seção 2.3; maquete de papel, estilo Branco e pavimento isolado no [14](14-visualization-3d.md) seções 13 a 22; decisões nas ADR-068 a ADR-078. O diagnóstico abaixo vem da leitura do código e de um teste no app com o projeto modelo em 2026-12-29. Ordem: planta (M10.1 a M10.4), 3D (M10.5 a M10.9), pintura (M10.10 a M10.13), estilos e pavimento isolado (M10.14 a M10.21), estilo Brutalista (M10.22 a M10.24), estilo Jardim (M10.25 a M10.27), estilo Monocromático (M10.28), estilo Preto e branco (M10.29), estilo Suave (M10.30), estilo Sálvia e pavimentos de baixo (M10.31 e M10.32).
+
+**Dois blocos [DECIDIDO pelo autor, 2026-12-29]**, cada um com o seu PR; o primeiro começa depois do merge do PR #43:
+
+| Bloco | O que entra | Subentregas |
+|---|---|---|
+| **1 · Uso e edição** | defeitos da planta; selecionar, mover, modificar e pintar no 3D; Padrão cinza; pavimento isolado; saída do Aramado | M10.1 a M10.14, M10.20, M10.21 |
+| **2 · Estilos** | maquete de papel, Branco, Brutalista, Jardim, Monocromático, Preto e branco, Suave, Sálvia com os pavimentos de baixo | M10.15 a M10.19, M10.22 a M10.32 |
+
+O M10.33 (fechamento) vale para cada bloco. O passe de linhas do M10.21 fica no bloco 1 porque quase todos os estilos do bloco 2 dependem dele. No bloco 2, o tema completo do M10.24 vem antes dos estilos 2D.
+
+**Planta: defeitos de uso**
+- [ ] M10.1 **Linhas vermelhas com o Selecionar.** Causa: o motor de snap (`snapper`, `session-working.ts`) roda para toda ferramenta. Com o Selecionar parado, ele procura pontos alinhados ao cursor em x e em y e desenha as duas guias (`snap-align.ts`), que só servem para desenhar. Ele também desloca o ponto do clique para o snap, o que pode selecionar o vizinho. Fazer: cada ferramenta declara se usa snap; o Selecionar só o liga enquanto arrasta uma alça ou um nome. Teste: mover o cursor com o Selecionar não gera guia nem marcador, e o clique usa o ponto real; ao arrastar uma alça, as guias aparecem.
+- [ ] M10.2 **Piso da porta com a cor do piso.** Causa: a planta pinta o vão da porta de branco (`gapFill`, tom `paper`), e o ambiente usa o tom `room`. Fazer: o vão recebe o tom do ambiente em todos os estilos de planta; folha e batentes continuam brancos com contorno. Entre dois ambientes não há linha nova no vão. As janelas não mudam. Teste: nenhum preenchimento `paper` cobre o vão da porta; captura comparada nos três estilos.
+- [ ] M10.3 **Hachura de piso só em área molhada.** O ambiente ganha "Área molhada" nas Propriedades (campo opcional, `RoomProps`): automático, sim ou não. Os ambientes que não são molhados perdem a paginação na planta, nas pranchas, no PDF e no DXF; o material continua no 3D e nos quantitativos. Automático [PROPOSTO]: pelo nome do ambiente (banho, banheiro, lavabo, cozinha, área de serviço, lavanderia), com a lista por idioma nos dados. Teste: suíte sem linhas `floor`, banho com; arquivo antigo abre sem migração.
+- [ ] M10.4 **Piso: destaque, clique e dois cliques.** Passar o mouse sobre um piso não destaca nada, nem hachura nem contorno; os outros elementos continuam com destaque. Um clique seleciona o piso inteiro (contorno e tom leve, sem acender as linhas da hachura). Dois cliques entram no elemento. Vale para ambiente e para piso (`floor`). Renomear por duplo clique continua só sobre o nome do ambiente (M5B.9). Teste: hover vazio sobre o piso, um clique seleciona, dois entram, Esc sai.
+
+**3D: selecionar e editar**
+- [ ] M10.5 **Destaque da seleção no estilo Padrão.** Diagnóstico: o clique no 3D já seleciona (as Propriedades mudam), mas no estilo Padrão (cinza), o inicial, nada muda na vista. No Realista o destaque aparece. Por isso o botão parece não funcionar. Achar por que o tom de `applySelection` não chega à tela e corrigir em todos os estilos: tom e contorno na cor de seleção. Teste: comparação de pixels antes e depois do clique, em cada estilo.
+- [ ] M10.6 **Hover e cursor no 3D.** O elemento sob o cursor ganha contorno (exceto pisos, como no M10.4); o cursor acompanha a ferramenta. O raio roda no máximo uma vez por quadro e para durante a órbita. Meta: abaixo de 4 ms no projeto modelo (1.644 sólidos), com BVH se for preciso (three-mesh-bvh já está no projeto).
+- [ ] M10.7 **Ferramentas no 3D.** Hoje a sessão só recebe pontos da planta: com Mover ativo, o clique no 3D apenas seleciona. O 3D passa a entregar à ferramenta o elemento, a face, o ponto e o pavimento atingidos (ADR-068). Ferramentas que só fazem sentido na planta avisam na linha de dica.
+- [ ] M10.8 **Mover no 3D.** Dois cliques (base e destino) ou arrastar. Horizontal por padrão, com os snaps da planta; setas travam o eixo (direita X, esquerda Y, para cima Z), como no SketchUp; valor digitado; prévia durante o movimento; um único passo de desfazer. Porta e janela deslizam na parede hospedeira; móveis e objetos andam no piso. Na vertical muda a cota do elemento (`baseOffset`, elevação), quando ele tem uma. Copiar e Rotacionar usam o mesmo caminho.
+- [ ] M10.9 **Modificar no 3D.** Alças no elemento selecionado: pontas e topo da parede (comprimento e altura), largura e altura de portas e janelas, espessura da laje. Cada alça é um comando já existente. Empurrar e puxar faces livres fica fora (M5.12).
+
+**Bloco e pintura no 3D**
+- [ ] M10.10 **Entrar no bloco.** No 3D, um clique num pavimento tipo ou num grupo seleciona o bloco inteiro; dois cliques entram nele; Esc ou clique fora sai. Dentro, só o bloco em edição fica opaco: o resto, inclusive as outras repetições, fica esmaecido e não recebe clique. Uma faixa diz "Editando: Pavimento tipo (×N)". O `Solid` passa a dizer de que pavimento é cada repetição (hoje só leva o id do elemento). Teste: entrar, editar uma parede, ver a mudança em todas as repetições, sair.
+- [ ] M10.11 **Balde de tinta.** Escolhido o material em Materiais, o cursor no 3D vira um balde de tinta com a amostra do material. Clique pinta a face sob o cursor, com prévia no hover. Shift pinta todas as paredes do ambiente; Alt captura o material da face; Esc encerra. A ferramenta continua ativa entre cliques. Atalho B.
+- [ ] M10.12 **Material por face.** Hoje só o ambiente guarda material (piso, forro e todas as paredes juntas), então não há como pintar uma parede só nem a fachada. Modelo novo na ADR-069, com comando invertível, validação e teste com arquivo antigo. Quantitativos somam as faces pintadas.
+- [ ] M10.13 **Pintar dentro do bloco.** Num pavimento tipo é preciso entrar com dois cliques antes de pintar; a dica avisa. Pintar uma parede pinta a mesma parede em todas as repetições (o elemento é guardado uma vez só, ADR-055). Teste: pintar no 3º pavimento e conferir a cor em todos.
+
+**Estilos do 3D**
+- [ ] M10.14 **Sai o estilo Aramado** do menu, dos textos e do renderizador. Vistas salvas com `wireframe` continuam abrindo e passam a aparecer no Padrão: o valor fica aceito na leitura (regra 8). Teste com uma vista antiga.
+- [ ] M10.15 **Terreno da maquete em curvas de nível**: placas de isopor empilhadas, uma por curva, com borda reta e contorno suave, base espessa e recorte sob o edifício ([14](14-visualization-3d.md) seção 13.2). Resolve a pendência do M5C.5 para as duas maquetes.
+- [ ] M10.16 **Materiais e luz da maquete de papel**: papel-cartão, balsa, acrílico e isopor com textura e relevo, luz de estúdio, fundo preto ([14](14-visualization-3d.md) seções 13.3 e 13.4, ADR-070).
+- [ ] M10.17 **Cena de validação da maquete**: edifício de oito níveis com fachada em grelha, escada visível, caixa de cobertura e terreno inclinado, com a câmera da referência salva. Comparação lado a lado com a imagem no PR. O projeto modelo também ganha relevo no terreno (hoje é quase plano).
+- [ ] M10.18 **Outros estilos de 3D**: o autor vai enviar outras imagens de referência. Nada a implementar até elas chegarem; cada uma vira um item aqui e uma ficha no [14](14-visualization-3d.md). As duas primeiras chegaram em 2026-12-29 e viraram o M10.19.
+- [ ] M10.19 **Estilo Branco** ([14](14-visualization-3d.md) seção 14, ADR-071), novo item no menu de estilos, guardado na vista 3D como `white`:
+  - tons quase brancos por tipo de elemento, sem as cores dos acabamentos; vidro claro e translúcido; vegetação em silhueta oliva acinzentada;
+  - aparência de ilustração, igual à referência isométrica: um tom por direção de face, linha fina cinza-clara, sombra chapada, fundo branco. Vale na axonométrica e na perspectiva, sempre no viewport de trabalho;
+  - tampa do plano de corte clara neste estilo (hoje é sempre `#505050`).
+  - Testes: paleta completa para todo `SolidMaterial`; mesma aparência nas duas projeções; vista salva abre no mesmo estilo; captura ao lado da referência isométrica.
+- [ ] M10.20 **Pavimento isolado em isométrica** ([14](14-visualization-3d.md) seção 15, ADR-071): ver um pavimento tipo sozinho, sem os outros.
+  - No menu da vista 3D, "Pavimentos" ganha **Isolado**, com a lista de níveis; no Navegador, o menu do pavimento ganha **Isolar no 3D**, que já abre em axonométrica, no ângulo isométrico e enquadrado.
+  - `deriveSolids`, os objetos da biblioteca e as luminárias já aceitam o filtro `levels`; falta a vista passá-lo e a `Scene3d` guardá-lo.
+  - Sem forro nem laje de cima, para ver o interior; paredes na altura inteira (decidido pelo autor em 2026-12-29). Escada e elevador só no trecho do pavimento.
+  - Vale para qualquer pavimento e qualquer estilo. Editar ali muda toda a série (ADR-055).
+  - Testes: só os sólidos do nível escolhido, uma vez cada; sem forro; isolar uma repetição dá o mesmo desenho da origem; nível apagado volta a mostrar todos; vista salva reabre isolada.
+- [ ] M10.21 **Padrão cinza refinado** ([14](14-visualization-3d.md) seção 16, ADR-072), igual às duas referências do autor:
+  - contorno externo forte (cerca de 2 px, quase preto) e linhas internas finas, cinzas e suaves; hoje todas saem com o mesmo preto;
+  - linhas sem serrilhado, que enfraquecem quando o edifício está longe;
+  - tons da cobertura, das fachadas, do vidro, da sombra e do fundo conforme a tabela medida nas imagens;
+  - fazer antes do M10.19, que usa o mesmo passe de linhas, e junto do M10.5 (destaque da seleção).
+  - Testes: classes de linha, tons médios dentro da tolerância, tempo de quadro; captura ao lado das referências.
+
+**Estilo Brutalista** ([14](14-visualization-3d.md) seção 17, ADR-073), para 3D, corte e planta: papel creme, corte preto contínuo, tons feitos de linhas
+- [ ] M10.22 **Brutalista no 3D**: papel com grão, contorno e linhas pretas, hachura presa às superfícies em três densidades, sombra no chão em traços, coberturas claras com pontilhado, grade de piso, tampa do corte preta. Depende do passe de linhas do M10.21. Testes: densidade constante com a distância, tons médios, vista salva.
+- [ ] M10.23 **Corte com perspectiva**: o plano cortado fica em escala e o que está atrás foge para um ponto; projeção nas Propriedades do corte, ponto de fuga arrastável, linhas vetoriais sobre imagem de tons, linha de solo e horizonte. Testes de geometria na seção 17.5. A projeção vem primeiro (testável sozinha), depois o estilo.
+- [ ] M10.24 **Brutalista na planta e na elevação**, com tema completo por estilo (fundo, linhas, textos, espessuras) e **PDF e pranchas lendo o tema**; hoje eles ignoram o estilo da vista. Testes: mesma cor na tela e no PDF; os outros estilos não mudam na tela. No PDF, eles passam a sair com as cores do próprio estilo.
+
+**Estilo Jardim** ([14](14-visualization-3d.md) seção 18, ADR-074; nome provisório), para planta, corte e 3D: arquitetura branca, vegetação ilustrada em verdes
+- [ ] M10.25 **Jardim no 3D e nas vistas 2D**: arquitetura branca com linha fina, quase sem sombra, terreno em manchas de verde, duas famílias de verde por espécie. Depende do passe de linhas (M10.21) e do tema completo (M10.24). Testes: paleta, vista salva, mesmo tema na tela e no PDF.
+- [ ] M10.26 **Figuras ilustradas das plantas**: três desenhos por variante (de cima, de lado, a 35°), em polígonos com 3 ou 4 tons, gerados pelo pipeline a partir dos modelos do autor. São as mesmas plantas do Realista. Substituem o símbolo genérico e a caixa do corte neste estilo. Testes: 126 desenhos presentes, limite de vértices, resultado igual ao refazer, orçamento de tamanho do pacote.
+- [ ] M10.27 **Entourage**: por enquanto **só pessoas** (decidido pelo autor em 2026-12-29), em versões simples desenhadas por Claude com base nas referências; de lado e de cima; elemento próprio, na ferramenta Figuras; aparece nos estilos ilustrados, fora de quantitativos e dos estilos técnicos; opção "Só nesta vista". Testes: comandos e desfazer, visibilidade por estilo e por vista, arquivo antigo.
+
+**Estilo Monocromático** ([14](14-visualization-3d.md) seção 19, ADR-075; nome provisório), para 3D, corte e planta: tudo em tons de uma cor
+- [ ] M10.28 **Monocromático**: linhas, faces, cortes e textos derivados de uma cor base; padrão azul `#173289`; controles de cor e de força do preenchimento; cor no projeto, com opção por vista; linhas de ligação entre pavimentos explodidos. Depende do M10.21 e do M10.24; usa as figuras do M10.26 e do M10.27. Testes na seção 19.5.
+
+**Estilo Preto e branco** ([14](14-visualization-3d.md) seção 20, ADR-076; nome provisório), só para planta, corte e elevação
+- [ ] M10.29 **Preto e branco**: fundo branco, linhas pretas finas, cortado em preto cheio, móveis em cinza-claro, sem cor nem sombra. É o estilo Apresentação refeito, com o mesmo valor salvo. O Técnico continua o padrão. Depende do M10.24; é o primeiro estilo a fazer depois dele, por ser o mais simples. Testes na seção 20.5.
+
+**Estilo Suave** ([14](14-visualization-3d.md) seção 21, ADR-077; nome provisório), só para planta, corte e elevação
+- [ ] M10.30 **Suave**: fundo cinza bem claro, cortado em branco com contorno cinza, móveis quase brancos com linha fina, textos em cinza, sem hachura nem sombra. Valor novo `soft` no estilo da vista. O contorno do cortado é um só: paredes que se encontram não mostram linha na junção. Depende do M10.24; vem logo depois do Preto e branco. Testes na seção 21.4.
+
+**Estilo Sálvia** ([14](14-visualization-3d.md) seção 22, ADR-078; nome provisório), só para planta, corte e elevação
+- [ ] M10.31 **Sálvia**: terreno em cinza-esverdeado, área construída quase branca, cortado claro com contorno quase preto, móveis em cinza médio, vegetação em linha cinza fina. Valor novo `sage` no estilo da vista. Usa o contorno unido do M10.30, o tema completo do M10.24 e as figuras do M10.26. Testes na seção 22.5.
+- [ ] M10.32 **Pavimentos de baixo apagados na planta**: hoje `derivePlan` desenha um pavimento só. A planta passa a poder mostrar, em tom apagado, o que se vê olhando para baixo: coberturas, varandas, terreno e vegetação. Opção da vista, ligada por padrão só no Sálvia; não recebe clique nem snap. Regras na seção 22.3.
+
+**Fechamento**
+- [ ] M10.33 Testes, medições de desempenho, textos nos três idiomas, capturas, relatório no doc 13 e PR do bloco.
+- **Aceite**: no projeto modelo, o mouse passeia pela planta sem linhas vermelhas; só as áreas molhadas têm hachura; no 3D, clicar destaca, mover move, dois cliques entram no pavimento tipo e pintar uma parede ali muda todos os pavimentos; a cena de validação na Maquete de papel é aprovada pelo autor ao lado da referência; o pavimento tipo isolado, no estilo Branco, o Padrão cinza, o Brutalista (3D, corte e planta), o Jardim, o Monocromático, o Preto e branco, o Suave e o Sálvia, também. Cada bloco responde só pelos seus itens.
+
+**Pontos a confirmar (sigo com o padrão indicado se o autor não disser outra coisa)**
+1. Varanda conta como área molhada? Padrão: não.
+2. Dois cliques no piso "entram no elemento": padrão, liberam o contorno (piso) ou o material e a paginação (ambiente) para edição.
+3. Uma parede que passa por dois ambientes: padrão, pintar só o trecho do ambiente clicado.
+4. Vegetação e entourage: padrão, as plantas são as mesmas do modelo, com desenho por estilo; pessoas e objetos são entourage, um elemento à parte ([14](14-visualization-3d.md) seção 18.2).
+5. Nomes dos estilos Jardim, Monocromático, Preto e branco, Suave e Sálvia. Padrão: estes.
+6. O estilo Apresentação vira o Preto e branco? Padrão: sim.
+7. Legenda de ambientes numerados, como numa das referências. Padrão: fica fora do M10.
+8. Parede cortada no Sálvia: branca (duas das três referências) ou cinza (a outra)? Padrão: branca.
+9. Piscina: o modelo não tem elemento de água, que aparece em duas referências. Padrão: fica fora do M10.
+
+Decidido pelo autor em 2026-12-29: o estilo Branco é um só, baseado na referência isométrica (M10.19); no pavimento isolado as paredes ficam na altura inteira (M10.20); as figuras são só vegetação e pessoas, em versões simples (M10.26 e M10.27).
+
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
 - [ ] M6.1 Decisões: pagamento e nota fiscal, hospedagem, stack do backend, preços e política (ADR-015, 018, 019)
 - [ ] M6.2 Backend mínimo: contas, licença (ativação + tolerância offline), webhooks de pagamento

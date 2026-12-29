@@ -242,7 +242,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** afeta [04](04-bim-data-model.md) (níveis), o Navegador (série com contagem) e os quantitativos (multiplicam pela série). Alternativa descartada: bloco 2D/3D inserido em cada nível, porque os elementos BIM (paredes hospedando portas, ambientes) não cabem num bloco.
 
-### ADR-056 - Estilos de render da vista 3D e render fotorrealista (Proposta; o autor revisa no PR)
+### ADR-056 - Estilos de render da vista 3D e render fotorrealista (Proposta; o autor revisa no PR; **ajustada pela ADR-070**: maquete de papel no motor ao vivo e fim do aramado; **e pela ADR-072**: linhas e tons do padrão cinza)
 **Contexto:** M5C.4, M5C.5 e M5C.7; referências Ref3D, RefMaquete, RefRender e "A3 · Tela dividida com vista humanizada copy 2". **Proposta:**
 - O estilo é guardado na vista 3D: `grey` (padrão), `model-paper`, `model-wood` e `realistic`; os estilos atuais continuam lendo.
 - **Padrão cinza:** cor por direção da face (cobertura, fachada, lateral) calculada da normal, sem depender de luz; arestas de feição em preto fino sobre as malhas unidas por material e nível (encontro de paredes do mesmo material sem linha); silhueta mais grossa; vidro translúcido; sombra chapada no chão por mapa de sombra; fundo branco.
@@ -351,6 +351,102 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - **Plantio por área:** função pura no editor que devolve objetos de biblioteca comuns, sem elemento novo.
 - **Coqueiros por cartões (M9.8, teste):** cada fronde é um cartão com a imagem de uma fronde inteira, recortada pelo alfa, curvada ao longo da nervura e dobrada em V invertido. O pipeline lê três imagens de `tooling/content/inputs/coconut/` (fronde verde, fronde seca, tronco), geradas pelo autor no Gemini a partir de descrições da espécie, sem copiar imagem de terceiros. Faz o recorte do fundo branco, o atlas (verde, amarelada derivada, seca) e o mapa normal do tronco. São três variantes, jovem, alta e touceira, com 3,8 a 9 mil triângulos e atlas de 2048 px. Origem registrada como própria. Imagem gerada por IA pode não ter direito autoral (sem exclusividade; VERIFICAR os termos do Gemini). A regra 10 trata de IA no produto; aqui a IA só gerou conteúdo fora do app.
 **Consequências:** sem migração nem dependência nova. O render espera os HDRIs; a vista ao vivo troca de luz quando eles chegam. Desempenho praticamente igual (um termo por fragmento de folha). Os limites vão para o M9.7 a M9.10 do [12](12-implementation-plan.md). Atualiza [02](02-features-roadmap.md), [05](05-geometry-and-rendering.md) e [12](12-implementation-plan.md); o [14](14-visualization-3d.md) recebe o resumo no fechamento do M9.
+
+### ADR-078 - Estilo Sálvia nas vistas 2D e pavimentos de baixo na planta (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29, com três plantas de casas como referência: "adicione um novo estilo de planta e cortes baseado nessa imagem". Nelas o terreno é cinza-esverdeado e a construção, clara; as plantas superiores mostram o telhado e o jardim de baixo em tom apagado. Hoje a planta desenha só os elementos do próprio pavimento. **Proposta:**
+- Valor novo `sage` no estilo da vista 2D, com tema completo (M10.24). Não existe no 3D; o padrão continua `technical`.
+- Campo opcional na vista de planta para mostrar os pavimentos de baixo. Ausente significa desligado, então as vistas existentes não mudam. A escolha do Sálvia grava o campo ligado, no mesmo comando.
+- O desenho de baixo é derivado do modelo, por uma função própria em `views`, e não altera `derivePlan` para quem não usa a opção.
+
+**Consequências:** sem migração nem dependência nova. Um arquivo salvo com `sage` não é reconhecido por versões anteriores do app. A planta com a opção ligada desenha mais elementos; o desempenho é medido no fechamento. Ficam de fora o telhado com águas e a água da piscina, que pedem elementos novos no modelo. Atualiza [07](07-domain.md), [08](08-ux-ui.md) e [14](14-visualization-3d.md) seção 22.
+
+### ADR-077 - Estilo Suave nas vistas 2D: cortado branco com contorno cinza (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29, com uma planta de apartamento como referência: "adicione um novo estilo de planta e cortes baseado nessa imagem". Nela o cortado é branco sobre fundo cinza-claro, o inverso do Preto e branco. **Proposta:**
+- Valor novo `soft` no estilo da vista 2D, com tema completo (M10.24). Não existe no 3D; o padrão continua `technical`.
+- O cortado é desenhado como a união das peças cortadas, com contorno só por fora. Usa `polygon-clipping`, que o pacote `geometry` já tem.
+- A referência só mostra planta; o corte e a elevação seguem as mesmas cores, por analogia.
+
+**Consequências:** nenhuma migração nem dependência nova; vistas existentes não mudam. Um arquivo salvo com `soft` não é reconhecido por versões anteriores do app. Alternativa descartada: uma variante do Preto e branco, porque só o tema simples seria comum e o cortado precisa de outro desenho. Atualiza [07](07-domain.md), [08](08-ux-ui.md) e [14](14-visualization-3d.md) seção 21.
+
+### ADR-076 - Estilo Preto e branco nas vistas 2D, no lugar do Apresentação; entourage começa só com pessoas (Proposta; o autor revisa no PR; o conjunto de figuras foi aceito em 2026-12-29)
+**Contexto:** pedido do autor em 2026-12-29: um estilo simples de planta e corte, com fundo branco, linhas pretas e cortado preto, mantendo o atual como padrão. Ele também pediu figuras em versões simples, a princípio só vegetação e pessoas. **Proposta:**
+- O estilo `presentation`, que já corta em preto, recebe as novas cores e o nome Preto e branco. Nenhum valor novo no arquivo.
+- Só preto, branco e cinzas; vale para planta, corte e elevação; não existe no 3D. O padrão continua `technical`.
+- Pessoas em polígonos próprios, de lado e de cima, sem ativo externo.
+
+**Consequências:** vistas salvas como Apresentação mudam de aparência. Alternativa descartada: um quinto estilo 2D ao lado do Apresentação, quase igual. Ajusta a ADR-074 no conjunto inicial de entourage. Atualiza [07](07-domain.md) e [14](14-visualization-3d.md) seções 18.5 e 20.
+
+### ADR-075 - Estilo Monocromático derivado de uma cor base; M10 em dois blocos (Proposta; o autor revisa no PR; a divisão em blocos foi aceita em 2026-12-29)
+**Contexto:** pedido do autor em 2026-12-29: um estilo de linhas coloridas para 3D, corte e planta, azul por padrão, com troca fácil da cor geral. No mesmo dia ele aprovou dividir o M10, que passou de 28 subentregas. **Proposta:**
+- Estilo `monochrome` nos dois conjuntos (3D e vistas 2D). Todos os tons são misturas da cor base com branco; a força do preenchimento vai de leve a cheio.
+- A cor base e a força ficam no projeto, com exceção opcional por vista. Campos opcionais validados por Zod; sem eles, vale o azul `#173289`. Mudança por comando invertível.
+- Linha com contraste mínimo de 3:1 sobre o fundo, ajustada sozinha.
+- **Blocos:** 1, uso e edição; 2, estilos. Um PR por bloco, como na ADR-044.
+
+**Consequências:** nenhuma dependência nova. Alternativas descartadas: um estilo por cor (lista sem fim) e cor só por vista (trocar o projeto inteiro exigiria mudar vista por vista). Atualiza [12](12-implementation-plan.md), [13](13-schedule.md) e [14](14-visualization-3d.md) seção 19.
+
+### ADR-074 - Estilo Jardim; plantas com desenho por estilo e entourage como elemento separado (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29: arquitetura branca com vegetação ilustrada em verdes, em planta e em perspectiva. Ele perguntou se vegetação e pessoas deveriam ser entourage por vista ou as mesmas plantas do 3D realista. **Proposta:**
+- **Vegetação:** o mesmo `library-object` em todas as vistas (regras 1 e 3). O estilo escolhe a representação: modelo 3D no Realista, figura ilustrada no Jardim.
+- **Figuras das plantas:** polígonos com índice de tom, três ângulos por variante, gerados fora do app pelo pipeline a partir dos modelos do autor. A cor vem do estilo.
+- **Entourage:** elemento novo `entourage`, com posição no modelo e visibilidade por estilo e por vista; fora dos quantitativos.
+- Estilo `garden` nos dois conjuntos (3D e vistas 2D), com nome provisório.
+
+**Consequências:** nenhuma dependência nova no app; o pacote de conteúdo cresce (medir e registrar). Desenhos de entourage seguem a regra da ADR-065: só do autor, próprios ou CC0. Alternativas descartadas: vegetação como desenho por vista (precisaria ser repetida e perderia a ligação com o projeto) e simplificar o modelo 3D em tempo real (pesado e sem saída vetorial). Atualiza [14](14-visualization-3d.md) seção 18.
+
+### ADR-073 - Estilo Brutalista em 3D, corte e planta; corte com perspectiva a partir do plano cortado (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29, com quatro referências (duas axonometrias e dois cortes perspectivados). **Proposta:**
+- Um estilo com o mesmo nome nos dois conjuntos que já existem: estilos do 3D (`SCENE_STYLES`) e das vistas 2D (`VIEW_STYLES`).
+- O corte ganha um campo opcional de projeção (ortogonal ou perspectiva, ponto de fuga, distância). A perspectiva é uma transformação dos pontos já projetados que deixa o plano cortado em tamanho real e preserva o cálculo de linhas ocultas.
+- Linhas e corte vetoriais; hachuras, sombras e tons como imagem do motor 3D por baixo.
+- O estilo das vistas 2D vira um tema completo (fundo, linhas, textos, preenchimentos, espessuras), lido pela tela, pelas pranchas e pelo PDF.
+- Campos validados por Zod; cortes antigos continuam ortogonais. Uma versão anterior do app não conhece `brutalist`: mesma decisão de `schemaVersion` da ADR-071.
+
+**Consequências:** amplia a ADR-050 (cortes por fatia dos sólidos). Nenhuma dependência nova. Alternativas descartadas: corte só como imagem 3D (perderia escala, cotas e PDF vetorial) e tudo em vetor (sombras e hachuras com oclusão custariam muito mais). Atualiza [14](14-visualization-3d.md) seção 17, [07](07-domain.md) e [08](08-ux-ui.md).
+
+### ADR-072 - Padrão cinza com contorno forte e linhas internas suaves (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29, com duas referências, para o estilo Padrão. A ADR-056 pedia arestas finas em preto e silhueta mais grossa; na tela, todas saem com a mesma cor forte e viram manchas de longe. **Proposta:**
+- O passe de linhas separa contorno, salto interno de profundidade e quina, cada um com espessura e intensidade próprias por estilo.
+- As linhas internas escurecem a cor da face em vez de usar uma cor fixa; o contorno é quase preto.
+- Tons, vidro e sombra ajustados aos valores medidos nas referências.
+
+**Consequências:** muda a aparência das vistas salvas no Padrão, sem mudar o arquivo. Nenhuma dependência nova. Substitui a parte do padrão cinza da ADR-056. Alternativa descartada: arestas como geometria, uma por sólido, que voltaria a riscar o encontro das paredes (M5C.4). Atualiza [14](14-visualization-3d.md) seção 16.
+
+### ADR-071 - Estilo Branco ilustrado, e pavimento isolado como filtro da vista (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29: um estilo em tons brancos e a visão isométrica de um pavimento tipo sozinho. Das duas referências enviadas, ele escolheu a axonometria ilustrada como base de um estilo único, e confirmou as paredes na altura inteira no pavimento isolado. **Proposta:**
+- Novo estilo `white` na vista 3D, no motor de trabalho em qualquer projeção: um tom por direção de face, arestas finas e sombra chapada.
+- A `Scene3d` ganha um campo opcional com o nível isolado. É estado da vista: o modelo não muda, e os sólidos vêm do filtro `levels` que já existe. Nível inexistente equivale a todos.
+- Os dois campos são validados por Zod e arquivos antigos abrem iguais. Uma versão anterior do app não conhece `white`: decidir na implementação se isso pede novo `schemaVersion`, com teste.
+
+**Consequências:** nenhuma dependência nova. Alternativas descartadas: aparência de maquete fotografada na perspectiva (o autor preferiu só a ilustrada), e copiar o pavimento para uma vista própria (duplicaria o modelo, regra 3). Atualiza [14](14-visualization-3d.md) seções 14 e 15.
+
+### ADR-070 - Maquete de papel no motor ao vivo, com terreno em placas derivadas (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29, com imagem de referência: maquete física de papel, balsa, acrílico e isopor, terreno em curvas de nível. Hoje o estilo é uma paleta de cores chapadas no viewport de trabalho, e o terreno é liso. **Proposta:**
+- A Maquete de papel passa a ser desenhada pelo motor ao vivo (ADR-060), com cenário de estúdio no lugar do céu. O motor de trabalho continua como reserva e quando o plano de corte está ligado.
+- O terreno em placas é derivado do TIN com as bibliotecas que já existem (recorte por cota, união com polygon-clipping, extrusão). Nada é guardado no arquivo.
+- Texturas procedurais próprias; nenhuma dependência nem ativo novo.
+- O estilo `wireframe` sai da interface; o valor continua aceito na leitura e aparece como `grey`.
+
+**Consequências:** altera a ADR-056 na parte da maquete de papel e do aramado. A Maquete de madeira ganha o terreno em placas e, no resto, não muda. Alternativa descartada: textura e oclusão no motor de trabalho, que repetiria o que o ao vivo já faz. Atualiza [14](14-visualization-3d.md).
+
+### ADR-069 - Material por face, pintado no 3D (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29: aplicar material nas superfícies pelo 3D, como no SketchUp. Hoje só o ambiente guarda material, um para o piso, um para o forro e um para todas as paredes. **Proposta:**
+- **Dentro de um ambiente:** o ambiente ganha exceções por parede (id da parede → material), acima do `wallMaterial`. Assim só o trecho voltado para aquele ambiente muda, mesmo que a parede siga por outros.
+- **Fora dos ambientes** (fachada): a parede guarda um material por lado, esquerdo e direito do eixo.
+- **Piso e forro:** os campos que já existem no ambiente. **Outros elementos** (laje, estrutura, móvel, esquadria): um material opcional por elemento, onde o tipo permitir.
+- Precedência: exceção da parede no ambiente, material das paredes do ambiente, material do lado da parede, cor do tipo.
+- Campos opcionais validados por Zod; tudo por comando invertível. Apagar uma parede remove as exceções dela no mesmo comando. O `schemaVersion` só muda se for necessário, com teste de migração.
+
+**Consequências:** como o pavimento tipo guarda os elementos uma vez (ADR-055), pintar numa repetição pinta todas. Quantitativos passam a somar por face. Alternativa descartada: material por triângulo da malha, que se perde quando a parede muda. Atualiza [04](04-bim-data-model.md) na implementação.
+
+### ADR-068 - Edição no 3D pelas mesmas ferramentas, e contexto de edição de bloco (Proposta; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-29: selecionar, mover e modificar no 3D "tipo no Revit e SketchUp", e entrar no bloco com dois cliques. Hoje o 3D só devolve o id do elemento clicado. **Proposta:**
+- O clique no 3D devolve elemento, ponto, direção da face e **pavimento** da repetição. As ferramentas recebem isso e geram os **mesmos comandos** da planta (regra 2); o 3D nunca altera malha.
+- **Mover:** o raio do cursor é cruzado com um plano horizontal na altura do ponto de base; o resultado é um ponto da planta, com os snaps da planta. Com o eixo Z travado, usa-se o ponto do eixo vertical mais próximo do raio.
+- **Contexto de edição:** estado da sessão, não do arquivo, com o bloco (pavimento tipo ou grupo) e a repetição aberta. Fora dele, os elementos ficam esmaecidos e não recebem clique.
+- Mover o pavimento tipo inteiro no 3D fica de fora: a posição dele é a cota do nível, nas Propriedades.
+
+**Consequências:** mover no 3D tem custo moderado, porque comandos, snaps e desfazer já existem. O que é complexo fica de fora: inferência em faces inclinadas e empurrar e puxar (M5.12). Os blocos 2D (`block-insert`) não têm 3D e não entram. Atualiza [08](08-ux-ui.md) seção 2.3.
 
 ### ADR-067 - Biblioteca de vegetação própria: 14 espécies por cartões; saem os modelos do Poly Haven e o método A (Proposta; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-27: "elimine todos esses objetos e componentes do poly heaven que eu não pedi. elimine tambem as asrvores do poly heaven. deixe só o coqueiro [...]" e, para a pasta de imagens dele, "faça o mesmo processo do coqueiro [...] limpe o fundo branco com atenção pra não sobrar nenhum resquicio [...] modele de forma realista mas leve e com transparencia nas folhas [...] essas arvores dessa pasta devem ser as unicas arvores do software". Ele confirmou que saem **todos** os modelos do Poly Haven (as 6 plantas do método A e os 84 objetos do M8) e que as forrações ficam.
