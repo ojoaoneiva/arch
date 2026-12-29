@@ -21,6 +21,23 @@ export const unionRings = (rings: readonly Ring[]): readonly (readonly Ring[])[]
   return polygonClipping.union(first, ...rest).map((polygon) => polygon.map(fromPair));
 };
 
+/** Rounding of joined outlines: neighbours computed apart then share their corners exactly. */
+const JOIN_STEP_MM = 0.01;
+const snapped = (v: number): number => Math.round(v / JOIN_STEP_MM) * JOIN_STEP_MM;
+
+/**
+ * Union for drawing: the corners are rounded first, so pieces that touch become one without a
+ * hairline between them, and a set polygon-clipping cannot solve comes back piece by piece.
+ */
+export const joinRings = (rings: readonly Ring[]): readonly (readonly Ring[])[] => {
+  const clean = rings.map((ring) => ring.map((p) => vec2(snapped(p.x), snapped(p.y))));
+  try {
+    return unionRings(clean);
+  } catch {
+    return clean.filter((r) => r.length >= 3).map((r) => [r]);
+  }
+};
+
 /** The smallest hole of the union of `rings` that contains `seed`, if any. */
 export const enclosedRegion = (rings: readonly Ring[], seed: Vec2): Ring | undefined => {
   let best: Ring | undefined;
