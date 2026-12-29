@@ -37,10 +37,10 @@ describe("room finishes in 3D (M5B.21)", () => {
 
   it("leaves a gap in the paint where a door passes", () => {
     const solids = solidsOf(roomWith({ wallMaterial: "white-paint" }));
-    const wall = solids.find((s) => s.material === "wall");
-    // One skin per stretch: four edges, the door's and the window's walls in two pieces each.
-    const boxes = (wall?.mesh.positions.length ?? 0) / 3 / 8;
-    expect(boxes).toBeGreaterThanOrEqual(6);
+    // One box per stretch: two plain walls, two piers and a lintel at the door, two piers and the
+    // pieces under and over the window.
+    const corners = solids.flatMap((s) => (s.material === "wall" ? s.mesh.positions : []));
+    expect(corners.length / 3 / 8).toBe(9);
   });
 });
 

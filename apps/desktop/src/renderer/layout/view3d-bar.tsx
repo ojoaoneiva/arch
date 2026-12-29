@@ -4,6 +4,7 @@
  * button shows the sun dial (sun-dial.tsx). Presentational:
  * settings come from the container.
  */
+import type { LevelId } from "@grafita/core";
 import { useState, type JSX } from "react";
 import {
   EXPLODE_GAP,
@@ -19,6 +20,10 @@ import { RenderMenu } from "./render-menu.tsx";
 export interface View3dBarProps {
   readonly settings: View3dSettings;
   readonly onChange: (patch: Partial<View3dSettings>) => void;
+  /** The levels, bottom up, and the one Isolado starts on (M10.20). */
+  readonly levels: readonly { readonly id: LevelId; readonly name: string }[];
+  readonly currentLevel: LevelId;
+  readonly onIsolate: (level: LevelId | undefined) => void;
   /** The 3D view fills the workspace (else it is beside the plan). */
   readonly full: boolean;
   readonly onClose: () => void;
@@ -49,14 +54,7 @@ const STYLES: readonly { readonly value: Style3d; readonly key: string }[] = [
   { value: "model-paper", key: "view3d.modelPaper" },
   { value: "model-wood", key: "view3d.modelWood" },
   { value: "realistic", key: "view3d.realistic" },
-  { value: "wireframe", key: "view3d.wireframe" },
 ];
-
-/** Pavimentos juntos or explodidos (M5C.10). */
-const LEVEL_MODES = [
-  { exploded: false, key: "view3d.levelsTogether" },
-  { exploded: true, key: "view3d.levelsExploded" },
-] as const;
 
 interface ItemProps {
   readonly label: string;
@@ -77,7 +75,61 @@ const Item = ({ label, checked, onPick }: ItemProps): JSX.Element => (
   </button>
 );
 
-const StyleMenu = ({ settings, onChange }: Pick<View3dBarProps, "settings" | "onChange">) => {
+type StyleMenuProps = Pick<
+  View3dBarProps,
+  "settings" | "onChange" | "levels" | "currentLevel" | "onIsolate"
+>;
+
+/** Pavimentos: together, exploded (M5C.10) or one alone, chosen in the list (M10.20). */
+const LevelItems = (props: StyleMenuProps): JSX.Element => {
+  const { settings, onChange, levels, currentLevel, onIsolate } = props;
+  const t = useTranslate();
+  const alone = levels.find((level) => level.id === settings.level);
+  const exploded = alone === undefined && settings.explode !== undefined;
+  return (
+    <>
+      <p className="app-menu-heading">{t("view3d.levels")}</p>
+      <Item
+        checked={alone === undefined && !exploded}
+        label={t("view3d.levelsTogether")}
+        onPick={() => {
+          onChange({ explode: undefined, level: undefined });
+        }}
+      />
+      <Item
+        checked={exploded}
+        label={t("view3d.levelsExploded")}
+        onPick={() => {
+          onChange({ explode: EXPLODE_GAP, level: undefined });
+        }}
+      />
+      <Item
+        checked={alone !== undefined}
+        label={t("view3d.levelIsolated")}
+        onPick={() => {
+          onIsolate(alone?.id ?? currentLevel);
+        }}
+      />
+      {alone === undefined ? null : (
+        <div className="app-menu-levels">
+          {levels.map((level) => (
+            <Item
+              checked={level.id === alone.id}
+              key={level.id}
+              label={level.name}
+              onPick={() => {
+                onIsolate(level.id);
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+};
+
+const StyleMenu = (props: StyleMenuProps): JSX.Element => {
+  const { settings, onChange } = props;
   const t = useTranslate();
   return (
     <div aria-label={t("view3d.styleMenu")} className="app-menu" role="menu">
@@ -105,17 +157,7 @@ const StyleMenu = ({ settings, onChange }: Pick<View3dBarProps, "settings" | "on
         />
       ))}
       <hr className="app-menu-divider" />
-      <p className="app-menu-heading">{t("view3d.levels")}</p>
-      {LEVEL_MODES.map((m) => (
-        <Item
-          checked={(settings.explode !== undefined) === m.exploded}
-          key={m.key}
-          label={t(m.key)}
-          onPick={() => {
-            onChange({ explode: m.exploded ? EXPLODE_GAP : undefined });
-          }}
-        />
-      ))}
+      <LevelItems {...props} />
     </div>
   );
 };
@@ -211,7 +253,6 @@ const SceneButtons = (props: View3dBarProps): JSX.Element => {
 
 export const View3dBar = (props: View3dBarProps): JSX.Element => {
   const t = useTranslate();
-  const { settings, onChange } = props;
   const [menu, setMenu] = useState<Menu>(undefined);
   return (
     <div aria-label={t("view3d.bar")} className="app-view3d-bar" role="toolbar">
@@ -237,7 +278,7 @@ export const View3dBar = (props: View3dBarProps): JSX.Element => {
         <GlassButton icon="camera" label={t("view3d.photo")} onClick={props.onPhoto} />
         <RenderButtons menu={menu} onMenu={setMenu} onRender={props.onRender} />
       </div>
-      {menu === "style" ? <StyleMenu onChange={onChange} settings={settings} /> : null}
+      {menu === "style" ? <StyleMenu {...props} /> : null}
       {menu === "render" ? (
         <RenderMenu
           onPick={(preset) => {

@@ -5,7 +5,7 @@
  * without the canvas.
  */
 import type { ElementId } from "@grafita/core";
-import { HOVER_SOURCE } from "@grafita/render2d";
+import { HOVER_SOURCE, SELECTED_SOURCE } from "@grafita/render2d";
 import type { DrawingPrimitive } from "@grafita/views";
 
 export type CanvasCursor = "default" | "crosshair";
@@ -15,6 +15,37 @@ const PICKING_TOOLS: ReadonlySet<string> = new Set(["select"]);
 
 export const canvasCursor = (toolId: string | undefined): CanvasCursor =>
   toolId !== undefined && !PICKING_TOOLS.has(toolId) ? "crosshair" : "default";
+
+let lastFloors:
+  | {
+      readonly primitives: readonly DrawingPrimitive[];
+      readonly selection: ReadonlySet<ElementId>;
+      readonly outline: readonly DrawingPrimitive[];
+    }
+  | undefined;
+
+/** The outline of each selected room: a room draws no line of its own (M10.4). */
+export const roomOutlines = (
+  primitives: readonly DrawingPrimitive[],
+  selection: ReadonlySet<ElementId>,
+): readonly DrawingPrimitive[] => {
+  if (selection.size === 0) return [];
+  if (lastFloors?.primitives === primitives && lastFloors.selection === selection)
+    return lastFloors.outline;
+  const outline = primitives.flatMap((p) =>
+    p.kind === "fill" && p.tone === "room" && p.style === "detail" && selection.has(p.source)
+      ? p.ring.map((a, i): DrawingPrimitive => ({
+          kind: "line",
+          source: SELECTED_SOURCE,
+          a,
+          b: p.ring[(i + 1) % p.ring.length] ?? a,
+          style: "preview",
+        }))
+      : [],
+  );
+  lastFloors = { primitives, selection, outline };
+  return outline;
+};
 
 let last:
   | {

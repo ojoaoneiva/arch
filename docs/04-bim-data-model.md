@@ -50,6 +50,13 @@ Princípios:
 
 - **Implementado no M4 (ADR-051, ADR-052) [DECIDIDO]:** marcenaria é o elemento `joinery` (posição, rotação, espelho, altura do piso, altura, profundidade, chapa, fundo, rodapé, altura de gaveta, material e a lista de módulos com largura, prateleiras, gavetas, portas e folhas); as chapas, a planta, o 3D e o plano de corte são derivados. A vista de detalhamento é o tipo `joinery`, que aponta para o elemento (`element`). Objetos importados do SketchUp são o elemento `object3d` (nome, anexo, posição, rotação, espelho, altura do piso, contorno e altura); os triângulos ficam num anexo `model/vnd.grafita.mesh` (formato binário "GMS1", validado na leitura). Sem migração: os dois são valores novos em campos que já existiam.
 - **Implementado no M8 (ADR-062, ADR-063) [DECIDIDO]:** elemento `library-object` (modelo do catálogo de conteúdo ou anexo GLB do projeto, variante, posição, rotação, espelho, escala, elevação e semente da variação); anexo `model/gltf-binary`; `project.materials` (até 500 materiais importados: nome, anexos de cor, normal e rugosidade, tamanho em metros, rugosidade, metal e cor média), nomeados `asset:<id do anexo de cor>` nos campos de acabamento; ambiente com `ceilingMaterial`. Sem migração: tipo novo e campos opcionais.
+- **Implementado no M10 (ADR-068, ADR-069, ADR-071) [DECIDIDO]:** campos opcionais, sem novo `schemaVersion`; arquivos antigos abrem iguais.
+  - Ambiente: `wetArea` (área molhada; ausente = pelo nome) e `wallMaterials` (id da parede → material), acima do `wallMaterial`.
+  - Parede: `leftMaterial` e `rightMaterial`, os lados esquerdo e direito do eixo, fora dos ambientes; trocam ao espelhar.
+  - Laje, piso, forro, pilar, fundação, mobiliário, porta e janela: `finish`, um material para o elemento.
+  - Precedência numa parede: exceção no ambiente, `wallMaterial` do ambiente, lado da parede, cor do tipo. Apagar a parede tira as exceções dela no mesmo comando; desfazer devolve.
+  - Vista 3D: `scene.level`, o pavimento isolado. Nível inexistente mostra todos.
+  - Comando `element.lift-many` (`liftElements`): soma à altura própria de cada elemento, que a definição informa em `heightProp`. Porta ou janela movida sem a parede desliza por ela.
 
 ## Comandos, desfazer e versões [DECIDIDO a abordagem]
 

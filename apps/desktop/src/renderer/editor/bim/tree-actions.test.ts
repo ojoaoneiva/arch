@@ -56,7 +56,7 @@ describe("navigator row menu (M5B.5)", () => {
     expect(names).toEqual([view.name, `${view.name} (cópia)`]);
     const removed = removeCommand({ kind: "view", id: view.id })?.apply(copied.value.model, ctx);
     expect(removed?.ok === true && removed.value.model.views.size).toBe(1);
-    expect(rowActions({ kind: "level", id: levelId })).toEqual(["rename", "remove"]);
+    expect(rowActions({ kind: "level", id: levelId })).toEqual(["isolate", "rename", "remove"]);
     expect(rowActions(undefined)).toEqual([]);
   });
 });

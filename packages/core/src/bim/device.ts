@@ -52,6 +52,7 @@ const transformDevice = (p: DeviceProps, m: Affine2): DeviceProps => {
 
 export const deviceDefinition: ElementDefinition = {
   kind: DEVICE,
+  heightProp: "height",
   schema: deviceSchema,
   transform: (props, m) =>
     transformDevice(props as unknown as DeviceProps, m) as unknown as Readonly<

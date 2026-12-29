@@ -28,5 +28,5 @@ Idioma: conteúdo em português do Brasil, com termos técnicos em inglês entre
 | 11 | [security-and-privacy.md](11-security-and-privacy.md) | **Regras obrigatórias de segurança e privacidade (SEC-xx)**, LGPD |
 | 12 | [implementation-plan.md](12-implementation-plan.md) | Ordem de implementação e subentregas (M0 a M6) |
 | 13 | [schedule.md](13-schedule.md) | Cronograma por dia: MVP e V1, data prevista e real, registro de ritmo |
-| 14 | [visualization-3d.md](14-visualization-3d.md) | M7 e M8: diagnóstico do 3D, dois motores, navegação, ambiente, materiais, biblioteca de conteúdo, render, desempenho |
+| 14 | [visualization-3d.md](14-visualization-3d.md) | M7, M8 e M10: diagnóstico do 3D, dois motores, navegação, ambiente, materiais, biblioteca de conteúdo, render, desempenho, maquete de papel, estilo Branco, pavimento isolado, Padrão cinza, Brutalista, Jardim, Monocromático, Preto e branco, Suave, Sálvia |
 | - | [decisions.md](decisions.md) | Registro de decisões (ADR) |

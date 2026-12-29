@@ -82,7 +82,10 @@ const turnPreview = (
 
 /** What the first click turns, and around which centre. */
 const turningAt = (context: ToolContext, point: Vec2): Turning | undefined => {
-  const hit = pickElement(context.primitives, point, context.toleranceMm);
+  const hit =
+    context.under === undefined
+      ? pickElement(context.primitives, point, context.toleranceMm)
+      : context.under.id;
   const onSelection = hit !== undefined && context.selection.has(hit);
   const ids = hit !== undefined && !onSelection ? new Set([hit]) : context.selection;
   if (ids.size === 0) return undefined;
@@ -123,13 +126,16 @@ export const createRotateTool = (): Tool => {
         return waiting();
       return commit(rotationAngle(turning.center, point));
     },
-    pointerMove: (context, cursor) =>
-      turning === undefined
-        ? { ...waiting(), preview: NO_PREVIEW }
-        : {
-            ...waiting(),
-            preview: turnPreview(context, turning, rotationAngle(turning.center, cursor)),
-          },
+    pointerMove: (context, cursor) => {
+      if (turning === undefined) return { ...waiting(), preview: NO_PREVIEW };
+      const { ids, center } = turning;
+      const angle = rotationAngle(center, cursor);
+      return {
+        ...waiting(),
+        preview: turnPreview(context, turning, angle),
+        ghost: () => transformElements([...ids], rotation(center, angle)),
+      };
+    },
     typed: (_context, degrees) =>
       turning === undefined ? undefined : commit((degrees * Math.PI) / 180),
     finish: () => {

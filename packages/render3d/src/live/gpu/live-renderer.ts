@@ -9,9 +9,10 @@
  * so calls made before it is ready are kept and applied when it is. When the GPU is lost or
  * missing, `onError` tells the app, which goes back to the working view.
  */
-import { Raycaster, Vector2 } from "three";
 import { ACESFilmicToneMapping, PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import type { ElementId } from "@grafita/core";
+import { fillOverlay } from "../../scene/overlay-objects.ts";
+import { liveHit, liveRay } from "./live-pick.ts";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
 import {
   boundsOf,
@@ -135,21 +136,6 @@ const presetPose = (live: Live, preset: ViewPreset | undefined): CameraPose => {
   return { eye, target: center };
 };
 
-const pickIn = (live: Live, x: number, y: number): ElementId | undefined => {
-  const canvas = live.renderer?.domElement;
-  if (canvas === undefined) return undefined;
-  const ndc = new Vector2((x / canvas.clientWidth) * 2 - 1, -(y / canvas.clientHeight) * 2 + 1);
-  const ray = new Raycaster();
-  ray.setFromCamera(ndc, live.cam.camera);
-  const pickables = live.content?.pickables ?? [];
-  const [hit] = ray.intersectObjects(
-    pickables.map((p) => p.mesh),
-    false,
-  );
-  if (hit?.faceIndex === undefined || hit.faceIndex === null) return undefined;
-  return pickables.find((p) => p.mesh === hit.object)?.sources[hit.faceIndex];
-};
-
 const photoOf = (live: Live, onTurn: TurnListener | undefined): Uint8Array => {
   const canvas = live.renderer?.domElement;
   if (canvas === undefined) return new Uint8Array();
@@ -188,16 +174,31 @@ export const createLiveRenderer = (
   start(live, canvas, events).catch((error: unknown) => {
     events.onError?.(error instanceof Error ? error.message : "webgpu unavailable");
   });
-  return liveApi(live, { navigator, draw, events });
+  return liveApi(live, { canvas, navigator, draw, events });
 };
 
 interface Wiring {
+  readonly canvas: HTMLCanvasElement;
   readonly navigator: ReturnType<typeof createNavigator>;
   readonly draw: () => void;
   readonly events: LiveEvents;
 }
 
-const liveApi = (live: Live, { navigator, draw, events }: Wiring): LiveRenderer => {
+type PointerApi = Pick<LiveRenderer, "hit" | "ray" | "overlay" | "hold">;
+
+const pointerApi = (live: Live, canvas: HTMLCanvasElement, draw: () => void): PointerApi => ({
+  hit: (x, y) => liveHit(live, canvas, x, y),
+  ray: (x, y) => liveRay(live, canvas, x, y),
+  overlay: (overlay) => {
+    fillOverlay(live.overlay, overlay);
+    draw();
+  },
+  hold: (on) => {
+    Object.assign(live.cam.controls, { enableRotate: !on });
+  },
+});
+
+const liveApi = (live: Live, { canvas, navigator, draw, events }: Wiring): LiveRenderer => {
   let passable: ReadonlySet<ElementId> = new Set();
   const rebuilt = (): void => {
     rebuild(live, draw);
@@ -216,7 +217,7 @@ const liveApi = (live: Live, { navigator, draw, events }: Wiring): LiveRenderer 
     frame: () => {
       navigator.glide(presetPose(live, undefined));
     },
-    pick: (x, y) => pickIn(live, x, y),
+    ...pointerApi(live, canvas, draw),
     photo: () => photoOf(live, events.onTurn),
     camera: live.cam.pose,
     setCamera: (pose) => {

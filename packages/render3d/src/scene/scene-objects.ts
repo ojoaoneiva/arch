@@ -17,7 +17,7 @@ import {
   type Material,
 } from "three";
 import type { Solid } from "@grafita/views";
-import { EDGE_ANGLE_DEG, EDGE_COLOR, lookOf, styleLook, type Style3d } from "./styles.ts";
+import { EDGE_ANGLE_DEG, lookOf, styleLook, type Style3d } from "./styles.ts";
 
 export const geometryOf = (solid: Solid): BufferGeometry => {
   const geometry = new BufferGeometry();
@@ -43,13 +43,18 @@ export const colorOf = (style: Style3d, solid: Solid): number => {
   return ((r ?? 0) << 16) | ((g ?? 0) << 8) | (b ?? 0);
 };
 
+/** How much of what lies outside the block being edited still shows (M10.10). */
+export const FADED = 0.12;
+
 const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
   const push = depthPush(solid.material);
+  const opacity = look.opacity * (solid.faded === true ? FADED : 1);
   const common = {
     color: colorOf(style, solid),
-    transparent: look.opacity < 1,
-    opacity: look.opacity,
+    transparent: opacity < 1,
+    opacity,
+    depthWrite: solid.faded !== true,
     side: DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: push,
@@ -74,6 +79,7 @@ const SOLID_MATERIALS: readonly Solid["material"][] = [
   "furniture",
   "structure",
   "terrain",
+  "vegetation",
 ];
 
 /** The id the edge pass tells materials apart by (1 and up; 0 is the background). */
@@ -84,19 +90,24 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
   const mesh = new Mesh(geometry, surfaceMaterial(style, solid));
   Object.assign(mesh.userData, {
     source: solid.source,
+    level: solid.level,
     push: depthPush(solid.material),
     // A material the style leaves out (the wooden model's glass) is neither seen nor hit.
-    pickThrough: solid.pickThrough === true || lookOf(style, solid.material).opacity === 0,
+    // What lies outside the block being edited is seen, not hit (M10.10).
+    pickThrough:
+      solid.pickThrough === true ||
+      solid.faded === true ||
+      lookOf(style, solid.material).opacity === 0,
     // The terrain is a surface, not a closed solid: the cut fill cannot count through it.
     open: solid.material === "terrain",
   });
   // Glass and finish skins leave the surface pass: their edges are those of what is behind.
-  if (solid.material !== "glass" && solid.skin !== true)
+  if (solid.material !== "glass" && solid.skin !== true && solid.faded !== true)
     mesh.userData["surfaceId"] = surfaceIdOf(solid.material);
-  mesh.castShadow = solid.material !== "glass";
+  mesh.castShadow = solid.material !== "glass" && solid.faded !== true;
   mesh.receiveShadow = true;
-  // Wireframe draws no faces, but its meshes stay for picking (a hidden mesh is still hit).
-  mesh.visible = style !== "wireframe" && lookOf(style, solid.material).opacity > 0;
+  // A hidden mesh is still hit by the ray (the wooden model's open windows).
+  mesh.visible = lookOf(style, solid.material).opacity > 0;
   return mesh;
 };
 
@@ -104,32 +115,24 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
 const GHOST_COLOR = 0xb4b9ba;
 
 /**
- * A group with one mesh per solid, keeping the element for picking. The edges of the shaded
- * styles come from the edge pass (M5C.4), so walls of one material that meet show no joint;
- * wireframe has no faces to find edges on, so it keeps one edge set per solid.
+ * A group with one mesh per solid, keeping the element for picking. The edges come from the edge
+ * pass (M5C.4), so walls of one material that meet show no joint; only furniture keeps an edge
+ * set of its own, for the cut view.
  */
 export const buildSceneObjects = (solids: readonly Solid[], style: Style3d): Group => {
   const group = new Group();
-  const edgeMaterial = new LineBasicMaterial({ color: EDGE_COLOR });
   const ghostMaterial = new LineBasicMaterial({ color: GHOST_COLOR });
   for (const solid of solids) {
     if (solid.mesh.indices.length === 0) continue;
     const geometry = geometryOf(solid);
     const mesh = meshOf(solid, geometry, style);
     group.add(mesh);
-    const ghost = style !== "wireframe" && solid.material === "furniture";
-    if (style !== "wireframe" && !ghost) continue;
-    const edges = new LineSegments(
-      new EdgesGeometry(geometry, EDGE_ANGLE_DEG),
-      ghost ? ghostMaterial : edgeMaterial,
-    );
-    edges.userData["source"] = solid.source;
-    if (ghost) {
-      // Furniture seen through a cut is drawn in thin light-grey lines (M5C.6, cut-view.ts).
-      Object.assign(edges, { visible: false });
-      edges.userData["ghostOf"] = solid.source;
-      mesh.userData["ghosted"] = true;
-    }
+    if (solid.material !== "furniture") continue;
+    // Furniture seen through a cut is drawn in thin light-grey lines (M5C.6, cut-view.ts).
+    const edges = new LineSegments(new EdgesGeometry(geometry, EDGE_ANGLE_DEG), ghostMaterial);
+    Object.assign(edges, { visible: false });
+    Object.assign(edges.userData, { source: solid.source, ghostOf: solid.source });
+    mesh.userData["ghosted"] = true;
     group.add(edges);
   }
   return group;

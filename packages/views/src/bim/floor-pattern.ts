@@ -66,8 +66,7 @@ const herringbone = (region: readonly Vec2[], width: number, length: number): Se
   return boards(boundsOf(local), ratio).flatMap(([a, b]) => clipSegment(region, plan(a), plan(b)));
 };
 
-/** The joints of `pattern` inside `region`. */
-export const floorPattern = (region: readonly Vec2[], pattern: FloorPattern): Segment[] => {
+const joints = (region: readonly Vec2[], pattern: FloorPattern): Segment[] => {
   if (pattern.kind === "tile")
     return [
       ...hatchSegments(region, 0, pattern.size),
@@ -75,4 +74,18 @@ export const floorPattern = (region: readonly Vec2[], pattern: FloorPattern): Se
     ];
   if (pattern.kind === "herringbone") return herringbone(region, pattern.width, pattern.length);
   return [];
+};
+
+/**
+ * The joints of `pattern` inside `region`, the grid starting at `origin`: the region is moved so
+ * the origin falls on (0, 0), where the grid starts, and the joints are moved back.
+ */
+export const floorPattern = (
+  region: readonly Vec2[],
+  pattern: FloorPattern,
+  origin: Vec2 = { x: 0, y: 0 },
+): Segment[] => {
+  const local = region.map((p) => vec2(p.x - origin.x, p.y - origin.y));
+  const back = (p: Vec2): Vec2 => vec2(p.x + origin.x, p.y + origin.y);
+  return joints(local, pattern).map(([a, b]) => [back(a), back(b)]);
 };

@@ -4,12 +4,12 @@
  * shows in the navigator and leaves a "Vista criada" notice; the notice can still save a
  * picture. Opening a saved 3D view puts its camera and settings back.
  */
-import { putView, type Scene3d, type View } from "@grafita/core";
+import { putView, type LevelId, type Scene3d, type View } from "@grafita/core";
 import type { CameraPose } from "@grafita/render3d";
 import { useEffect, useMemo, useState, type JSX } from "react";
 import { View3dCanvas } from "../canvas/view3d-canvas.tsx";
 import { new3dView, sortedViews } from "../editor/bim/saved-views.ts";
-import { INITIAL_VIEW3D, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { INITIAL_VIEW3D, shownStyle, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { SceneNotice, SceneSwitch } from "../layout/scene-notice.tsx";
@@ -17,6 +17,7 @@ import type { WorkspaceMode } from "../layout/workspace-controls.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { PhotorealCard, usePhotorealJob } from "./photoreal-pane.tsx";
 import type { Bounds } from "@grafita/render3d";
+import { BlockBannerContainer } from "./block-banner-container.tsx";
 import { Bar, Overlays, useCards, useWalk } from "./view3d-chrome.tsx";
 
 export interface View3dPaneProps {
@@ -32,12 +33,13 @@ export interface View3dPaneProps {
 
 const settingsOf = (scene: Scene3d): View3dSettings => ({
   projection: scene.projection,
-  style: scene.style,
+  style: shownStyle(scene.style),
   sun: scene.sun,
   month: scene.month,
   hour: scene.hour,
   cut: scene.cut,
   explode: scene.explode,
+  level: scene.level,
   weather: scene.weather,
   wind: scene.wind,
   exposure: scene.exposure,
@@ -143,20 +145,55 @@ const usePendingPhoto = (
   }, [pending, onTaken, take]);
 };
 
+/**
+ * Pavimento isolado (M10.20): one level alone, in an axonometric framed around it. Asked from
+ * the Pavimentos menu or from the navigator; undefined shows every level again.
+ */
+const useIsolated = (session: EditorSession, change: ReturnType<typeof useScene>["change"]) => {
+  const [isometric, setIsometric] = useState(0);
+  const isolate = (level: LevelId | undefined): void => {
+    if (level === undefined) {
+      change({ level });
+      return;
+    }
+    change({ level, explode: undefined, projection: "orthographic" });
+    setIsometric((n) => n + 1);
+  };
+  const asked = useEditorValue(session, (s) => s.space.asked, undefined);
+  useEffect(() => {
+    if (asked === undefined) return;
+    isolate(asked);
+    session.space.isolate(undefined);
+  }, [asked, session]);
+  return { isometric, isolate };
+};
+
+/** One number that goes up asks for something once (a photo, the camera). */
+const useRequest = () => {
+  const [count, setCount] = useState(0);
+  const ask = (): void => {
+    setCount((n) => n + 1);
+  };
+  return { count, setCount, ask };
+};
+
 export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const { session, mode, onMode } = props;
-  const [photo, setPhoto] = useState(0);
-  usePendingPhoto(props.photoPending, props.onPhotoTaken, setPhoto);
-  const [capture, setCapture] = useState(0);
+  const photo = useRequest();
+  usePendingPhoto(props.photoPending, props.onPhotoTaken, photo.setCount);
+  const capture = useRequest();
   const cards = useCards();
   const scene = useScene(session);
   const walk = useWalk(scene);
+  const { isometric, isolate } = useIsolated(session, scene.change);
   const [bounds, setBounds] = useState<Bounds | undefined>(undefined);
   const photoreal = usePhotorealJob(props.onPhoto);
   return (
     <div className="app-workspace-pane">
       <View3dCanvas
-        {...{ capture, photo, session }}
+        {...{ session, isometric }}
+        capture={capture.count}
+        photo={photo.count}
         onCapture={scene.save}
         onPhoto={props.onPhoto}
         onRendererError={props.onRendererError}
@@ -168,27 +205,23 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         onWalkMode={walk.setMode}
         quality={cards.quality}
       />
+      <BlockBannerContainer isolated={scene.settings.level !== undefined} session={session} />
       <Overlays {...{ session, scene, walk, bounds, cards }} />
       <Switch current={scene.open?.id} session={session} />
       <Bar
         bounds={bounds}
         cards={cards}
+        session={session}
+        onIsolate={isolate}
         mode={mode}
-        onCapture={() => {
-          setCapture((n) => n + 1);
-        }}
+        onCapture={capture.ask}
         onMode={onMode}
         onRender={photoreal.start}
         scene={scene}
         walk={walk}
       />
       <PhotorealCard photoreal={photoreal} />
-      <Notice
-        scene={scene}
-        onPicture={() => {
-          setPhoto((n) => n + 1);
-        }}
-      />
+      <Notice onPicture={photo.ask} scene={scene} />
     </div>
   );
 };

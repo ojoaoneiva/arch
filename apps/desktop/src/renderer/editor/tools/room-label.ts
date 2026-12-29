@@ -15,6 +15,7 @@ import {
 } from "@grafita/core";
 import { pointInRing } from "@grafita/geometry";
 import { roomRegion, type DrawingPrimitive } from "@grafita/views";
+import { createDoubleClick } from "./double-click.ts";
 import { hintOnly, PREVIEW_SOURCE, type ToolContext, type ToolStep } from "./tool.ts";
 
 export const ROOM_LABEL_HINTS = {
@@ -22,9 +23,6 @@ export const ROOM_LABEL_HINTS = {
   outside: "hint.roomLabelOutside",
   rename: "hint.roomRename",
 } as const;
-
-/** Two clicks on the same name this close (ms) are a double click. */
-export const LABEL_DOUBLE_MS = 400;
 
 export interface LabelGrab {
   readonly id: ElementId;
@@ -116,27 +114,22 @@ export interface LabelMover {
   readonly move: (context: ToolContext, point: Vec2) => ToolStep | undefined;
   readonly text: (context: ToolContext, value: string) => ToolStep | undefined;
   readonly reset: () => void;
+  /** A name was picked up and not put down yet. */
+  readonly holding: () => boolean;
 }
 
 /** The label behaviour of Selecionar; `rest` is the step Selecionar shows when idle. */
 export const createLabelMover = (rest: string, clock: () => number): LabelMover => {
   let grab: LabelGrab | undefined;
   let renaming: ElementId | undefined;
-  let last: { readonly id: ElementId; readonly time: number; readonly at: Vec2 } | undefined;
-  /** A second click on the same name, soon and in about the same place. */
-  const isDouble = (context: ToolContext, id: ElementId, at: Vec2): boolean =>
-    last !== undefined &&
-    last.id === id &&
-    clock() - last.time <= LABEL_DOUBLE_MS &&
-    Math.hypot(at.x - last.at.x, at.y - last.at.y) <= context.toleranceMm * 2;
+  const double = createDoubleClick(clock);
   const rename = (context: ToolContext, id: ElementId): ToolStep => {
     grab = undefined;
-    last = undefined;
     renaming = id;
     return renameStep(context, id);
   };
   const putDown = (context: ToolContext, held: LabelGrab, point: Vec2): ToolStep => {
-    if (isDouble(context, held.id, point)) return rename(context, held.id);
+    if (double.press(held.id, point, context.toleranceMm * 2)) return rename(context, held.id);
     const command = dropLabel(context, held, point);
     if (command === undefined)
       return { ...hintOnly(ROOM_LABEL_HINTS.outside), preview: labelPreview(context, held, point) };
@@ -147,12 +140,9 @@ export const createLabelMover = (rest: string, clock: () => number): LabelMover 
     down: (context, point) => {
       if (grab !== undefined) return putDown(context, grab, point);
       const id = roomLabelAt(context, point);
-      if (id === undefined) {
-        last = undefined;
-        return undefined;
-      }
-      if (isDouble(context, id, point)) return rename(context, id);
-      last = { id, time: clock(), at: point };
+      const again = double.press(id, point, context.toleranceMm * 2);
+      if (id === undefined) return undefined;
+      if (again) return rename(context, id);
       if (!context.selection.has(id) || context.additive) return undefined;
       grab = { id, from: point };
       return following(context, grab, point);
@@ -168,5 +158,6 @@ export const createLabelMover = (rest: string, clock: () => number): LabelMover 
       grab = undefined;
       renaming = undefined;
     },
+    holding: () => grab !== undefined,
   };
 };

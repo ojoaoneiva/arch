@@ -38,6 +38,8 @@ export interface Scene3d {
   readonly cut?: SceneCut | undefined;
   /** Pavimentos explodidos (M5C.10): each level raised this much more than the one below. */
   readonly explode?: number | undefined;
+  /** Pavimento isolado (M10.20, ADR-071): only this level is shown, without its lid. */
+  readonly level?: LevelId | undefined;
   /** Weather of the realistic view and render (M7.6, ADR-060); clear when absent. */
   readonly weather?: (typeof SCENE_WEATHERS)[number] | undefined;
   /** Wind in the vegetation, 0 (calm, when absent) to 1. */

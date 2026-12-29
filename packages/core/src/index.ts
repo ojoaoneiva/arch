@@ -40,6 +40,7 @@ export * from "./bim/wall.ts";
 export * from "./bim/openings.ts";
 export * from "./bim/window-panels.ts";
 export * from "./bim/surfaces.ts";
+export * from "./bim/paint.ts";
 export * from "./bim/room.ts";
 export * from "./bim/room-separator.ts";
 export * from "./bim/railing.ts";

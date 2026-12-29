@@ -4,12 +4,15 @@
  * dragged to the right it is a *window* (only what lies fully inside), to the left a *crossing*
  * (anything it touches). Groups are selected whole by the session. A selected room's name moves
  * and a double click renames the room (M5B.9, room-label.ts). A selected wall shows its grips and
- * temporary dimensions, and a grip stretches it (M5B.2, wall-grips.ts).
+ * temporary dimensions, and a grip stretches it (M5B.2, wall-grips.ts). A room or a floor is
+ * not outlined under the cursor; one click selects it whole and two enter it (M10.4,
+ * floor-editor.ts).
  */
 import { vec2, type ElementId, type Vec2 } from "@grafita/core";
 import { pickElement, segmentsOf, type DrawingPrimitive } from "@grafita/views";
 import { createLabelMover, ROOM_LABEL_HINTS, type LabelMover } from "./room-label.ts";
 import { createWallGrips, WALL_GRIP_HINTS, type WallGrips } from "./wall-grips.ts";
+import { createFloorEditor, FLOOR_HINTS, isFloor, type FloorEditor } from "./floor-editor.ts";
 import {
   hintOnly,
   PREVIEW_SOURCE,
@@ -108,6 +111,7 @@ const HELD: ReadonlySet<string> = new Set([
   WINDOW_HINT,
   ROOM_LABEL_HINTS.move,
   WALL_GRIP_HINTS.stretch,
+  FLOOR_HINTS.stretch,
 ]);
 
 interface Parts {
@@ -115,6 +119,7 @@ interface Parts {
   readonly corner: Vec2 | undefined;
   readonly label: LabelMover;
   readonly grips: WallGrips;
+  readonly floor: FloorEditor;
 }
 
 interface Pressed {
@@ -127,7 +132,9 @@ interface Pressed {
 const down = (parts: Parts, context: ToolContext, point: Vec2): Pressed => {
   const moved =
     parts.corner === undefined
-      ? (parts.grips.down(context, point) ?? parts.label.down(context, point))
+      ? (parts.grips.down(context, point) ??
+        parts.label.down(context, point) ??
+        parts.floor.down(context, point))
       : undefined;
   if (moved !== undefined) return { step: moved, corner: undefined };
   if (parts.corner !== undefined)
@@ -147,14 +154,20 @@ const down = (parts: Parts, context: ToolContext, point: Vec2): Pressed => {
   return { step, corner: point };
 };
 
+/** What to outline under the cursor: a floor covers everything, so it is never outlined. */
+const hovered = (context: ToolContext, point: Vec2): ElementId | undefined => {
+  const id = pickElement(context.primitives, point, context.toleranceMm);
+  return isFloor(context, id) ? undefined : id;
+};
+
 const move = (parts: Parts, context: ToolContext, point: Vec2): ToolStep => {
-  const moving = parts.label.move(context, point);
+  const moving = parts.label.move(context, point) ?? parts.floor.move(context, point);
   if (moving !== undefined) return moving;
   if (parts.corner === undefined)
     return {
       ...hintOnly(SELECT_HINT),
       ...parts.grips.move(context, point),
-      hover: pickElement(context.primitives, point, context.toleranceMm),
+      hover: hovered(context, point),
     };
   return windowStep(parts.corner, point);
 };
@@ -164,6 +177,7 @@ export const createSelectTool = (clock: () => number = () => performance.now()):
     corner: undefined,
     label: createLabelMover(SELECT_HINT, clock),
     grips: createWallGrips(),
+    floor: createFloorEditor(clock),
   };
   const press = (context: ToolContext, point: Vec2): ToolStep => {
     const { step, corner } = down(parts, context, point);
@@ -174,6 +188,7 @@ export const createSelectTool = (clock: () => number = () => performance.now()):
     parts = { ...parts, corner: undefined };
     parts.label.reset();
     parts.grips.reset();
+    parts.floor.reset();
     return hintOnly(SELECT_HINT);
   };
   /** Where the press that took a grip, a name or a window corner happened. */
@@ -195,6 +210,7 @@ export const createSelectTool = (clock: () => number = () => performance.now()):
       return far ? press(context, point) : undefined;
     },
     pointerMove: (context, point) => move(parts, context, point),
+    snaps: () => parts.grips.holding() || parts.label.holding() || parts.floor.holding(),
     finish: reset,
   };
 };

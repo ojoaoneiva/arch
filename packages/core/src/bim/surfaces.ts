@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { ElementDefinition } from "../registry/registry.ts";
 import type { Vec2 } from "../vector.ts";
 import { mapPoints, pointSchema } from "../elements/plan-geometry.ts";
+import { materialIdSchema } from "./paint.ts";
 
 export const SLAB = "slab";
 export const FLOOR = "floor";
@@ -25,6 +26,8 @@ export interface SurfaceProps {
   readonly parapet?: number | undefined;
   /** The parapet's thickness, inwards from the edge (150 mm when absent). */
   readonly parapetThickness?: number | undefined;
+  /** The material painted over the whole piece (M10.12). */
+  readonly finish?: string | undefined;
 }
 
 export const DEFAULT_PARAPET_THICKNESS = 150;
@@ -50,10 +53,12 @@ export const surfaceSchema = z.object({
   offset: z.number().min(-100_000).max(100_000),
   parapet: z.number().min(0).max(10_000).optional(),
   parapetThickness: z.number().positive().max(2_000).optional(),
+  finish: materialIdSchema.optional(),
 });
 
 const surfaceDefinition = (kind: string): ElementDefinition => ({
   kind,
+  heightProp: "offset",
   schema: surfaceSchema,
   transform: (props, m) => {
     const surface = props as unknown as SurfaceProps;

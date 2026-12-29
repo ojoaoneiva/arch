@@ -111,6 +111,7 @@ export const DEFAULT_JOINERY_MODULE: JoineryModule = {
 
 export const joineryDefinition: ElementDefinition = {
   kind: JOINERY,
+  heightProp: "elevation",
   schema: joinerySchema,
   transform: (props, m) =>
     transformPlacement(props as unknown as JoineryProps, m) as unknown as Readonly<

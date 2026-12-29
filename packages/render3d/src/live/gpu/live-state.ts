@@ -8,12 +8,13 @@
  * Shaders are compiled ahead (`compileAsync`) before anything is drawn or joins the scene:
  * otherwise the first frame compiles them one by one and the window freezes for seconds.
  */
-import type { Scene } from "three";
+import { Group, type Scene } from "three";
 import type { RenderPipeline, WebGPURenderer } from "three/webgpu";
 import type { ElementId, Vec3 } from "@grafita/core";
 import type { LibraryPlacement, Solid } from "@grafita/views";
 import { modelSet, type ModelSet } from "../../library/gpu/model-set.ts";
-import { toScene } from "../../realistic/realistic-geometry.ts";
+import { clearOverlay } from "../../scene/overlay-objects.ts";
+import { METRES_PER_MM, toScene } from "../../realistic/realistic-geometry.ts";
 import { environmentOf, type Environment } from "../../environment/environment.ts";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
@@ -58,6 +59,8 @@ export interface Live {
   readonly rain: Rain;
   readonly selection: LiveSelection;
   selected: ReadonlySet<ElementId>;
+  /** Hover, previews and grips (M10.6), in model millimetres. */
+  readonly overlay: Group;
   solids: readonly Solid[];
   cut: CutPlane | undefined;
   north: number;
@@ -82,6 +85,14 @@ const NOON: Environment = environmentOf({
   wind: 0,
 });
 
+/** The overlay is built in millimetres, Z up; the scene is in metres, Y up (toScene's turn). */
+const overlayGroup = (): Group => {
+  const group = new Group();
+  group.rotation.set(-Math.PI / 2, 0, 0);
+  group.scale.setScalar(METRES_PER_MM);
+  return group;
+};
+
 export const initialLive = (cam: LiveCamera): Live => ({
   renderer: undefined,
   gpu: { webgpu: true, maxTextureSize: 8192, integrated: false },
@@ -97,6 +108,7 @@ export const initialLive = (cam: LiveCamera): Live => ({
   rain: rainOf(),
   selection: liveSelection(),
   selected: new Set(),
+  overlay: overlayGroup(),
   solids: [],
   cut: undefined,
   north: 0,
@@ -117,7 +129,7 @@ export const initialLive = (cam: LiveCamera): Live => ({
 export const levelNow = (live: Live): QualityLevel => levelOf(live.quality, live.gpu);
 
 const extras = (live: Live, scene: Scene): void => {
-  scene.add(live.lamps.root, live.rain.mesh, live.selection.mesh);
+  scene.add(live.lamps.root, live.rain.mesh, live.selection.mesh, live.overlay);
   if (live.models !== undefined) scene.add(live.models.root);
 };
 
@@ -205,6 +217,7 @@ export const disposeLive = (live: Live): void => {
   live.lamps.dispose();
   live.rain.dispose();
   live.selection.dispose();
+  clearOverlay(live.overlay);
   live.cam.controls.dispose();
   void Promise.resolve(live.renderer?.dispose());
 };

@@ -66,10 +66,12 @@ export const removeCommand = (open: TreeOpen): Command | undefined => {
   return undefined;
 };
 
-/** Which menu entries a row has: levels rename and delete; views and sheets also duplicate. */
+/** Which menu entries a row has: levels show alone in 3D (M10.20), rename and delete; views and sheets also duplicate. */
 export const rowActions = (
   open: TreeOpen | undefined,
-): readonly ("rename" | "duplicate" | "remove")[] => {
+): readonly ("isolate" | "rename" | "duplicate" | "remove")[] => {
   if (open === undefined || open.kind === "element") return [];
-  return open.kind === "level" ? ["rename", "remove"] : ["rename", "duplicate", "remove"];
+  return open.kind === "level"
+    ? ["isolate", "rename", "remove"]
+    : ["rename", "duplicate", "remove"];
 };

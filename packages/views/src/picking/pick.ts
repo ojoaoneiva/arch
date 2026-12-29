@@ -1,7 +1,12 @@
 /** Finds the element under the cursor: the nearest primitive within the pick tolerance. */
 import type { ElementId, Vec2 } from "@grafita/core";
 import { insidePolygon, segmentDistance } from "@grafita/geometry";
-import type { ArcPrimitive, DrawingPrimitive, LinePrimitive } from "../primitives/primitives.ts";
+import type {
+  ArcPrimitive,
+  DrawingPrimitive,
+  FillTone,
+  LinePrimitive,
+} from "../primitives/primitives.ts";
 
 const TAU = 2 * Math.PI;
 
@@ -47,17 +52,31 @@ const distanceTo = (p: Vec2, primitive: DrawingPrimitive, tolerance: number): nu
   return Math.hypot(p.x - primitive.position.x, p.y - primitive.position.y) - primitive.height;
 };
 
+/**
+ * Fills all count as one distance; the one drawn on top wins, so a click on a bed picks the bed
+ * and not the room under it (M10.4).
+ */
+const FILL_RANKS: Partial<Record<FillTone, number>> = { room: 0, surface: 1 };
+const rankOf = (p: DrawingPrimitive): number => (p.kind === "fill" ? (FILL_RANKS[p.tone] ?? 2) : 2);
+
 export const pickElement = (
   primitives: readonly DrawingPrimitive[],
   point: Vec2,
   toleranceMm: number,
 ): ElementId | undefined => {
-  let best: { readonly id: ElementId; readonly distance: number } | undefined;
+  let best:
+    { readonly id: ElementId; readonly distance: number; readonly rank: number } | undefined;
   for (const primitive of primitives) {
+    // The joints of a floor belong to its fill, which already picks the room.
+    if (primitive.style === "floor") continue;
     const distance = distanceTo(point, primitive, toleranceMm);
-    if (distance <= toleranceMm && (best === undefined || distance < best.distance)) {
-      best = { id: primitive.source, distance };
-    }
+    if (distance > toleranceMm) continue;
+    const rank = rankOf(primitive);
+    const nearer =
+      best === undefined ||
+      distance < best.distance ||
+      (distance === best.distance && rank > best.rank);
+    if (nearer) best = { id: primitive.source, distance, rank };
   }
   return best?.id;
 };

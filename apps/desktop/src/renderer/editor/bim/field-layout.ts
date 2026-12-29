@@ -39,6 +39,7 @@ const SECTIONS: Readonly<Record<string, string>> = {
   plinth: "construction",
   drawerHeight: "construction",
   modules: "modules",
+  wetArea: "finishes",
   floorMaterial: "finishes",
   wallMaterial: "finishes",
   phase: "phase",

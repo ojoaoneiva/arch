@@ -6,7 +6,7 @@
  * terrain. Trees are grown apart (they take longer), so the building shows first.
  */
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from "three";
-import type { ElementId } from "@grafita/core";
+import type { ElementId, LevelId } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
@@ -20,6 +20,7 @@ import { batchSolids, joined } from "../solid-batches.ts";
 export interface Pickable {
   readonly mesh: Mesh;
   readonly sources: readonly ElementId[];
+  readonly levels: readonly (LevelId | undefined)[];
 }
 
 export interface LiveContent {
@@ -51,11 +52,23 @@ const keyer = (materials: MaterialSet) => {
     const material = materials.of(solid);
     const id = ids.get(material) ?? ids.size;
     ids.set(material, id);
-    return `${solid.material}:${String(id)}${solid.proxy === true ? ":proxy" : ""}`;
+    return `${solid.material}:${String(id)}${solid.proxy === true ? ":proxy" : ""}${solid.faded === true ? ":faded" : ""}`;
   };
 };
 
 const PROXY = new MeshBasicMaterial({ visible: false });
+/** What lies outside the block being edited (M10.10). */
+const FAINT = new MeshBasicMaterial({
+  color: 0xffffff,
+  transparent: true,
+  opacity: 0.1,
+  depthWrite: false,
+});
+
+const materialFor = (solid: Solid, plant: boolean, materials: MaterialSet) => {
+  if (plant) return PROXY;
+  return solid.faded === true ? FAINT : materials.of(solid);
+};
 
 const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D) => {
   const pickables: Pickable[] = [];
@@ -68,11 +81,12 @@ const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D
     if (COVERS.has(first.material)) covers.push(...parts);
     // Plants and the library's stand-ins are drawn by their real models; theirs stay pickable.
     const plant = first.material === "vegetation" || first.proxy === true;
-    const mesh = new Mesh(bufferOf(joined(parts)), plant ? PROXY : materials.of(first));
-    mesh.castShadow = !plant && first.material !== "glass" && first.material !== "terrain";
+    const mesh = new Mesh(bufferOf(joined(parts)), materialFor(first, plant, materials));
+    mesh.castShadow =
+      !plant && first.faded !== true && first.material !== "glass" && first.material !== "terrain";
     mesh.receiveShadow = !plant;
     root.add(mesh);
-    if (batch.pickable) pickables.push({ mesh, sources: batch.sources });
+    if (batch.pickable) pickables.push({ mesh, sources: batch.sources, levels: batch.levels });
   }
   return { pickables, terrains, covers };
 };

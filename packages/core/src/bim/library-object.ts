@@ -75,6 +75,7 @@ export const importedAsset = (model: string): string | undefined =>
 
 export const libraryObjectDefinition: ElementDefinition = {
   kind: LIBRARY_OBJECT,
+  heightProp: "elevation",
   schema: libraryObjectSchema,
   transform: (props, m) =>
     transformPlacement(props as unknown as LibraryObjectProps, m) as unknown as Readonly<

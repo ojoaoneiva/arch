@@ -1,4 +1,4 @@
-import { ROOM, STANDARD_TYPES, vec2, type ModelSnapshot } from "@grafita/core";
+import { ROOM, setElementProps, STANDARD_TYPES, vec2, type ModelSnapshot } from "@grafita/core";
 import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 import { MATERIAL_HINTS } from "../tools/bim/material-tool.ts";
@@ -70,10 +70,13 @@ describe("Materiais (M5B.21)", () => {
     click(s, 2000, 1500);
     const room = [...s.document.model().elements.values()].find((e) => e.kind === ROOM);
     expect(room?.props["floorMaterial"]).toBe("wood-herringbone");
-    // The pattern shows in plan, in the floor pen, and the room's panel shows the material.
-    const joints = s.state().scene.primitives.filter((p) => p.style === "floor");
-    expect(joints.length).toBeGreaterThan(50);
+    // The pattern shows in plan in wet areas only (M10.3), in the floor pen, and the room's
+    // panel shows the material.
+    const joints = () => s.state().scene.primitives.filter((p) => p.style === "floor").length;
+    expect(joints()).toBe(0);
     if (room === undefined) throw new Error("room");
+    s.execute(setElementProps(room.id, { ...room.props, wetArea: true }));
+    expect(joints()).toBeGreaterThan(50);
     const floor = elementFields(s.document.model(), room).find((f) => f.key === "floorMaterial");
     expect(floor?.value).toBe("wood-herringbone");
     click(s, 9000, 9000);

@@ -12,6 +12,7 @@ import {
 } from "../../environment/environment.ts";
 import { cubeMatrix } from "../../scene/cube-turn.ts";
 import { easeInOut } from "../../navigation/camera-tween.ts";
+import { fitGrips } from "../../scene/overlay-objects.ts";
 import { FULL_RESOLUTION, nextResolution } from "../quality.ts";
 import { toScene } from "../../realistic/realistic-geometry.ts";
 import { levelNow, type Live } from "./live-state.ts";
@@ -74,6 +75,7 @@ export const drawLive = (live: Live, onTurn: TurnListener | undefined): void => 
   const { renderer, stage } = live;
   if (renderer === undefined || stage === undefined || !live.ready) return;
   live.cam.fitDepth();
+  fitGrips(live.overlay, live.cam.camera, renderer.domElement.clientHeight);
   live.models?.update(toScene(live.cam.pose().eye));
   if (live.pipeline === undefined) renderer.render(stage.scene, live.cam.camera);
   else live.pipeline.render();

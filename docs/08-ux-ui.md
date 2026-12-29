@@ -332,7 +332,7 @@ Padrão do Revit e do AutoCAD, para quem vem de um ou de outro não reaprender. 
 
 **Atalhos sempre ativos [DECIDIDO pelo autor, 2026-12-24; M5C.2]:** Ctrl+Z, Ctrl+Y, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, Ctrl+A, Delete e Esc valem no desenho, nas vistas 2D, no 3D e nas pranchas, também logo depois de editar um campo das Propriedades (o campo devolve o foco ao confirmar). Dentro de um campo de texto em edição, o campo usa os seus próprios atalhos.
 
-**Barra da vista 3D [PROPOSTO, ADR-056 e ADR-057; M5C]:** ganha o botão Plano de corte (direção, alça arrastável, distância digitada, "Salvar como corte") e o seletor de estilo (Padrão, Maquete papel, Maquete madeira, Realista); o render fotorrealista sai em Arquivo › Exportar.
+**Barra da vista 3D [PROPOSTO, ADR-056 e ADR-057; M5C]:** ganha o botão Plano de corte (direção, alça arrastável, distância digitada, "Salvar como corte") e o seletor de estilo (Padrão, Maquete papel, Maquete madeira, Realista; o Aramado sai no M10.14); o render fotorrealista sai em Arquivo › Exportar.
 
 **Escala gráfica [PROPOSTO, ADR-058; M5C.11]:** elemento selecionável; nas Propriedades, forma gráfica ou numérica ("1:50") e a escala, numa lista das escalas usuais.
 
@@ -347,6 +347,59 @@ Padrão do Revit e do AutoCAD, para quem vem de um ou de outro não reaprender. 
 - **Arquivo:** Importar DXF…, Importar imagem de base…, Exportar DXF… e Exportar PDF… no menu Arquivo. O resultado aparece por alguns segundos na linha de dica.
 - **Imagem de base:** entra com 1 pixel = 10 mm, esmaecida sob o desenho; o contorno serve para seleção e snap e não sai no DXF nem no PDF.
 - **PDF da vista:** A3, desenho inteiro do pavimento na menor escala padrão que caiba, escala anotada no canto (ADR-046).
+
+## 2.3 Seleção, edição e pintura no 3D (M10, 2026-12-29)
+
+Pedido do autor em 2026-12-29; decisões nas ADR-068, ADR-069 e ADR-071. [DECIDIDO] = pedido do autor; [PROPOSTO] = interpretação a confirmar. Onde conflitar com as seções anteriores, vale esta.
+
+### Planta
+- **Selecionar parado não desenha guias nem marcas de snap.** Elas aparecem ao desenhar, mover ou arrastar uma alça. [DECIDIDO]
+- **Piso:** sem destaque ao passar o mouse; um clique seleciona o piso inteiro; dois cliques entram nele. Os outros elementos mantêm o destaque. [DECIDIDO]
+- **Hachura de piso** só em área molhada. [DECIDIDO] A marca fica nas Propriedades do ambiente: Automático, Sim, Não. [PROPOSTO]
+- **Vão da porta** com a cor do piso. [DECIDIDO]
+
+### Cliques no 3D
+
+| Ferramenta | Passar o mouse | Um clique | Dois cliques | Esc |
+|---|---|---|---|---|
+| Selecionar | contorno do que será escolhido | seleciona o elemento, ou o bloco inteiro | entra no bloco | limpa a seleção; depois sai do bloco |
+| Mover | contorno; depois da base, prévia do movimento | base, depois destino | - | cancela |
+| Materiais | prévia do material na face | pinta a face | entra no bloco | volta ao Selecionar |
+
+- Arrastar no vazio com o botão esquerdo continua orbitando. Arrastar um elemento já selecionado, com Selecionar ou Mover ativo, move. [PROPOSTO, implementado no M10]
+- **Eixos do Mover:** seta para a direita trava X, para a esquerda Y, para cima Z; a mesma seta solta. Enquanto o Mover espera o destino, as setas não deslocam a câmera. [PROPOSTO]
+
+### Dentro do bloco
+- Bloco no 3D: **pavimento tipo** e **grupo**. [DECIDIDO o pavimento tipo; PROPOSTO o grupo]
+- Dentro dele, todo o resto fica esmaecido, inclusive as outras repetições, que ainda assim mostram a mudança na hora. [DECIDIDO] Opacidade de 12% (os 25% propostos deixavam o miolo do prédio visível demais). [PROPOSTO]
+- Uma faixa embaixo, no centro da vista (o alto já tem a barra e as vistas salvas), diz o que está em edição e em quantos pavimentos, com o botão Sair. [PROPOSTO]
+
+### Balde de tinta
+- O cursor é um balde com a amostra do material escolhido. [DECIDIDO o ícone de tinta; PROPOSTA a amostra]
+- Shift pinta todas as paredes do ambiente; Alt captura o material da face clicada; atalho B, como no SketchUp. [PROPOSTO]
+- O Padrão, o Branco, o Brutalista, o Jardim, o Monocromático e as maquetes não mostram materiais. Ao pegar o balde num deles, a vista passa a uma exibição sombreada com as cores dos materiais e volta ao estilo anterior ao soltar a ferramenta. O Realista fica como está. [PROPOSTO]
+
+### Estilos
+- Menu: Padrão (cinza), Maquete de papel, Maquete de madeira, Branco, Brutalista, Jardim, Monocromático, Realista. Sai o Aramado e entra o Branco. O Padrão passa a ter contorno externo forte e linhas internas finas e suaves ([14](14-visualization-3d.md) seção 16). [DECIDIDO]
+
+- **Brutalista**, **Jardim** e **Monocromático** também aparecem no estilo gráfico das vistas 2D (planta, corte e elevação). [DECIDIDO]
+- **Corte:** Propriedades ganham Projeção (Ortogonal, Perspectiva); na perspectiva, a alça do ponto de fuga aparece com o corte aberto. Brutalista liga a perspectiva. [DECIDIDA a perspectiva; PROPOSTOS os controles]
+
+- **Preto e branco**, só nas vistas 2D, toma o lugar do Apresentação. O Técnico continua o padrão. [DECIDIDO o estilo e o padrão; PROPOSTA a troca]
+- **Suave**, também só nas vistas 2D, é um item novo no estilo gráfico da vista. [DECIDIDO o estilo; PROPOSTO o nome]
+- **Sálvia**, também só nas vistas 2D, é outro item novo. [DECIDIDO o estilo; PROPOSTO o nome]
+- **Pavimentos de baixo:** opção nas Propriedades da planta, em qualquer estilo; o Sálvia a liga ao ser escolhido. O que aparece por ela não recebe clique, destaque nem snap. [PROPOSTO]
+- **Monocromático:** ao escolher o estilo, no menu do 3D ou nas Propriedades da vista, aparecem ali mesmo as amostras de cor, o seletor livre e a força do preenchimento. A troca vale para o projeto; "Cor só nesta vista" limita à vista aberta. [DECIDIDA a troca fácil; PROPOSTOS os controles]
+
+### Figuras: vegetação e entourage [PROPOSTO, ADR-074]
+- A ferramenta Figuras ganha dois grupos: **Vegetação** (as plantas de hoje) e **Pessoas** (entourage; objetos ficam para depois).
+- A planta colocada é uma só para todas as vistas; o estilo muda o desenho dela.
+- O entourage aparece nos estilos ilustrados. A visibilidade da vista tem a categoria Entourage, e a figura selecionada tem a opção "Só nesta vista".
+
+### Pavimento isolado
+- No menu da vista 3D, grupo Pavimentos: Juntos, Explodidos, **Isolado** com a lista de níveis. [DECIDIDO o recurso; PROPOSTO o lugar]
+- No Navegador, menu do pavimento: **Isolar no 3D** abre a vista em axonométrica, no ângulo isométrico, enquadrada, mantendo o estilo atual. [PROPOSTO]
+- Uma etiqueta na vista mostra o nome do pavimento isolado e um × que volta a mostrar todos. [PROPOSTO]
 
 ## 3. Painel direito (substituído pelo item 1 da seção 2.1; conteúdo mantido)
 

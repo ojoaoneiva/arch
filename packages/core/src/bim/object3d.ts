@@ -43,6 +43,7 @@ export const object3dSchema = z.object({
 
 export const object3dDefinition: ElementDefinition = {
   kind: OBJECT3D,
+  heightProp: "elevation",
   schema: object3dSchema,
   transform: (props, m) =>
     transformPlacement(props as unknown as Object3dProps, m) as unknown as Readonly<

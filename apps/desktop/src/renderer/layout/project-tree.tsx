@@ -25,6 +25,8 @@ export interface TreeAdd {
 /** The row menu (M5B.5): which entries a row has, and what each does. */
 export interface TreeRowActions {
   readonly of: (open: TreeOpen | undefined) => readonly RowAction[];
+  /** Shows a level alone in the 3D view (M10.20). */
+  readonly isolate: (open: TreeOpen) => void;
   readonly rename: (open: TreeOpen, name: string) => void;
   readonly duplicate: (open: TreeOpen) => void;
   readonly remove: (open: TreeOpen) => void;

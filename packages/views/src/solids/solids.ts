@@ -3,43 +3,19 @@
  * in model millimetres (Z up, above project zero). The 3D renderer only draws them; nothing
  * here or there is stored. Registered per kind, like plan representations (rule 4).
  */
-import { seriesOf, type Element, type LevelId, type Model, type Phase } from "@grafita/core";
-import type { Mesh } from "@grafita/geometry";
-import type { SurfaceFinish } from "../bim/finish-materials.ts";
+import {
+  seriesOf,
+  type Element,
+  type ElementId,
+  type LevelId,
+  type Model,
+  type Phase,
+} from "@grafita/core";
+import { openedSolids } from "./open-storey.ts";
+import type { Solid } from "./solid.ts";
+import { finishMaterial, surfaceOf } from "../bim/finish-materials.ts";
 
-/** What a surface looks like in the 3D styles; colours belong to the renderer. */
-export type SolidMaterial =
-  | "wall"
-  | "slab"
-  | "floor"
-  | "ceiling"
-  | "glass"
-  | "frame"
-  | "furniture"
-  | "structure"
-  | "terrain"
-  | "vegetation";
-
-export interface Solid {
-  readonly source: Element["id"];
-  readonly mesh: Mesh;
-  readonly material: SolidMaterial;
-  /** A library finish's colour (sRGB, 0 to 1), over the material's in the shaded style. */
-  readonly color?: readonly [number, number, number];
-  /** A library finish's pattern, sheen and relief, for the realistic material (M7.7). */
-  readonly finish?: SurfaceFinish;
-  /** A skin a click passes through to what it covers (a room's wall paint covers the wall). */
-  readonly pickThrough?: true;
-  /** A finish a few millimetres thick over another solid: it shows its colour, but its edges
-   * are the covered solid's (its own thin sides would draw broken lines, M5C.4). */
-  readonly skin?: true;
-  /**
-   * A stand-in volume (M8): a library model's footprint raised to its height. The working views
-   * draw it and clicks, sections and the walk collide with it; the realistic views hide it and
-   * draw the model itself.
-   */
-  readonly proxy?: true;
-}
+export type { Solid, SolidMaterial } from "./solid.ts";
 
 export interface SolidRepresentation {
   readonly kind: string;
@@ -55,7 +31,24 @@ export const createSolidRegistry = (
   representations: readonly SolidRepresentation[],
 ): SolidRegistry => {
   const byKind = new Map(representations.map((r) => [r.kind, r]));
-  return { solids: (element, model) => byKind.get(element.kind)?.solids(element, model) ?? [] };
+  return {
+    solids: (element, model) => {
+      const solids = byKind.get(element.kind)?.solids(element, model) ?? [];
+      return painted(solids, element, model);
+    },
+  };
+};
+
+/** The element's own `finish` over what has no finish yet; glass stays glass (M10.12). */
+const painted = (solids: readonly Solid[], element: Element, model: Model): readonly Solid[] => {
+  const id = element.props["finish"];
+  const finish = typeof id === "string" ? finishMaterial(id, model.project) : undefined;
+  if (finish === undefined) return solids;
+  return solids.map((s) =>
+    s.material === "glass" || s.finish !== undefined
+      ? s
+      : { ...s, color: finish.color, finish: surfaceOf(finish) },
+  );
 };
 
 export interface SolidFilter {
@@ -65,12 +58,16 @@ export interface SolidFilter {
   readonly phases?: ReadonlySet<Phase> | undefined;
   /** Pavimentos explodidos (M5C.10): the n-th level from the bottom rises n times this. */
   readonly explode?: number | undefined;
+  /** Each level without its lid (M10.20): no ceilings nor upper slabs, stairs up to its top. */
+  readonly open?: boolean | undefined;
+  /** Only these elements (a preview of what a command would change, M10.8). */
+  readonly only?: ReadonlySet<ElementId> | undefined;
 }
 
-const lifted = (solid: Solid, dz: number): Solid => {
-  if (dz === 0) return solid;
+const lifted = (solid: Solid, level: LevelId, dz: number): Solid => {
+  if (dz === 0) return { ...solid, level };
   const positions = solid.mesh.positions.map((value, i) => (i % 3 === 2 ? value + dz : value));
-  return { ...solid, mesh: { ...solid.mesh, positions } };
+  return { ...solid, level, mesh: { ...solid.mesh, positions } };
 };
 
 /**
@@ -92,6 +89,10 @@ export const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, nu
   return new Map(levels.map((level, rank) => [level.id, level.elevation + rank * explode]));
 };
 
+const wanted = (element: Element, { only, phases }: SolidFilter): boolean =>
+  (only === undefined || only.has(element.id)) &&
+  (phases === undefined || phases.has(element.phase ?? "new"));
+
 export const deriveSolids = (
   model: Model,
   registry: SolidRegistry,
@@ -100,15 +101,16 @@ export const deriveSolids = (
   const out: Solid[] = [];
   const heights = levelHeights(model, filter.explode);
   for (const element of model.elements.values()) {
-    if (filter.phases !== undefined && !filter.phases.has(element.phase ?? "new")) continue;
+    if (!wanted(element, filter)) continue;
     const levels = drawnOn(model, element.levelId).filter(
       (id) => filter.levels === undefined || filter.levels.has(id),
     );
     if (levels.length === 0) continue;
-    const solids = registry.solids(element, model);
+    const whole = registry.solids(element, model);
+    const solids = filter.open === true ? openedSolids(whole, element, model) : whole;
     for (const id of levels) {
       const height = heights.get(id) ?? 0;
-      out.push(...solids.map((solid) => lifted(solid, height)));
+      out.push(...solids.map((solid) => lifted(solid, id, height)));
     }
   }
   return out;

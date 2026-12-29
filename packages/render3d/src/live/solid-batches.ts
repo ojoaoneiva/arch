@@ -4,7 +4,7 @@
  * each batch keeps, per triangle, the element it came from (the ray hit gives the triangle).
  * Skins a click passes through go in batches of their own, left out of picking.
  */
-import type { ElementId } from "@grafita/core";
+import type { ElementId, LevelId } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 
 export interface SolidBatch {
@@ -12,6 +12,8 @@ export interface SolidBatch {
   readonly solids: readonly Solid[];
   /** The element of each triangle, in order. */
   readonly sources: readonly ElementId[];
+  /** And the level each stands on. */
+  readonly levels: readonly (LevelId | undefined)[];
   readonly pickable: boolean;
   readonly triangles: number;
 }
@@ -23,20 +25,25 @@ export const batchSolids = (
   const groups = new Map<string, Solid[]>();
   for (const solid of solids) {
     if (solid.mesh.indices.length === 0) continue;
-    const key = `${materialKey(solid)}${solid.pickThrough === true ? "|through" : ""}`;
+    const key = `${materialKey(solid)}${solid.pickThrough === true || solid.faded === true ? "|through" : ""}`;
     const group = groups.get(key);
     if (group === undefined) groups.set(key, [solid]);
     else group.push(solid);
   }
   return [...groups].map(([key, group]) => {
     const sources: ElementId[] = [];
+    const levels: (LevelId | undefined)[] = [];
     for (const solid of group) {
-      for (let t = 0; t < solid.mesh.indices.length / 3; t++) sources.push(solid.source);
+      for (let t = 0; t < solid.mesh.indices.length / 3; t++) {
+        sources.push(solid.source);
+        levels.push(solid.level);
+      }
     }
     return {
       key,
       solids: group,
       sources,
+      levels,
       pickable: !key.endsWith("|through"),
       triangles: sources.length,
     };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DOUBLE_CLICK_MS, isDoubleClick } from "./use-canvas-pointer.ts";
-import { clickSelection, dragged } from "./view3d-canvas.tsx";
+import { clickSelection } from "../editor/space/click-selection.ts";
+import { dragged } from "./use-space.ts";
 
 describe("mouse navigation (M5B.18, doc 08)", () => {
   it("takes two middle presses close together as a double click", () => {

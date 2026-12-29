@@ -20,6 +20,8 @@ export interface ToolContext {
   readonly additive: boolean;
   /** What new building elements start with (wall type, height, furniture family). */
   readonly defaults: BimDefaults;
+  /** What a 3D click met (M10.7); absent on the plan, where the nearest line is picked. */
+  readonly under?: { readonly id: ElementId | undefined } | undefined;
   /** Text of the reference dimensions a tool shows, in the interface's units (M5B.13). */
   readonly formatLength: (mm: number) => string;
 }
@@ -39,6 +41,8 @@ export interface ToolStep {
   readonly textEntry?: boolean;
   /** What the text field starts with (a room's current name, M5B.9). */
   readonly textValue?: string;
+  /** What the next click would run, for the 3D view's preview (M10.8); built only if asked. */
+  readonly ghost?: (() => Command | undefined) | undefined;
   /** Selecionar: the element a click would pick, outlined under the cursor (M5B). */
   readonly hover?: ElementId | undefined;
 }
@@ -62,6 +66,11 @@ export interface Tool {
    * back to Selecionar once what they insert is in (M5B): a step with a command and no anchor.
    */
   readonly repeats?: true;
+  /**
+   * Whether the next point goes through the snap engine; always when absent. Selecionar snaps
+   * only while it holds something: idle, it neither draws guides nor moves the click (M10.1).
+   */
+  readonly snaps?: () => boolean;
 }
 
 export type ToolFactory = () => Tool;

@@ -1,22 +1,24 @@
 /// <reference lib="dom" />
 /**
  * The 3D view (M2.7): Three.js glue around derived solids. Perspective or axonometric
- * (orthographic) projection, porcelain, shaded or wireframe style, a sun with shadows, standard
+ * (orthographic) projection, the styles of scene/styles.ts, a sun with shadows, standard
  * views and picking. The camera is interface state, never model data (rule 1); saved views come
  * with M3.
  */
 import { Group, type Plane } from "three";
 import type { CutPlane } from "../scene/cut-plane.ts";
-import { applyCut, planeOf, type CutScene } from "./cut-view.ts";
+import { planeOf, showCutAndSelection, type CutScene } from "./cut-view.ts";
 import type { ElementId, Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { boundsOf, presetDirection, sphereOf, type ViewPreset } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
 import { cubeMatrix } from "../scene/cube-turn.ts";
-import { styleLook, type Style3d } from "../scene/styles.ts";
-import { applyLook, placeKey, sunFor } from "./style-stage.ts";
+import { evenEdges, styleLook, type Style3d } from "../scene/styles.ts";
+import { applyLook, placeKey, setKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
-import { pickAt, photoOf } from "./pick.ts";
+import { hitAt, photoOf, rayAt } from "./pick.ts";
+import type { Hit3d, Ray3d } from "../scene/hit.ts";
+import { clearOverlay, fillOverlay, fitGrips, type Overlay3d } from "../scene/overlay-objects.ts";
 import { clearCaps } from "./cut-caps.ts";
 import { createStage, type Stage } from "./stage.ts";
 import type { NavigationMode, NavigationState, Navigator, WalkOptions } from "./navigator.ts";
@@ -49,7 +51,13 @@ export interface Renderer3d {
   readonly showPreset: (preset: ViewPreset) => void;
   /** Frames the whole model from where the camera looks now (zoom extents). */
   readonly frame: () => void;
-  readonly pick: (x: number, y: number) => ElementId | undefined;
+  /** What a click at the point (CSS pixels) meets, and the ray through it (M10.6). */
+  readonly hit: (x: number, y: number) => Hit3d | undefined;
+  readonly ray: (x: number, y: number) => Ray3d;
+  /** Draws hover, previews, guides and grips over the model; an empty one clears them. */
+  readonly overlay: (overlay: Overlay3d) => void;
+  /** While something is dragged, the left button does not turn the camera. */
+  readonly hold: (on: boolean) => void;
   /** Puts the cut plane (M5C.6) on the view, or takes it away; kept across rebuilds. */
   readonly cut: (cut: CutPlane | undefined) => void;
   /** Tints the selected elements (M5C.3); kept across rebuilds of the scene. */
@@ -81,6 +89,8 @@ interface State extends Framing {
   /** The cut plane (M5C.6) and the cut faces it fills. */
   plane: Plane | undefined;
   caps: Group;
+  /** Hover, previews and grips (M10.6). */
+  readonly overlay: Group;
 }
 
 /** New scene objects when the solids or the style changed. */
@@ -111,6 +121,7 @@ const initialState = (stage: Stage): State => ({
   selection: new Set(),
   plane: undefined,
   caps: Object.assign(new Group(), { name: "cut-caps" }),
+  overlay: new Group(),
 });
 
 const cutScene = (state: State): CutScene => ({
@@ -121,7 +132,11 @@ const cutScene = (state: State): CutScene => ({
 });
 
 /** The grey style's edges while cut: lighter, as the building turns white (Ref3D). */
-const CUT_EDGES = { color: 0x6f7475, strength: 0.85 };
+const CUT_EDGES = evenEdges(0x6f7475, 0.85);
+
+const recut = (state: State): void => {
+  showCutAndSelection(cutScene(state), state);
+};
 
 interface Built {
   readonly objects: Group;
@@ -129,13 +144,18 @@ interface Built {
   readonly style: Style3d;
 }
 
+/** What the view frames: the block being edited when there is one, else everything. */
+const framedSolids = (solids: readonly Solid[]): readonly Solid[] => {
+  const open = solids.filter((s) => s.faded !== true);
+  return open.length === 0 ? solids : open;
+};
+
 const replace = (stage: Stage, state: State, built: Built): void => {
   stage.scene.remove(state.objects);
   disposeSceneObjects(state.objects);
-  applySelection(built.objects, state.selection);
   stage.scene.add(built.objects);
-  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
-  applyCut(cutScene(state), state.plane);
+  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(framedSolids(built.solids))) });
+  recut(state);
 };
 
 const project = (stage: Stage, state: State, projection: Projection): void => {
@@ -159,6 +179,7 @@ const disposeAll = (stage: Stage, state: State): void => {
   stage.edges.dispose();
   disposeSceneObjects(state.objects);
   clearCaps(state.caps);
+  clearOverlay(state.overlay);
   stage.renderer.dispose();
 };
 
@@ -175,19 +196,22 @@ const updateScene = (
   }
   Object.assign(state, { north: options.north });
   project(stage, state, options.projection);
-  const sun = sunFor(styleLook(options.style), options.sun);
-  placeSun(stage, state, options.style === "wireframe" ? undefined : sun);
+  const styled = styleLook(options.style);
+  const sun = sunFor(styled, options.sun);
+  setKey(stage, styled.light, sun !== undefined);
+  placeSun(stage, state, sun);
   Object.assign(state, { framed: framedOnce(stage, state, solids.length) });
 };
 
 const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefined): void => {
   fitDepth(stage, state);
   placeKey(stage, state.camera);
+  fitGrips(state.overlay, state.camera, state.height);
   const look = state.style === undefined ? undefined : styleLook(state.style).edges;
   const edges = look !== undefined && cutScene(state).ghost && state.plane ? CUT_EDGES : look;
   const planes = state.plane === undefined ? null : [state.plane];
   if (edges === undefined) stage.renderer.render(stage.scene, state.camera);
-  else stage.edges.render([state.objects, state.caps], state.camera, edges, planes);
+  else stage.edges.render([state.objects, state.caps, state.overlay], state.camera, edges, planes);
   onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
 };
 
@@ -234,6 +258,21 @@ const movesOf = (stage: Stage, state: State, navigator: Navigator): Moves => {
   };
 };
 
+type Pointer = Pick<Renderer3d, "hit" | "ray" | "overlay" | "hold">;
+
+/** What the editing on the 3D view asks of the renderer (M10.6). */
+const pointerOf = (stage: Stage, state: State, draw: () => void): Pointer => ({
+  hit: (x, y) => hitAt(state, x, y, state.plane),
+  ray: (x, y) => rayAt(state, x, y),
+  overlay: (overlay) => {
+    fillOverlay(state.overlay, overlay);
+    draw();
+  },
+  hold: (on) => {
+    Object.assign(stage.controls, { enableRotate: !on });
+  },
+});
+
 export const createRenderer3d = (
   canvas: HTMLCanvasElement,
   onTurn?: CubeTurnListener,
@@ -241,7 +280,7 @@ export const createRenderer3d = (
 ): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
-  stage.scene.add(state.caps);
+  stage.scene.add(state.caps, state.overlay);
   const draw = (): void => {
     drawFrame(stage, state, onTurn);
   };
@@ -257,10 +296,10 @@ export const createRenderer3d = (
     resize: redraw((width: number, height: number) => {
       resizeTo(stage, state, width, height);
     }),
-    pick: (x, y) => pickAt(state, x, y, state.plane),
+    ...pointerOf(stage, state, draw),
     cut: redraw((cut: CutPlane | undefined) => {
       state.plane = planeOf(cut);
-      applyCut(cutScene(state), state.plane);
+      recut(state);
     }),
     select: redraw((ids: ReadonlySet<ElementId>) => {
       state.selection = ids;

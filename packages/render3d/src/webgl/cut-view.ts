@@ -6,8 +6,10 @@
  */
 import type { Group } from "three";
 import { Color, Mesh, Plane, Vector3, type Material } from "three";
+import type { ElementId } from "@grafita/core";
 import type { CutPlane } from "../scene/cut-plane.ts";
 import type { Sphere } from "../scene/camera-math.ts";
+import { applySelection } from "../scene/selection-look.ts";
 import { clearCaps, fillCaps } from "./cut-caps.ts";
 
 /** How far the grey style's faces go towards white while cut. */
@@ -44,7 +46,7 @@ export interface CutScene {
 }
 
 /** Clips the scene by `plane` (none takes the cut away) and fills the cut faces. */
-export const applyCut = (scene: CutScene, plane: Plane | undefined): void => {
+const applyCut = (scene: CutScene, plane: Plane | undefined): void => {
   const planes = plane === undefined ? null : [plane];
   const ghost = scene.ghost && plane !== undefined;
   for (const child of scene.objects.children) {
@@ -57,4 +59,18 @@ export const applyCut = (scene: CutScene, plane: Plane | undefined): void => {
   }
   if (plane === undefined) clearCaps(scene.caps);
   else fillCaps(scene.caps, scene.objects, plane, scene.sphere);
+};
+
+/**
+ * The cut writes on each mesh's own material and the selection swaps it for a tinted copy, so the
+ * cut goes first and the tint last. The other way round the cut gave the copy its plain colour
+ * back, and in grey the selection did not show (M10.5).
+ */
+export const showCutAndSelection = (
+  scene: CutScene,
+  shown: { readonly plane: Plane | undefined; readonly selection: ReadonlySet<ElementId> },
+): void => {
+  applySelection(scene.objects, new Set());
+  applyCut(scene, shown.plane);
+  applySelection(scene.objects, shown.selection);
 };

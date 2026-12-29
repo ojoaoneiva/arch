@@ -8,6 +8,7 @@ import {
   withGroupMates,
   type CommandError,
   type ElementId,
+  type GroupId,
   type LayerId,
   type DefinitionRegistry,
   type LevelId,
@@ -25,6 +26,7 @@ import {
 } from "@grafita/views";
 import { hintOnly, NO_PREVIEW, type Tool, type ToolContext, type ToolStep } from "./tools/tool.ts";
 import { INITIAL_DEFAULTS, type BimDefaults } from "./tools/bim/bim-defaults.ts";
+import { EMPTY_SPACE, type SpacePlace, type SpaceView } from "./space/space-types.ts";
 import { LEVEL_TARGET, type ViewSetup, type ViewTarget } from "./view-target.ts";
 
 export const UNAVAILABLE_HINT = "hint.unavailable";
@@ -75,6 +77,10 @@ export interface Working {
   readonly finished: number;
   /** Command id of the active tool (the canvas cursor depends on it). */
   readonly toolId: string | undefined;
+  /** What the 3D view shows of the editing (M10.6 to M10.11). */
+  readonly space: SpaceView;
+  /** Where the 3D pointer works; none while the pointer is on the plan. */
+  readonly place: SpacePlace | undefined;
 }
 
 /** The session's mutable state lives here, replaced as a whole on every change. */
@@ -117,6 +123,8 @@ export const initialWorking = (
   target: LEVEL_TARGET,
   finished: 0,
   toolId: undefined,
+  space: EMPTY_SPACE,
+  place: undefined,
 });
 
 /** Whether an element sits on a locked layer (then it cannot be picked or selected). */
@@ -125,16 +133,24 @@ export const isLocked = (model: Model, id: ElementId): boolean => {
   return layerId !== undefined && model.layers.get(layerId)?.locked === true;
 };
 
-/** A selection grows to whole groups and drops locked or deleted elements. */
+/**
+ * A selection grows to whole groups and drops locked or deleted elements. Inside an entered
+ * group (M10.10) its elements are picked one by one.
+ */
 export const normalizeSelection = (
   model: Model,
   selection: ReadonlySet<ElementId>,
-): ReadonlySet<ElementId> =>
-  new Set(
-    [...withGroupMates(model, selection)].filter(
+  entered?: GroupId,
+): ReadonlySet<ElementId> => {
+  const alone = (id: ElementId): boolean =>
+    entered !== undefined && model.elements.get(id)?.groupId === entered;
+  const grown = withGroupMates(model, new Set([...selection].filter((id) => !alone(id))));
+  return new Set(
+    [...grown, ...[...selection].filter(alone)].filter(
       (id) => model.elements.has(id) && !isLocked(model, id),
     ),
   );
+};
 
 /** A finished insertion: the tool does not chain from a point and does not repeat. */
 const endsTool = (tool: Tool, step: ToolStep): boolean =>
@@ -145,6 +161,8 @@ export interface Driver {
   readonly apply: (step: ToolStep) => void;
   readonly busy: () => boolean;
   readonly leaveSequence: () => void;
+  /** Tells the interface the working state changed without a step. */
+  readonly publish: () => void;
 }
 
 export const createDriver = (
@@ -155,10 +173,11 @@ export const createDriver = (
   const { document } = setup;
   const context = (): ToolContext => ({
     // On a repeated level (pavimento tipo, M5C.8) tools work on the series' source.
-    levelId: seriesSource(document.model(), store.get().levelId),
+    levelId: seriesSource(document.model(), (store.get().place ?? store.get()).levelId),
     model: document.model(),
     plans: setup.plans,
-    primitives: store.get().pickable,
+    primitives: (store.get().place ?? store.get()).pickable,
+    under: store.get().place === undefined ? undefined : { id: store.get().place?.under },
     selection: store.get().selection,
     toleranceMm: store.get().tolerance,
     additive: store.get().additive,
@@ -176,13 +195,15 @@ export const createDriver = (
       else if (endsTool(store.get().tool, kept)) store.set({ finished: store.get().finished + 1 });
     }
     if (selection !== undefined) {
-      store.set({ selection: normalizeSelection(document.model(), selection) });
+      const { group } = store.get().space.blocks;
+      store.set({ selection: normalizeSelection(document.model(), selection, group) });
     }
     publish();
   };
   return {
     context,
     apply,
+    publish,
     busy: () => {
       const { step } = store.get();
       return step.anchor !== undefined || step.preview.length > 0 || step.textEntry === true;
@@ -200,11 +221,14 @@ export const snapper =
   (raw: Vec2, tolerance: number): Vec2 => {
     store.set({ tolerance, cursor: raw });
     // A section, an elevation or a sheet picks nothing: no snap marks where nothing responds.
-    if (store.get().pickable.length === 0) {
+    // Selecionar takes the raw point while it holds nothing (M10.1).
+    const { tool, place } = store.get();
+    const { pickable, primitives } = place ?? store.get();
+    if (pickable.length === 0 || tool.snaps?.() === false) {
       store.set({ guides: NO_PREVIEW, snapKind: undefined });
       return raw;
     }
-    const result = snapPoint(store.get().primitives, raw, tolerance, {
+    const result = snapPoint(primitives, raw, tolerance, {
       anchor: store.get().step.anchor,
       options: store.get().options,
     });

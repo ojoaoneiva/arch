@@ -11,6 +11,7 @@ import type { ElementDefinition } from "../registry/registry.ts";
 import { applyAffine, mirrors, type Affine2 } from "../transform2.ts";
 import { vec2, type Vec2 } from "../vector.ts";
 import { angleSchema, pointSchema } from "../elements/plan-geometry.ts";
+import { materialIdSchema } from "./paint.ts";
 
 export const FURNITURE = "furniture";
 export const FURNITURE_MAX_PARAMS = 50;
@@ -24,6 +25,8 @@ export interface FurnitureProps {
   readonly rotation: number;
   readonly mirrored: boolean;
   readonly elevation: number;
+  /** The material painted over the whole piece (M10.12). */
+  readonly finish?: string | undefined;
 }
 
 const paramSchema = z.union([z.number().min(-1e6).max(1e6), z.boolean(), z.string().max(100)]);
@@ -37,6 +40,7 @@ export const furnitureSchema = z.object({
   rotation: angleSchema,
   mirrored: z.boolean(),
   elevation: z.number().min(-100_000).max(100_000),
+  finish: materialIdSchema.optional(),
 });
 
 /** Position, rotation and mirror of a placed element (furniture, joinery) under a transform. */
@@ -58,6 +62,7 @@ export const transformPlacement = <
 
 export const furnitureDefinition: ElementDefinition = {
   kind: FURNITURE,
+  heightProp: "elevation",
   schema: furnitureSchema,
   transform: (props, m) =>
     transformPlacement(props as unknown as FurnitureProps, m) as unknown as Readonly<

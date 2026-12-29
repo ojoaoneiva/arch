@@ -293,7 +293,8 @@
     "row": {
       "rename": "Rename",
       "duplicate": "Duplicate",
-      "remove": "Delete"
+      "remove": "Delete",
+      "isolate": "Isolate in 3D"
     }
   },
   "errors": {
@@ -395,7 +396,17 @@
     "wallStretch": "Click where the wall's end should go. Esc cancels.",
     "libraryPlace": "Click to place. Plants go in with one click; Space turns 90°.",
     "libraryTurn": "Click where the front faces (15° steps).",
-    "libraryNone": "Choose a model in the Library."
+    "libraryNone": "Choose a model in the Library.",
+    "floorEntered": "Floor open: click a corner to move it. Esc leaves.",
+    "floorStretch": "Click where the floor's corner should go. Esc cancels.",
+    "roomEntered": "Room floor open: change its material in Properties, or click where the tiles should start. Esc leaves.",
+    "planOnly": "This tool works on the plan",
+    "enterBlock": "This floor is a block: double-click to enter",
+    "spaceNothing": "Click the element you want to modify",
+    "spaceMove": "Click the destination or type · → X, ← Y, ↑ height",
+    "spacePaint": "Click to paint · Shift: whole room · Alt: pick up",
+    "spaceNoSurface": "This face takes no material",
+    "insideBlock": "Inside the block: edits apply to every copy. Esc leaves"
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -669,7 +680,13 @@
       "numeric": "Numeric"
     },
     "seed": "Shape variation",
-    "ceilingMaterial": "Ceiling"
+    "ceilingMaterial": "Ceiling",
+    "wetArea": "Wet area",
+    "wetAreas": {
+      "auto": "Automatic (by name)",
+      "true": "Yes",
+      "false": "No"
+    }
   },
   "furniture": {
     "sofa": "Sofa",
@@ -732,7 +749,6 @@
     "style": "Style",
     "porcelain": "Porcelain",
     "shaded": "Shaded",
-    "wireframe": "Wireframe",
     "sun": "Sun and shadows",
     "month": "Sun month: {{month}}",
     "hour": "Sun hour: {{hour}}",
@@ -839,7 +855,12 @@
         "high": "High"
       },
       "hint": "Hour, weather and wind show in the Realistic style and in renders."
-    }
+    },
+    "editing": "Editing: {{name}}",
+    "editingCopies": "Editing: {{name}} (×{{n}})",
+    "leaveBlock": "Leave",
+    "group": "Group",
+    "levelIsolated": "Isolated"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

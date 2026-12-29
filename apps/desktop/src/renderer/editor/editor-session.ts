@@ -46,7 +46,11 @@ import {
   type WorkingStore,
 } from "./session-working.ts";
 import type { ToolFactory } from "./tools/tool.ts";
-import { canvasCursor, hoverOutline, type CanvasCursor } from "./hover.ts";
+import { canvasCursor, hoverOutline, roomOutlines, type CanvasCursor } from "./hover.ts";
+import { createSpace, type Space } from "./space/space-session.ts";
+import { SPATIAL_TOOLS } from "./space/space-move.ts";
+import { existing } from "./space/blocks.ts";
+import type { SpaceActions, SpaceView } from "./space/space-types.ts";
 import type { BimDefaults } from "./tools/bim/bim-defaults.ts";
 import {
   drawable,
@@ -94,6 +98,8 @@ export interface EditorState {
   /** Moves each time a tool finishes an insertion (then Selecionar comes back). */
   readonly finished: number;
   readonly cursor: CanvasCursor;
+  /** Hover, previews, grips and entered blocks of the 3D view (M10.6 to M10.11). */
+  readonly space: SpaceView;
 }
 
 export interface EditorSetup extends SessionSetup {
@@ -122,6 +128,8 @@ export interface EditorSession extends SessionActions, ClipboardActions, PanelAc
   readonly finish: () => boolean;
   readonly undo: () => void;
   readonly redo: () => void;
+  /** The pointer and keys on the 3D view (ADR-068). */
+  readonly space: SpaceActions;
 }
 
 const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
@@ -149,6 +157,7 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   drawable: drawable(document.model(), working.target),
   finished: working.finished,
   cursor: canvasCursor(working.toolId),
+  space: working.space,
 });
 
 /** The open view's style decides the fills; plans of a level and sheets use the default. */
@@ -160,8 +169,11 @@ const fillsOf = (model: Model, target: ViewTarget): FillTheme => {
 /** The tool's rubber band, the snap guides and the outline of what Selecionar would pick. */
 const previewOf = (working: Working): readonly DrawingPrimitive[] => {
   const hover = hoverOutline(working.primitives, working.step.hover);
-  if (working.guides.length === 0 && hover.length === 0) return working.step.preview;
-  return [...hover, ...working.step.preview, ...working.guides];
+  const rooms = roomOutlines(working.primitives, working.selection);
+  // The gesture runs in 3D on a level this plan does not show: nothing of it belongs here.
+  if (working.place?.elsewhere === true) return rooms;
+  if (working.guides.length + hover.length + rooms.length === 0) return working.step.preview;
+  return [...rooms, ...hover, ...working.step.preview, ...working.guides];
 };
 
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
@@ -194,7 +206,8 @@ const activator =
   (setup: EditorSetup, driver: Driver, store: WorkingStore) =>
   (id: string | undefined): void => {
     if (driver.busy()) driver.leaveSequence();
-    const free = drawable(setup.document.model(), store.get().target);
+    const free =
+      drawable(setup.document.model(), store.get().target) || SPATIAL_TOOLS.has(id ?? "");
     const toolId = free ? (id ?? setup.defaultTool) : setup.defaultTool;
     const factory = setup.tools.get(toolId);
     store.set({ tool: factory === undefined ? noTool : factory(), toolId });
@@ -215,19 +228,49 @@ type Store = ReturnType<typeof createWorkingStore>;
 const pointerActions = (
   driver: Driver,
   store: Store,
-  snap: ReturnType<typeof snapper>,
+  { snap, onPlan }: { snap: ReturnType<typeof snapper>; onPlan: () => boolean },
 ): Pick<EditorSession, "pointerDown" | "pointerMove" | "pointerUp"> => ({
   pointerDown: (point, toleranceMm, additive = false) => {
+    if (!onPlan()) return;
     store.set({ additive });
     driver.apply(store.get().tool.pointerDown(driver.context(), snap(point, toleranceMm)));
   },
   pointerMove: (point, toleranceMm) => {
+    if (!onPlan()) return;
     driver.apply(store.get().tool.pointerMove(driver.context(), snap(point, toleranceMm)));
   },
   pointerUp: (point, toleranceMm) => {
+    if (!onPlan()) return;
     const step = store.get().tool.pointerUp?.(driver.context(), snap(point, toleranceMm));
     if (step !== undefined) driver.apply(step);
   },
+});
+
+/**
+ * The pointer came to the plan: the 3D gesture lets go of it. False on a section or a sheet
+ * while a tool of the 3D view is on: their coordinates are not the plan's.
+ */
+const planPointer = (setup: EditorSetup, store: Store) => (): boolean => {
+  store.set({ place: undefined });
+  const { target, toolId } = store.get();
+  return drawable(setup.document.model(), target) || toolId === setup.defaultTool;
+};
+
+/** What of the interface's state still holds in the changed model. */
+const afterChange = (model: Model, { space, selection }: Working): Partial<Working> => {
+  const blocks = existing(model, space.blocks);
+  return {
+    place: undefined,
+    space: { ...space, blocks },
+    selection: normalizeSelection(model, selection, blocks.group),
+  };
+};
+
+/** The 3D gesture reads typed values first, and Esc undoes it before anything else. */
+const keysWithSpace = (keys: SessionActions, space: Space): SessionActions => ({
+  ...keys,
+  typed: (text) => space.typed(text) || keys.typed(text),
+  escape: () => space.cancel() || keys.escape() || space.actions.leave(),
 });
 
 export const createEditorSession = (setup: EditorSetup): EditorSession => {
@@ -239,13 +282,15 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
   store.set(derive());
   let state = stateOf(document, store.get());
   const driver = createDriver(setup, store, () => {
+    space.settle();
     state = stateOf(document, store.get());
     notifier.notify();
   });
   const snap = snapper(store);
   const activate = activator(setup, driver, store);
+  const space = createSpace({ setup, driver, store, snap, activate });
   document.subscribe(({ model }) => {
-    store.set({ ...derive(), selection: normalizeSelection(model, store.get().selection) });
+    store.set({ ...derive(), ...afterChange(model, store.get()) });
   });
   activate(undefined);
   return {
@@ -262,8 +307,9 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     state: () => state,
     subscribe: notifier.subscribe,
     activateTool: activate,
-    ...pointerActions(driver, store, snap),
-    ...keyboardActions(driver, store, setup),
+    ...pointerActions(driver, store, { snap, onPlan: planPointer(setup, store) }),
+    ...keysWithSpace(keyboardActions(driver, store, setup), space),
+    space: space.actions,
     ...clipboardActions(driver, store, setup),
     ...panelActions(driver, store, setup),
     finish: () => {

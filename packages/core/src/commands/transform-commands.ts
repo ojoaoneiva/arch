@@ -9,17 +9,29 @@ import type { Affine2 } from "../transform2.ts";
 import { addElements } from "./bulk-element-commands.ts";
 import { emptyChanges } from "./changes.ts";
 import type { Command, CommandContext, CommandError } from "./command.ts";
+import { restoreElements } from "./restore-elements.ts";
+import { slidPosition } from "./slide.ts";
+import { renamedProps } from "../bim/paint.ts";
 import type { Model } from "../model/model.ts";
+
+interface Mapping {
+  readonly m: Affine2;
+  /** Everything mapped together: an opening whose wall is among them goes with it. */
+  readonly moving: ReadonlySet<ElementId>;
+}
 
 const mapped = (
   model: Model,
   context: CommandContext,
   id: ElementId,
-  m: Affine2,
+  { m, moving }: Mapping,
 ): Result<Element, CommandError> => {
   const existing = model.elements.get(id);
   if (existing === undefined) return err({ code: "element-not-found", id });
-  return mappedElement(context, existing, m);
+  const position = slidPosition(model, existing, m, moving);
+  const slid =
+    position === undefined ? existing : { ...existing, props: { ...existing.props, position } };
+  return mappedElement(context, slid, m);
 };
 
 const mappedElement = (
@@ -39,8 +51,9 @@ export const transformElements = (ids: readonly ElementId[], m: Affine2): Comman
   apply: (model, context) => {
     const next = new Map(model.elements);
     const before: Element[] = [];
+    const mapping = { m, moving: new Set(ids) };
     for (const id of ids) {
-      const element = mapped(model, context, id, m);
+      const element = mapped(model, context, id, mapping);
       if (!element.ok) return element;
       before.push(model.elements.get(id) as Element);
       next.set(id, element.value);
@@ -53,29 +66,51 @@ export const transformElements = (ids: readonly ElementId[], m: Affine2): Comman
   },
 });
 
-/** Puts elements back exactly as they were (inverse of an in-place transform). */
-const restoreElements = (elements: readonly Element[]): Command => ({
-  type: "element.restore-many",
-  apply: (model) => {
+/**
+ * Raises (or, negative, lowers) the elements that have a height of their own (M10.8); a slab, a
+ * wall's base, a window's sill. The others stay where they are; none at all is refused.
+ */
+export const liftElements = (ids: readonly ElementId[], dz: number): Command => ({
+  type: "element.lift-many",
+  apply: (model, context) => {
     const next = new Map(model.elements);
-    const current: Element[] = [];
-    for (const element of elements) {
-      const existing = next.get(element.id);
-      if (existing === undefined) return err({ code: "element-not-found", id: element.id });
-      current.push(existing);
-      next.set(element.id, element);
+    const before: Element[] = [];
+    for (const id of ids) {
+      const existing = model.elements.get(id);
+      if (existing === undefined) return err({ code: "element-not-found", id });
+      const key = context.registry.heightProp(existing.kind);
+      if (key === undefined) continue;
+      const raised = { ...existing.props, [key]: Number(existing.props[key] ?? 0) + dz };
+      const props = context.registry.validate(existing.kind, raised);
+      if (!props.ok) return err(props.error);
+      before.push(existing);
+      next.set(id, { ...existing, props: props.value });
     }
-    const ids = elements.map((element) => element.id);
+    if (before.length === 0) return err({ code: "not-movable", kind: "height" });
+    const updated = before.map((element) => element.id);
     return ok({
       model: { ...model, elements: next },
-      changes: { ...emptyChanges(), elements: { added: [], updated: ids, removed: [] } },
-      inverse: restoreElements(current),
+      changes: { ...emptyChanges(), elements: { added: [], updated, removed: [] } },
+      inverse: restoreElements(before),
     });
   },
 });
 
+const renamedCopy = (element: Element, renamed: ReadonlyMap<ElementId, ElementId>): Element => ({
+  ...element,
+  id: renamed.get(element.id) as ElementId,
+  props: renamedProps(element.props, renamed),
+});
+
+/** Walls before the doors and windows they host: a host must exist when its opening arrives. */
+const hostsFirst = (elements: readonly Element[]): readonly Element[] => {
+  const hosted = (e: Element): boolean => e.props["hostId"] !== undefined;
+  return [...elements.filter((e) => !hosted(e)), ...elements.filter(hosted)];
+};
+
 /**
- * Copies every element in `ids` once per transform. The copy ids are fixed when the command is
+ * Copies every element in `ids` once per transform. A door copied with its wall goes to the
+ * wall's copy; alone, it stays on its wall. The copy ids are fixed when the command is
  * made, so redo re-creates the same elements. `newId` makes ids deterministic in tests.
  */
 export const copyElements = (
@@ -89,13 +124,14 @@ export const copyElements = (
     apply: (model, context) => {
       const elements: Element[] = [];
       for (const [t, m] of transforms.entries()) {
-        for (const [i, id] of ids.entries()) {
-          const element = mapped(model, context, id, m);
+        const renamed = new Map(ids.map((id, i) => [id, copies[t * ids.length + i] as ElementId]));
+        for (const id of ids) {
+          const element = mapped(model, context, id, { m, moving: new Set(ids) });
           if (!element.ok) return element;
-          elements.push({ ...element.value, id: copies[t * ids.length + i] as ElementId });
+          elements.push(renamedCopy(element.value, renamed));
         }
       }
-      return addElements(elements).apply(model, context);
+      return addElements(hostsFirst(elements)).apply(model, context);
     },
   };
   return { command, copies };
@@ -117,17 +153,12 @@ export const pasteElements = (
     type: "element.paste-many",
     apply: (model, context) => {
       const pasted: Element[] = [];
-      for (const [i, element] of elements.entries()) {
-        const host = element.props["hostId"];
-        const rehosted =
-          typeof host === "string" && renamed.has(host as ElementId)
-            ? { ...element, props: { ...element.props, hostId: renamed.get(host as ElementId) } }
-            : element;
-        const next = mappedElement(context, rehosted, m);
+      for (const element of elements) {
+        const next = mappedElement(context, element, m);
         if (!next.ok) return next;
-        pasted.push({ ...next.value, id: copies[i] as ElementId });
+        pasted.push(renamedCopy(next.value, renamed));
       }
-      return addElements(pasted).apply(model, context);
+      return addElements(hostsFirst(pasted)).apply(model, context);
     },
   };
   return { command, copies };
