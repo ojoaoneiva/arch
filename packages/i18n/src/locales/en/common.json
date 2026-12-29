@@ -9,7 +9,8 @@
     "modelProject": "Typical floor plan (2 units per floor)",
     "demoInterior": "Demo – living and dining",
     "demoExterior": "Demo – house with tropical garden",
-    "demoTropical": "Demo – tropical garden"
+    "demoTropical": "Demo – tropical garden",
+    "demoMaquette": "Demo – maquette"
   },
   "command": {
     "undo": "Undo",
@@ -35,7 +36,8 @@
     "importMaterial": "Import material (image)",
     "openDemoInterior": "Demo scene · interior",
     "openDemoExterior": "Demo scene · exterior",
-    "openDemoTropical": "Demo scene · tropical garden"
+    "openDemoTropical": "Demo scene · tropical garden",
+    "openDemoMaquette": "Demo scene · maquette"
   },
   "units": {
     "mm": "mm",
@@ -236,7 +238,8 @@
       "style": "As the style",
       "always": "Show",
       "never": "Hide"
-    }
+    },
+    "vanish": "Vanishing point (drag; double click for the default)"
   },
   "workspace": {
     "label": "Workspace",
@@ -902,7 +905,8 @@
     "brutalist": "Brutalist",
     "garden": "Garden",
     "monochrome": "Monochrome",
-    "levelLinks": "Linking lines"
+    "levelLinks": "Linking lines",
+    "maquetteCamera": "Maquette camera"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

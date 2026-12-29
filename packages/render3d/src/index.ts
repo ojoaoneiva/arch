@@ -9,6 +9,7 @@ export * from "./scene/selection-look.ts";
 export * from "./scene/cut-plane.ts";
 export * from "./scene/hit.ts";
 export type { Overlay3d, OverlayLine } from "./scene/overlay-objects.ts";
+export { createTonePainter, type TonePainter } from "./webgl/tone-picture.ts";
 export { pngBytes } from "./webgl/pick.ts";
 export * from "./photoreal/path-trace.ts";
 export { photoSolids } from "./photoreal/photo-scene.ts";

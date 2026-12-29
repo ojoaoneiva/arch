@@ -35,6 +35,8 @@ export interface RealisticRequest {
   readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
   readonly eye: Vec3;
   readonly target: Vec3;
+  /** Vertical angle of view in degrees, as on the screen. */
+  readonly lens?: number | undefined;
   readonly environment: EnvironmentInput;
   /** The model's luminaires (model millimetres), lit at night. */
   readonly luminaires?: readonly Vec3[] | undefined;
@@ -59,7 +61,12 @@ const nextFrame = (): Promise<void> =>
   });
 
 const cameraOf = (request: RealisticRequest, preset: PresetSettings): PerspectiveCamera => {
-  const camera = new PerspectiveCamera(FOV, preset.width / preset.height, 0.05, 6000);
+  const camera = new PerspectiveCamera(
+    request.lens ?? FOV,
+    preset.width / preset.height,
+    0.05,
+    6000,
+  );
   camera.position.set(...toScene(request.eye));
   camera.lookAt(new Vector3(...toScene(request.target)));
   camera.updateMatrixWorld();

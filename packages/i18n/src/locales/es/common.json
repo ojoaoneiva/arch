@@ -9,7 +9,8 @@
     "modelProject": "Planta tipo (2 departamentos por piso)",
     "demoInterior": "Demostración – estar y comedor",
     "demoExterior": "Demostración – casa con jardín tropical",
-    "demoTropical": "Demostración – jardín tropical"
+    "demoTropical": "Demostración – jardín tropical",
+    "demoMaquette": "Demostración – maqueta"
   },
   "command": {
     "undo": "Deshacer",
@@ -35,7 +36,8 @@
     "importMaterial": "Importar material (imagen)",
     "openDemoInterior": "Escena de demostración · interior",
     "openDemoExterior": "Escena de demostración · exterior",
-    "openDemoTropical": "Escena de demostración · jardín tropical"
+    "openDemoTropical": "Escena de demostración · jardín tropical",
+    "openDemoMaquette": "Escena de demostración · maqueta"
   },
   "units": {
     "mm": "mm",
@@ -236,7 +238,8 @@
       "style": "Según el estilo",
       "always": "Mostrar",
       "never": "Ocultar"
-    }
+    },
+    "vanish": "Punto de fuga (arrastra; doble clic vuelve al predeterminado)"
   },
   "workspace": {
     "label": "Área de trabajo",
@@ -902,7 +905,8 @@
     "brutalist": "Brutalista",
     "garden": "Jardín",
     "monochrome": "Monocromático",
-    "levelLinks": "Líneas de unión"
+    "levelLinks": "Líneas de unión",
+    "maquetteCamera": "Cámara de maqueta"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",

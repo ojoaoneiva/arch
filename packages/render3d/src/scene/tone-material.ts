@@ -29,6 +29,7 @@ interface ToneUniforms {
   readonly uBaseTop: { value: number };
   readonly uTint: { readonly value: Color };
   readonly uTinted: { value: number };
+  readonly uGround: { value: number };
 }
 
 export interface ToneMaterialOptions {
@@ -142,6 +143,12 @@ export const recolourTone = (material: unknown, look: StyleLook): void => {
   const next = { uTop: top, uLit: lit, uShade: shade, uUnder: under, uShadow: shadow };
   for (const [name, hex] of Object.entries(next))
     (uniforms[name] as { value: Color }).value.setHex(hex);
+};
+
+/** The ground takes a flat shadow like any floor, instead of the ground's own strokes. */
+export const flattenGround = (material: unknown): void => {
+  const uniforms = uniformsIn(material);
+  if (uniforms !== undefined) uniforms.uGround.value = 0;
 };
 
 /** Mixes a colour into a material of these styles (the selection); whether it was one. */

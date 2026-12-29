@@ -6,7 +6,7 @@ import { recolourFigures } from "../scene/figure-cards.ts";
 import { LAMP, recolourTone, setToneScene, type ToneScene } from "../scene/tone-material.ts";
 
 /** Every material once: the shared ones, and the copies the selection tinted. */
-const materialsIn = (objects: Group): ReadonlySet<Material> => {
+export const materialsIn = (objects: Group): ReadonlySet<Material> => {
   const found = new Set<Material>();
   for (const child of objects.children) {
     if (!(child instanceof Mesh) || child instanceof LineSegments) continue;

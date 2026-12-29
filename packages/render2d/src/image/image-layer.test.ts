@@ -5,6 +5,7 @@ import { worldToScreen, type Viewport } from "../viewport/viewport.ts";
 import {
   drawImages,
   drawPapers,
+  drawPictures,
   pixelToScreen,
   type Bitmap,
   type ImageContext,
@@ -49,6 +50,15 @@ describe("image layer", () => {
     expect(drawImages(context, [placement, other], new Map([[asset, bitmap]]), view)).toBe(1);
     expect(context.drawImage).toHaveBeenCalledWith(bitmap, 0, 0);
     expect(context.globalAlpha).toBeLessThan(1);
+  });
+
+  it("lays a drawing's own pictures over their rectangle, at full strength", () => {
+    const context = { drawImage: vi.fn(), imageSmoothingQuality: "low" as const };
+    const picture = {} as ImageBitmap;
+    const rect = { x: 500, y: 250, w: 200, h: 100 };
+    drawPictures(context, [{ bitmap: picture, rect }], view);
+    expect(context.drawImage).toHaveBeenCalledWith(picture, 400, 250, 100, 50);
+    expect(context.imageSmoothingQuality).toBe("high");
   });
 
   it("fills the canvas with a view's background, on a sheet only the viewport's rectangle", () => {

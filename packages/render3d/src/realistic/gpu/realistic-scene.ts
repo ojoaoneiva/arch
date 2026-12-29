@@ -107,6 +107,8 @@ const groundOf = (bounds: Bounds, materials: MaterialSet): Mesh => {
 
 export interface RealisticStage {
   readonly scene: Scene;
+  /** A stage with a light of its own (the maquette's studio) keeps its exposure. */
+  readonly exposure?: number;
   /** Puts the environment on the scene; `sky` also makes the sky's light again (slower). */
   readonly apply: (env: Environment, sky: boolean) => void;
   readonly dispose: () => void;

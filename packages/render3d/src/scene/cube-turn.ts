@@ -63,3 +63,6 @@ export const cubeMatrix = (position: Vec3, target: Vec3, north: number): readonl
     1,
   ];
 };
+
+/** Called after every frame with the view cube's CSS matrix. */
+export type TurnListener = (matrix: readonly number[]) => void;

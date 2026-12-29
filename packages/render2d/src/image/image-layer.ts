@@ -76,6 +76,26 @@ export const drawPapers = (
   }
 };
 
+export interface Picture {
+  readonly bitmap: ImageBitmap;
+  /** Its rectangle on the drawing. */
+  readonly rect: NonNullable<Paper["rect"]>;
+}
+
+/** Pictures that are part of the drawing (a section's tones, M10.23): at full strength. */
+export const drawPictures = (
+  context: Pick<CanvasRenderingContext2D, "drawImage" | "imageSmoothingQuality">,
+  pictures: readonly Picture[],
+  view: Viewport,
+): void => {
+  Object.assign(context, { imageSmoothingQuality: "high" });
+  for (const { bitmap, rect } of pictures) {
+    const at = worldToScreen(view, { x: rect.x, y: rect.y + rect.h });
+    const { mmPerPixel } = view;
+    context.drawImage(bitmap, at.x, at.y, rect.w / mmPerPixel, rect.h / mmPerPixel);
+  }
+};
+
 /** Draws every placement whose bitmap is ready; returns how many were drawn. */
 export const drawImages = <B extends Bitmap>(
   context: ImageContext<B>,

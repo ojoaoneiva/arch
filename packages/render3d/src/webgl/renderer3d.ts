@@ -12,7 +12,7 @@ import type { ElementId, MonochromeInk, Vec3 } from "@grafita/core";
 import type { FigureCard, Solid } from "@grafita/views";
 import { boundsOf, presetDirection, sphereOf, type ViewPreset } from "../scene/camera-math.ts";
 import { buildSceneObjects, disposeSceneObjects } from "../scene/scene-objects.ts";
-import { cubeMatrix } from "../scene/cube-turn.ts";
+import { cubeMatrix, type TurnListener as CubeTurnListener } from "../scene/cube-turn.ts";
 import { evenEdges, styleLook, type Style3d, type StyleLook } from "../scene/styles.ts";
 import { applyLook, placeKey, setKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
@@ -20,6 +20,7 @@ import { hitAt, photoOf, rayAt } from "./pick.ts";
 import type { Hit3d, Ray3d } from "../scene/hit.ts";
 import { clearOverlay, fillOverlay, fitGrips, type Overlay3d } from "../scene/overlay-objects.ts";
 import { clearCaps, CUT_COLOR } from "./cut-caps.ts";
+import { redrawing } from "./redrawing.ts";
 import { recolourScene, setTones } from "./tone-stage.ts";
 import { fillLinks, type Segment3 } from "../scene/link-lines.ts";
 import { createStage, type Stage } from "./stage.ts";
@@ -27,6 +28,7 @@ import type { NavigationMode, NavigationState, Navigator, WalkOptions } from "./
 import { gliding, poseOf, setPose, stageNavigator, viewDirection } from "./stage-navigation.ts";
 import {
   cameraFor,
+  setLens,
   fitDepth,
   fitOrtho,
   framedSolids,
@@ -37,6 +39,8 @@ import {
 } from "./camera-fit.ts";
 
 export type { Projection } from "./camera-fit.ts";
+/** Called after every frame with the view cube's CSS matrix (M5B.19). */
+export type { TurnListener as CubeTurnListener } from "../scene/cube-turn.ts";
 export type { NavigationMode, NavigationState, WalkOptions } from "./navigator.ts";
 
 export interface View3dOptions {
@@ -48,6 +52,8 @@ export interface View3dOptions {
   /** The colour of the Monocromático style (M10.28). */
   readonly ink?: MonochromeInk | undefined;
   readonly projection: Projection;
+  /** Vertical angle of view in degrees; the usual one when absent (M10.16). */
+  readonly lens?: number | undefined;
   /** Unit vector towards the sun; undefined for no sun (soft light only). */
   readonly sun: Vec3 | undefined;
   readonly north: number;
@@ -225,6 +231,7 @@ const updateScene = (
   }
   Object.assign(state, { north: options.north, cards: options.cards });
   project(stage, state, options.projection);
+  setLens(stage, options.lens);
   const sun = sunFor(styled, options.sun);
   setKey(stage, styled.light, sun !== undefined);
   placeSun(stage, state, sun);
@@ -250,18 +257,6 @@ const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefi
     );
   onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
 };
-
-/** Called after every frame with the view cube's CSS matrix (M5B.19), see cubeMatrix. */
-export type CubeTurnListener = (matrix: readonly number[]) => void;
-
-/** Wraps a change so that it draws the view again after it runs. */
-const redrawing =
-  (draw: () => void) =>
-  <A extends unknown[]>(change: (...args: A) => void) =>
-  (...args: A): void => {
-    change(...args);
-    draw();
-  };
 
 type Moves = Pick<Renderer3d, "showPreset" | "frame" | "navigate" | "walk">;
 

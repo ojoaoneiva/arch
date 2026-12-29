@@ -140,6 +140,22 @@ const BRUTALIST = drawn({
   },
 });
 
+/**
+ * The same engraving under the lines of a section or elevation (17.3): drawn from the front, the
+ * ground's shadow is a flat light grey, without strokes.
+ */
+export const BRUTALIST_DRAWING: StyleLook = {
+  ...BRUTALIST,
+  ...(BRUTALIST.tones === undefined
+    ? {}
+    : {
+        tones: {
+          ...BRUTALIST.tones,
+          faces: { ...BRUTALIST.tones.faces, terrain: { ...PAPER, shadow: 0xd4d0c5 } },
+        },
+      }),
+};
+
 const PALE = { under: 0xf2f2f2, shadow: 0xe4e6e1 };
 
 const GARDEN = drawn({

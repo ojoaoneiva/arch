@@ -9,7 +9,8 @@
     "modelProject": "Planta baixa – tipo (2 aptos por andar)",
     "demoInterior": "Demonstração – estar e jantar",
     "demoExterior": "Demonstração – casa com jardim tropical",
-    "demoTropical": "Demonstração – jardim tropical"
+    "demoTropical": "Demonstração – jardim tropical",
+    "demoMaquette": "Demonstração – maquete"
   },
   "command": {
     "undo": "Desfazer",
@@ -35,7 +36,8 @@
     "importMaterial": "Importar material (imagem)",
     "openDemoInterior": "Cena de demonstração · interior",
     "openDemoExterior": "Cena de demonstração · exterior",
-    "openDemoTropical": "Cena de demonstração · jardim tropical"
+    "openDemoTropical": "Cena de demonstração · jardim tropical",
+    "openDemoMaquette": "Cena de demonstração · maquete"
   },
   "units": {
     "mm": "mm",
@@ -236,7 +238,8 @@
       "style": "Conforme o estilo",
       "always": "Mostrar",
       "never": "Ocultar"
-    }
+    },
+    "vanish": "Ponto de fuga (arraste; clique duplo volta ao padrão)"
   },
   "workspace": {
     "label": "Área de trabalho",
@@ -902,7 +905,8 @@
     "brutalist": "Brutalista",
     "garden": "Jardim",
     "monochrome": "Monocromático",
-    "levelLinks": "Linhas de ligação"
+    "levelLinks": "Linhas de ligação",
+    "maquetteCamera": "Câmera de maquete"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",

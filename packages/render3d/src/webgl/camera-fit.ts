@@ -58,9 +58,17 @@ export const fitDepth = (stage: Stage, state: Framing): void => {
   stage.perspective.updateProjectionMatrix();
 };
 
+/** The angle of view: a small one is a long lens, which keeps verticals almost parallel. */
+export const setLens = ({ perspective }: Stage, lens: number = FOV): void => {
+  if (perspective.fov === lens) return;
+  Object.assign(perspective, { fov: lens });
+  perspective.updateProjectionMatrix();
+};
+
 export const look = (stage: Stage, state: Framing, direction: Vec3): void => {
   const { center } = state.sphere;
-  const distance = fitDistance(state.sphere, FOV, state.width / state.height) * 1.05;
+  const distance =
+    fitDistance(state.sphere, stage.perspective.fov, state.width / state.height) * 1.05;
   state.camera.position.set(
     center.x + direction.x * distance,
     center.y + direction.y * distance,

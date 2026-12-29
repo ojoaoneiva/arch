@@ -10,7 +10,7 @@ import {
   ENVIRONMENT_BLEND_SECONDS,
   type Environment,
 } from "../../environment/environment.ts";
-import { cubeMatrix } from "../../scene/cube-turn.ts";
+import { cubeMatrix, type TurnListener } from "../../scene/cube-turn.ts";
 import { easeInOut } from "../../navigation/camera-tween.ts";
 import { fitGrips } from "../../scene/overlay-objects.ts";
 import { FULL_RESOLUTION, nextResolution } from "../quality.ts";
@@ -21,12 +21,11 @@ const MOVING_MS = 250;
 const SKY_EVERY_MS = 250;
 const LAMPS_EVERY_MS = 500;
 
-export type TurnListener = (matrix: readonly number[]) => void;
-
 export const pixelRatioOf = (live: Live): number =>
   Math.min(globalThis.devicePixelRatio, levelNow(live).pixelRatio) * live.resolution.scale;
 
-const exposureOf = (live: Live, env: Environment): number => env.exposure * 2 ** live.exposure;
+const exposureOf = (live: Live, env: Environment): number =>
+  live.stage?.exposure ?? env.exposure * 2 ** live.exposure;
 
 /** Eases the environment towards its target; whether it is still on its way. */
 const easeEnvironment = (live: Live, now: number): boolean => {
