@@ -8,7 +8,7 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 import { LineIcon } from "../icons/line-icon.tsx";
 import { useDismiss } from "./use-dismiss.ts";
 
-export type RowAction = "rename" | "duplicate" | "remove";
+export type RowAction = "isolate" | "rename" | "duplicate" | "remove";
 
 export interface RowMenuProps {
   readonly label: string;

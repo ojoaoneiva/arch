@@ -293,7 +293,8 @@
     "row": {
       "rename": "Rename",
       "duplicate": "Duplicate",
-      "remove": "Delete"
+      "remove": "Delete",
+      "isolate": "Isolate in 3D"
     }
   },
   "errors": {
@@ -398,7 +399,13 @@
     "libraryNone": "Choose a model in the Library.",
     "floorEntered": "Floor open: click a corner to move it. Esc leaves.",
     "floorStretch": "Click where the floor's corner should go. Esc cancels.",
-    "roomEntered": "Room floor open: change its material in Properties, or click where the tiles should start. Esc leaves."
+    "roomEntered": "Room floor open: change its material in Properties, or click where the tiles should start. Esc leaves.",
+    "planOnly": "This tool works on the plan. In 3D use move, copy, rotate, scale, mirror, array or materials.",
+    "enterBlock": "This floor is a block: double-click to enter and edit it",
+    "spaceNothing": "Click the element you want to modify",
+    "spaceMove": "Click the destination or type the distance. Arrow keys lock the axis: → X, ← Y, ↑ height",
+    "spacePaint": "Click a face to paint it. Shift paints every wall of the room, Alt picks up the material, Esc ends",
+    "spaceNoSurface": "This face takes no material"
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -847,7 +854,12 @@
         "high": "High"
       },
       "hint": "Hour, weather and wind show in the Realistic style and in renders."
-    }
+    },
+    "editing": "Editing: {{name}}",
+    "editingCopies": "Editing: {{name}} (×{{n}})",
+    "leaveBlock": "Leave",
+    "group": "Group",
+    "levelIsolated": "Isolated"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",

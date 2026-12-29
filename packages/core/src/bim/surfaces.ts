@@ -58,6 +58,7 @@ export const surfaceSchema = z.object({
 
 const surfaceDefinition = (kind: string): ElementDefinition => ({
   kind,
+  heightProp: "offset",
   schema: surfaceSchema,
   transform: (props, m) => {
     const surface = props as unknown as SurfaceProps;

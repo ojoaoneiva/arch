@@ -109,6 +109,7 @@ const createTransformTool = (spec: TransformSpec): Tool =>
       return [guide, ...(spec.clearances === true ? withClearances(context, moved) : moved)];
     },
     commit: (context, points) => commitTransform(context, spec.transform(points), spec.copy),
+    ghost: true,
     ...(spec.keep === undefined ? {} : { keep: spec.keep }),
   });
 
@@ -178,6 +179,7 @@ export const createArrayTool = (): Tool => {
       );
       return { command: copied.command };
     },
+    ghost: true,
   });
   return {
     ...base,

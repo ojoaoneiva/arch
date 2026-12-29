@@ -57,6 +57,9 @@ const useRowActions = (session: EditorSession): TreeRowActions => {
   };
   return {
     of: rowActions,
+    isolate: (open) => {
+      if (open.kind === "level") session.space.isolate(open.id);
+    },
     rename: (open, name) => {
       run(renameCommand(session.document.model(), open, name));
     },

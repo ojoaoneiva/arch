@@ -93,6 +93,17 @@ const usePhotoMode = (
   return { photoPending, onPhotoTaken };
 };
 
+/** A level to see alone (M10.20) opens the 3D view when only the plan shows. */
+const useIsolation = (
+  session: EditorSession | undefined,
+  setMode: (next: (mode: WorkspaceMode) => WorkspaceMode) => void,
+): void => {
+  const asked = useEditorValue(session, (s) => s.space.asked, undefined);
+  useEffect(() => {
+    if (asked !== undefined) setMode((current) => (current === "plan" ? "split" : current));
+  }, [asked, setMode]);
+};
+
 /** The open view's scale, for the legend (M5C.11); a level's plan is drawn at 1:50. */
 const useViewScale = (session: EditorSession | undefined): number =>
   useEditorValue(
@@ -116,6 +127,7 @@ export const EditorWorkspace = ({
   const textValue = useEditorValue(session, (state) => state.textValue, "");
   const [mode, setMode] = useState<WorkspaceMode>("plan");
   const viewScale = useViewScale(session);
+  useIsolation(session, setMode);
   const { photoPending, onPhotoTaken } = usePhotoMode(photoRequest, setMode);
   return (
     <Workspace

@@ -37,6 +37,8 @@ export interface ElementDefinition {
   readonly transform?: (props: Props, m: Affine2) => Props;
   /** The elements and types the element depends on, read from validated props. */
   readonly references?: (props: Props) => References;
+  /** The prop that says how high the element stands above its level; none cannot be raised. */
+  readonly heightProp?: string;
 }
 
 export type DefinitionError =
@@ -51,6 +53,8 @@ export interface DefinitionRegistry {
   readonly transform: (kind: string, props: Props, m: Affine2) => Result<Props, DefinitionError>;
   /** References of validated props; none for unknown kinds. */
   readonly references: (kind: string, props: Props) => References;
+  /** Which prop raises an element of the kind (M10.8), if any does. */
+  readonly heightProp: (kind: string) => string | undefined;
 }
 
 const parseWith = (
@@ -93,6 +97,7 @@ export const createDefinitionRegistry = (
       if (definition.transform === undefined) return err({ code: "not-movable", kind });
       return ok(definition.transform(props, m));
     },
+    heightProp: (kind) => byKind.get(kind)?.heightProp,
     references: (kind, props) => byKind.get(kind)?.references?.(props) ?? NO_REFERENCES,
   });
 };

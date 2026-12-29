@@ -384,3 +384,49 @@
   font-size: 14px;
   font-weight: 600;
 }
+/* The block open in the 3D view (M10.10) and the dimension being dragged (M10.8). */
+.app-block-banner {
+  align-items: center;
+  background: var(--ui-surface);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgb(20 28 30 / 0.12);
+  display: flex;
+  font-size: 12px;
+  gap: 10px;
+  left: 50%;
+  padding: 6px 12px;
+  position: absolute;
+  top: 60px;
+  translate: -50% 0;
+  z-index: 2;
+}
+.app-block-leave {
+  background: none;
+  border: 0;
+  color: var(--ui-accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--ui-weight-semibold);
+  padding: 0;
+}
+.app-view3d-readout {
+  background: var(--ui-surface);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(20 28 30 / 0.16);
+  font-size: 12px;
+  left: 0;
+  padding: 3px 7px;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  z-index: 2;
+}
+.app-view3d-readout[hidden] {
+  display: none;
+}
+.app-menu-levels {
+  border-left: 1px solid #e3e6e5;
+  margin-left: 18px;
+  max-height: 160px;
+  overflow: auto;
+}

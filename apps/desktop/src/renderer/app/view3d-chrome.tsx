@@ -3,7 +3,8 @@
  * walk settings, and the cards over the view (walk, environment, cut, sun dial). Split from
  * view3d-pane.tsx, which keeps the canvas, the saved views and the notices.
  */
-import { useState, type JSX } from "react";
+import type { Level, LevelId } from "@grafita/core";
+import { useMemo, useState, type JSX } from "react";
 import type { Bounds, Quality } from "@grafita/render3d";
 import type { RenderLevel } from "../canvas/use-photoreal.ts";
 import type { View3dSettings } from "../editor/bim/view3d-options.ts";
@@ -12,6 +13,7 @@ import { EnvironmentPanel } from "../layout/environment-panel.tsx";
 import { View3dBar } from "../layout/view3d-bar.tsx";
 import { INITIAL_WALK, WalkPanel, type WalkSettings } from "../layout/walk-panel.tsx";
 import type { WorkspaceMode } from "../layout/workspace-controls.tsx";
+import { useEditorValue } from "./use-editor-value.ts";
 import { CutPane, cutToggle } from "./cut-pane.tsx";
 import { SunDialContainer } from "./sun-dial-container.tsx";
 
@@ -68,9 +70,22 @@ interface BarProps {
   readonly onRender: (level: RenderLevel) => void;
   readonly walk: Walk;
   readonly cards: Cards;
+  readonly session: EditorSession;
+  readonly onIsolate: (level: LevelId | undefined) => void;
 }
 
+/** The project's levels, bottom up, for the Isolado list. */
+const useLevels = (session: EditorSession): readonly Level[] => {
+  const model = useEditorValue(session, (s) => s.model, session.state().model);
+  return useMemo(
+    () => [...model.levels.values()].sort((a, b) => a.elevation - b.elevation),
+    [model],
+  );
+};
+
 export const Bar = ({
+  session,
+  onIsolate,
   scene,
   bounds,
   mode,
@@ -81,6 +96,9 @@ export const Bar = ({
   cards,
 }: BarProps): JSX.Element => (
   <View3dBar
+    currentLevel={session.levelId}
+    levels={useLevels(session)}
+    onIsolate={onIsolate}
     environmentOpen={cards.environment}
     full={mode === "3d"}
     onChange={scene.change}

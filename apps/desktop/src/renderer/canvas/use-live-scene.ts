@@ -3,9 +3,9 @@
  * lamps of the model, the hour, weather, wind and exposure of the view, and the machine's quality. Handed
  * over whenever one changes or a new engine starts.
  */
-import type { Model, Phase } from "@grafita/core";
+import type { Model } from "@grafita/core";
 import type { LiveRenderer, Quality, Renderer3d } from "@grafita/render3d";
-import { luminairePlacements } from "@grafita/views";
+import { luminairePlacements, type SolidFilter } from "@grafita/views";
 import { useEffect, useMemo } from "react";
 import { environmentInput, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import { useLibraryScene } from "./library-scene.ts";
@@ -16,21 +16,17 @@ const isLive = (renderer: Renderer3d | undefined): renderer is LiveRenderer =>
 export interface LiveSceneInput {
   readonly model: Model;
   readonly settings: View3dSettings;
-  readonly phases: ReadonlySet<Phase> | undefined;
+  readonly filter: SolidFilter;
   readonly quality: Quality;
   readonly version: number;
 }
 
 export const useLiveScene = (
   renderer: React.RefObject<Renderer3d | undefined>,
-  { model, settings, phases, quality, version }: LiveSceneInput,
+  { model, settings, filter, quality, version }: LiveSceneInput,
 ): void => {
-  const { explode } = settings;
-  const luminaires = useMemo(
-    () => luminairePlacements(model, { phases, explode }),
-    [model, phases, explode],
-  );
-  const { models, imported } = useLibraryScene(model, phases, explode);
+  const luminaires = useMemo(() => luminairePlacements(model, filter), [model, filter]);
+  const { models, imported } = useLibraryScene(model, filter);
   useEffect(() => {
     const current = renderer.current;
     if (isLive(current)) current.scenery({ luminaires, models, imported });

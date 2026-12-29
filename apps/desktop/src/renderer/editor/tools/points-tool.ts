@@ -21,6 +21,8 @@ export interface PointsSpec {
     cursor: Vec2,
   ) => readonly DrawingPrimitive[];
   readonly commit: (context: ToolContext, points: readonly Vec2[]) => Committed;
+  /** The last point's commit is a command on elements that the 3D view may preview (M10.8). */
+  readonly ghost?: true;
   /** Points carried into the next round (a line chains from its end; copy keeps its base). */
   readonly keep?: (points: readonly Vec2[]) => readonly Vec2[];
   /** Called before the first point: undefined lets it start, a step refuses (nothing selected). */
@@ -31,6 +33,15 @@ export interface PointsSpec {
 export interface PointsTool extends Tool {
   readonly pointCount: () => number;
 }
+
+const ghostOf = (
+  spec: PointsSpec,
+  context: ToolContext,
+  points: readonly Vec2[],
+): ToolStep["ghost"] =>
+  spec.ghost === true && points.length === spec.hints.length
+    ? () => spec.commit(context, points).command
+    : undefined;
 
 export const createPointsTool = (spec: PointsSpec): PointsTool => {
   let points: readonly Vec2[] = [];
@@ -61,6 +72,10 @@ export const createPointsTool = (spec: PointsSpec): PointsTool => {
     pointerMove: (context, cursor) =>
       points.length === 0
         ? { ...waiting(), preview: NO_PREVIEW }
-        : { ...waiting(), preview: spec.preview(context, points, cursor) },
+        : {
+            ...waiting(),
+            preview: spec.preview(context, points, cursor),
+            ghost: ghostOf(spec, context, [...points, cursor]),
+          },
   };
 };

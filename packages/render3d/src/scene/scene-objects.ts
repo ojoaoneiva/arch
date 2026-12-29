@@ -43,13 +43,18 @@ export const colorOf = (style: Style3d, solid: Solid): number => {
   return ((r ?? 0) << 16) | ((g ?? 0) << 8) | (b ?? 0);
 };
 
+/** How much of what lies outside the block being edited still shows (M10.10). */
+export const FADED = 0.12;
+
 const surfaceMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
   const push = depthPush(solid.material);
+  const opacity = look.opacity * (solid.faded === true ? FADED : 1);
   const common = {
     color: colorOf(style, solid),
-    transparent: look.opacity < 1,
-    opacity: look.opacity,
+    transparent: opacity < 1,
+    opacity,
+    depthWrite: solid.faded !== true,
     side: DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: push,
@@ -85,16 +90,21 @@ const meshOf = (solid: Solid, geometry: BufferGeometry, style: Style3d): Mesh =>
   const mesh = new Mesh(geometry, surfaceMaterial(style, solid));
   Object.assign(mesh.userData, {
     source: solid.source,
+    level: solid.level,
     push: depthPush(solid.material),
     // A material the style leaves out (the wooden model's glass) is neither seen nor hit.
-    pickThrough: solid.pickThrough === true || lookOf(style, solid.material).opacity === 0,
+    // What lies outside the block being edited is seen, not hit (M10.10).
+    pickThrough:
+      solid.pickThrough === true ||
+      solid.faded === true ||
+      lookOf(style, solid.material).opacity === 0,
     // The terrain is a surface, not a closed solid: the cut fill cannot count through it.
     open: solid.material === "terrain",
   });
   // Glass and finish skins leave the surface pass: their edges are those of what is behind.
-  if (solid.material !== "glass" && solid.skin !== true)
+  if (solid.material !== "glass" && solid.skin !== true && solid.faded !== true)
     mesh.userData["surfaceId"] = surfaceIdOf(solid.material);
-  mesh.castShadow = solid.material !== "glass";
+  mesh.castShadow = solid.material !== "glass" && solid.faded !== true;
   mesh.receiveShadow = true;
   // A hidden mesh is still hit by the ray (the wooden model's open windows).
   mesh.visible = lookOf(style, solid.material).opacity > 0;

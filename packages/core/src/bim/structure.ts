@@ -84,12 +84,14 @@ const placed: ElementDefinition["transform"] = (props, m) =>
 
 export const columnDefinition: ElementDefinition = {
   kind: COLUMN,
+  heightProp: "baseOffset",
   schema: columnSchema,
   transform: placed,
 };
 
 export const foundationDefinition: ElementDefinition = {
   kind: FOUNDATION,
+  heightProp: "top",
   schema: foundationSchema,
   transform: placed,
 };

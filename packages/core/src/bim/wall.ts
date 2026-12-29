@@ -100,6 +100,7 @@ const mirroredPaint = ({ leftMaterial, rightMaterial }: WallProps): Partial<Wall
 
 export const wallDefinition: ElementDefinition = {
   kind: WALL,
+  heightProp: "baseOffset",
   schema: wallSchema,
   typeSchema: wallTypeSchema,
   // A mirror turns the left face into the right one: the alignment follows the face.

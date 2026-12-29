@@ -16,7 +16,9 @@ import { cubeMatrix } from "../scene/cube-turn.ts";
 import { evenEdges, styleLook, type Style3d } from "../scene/styles.ts";
 import { applyLook, placeKey, setKey, sunFor } from "./style-stage.ts";
 import { applySelection } from "../scene/selection-look.ts";
-import { pickAt, photoOf } from "./pick.ts";
+import { hitAt, photoOf, rayAt } from "./pick.ts";
+import type { Hit3d, Ray3d } from "../scene/hit.ts";
+import { clearOverlay, fillOverlay, fitGrips, type Overlay3d } from "../scene/overlay-objects.ts";
 import { clearCaps } from "./cut-caps.ts";
 import { createStage, type Stage } from "./stage.ts";
 import type { NavigationMode, NavigationState, Navigator, WalkOptions } from "./navigator.ts";
@@ -49,7 +51,13 @@ export interface Renderer3d {
   readonly showPreset: (preset: ViewPreset) => void;
   /** Frames the whole model from where the camera looks now (zoom extents). */
   readonly frame: () => void;
-  readonly pick: (x: number, y: number) => ElementId | undefined;
+  /** What a click at the point (CSS pixels) meets, and the ray through it (M10.6). */
+  readonly hit: (x: number, y: number) => Hit3d | undefined;
+  readonly ray: (x: number, y: number) => Ray3d;
+  /** Draws hover, previews, guides and grips over the model; an empty one clears them. */
+  readonly overlay: (overlay: Overlay3d) => void;
+  /** While something is dragged, the left button does not turn the camera. */
+  readonly hold: (on: boolean) => void;
   /** Puts the cut plane (M5C.6) on the view, or takes it away; kept across rebuilds. */
   readonly cut: (cut: CutPlane | undefined) => void;
   /** Tints the selected elements (M5C.3); kept across rebuilds of the scene. */
@@ -81,6 +89,8 @@ interface State extends Framing {
   /** The cut plane (M5C.6) and the cut faces it fills. */
   plane: Plane | undefined;
   caps: Group;
+  /** Hover, previews and grips (M10.6). */
+  readonly overlay: Group;
 }
 
 /** New scene objects when the solids or the style changed. */
@@ -111,6 +121,7 @@ const initialState = (stage: Stage): State => ({
   selection: new Set(),
   plane: undefined,
   caps: Object.assign(new Group(), { name: "cut-caps" }),
+  overlay: new Group(),
 });
 
 const cutScene = (state: State): CutScene => ({
@@ -133,11 +144,17 @@ interface Built {
   readonly style: Style3d;
 }
 
+/** What the view frames: the block being edited when there is one, else everything. */
+const framedSolids = (solids: readonly Solid[]): readonly Solid[] => {
+  const open = solids.filter((s) => s.faded !== true);
+  return open.length === 0 ? solids : open;
+};
+
 const replace = (stage: Stage, state: State, built: Built): void => {
   stage.scene.remove(state.objects);
   disposeSceneObjects(state.objects);
   stage.scene.add(built.objects);
-  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(built.solids)) });
+  Object.assign(state, { ...built, sphere: sphereOf(boundsOf(framedSolids(built.solids))) });
   recut(state);
 };
 
@@ -162,6 +179,7 @@ const disposeAll = (stage: Stage, state: State): void => {
   stage.edges.dispose();
   disposeSceneObjects(state.objects);
   clearCaps(state.caps);
+  clearOverlay(state.overlay);
   stage.renderer.dispose();
 };
 
@@ -188,11 +206,12 @@ const updateScene = (
 const drawFrame = (stage: Stage, state: State, onTurn: CubeTurnListener | undefined): void => {
   fitDepth(stage, state);
   placeKey(stage, state.camera);
+  fitGrips(state.overlay, state.camera, state.height);
   const look = state.style === undefined ? undefined : styleLook(state.style).edges;
   const edges = look !== undefined && cutScene(state).ghost && state.plane ? CUT_EDGES : look;
   const planes = state.plane === undefined ? null : [state.plane];
   if (edges === undefined) stage.renderer.render(stage.scene, state.camera);
-  else stage.edges.render([state.objects, state.caps], state.camera, edges, planes);
+  else stage.edges.render([state.objects, state.caps, state.overlay], state.camera, edges, planes);
   onTurn?.(cubeMatrix(state.camera.position, stage.controls.target, state.north));
 };
 
@@ -239,6 +258,21 @@ const movesOf = (stage: Stage, state: State, navigator: Navigator): Moves => {
   };
 };
 
+type Pointer = Pick<Renderer3d, "hit" | "ray" | "overlay" | "hold">;
+
+/** What the editing on the 3D view asks of the renderer (M10.6). */
+const pointerOf = (stage: Stage, state: State, draw: () => void): Pointer => ({
+  hit: (x, y) => hitAt(state, x, y, state.plane),
+  ray: (x, y) => rayAt(state, x, y),
+  overlay: (overlay) => {
+    fillOverlay(state.overlay, overlay);
+    draw();
+  },
+  hold: (on) => {
+    Object.assign(stage.controls, { enableRotate: !on });
+  },
+});
+
 export const createRenderer3d = (
   canvas: HTMLCanvasElement,
   onTurn?: CubeTurnListener,
@@ -246,7 +280,7 @@ export const createRenderer3d = (
 ): Renderer3d => {
   const stage = createStage(canvas);
   const state = initialState(stage);
-  stage.scene.add(state.caps);
+  stage.scene.add(state.caps, state.overlay);
   const draw = (): void => {
     drawFrame(stage, state, onTurn);
   };
@@ -262,7 +296,7 @@ export const createRenderer3d = (
     resize: redraw((width: number, height: number) => {
       resizeTo(stage, state, width, height);
     }),
-    pick: (x, y) => pickAt(state, x, y, state.plane),
+    ...pointerOf(stage, state, draw),
     cut: redraw((cut: CutPlane | undefined) => {
       state.plane = planeOf(cut);
       recut(state);

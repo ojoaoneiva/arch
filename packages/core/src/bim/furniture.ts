@@ -62,6 +62,7 @@ export const transformPlacement = <
 
 export const furnitureDefinition: ElementDefinition = {
   kind: FURNITURE,
+  heightProp: "elevation",
   schema: furnitureSchema,
   transform: (props, m) =>
     transformPlacement(props as unknown as FurnitureProps, m) as unknown as Readonly<

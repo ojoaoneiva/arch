@@ -3,7 +3,14 @@
  * in model millimetres (Z up, above project zero). The 3D renderer only draws them; nothing
  * here or there is stored. Registered per kind, like plan representations (rule 4).
  */
-import { seriesOf, type Element, type LevelId, type Model, type Phase } from "@grafita/core";
+import {
+  seriesOf,
+  type Element,
+  type ElementId,
+  type LevelId,
+  type Model,
+  type Phase,
+} from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
 import { openedSolids } from "./open-storey.ts";
 import { finishMaterial, surfaceOf, type SurfaceFinish } from "../bim/finish-materials.ts";
@@ -89,6 +96,8 @@ export interface SolidFilter {
   readonly explode?: number | undefined;
   /** Each level without its lid (M10.20): no ceilings nor upper slabs, stairs up to its top. */
   readonly open?: boolean | undefined;
+  /** Only these elements (a preview of what a command would change, M10.8). */
+  readonly only?: ReadonlySet<ElementId> | undefined;
 }
 
 const lifted = (solid: Solid, level: LevelId, dz: number): Solid => {
@@ -116,6 +125,10 @@ export const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, nu
   return new Map(levels.map((level, rank) => [level.id, level.elevation + rank * explode]));
 };
 
+const wanted = (element: Element, { only, phases }: SolidFilter): boolean =>
+  (only === undefined || only.has(element.id)) &&
+  (phases === undefined || phases.has(element.phase ?? "new"));
+
 export const deriveSolids = (
   model: Model,
   registry: SolidRegistry,
@@ -124,7 +137,7 @@ export const deriveSolids = (
   const out: Solid[] = [];
   const heights = levelHeights(model, filter.explode);
   for (const element of model.elements.values()) {
-    if (filter.phases !== undefined && !filter.phases.has(element.phase ?? "new")) continue;
+    if (!wanted(element, filter)) continue;
     const levels = drawnOn(model, element.levelId).filter(
       (id) => filter.levels === undefined || filter.levels.has(id),
     );

@@ -38,6 +38,7 @@ export const railingSchema = z.object({
 
 export const railingDefinition: ElementDefinition = {
   kind: RAILING,
+  heightProp: "baseOffset",
   schema: railingSchema,
   transform: (props, m) => {
     const railing = props as unknown as RailingProps;

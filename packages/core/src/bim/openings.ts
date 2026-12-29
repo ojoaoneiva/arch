@@ -146,6 +146,7 @@ export const doorDefinition: ElementDefinition = {
 
 export const windowDefinition: ElementDefinition = {
   kind: WINDOW,
+  heightProp: "sill",
   schema: windowSchema,
   transform: transformOpening,
   references: hostedBy,
@@ -153,6 +154,7 @@ export const windowDefinition: ElementDefinition = {
 
 export const wallOpeningDefinition: ElementDefinition = {
   kind: WALL_OPENING,
+  heightProp: "sill",
   schema: wallOpeningSchema,
   transform: transformOpening,
   references: hostedBy,

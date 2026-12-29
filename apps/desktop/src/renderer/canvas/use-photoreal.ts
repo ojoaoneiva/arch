@@ -14,8 +14,8 @@ import {
   type Renderer3d,
 } from "@grafita/render3d";
 import { cutPlaneOf } from "@grafita/render3d";
-import type { Model, Phase, Vec3 } from "@grafita/core";
-import { luminairePlacements, type Solid } from "@grafita/views";
+import type { Model, Vec3 } from "@grafita/core";
+import { luminairePlacements, type Solid, type SolidFilter } from "@grafita/views";
 import { useEffect, useMemo, useRef } from "react";
 import { environmentInput, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import { useLibraryScene, type LibraryScene } from "./library-scene.ts";
@@ -44,7 +44,7 @@ interface Shown {
   readonly solids: readonly Solid[];
   readonly settings: View3dSettings;
   readonly model: Model;
-  readonly phases: ReadonlySet<Phase> | undefined;
+  readonly filter: SolidFilter;
 }
 
 interface Scene extends LibraryScene {
@@ -94,12 +94,9 @@ export const usePhotoreal = (
   shown: Shown,
   job: PhotorealJob | undefined,
 ): void => {
-  const { model, phases, settings } = shown;
-  const luminaires = useMemo(
-    () => luminairePlacements(model, { phases, explode: settings.explode }),
-    [model, phases, settings.explode],
-  );
-  const library = useLibraryScene(model, phases, settings.explode);
+  const { model, filter, settings } = shown;
+  const luminaires = useMemo(() => luminairePlacements(model, filter), [model, filter]);
+  const library = useLibraryScene(model, filter);
   const scene: Scene = { ...shown, ...library, sun: sunVector(model, settings), luminaires };
   const latest = useRef(scene);
   latest.current = scene;

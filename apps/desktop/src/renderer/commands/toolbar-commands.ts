@@ -47,7 +47,7 @@ const ENTRIES: readonly Entry[] = [
   ["roomSeparator", "building/room", "RS"],
   ["level", "building/level"],
   ["terrain", "building/terrain"],
-  ["materials", "building/materials"],
+  ["materials", "building/materials", "B"],
   ["library", "building/import"],
   ["furniture", "building/furniture"],
   ["outlet", "draw/outlet", "TM"],

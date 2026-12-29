@@ -10,18 +10,28 @@ import { addElements } from "./bulk-element-commands.ts";
 import { emptyChanges } from "./changes.ts";
 import type { Command, CommandContext, CommandError } from "./command.ts";
 import { restoreElements } from "./restore-elements.ts";
+import { slidPosition } from "./slide.ts";
 import { renamedProps } from "../bim/paint.ts";
 import type { Model } from "../model/model.ts";
+
+interface Mapping {
+  readonly m: Affine2;
+  /** Everything mapped together: an opening whose wall is among them goes with it. */
+  readonly moving: ReadonlySet<ElementId>;
+}
 
 const mapped = (
   model: Model,
   context: CommandContext,
   id: ElementId,
-  m: Affine2,
+  { m, moving }: Mapping,
 ): Result<Element, CommandError> => {
   const existing = model.elements.get(id);
   if (existing === undefined) return err({ code: "element-not-found", id });
-  return mappedElement(context, existing, m);
+  const position = slidPosition(model, existing, m, moving);
+  const slid =
+    position === undefined ? existing : { ...existing, props: { ...existing.props, position } };
+  return mappedElement(context, slid, m);
 };
 
 const mappedElement = (
@@ -41,8 +51,9 @@ export const transformElements = (ids: readonly ElementId[], m: Affine2): Comman
   apply: (model, context) => {
     const next = new Map(model.elements);
     const before: Element[] = [];
+    const mapping = { m, moving: new Set(ids) };
     for (const id of ids) {
-      const element = mapped(model, context, id, m);
+      const element = mapped(model, context, id, mapping);
       if (!element.ok) return element;
       before.push(model.elements.get(id) as Element);
       next.set(id, element.value);
@@ -50,6 +61,36 @@ export const transformElements = (ids: readonly ElementId[], m: Affine2): Comman
     return ok({
       model: { ...model, elements: next },
       changes: { ...emptyChanges(), elements: { added: [], updated: [...ids], removed: [] } },
+      inverse: restoreElements(before),
+    });
+  },
+});
+
+/**
+ * Raises (or, negative, lowers) the elements that have a height of their own (M10.8); a slab, a
+ * wall's base, a window's sill. The others stay where they are; none at all is refused.
+ */
+export const liftElements = (ids: readonly ElementId[], dz: number): Command => ({
+  type: "element.lift-many",
+  apply: (model, context) => {
+    const next = new Map(model.elements);
+    const before: Element[] = [];
+    for (const id of ids) {
+      const existing = model.elements.get(id);
+      if (existing === undefined) return err({ code: "element-not-found", id });
+      const key = context.registry.heightProp(existing.kind);
+      if (key === undefined) continue;
+      const raised = { ...existing.props, [key]: Number(existing.props[key] ?? 0) + dz };
+      const props = context.registry.validate(existing.kind, raised);
+      if (!props.ok) return err(props.error);
+      before.push(existing);
+      next.set(id, { ...existing, props: props.value });
+    }
+    if (before.length === 0) return err({ code: "not-movable", kind: "height" });
+    const updated = before.map((element) => element.id);
+    return ok({
+      model: { ...model, elements: next },
+      changes: { ...emptyChanges(), elements: { added: [], updated, removed: [] } },
       inverse: restoreElements(before),
     });
   },
@@ -85,7 +126,7 @@ export const copyElements = (
       for (const [t, m] of transforms.entries()) {
         const renamed = new Map(ids.map((id, i) => [id, copies[t * ids.length + i] as ElementId]));
         for (const id of ids) {
-          const element = mapped(model, context, id, m);
+          const element = mapped(model, context, id, { m, moving: new Set(ids) });
           if (!element.ok) return element;
           elements.push(renamedCopy(element.value, renamed));
         }

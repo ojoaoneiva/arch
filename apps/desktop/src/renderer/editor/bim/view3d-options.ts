@@ -7,13 +7,16 @@ import {
   DEFAULT_LATITUDE,
   DOOR,
   type ElementId,
+  type LevelId,
   type Model,
+  type Phase,
   type SCENE_STYLES,
   type SCENE_WEATHERS,
   type SceneCut,
   type Vec3,
 } from "@grafita/core";
 import { sunDirection, sunPosition } from "@grafita/geometry";
+import type { SolidFilter } from "@grafita/views";
 
 export type Projection = "perspective" | "orthographic";
 type SavedStyle = (typeof SCENE_STYLES)[number];
@@ -36,6 +39,8 @@ export interface View3dSettings {
   readonly cut?: SceneCut | undefined;
   /** Pavimentos explodidos (M5C.10): the gap added between levels; none keeps them together. */
   readonly explode?: number | undefined;
+  /** Pavimento isolado (M10.20): only this level, without its lid. */
+  readonly level?: LevelId | undefined;
   /** Weather, wind (0 to 1) and exposure compensation (stops) of the realistic view (M7.6). */
   readonly weather?: Weather | undefined;
   readonly wind?: number | undefined;
@@ -52,6 +57,19 @@ export const INITIAL_VIEW3D: View3dSettings = {
 
 /** The gap between exploded levels (M5C.10), in millimetres. */
 export const EXPLODE_GAP = 6000;
+
+/**
+ * Which solids the view shows: every level (exploded or not), or the isolated one alone and
+ * open. A level deleted since the view was saved isolates nothing.
+ */
+export const shownFilter = (
+  model: Model,
+  { level, explode }: Pick<View3dSettings, "level" | "explode">,
+  phases: ReadonlySet<Phase> | undefined,
+): SolidFilter =>
+  level !== undefined && model.levels.has(level)
+    ? { phases, levels: new Set([level]), open: true }
+    : { phases, explode };
 
 /** Day of the year in the middle of `month` (1 to 12). */
 export const midMonthDay = (month: number): number => Math.round((month - 0.5) * (365 / 12));

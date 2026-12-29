@@ -3,9 +3,9 @@
  * ADR-063): the models placed from the library, the bytes of the glTF files the designer
  * imported (kept as base64 assets, decoded once per asset), and the project's own materials.
  */
-import { fromBase64, GLB_MIME, type ImageAsset, type Model, type Phase } from "@grafita/core";
+import { fromBase64, GLB_MIME, type ImageAsset, type Model } from "@grafita/core";
 import { setProjectMaterials } from "@grafita/render3d";
-import { libraryPlacements, type LibraryPlacement } from "@grafita/views";
+import { libraryPlacements, type LibraryPlacement, type SolidFilter } from "@grafita/views";
 import { useLayoutEffect, useMemo } from "react";
 
 const decoded = new WeakMap<ImageAsset, Uint8Array>();
@@ -28,19 +28,12 @@ export interface LibraryScene {
   readonly imported: (assetId: string) => Uint8Array | undefined;
 }
 
-export const useLibraryScene = (
-  model: Model,
-  phases: ReadonlySet<Phase> | undefined,
-  explode: number | undefined,
-): LibraryScene => {
+export const useLibraryScene = (model: Model, filter: SolidFilter): LibraryScene => {
   // Before the views build their materials, which may name the project's own.
   useLayoutEffect(() => {
     setProjectMaterials(model);
   }, [model]);
-  const models = useMemo(
-    () => libraryPlacements(model, { phases, explode }),
-    [model, phases, explode],
-  );
+  const models = useMemo(() => libraryPlacements(model, filter), [model, filter]);
   const assets = model.assets;
   const imported = useMemo(() => importedModels(assets), [assets]);
   return { models, imported };

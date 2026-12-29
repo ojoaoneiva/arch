@@ -293,7 +293,8 @@
     "row": {
       "rename": "Renombrar",
       "duplicate": "Duplicar",
-      "remove": "Eliminar"
+      "remove": "Eliminar",
+      "isolate": "Aislar en 3D"
     }
   },
   "errors": {
@@ -398,7 +399,13 @@
     "libraryNone": "Elija un modelo en la Biblioteca.",
     "floorEntered": "Piso abierto: haga clic en una esquina para moverla. Esc sale.",
     "floorStretch": "Haga clic donde debe quedar la esquina del piso. Esc cancela.",
-    "roomEntered": "Piso del ambiente abierto: cambie el material en Propiedades, o haga clic donde debe empezar el despiece. Esc sale."
+    "roomEntered": "Piso del ambiente abierto: cambie el material en Propiedades, o haga clic donde debe empezar el despiece. Esc sale.",
+    "planOnly": "Esta herramienta trabaja en la planta. En 3D use mover, copiar, rotar, escala, simetría, matriz o materiales.",
+    "enterBlock": "Esta planta es un bloque: haga doble clic para entrar y editar",
+    "spaceNothing": "Haga clic en el elemento que quiere modificar",
+    "spaceMove": "Haga clic en el destino o escriba la distancia. Las flechas bloquean el eje: → X, ← Y, ↑ altura",
+    "spacePaint": "Haga clic en una cara para pintarla. Shift pinta todas las paredes del ambiente, Alt toma el material, Esc termina",
+    "spaceNoSurface": "Esta cara no recibe material"
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -847,7 +854,12 @@
         "high": "Alta"
       },
       "hint": "La hora, el clima y el viento se ven en el estilo Realista y en el render."
-    }
+    },
+    "editing": "Editando: {{name}}",
+    "editingCopies": "Editando: {{name}} (×{{n}})",
+    "leaveBlock": "Salir",
+    "group": "Grupo",
+    "levelIsolated": "Aislado"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",
