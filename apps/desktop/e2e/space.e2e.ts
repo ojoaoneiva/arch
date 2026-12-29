@@ -95,15 +95,20 @@ test("shows what is selected in every working style (M10.5)", async () => {
   test.skip(!canScreenshot, "needs a picture of the page");
   const { page } = running;
   for (const style of ["Maquete de papel", "Maquete de madeira", "Padrão (cinza)"]) {
+    // The menu covers the middle of a small window: it is closed before the clicks.
+    const menu = page.getByRole("button", { name: "Projeção e estilo" });
+    if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.click();
     await page.getByRole("menuitemradio", { name: style }).click();
+    await menu.click();
     const { x, y } = await middle(page);
-    await page.mouse.click(x + 300, y - 200);
-    await page.mouse.move(x + 300, y - 205);
+    // Away from the model, so only the selection is blue and not the hover outline.
+    await menu.hover();
     const before = await bluePixels(page);
     await page.mouse.dblclick(x, y);
+    await expect(page.getByText(/^Editando: /)).toBeVisible();
     await page.mouse.click(x, y);
-    await page.mouse.move(x + 300, y - 205);
-    expect(await bluePixels(page), style).toBeGreaterThan(before + 200);
+    await menu.hover();
+    await expect.poll(() => bluePixels(page), { message: style }).toBeGreaterThan(before + 200);
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
   }
