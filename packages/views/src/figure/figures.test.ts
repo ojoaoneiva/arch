@@ -5,7 +5,7 @@ import type { DrawingPrimitive, FillPrimitive } from "../primitives/primitives.t
 import { house, planView, registries } from "../testing/view-testing.ts";
 import { deriveView } from "../view/derive-view.ts";
 import { PLAIN_FORMAT } from "../view/view-format.ts";
-import { figureCards } from "./figure-cards.ts";
+import { figureCards, hasDrawing } from "./figure-cards.ts";
 import { personDrawing } from "./people-figures.ts";
 import { visibleRegion } from "./visible-region.ts";
 
@@ -113,6 +113,42 @@ describe("people (M10.27)", () => {
     const ys = body?.shapes.flat(2).map((p) => p.y) ?? [];
     expect(Math.max(...ys)).toBeCloseTo(1704, -1);
     expect(Math.min(...ys)).toBeGreaterThanOrEqual(-10);
+  });
+});
+
+describe("the figures' places in 3D", () => {
+  const model = modelOf([
+    ...house().elements.values(),
+    plant(70, 0, -4000),
+    person(71, 2500, 2000, { elevation: 150 }),
+    { ...plant(72, 3000, -4000), phase: "demolished" as const },
+    at(73, "library-object", {
+      ...plant(73, 6000, 0).props,
+      model: "asset:00000000-0000-4000-8000-000000000007",
+    }),
+  ]);
+  const sources = (filter: Parameters<typeof figureCards>[1]) =>
+    figureCards(model, filter).map((c) => c.source);
+
+  it("stands every plant that has a drawing and, when asked, the people", () => {
+    expect(sources({ people: true })).toEqual([PLANT, PERSON, id(72)]);
+    expect(sources({ people: false })).toEqual([PLANT, id(72)]);
+    expect(figureCards(model, { people: true })[1]?.base.z).toBe(150);
+  });
+
+  it("keeps to the phases and the levels shown", () => {
+    expect(sources({ people: true, phases: new Set(["new"]) })).toEqual([PLANT, PERSON]);
+    expect(sources({ people: true, levels: new Set() })).toEqual([]);
+  });
+
+  it("knows which elements have a drawing", () => {
+    const known = (n: number) => hasDrawing(model.elements.get(id(n)));
+    expect([known(70), known(71), known(73), hasDrawing(undefined)]).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
   });
 });
 

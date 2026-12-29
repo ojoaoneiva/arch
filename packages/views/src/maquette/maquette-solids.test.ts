@@ -99,4 +99,49 @@ describe("the model as a maquette (M10.15)", () => {
     const solids = deriveSolids(plain, registries.solids);
     expect(maquetteSolids(plain, solids, "wood")).toEqual(solids);
   });
+
+  it("glues the stairs in balsa on paper only, and keeps each piece's level and fading", () => {
+    const stair: Element = {
+      id: id(93),
+      kind: "stair",
+      levelId: LEVEL,
+      props: {
+        start: vec2(0, 0),
+        rotation: 0,
+        shape: "straight",
+        turn: "left",
+        width: 1000,
+        risers: 16,
+        riserHeight: 175,
+        tread: 280,
+      },
+    };
+    const materials = (kind: "paper" | "wood") =>
+      new Set(
+        made(modelWith(stair), kind)
+          .filter((s) => s.source === id(93))
+          .map((s) => s.material),
+      );
+    expect(materials("paper")).toEqual(new Set(["frame"]));
+    expect(materials("wood").has("frame")).toBe(false);
+    const model = modelWith(terrain(SLOPE), slab);
+    const faded = deriveSolids(model, registries.solids).map((s) => ({
+      ...s,
+      level: LEVEL,
+      faded: true,
+      pickThrough: true,
+    }));
+    const pieces = maquetteSolids(model, faded, "paper").filter((s) => s.source === id(90));
+    expect(pieces.length).toBeGreaterThan(3);
+    expect(
+      pieces.every((s) => s.level === LEVEL && s.faded === true && s.pickThrough === true),
+    ).toBe(true);
+  });
+
+  it("makes a flat lot one plate over its base", () => {
+    const flat = modelWith(terrain(SLOPE.map((p) => ({ ...p, z: 0 }))));
+    const plates = ofTerrain(made(flat), "terrain");
+    expect(Math.max(...plates.map((s) => range(s)[1] ?? 0))).toBeCloseTo(0);
+    expect(new Set(plates.map((s) => Math.round(range(s)[1] ?? 0))).size).toBe(plates.length);
+  });
 });

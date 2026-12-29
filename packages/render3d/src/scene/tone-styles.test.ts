@@ -1,11 +1,12 @@
 import type { ElementId } from "@grafita/core";
 import { mix, rgb, toHex, type Solid, type SolidMaterial } from "@grafita/views";
-import type { Mesh, ShaderMaterial } from "three";
+import { MeshBasicMaterial, type Mesh, type ShaderMaterial } from "three";
 import { describe, expect, it } from "vitest";
 import { recolourScene, setTones } from "../webgl/tone-stage.ts";
 import { buildSceneObjects, disposeSceneObjects } from "./scene-objects.ts";
 import { applySelection } from "./selection-look.ts";
 import { styleLook } from "./styles.ts";
+import { flattenGround, recolourTone, setToneScene, tintTone } from "./tone-material.ts";
 
 const MATERIALS: readonly SolidMaterial[] = [
   "wall",
@@ -93,6 +94,35 @@ describe("flat-tone materials", () => {
     expect(a.uniforms["uBaseTop"]?.value).toBe(500 + (look.tones?.base?.height ?? 0));
     applySelection(group, new Set());
     expect(materialOf(group.children[0])).toBe(b);
+    disposeSceneObjects(group);
+  });
+
+  it("strokes the ground's shadow, unless a section asks for a flat one", () => {
+    const group = buildSceneObjects([solid("terrain", "t"), solid("floor", "f")], "brutalist");
+    const [terrain, floor] = group.children.map(materialOf) as [ShaderMaterial, ShaderMaterial];
+    expect(terrain.defines["HATCH"]).toBe(1);
+    expect(terrain.uniforms["uGround"]?.value).toBe(1);
+    expect(floor.uniforms["uGround"]?.value).toBe(0);
+    flattenGround(terrain);
+    expect(terrain.uniforms["uGround"]?.value).toBe(0);
+    disposeSceneObjects(group);
+  });
+
+  it("turns the ceilings' lines to a section's eye, and leaves other materials alone", () => {
+    const [group] = [buildSceneObjects([solid("ceiling", "c")], "brutalist")];
+    const ceiling = materialOf(group.children[0]);
+    const scene = { sun: { x: 0, y: 0, z: 1 }, bottom: 0, across: { x: 0, y: 1 } };
+    setToneScene(ceiling, styleLook("brutalist"), scene);
+    expect(ceiling.uniforms["uAcross"]?.value).toMatchObject({ x: 0, y: 1 });
+    const plain = new MeshBasicMaterial({ color: 0x123456 });
+    setToneScene(plain, styleLook("brutalist"), scene);
+    recolourTone(plain, styleLook("monochrome"));
+    flattenGround(plain);
+    expect(tintTone(plain, 0xff0000, 1)).toBe(false);
+    expect(plain.color.getHex()).toBe(0x123456);
+    const lit = hexOf(ceiling, "uLit");
+    recolourTone(ceiling, styleLook("grey"));
+    expect(hexOf(ceiling, "uLit")).toBe(lit);
     disposeSceneObjects(group);
   });
 });

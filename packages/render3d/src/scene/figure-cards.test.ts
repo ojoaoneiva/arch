@@ -1,9 +1,24 @@
 import { DEFAULT_ENTOURAGE, vec3, type ElementId } from "@grafita/core";
 import type { FigureCard } from "@grafita/views";
-import { Group, Mesh, PerspectiveCamera } from "three";
+import {
+  Group,
+  Mesh,
+  PerspectiveCamera,
+  Plane,
+  type Color,
+  type InstancedBufferGeometry,
+  type ShaderMaterial,
+} from "three";
 import { describe, expect, it } from "vitest";
 import { ANGLES, shareOf } from "./card-shader.ts";
-import { addFigures, disposeFigures, lookingDown, selectFigures } from "./figure-cards.ts";
+import {
+  addFigures,
+  clipFigures,
+  disposeFigures,
+  lookingDown,
+  recolourFigures,
+  selectFigures,
+} from "./figure-cards.ts";
 import { pickable } from "./selection-look.ts";
 import { styleLook } from "./styles.ts";
 
@@ -69,5 +84,52 @@ describe("the flat figures in 3D (M10.26)", () => {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
     expect(lookingDown(camera)).toBeCloseTo(45);
+  });
+
+  const cardMeshes = (group: Group) =>
+    group.children.filter((c): c is Mesh => c.userData["cards"] !== undefined);
+
+  it("draws only the angles the camera asks for", () => {
+    const group = built();
+    const counts = (height: number): number[] => {
+      const camera = new PerspectiveCamera();
+      camera.up.set(0, 1, 0);
+      camera.position.set(0, -1000, height);
+      camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld();
+      return cardMeshes(group).map((mesh) => {
+        (mesh.onBeforeRender as (...args: unknown[]) => void)(null, null, camera);
+        return (mesh.geometry as InstancedBufferGeometry).instanceCount;
+      });
+    };
+    // From the ground the palm (two of them) and the person show their side alone.
+    expect(counts(0).sort((a, b) => a - b)).toEqual([0, 0, 0, 1, 2]);
+    // From straight above, the drawings seen from the top.
+    expect(counts(100_000).sort((a, b) => a - b)).toEqual([0, 0, 0, 1, 2]);
+    expect(counts(100_000)).not.toEqual(counts(0));
+  });
+
+  it("takes another ink and the cut plane without being built again", () => {
+    const group = built();
+    const [mesh] = cardMeshes(group) as [Mesh];
+    const material = mesh.material as ShaderMaterial;
+    const before = material.uniforms["uTones"]?.value as Color[];
+    recolourFigures(group, undefined);
+    expect(material.uniforms["uTones"]?.value).toBe(before);
+    recolourFigures(group, styleLook("monochrome").tones?.figures);
+    const after = material.uniforms["uTones"]?.value as Color[];
+    expect(after.map((c) => c.getHex())).not.toEqual(before.map((c) => c.getHex()));
+    const depth = mesh.customDepthMaterial as ShaderMaterial;
+    clipFigures(group, [new Plane()]);
+    expect(depth.clippingPlanes).toHaveLength(1);
+    clipFigures(group, null);
+    expect(depth.clippingPlanes).toBeNull();
+  });
+
+  it("draws nothing in a style without figures", () => {
+    const group = new Group();
+    addFigures(group, cards, undefined);
+    addFigures(group, [], styleLook("garden").tones?.figures);
+    expect(group.children).toHaveLength(0);
   });
 });

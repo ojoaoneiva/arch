@@ -158,6 +158,51 @@ describe("what a style leaves out or tells apart", () => {
   });
 });
 
+describe("each kind of element in a joined plan", () => {
+  const column = at(41, "column", {
+    position: vec2(2500, 2000),
+    rotation: 0,
+    shape: "rectangle",
+    width: 300,
+    depth: 300,
+    height: 2800,
+    baseOffset: 0,
+    material: "concrete",
+  });
+  const ramp = at(42, "ramp", {
+    start: vec2(0, 6000),
+    end: vec2(5000, 6000),
+    width: 1200,
+    rise: 400,
+  });
+  const withAll = (...more: Element[]): Model => modelOf([...house().elements.values(), ...more]);
+
+  it("joins a column to the cut, on its own when it stands free", () => {
+    const union = fills(derive({ style: "soft" }, withAll(column)), "cut").filter(
+      (f) => f.style === "covered",
+    );
+    expect(union.length).toBe(
+      fills(derive({ style: "soft" }), "cut").filter((f) => f.style === "covered").length + 1,
+    );
+    expect(union.some((f) => Math.abs(area(f.ring) - 300 * 300) < 1)).toBe(true);
+  });
+
+  it("fills a ramp as built area under its lines", () => {
+    const built = fills(derive({ style: "sage" }, withAll(ramp)), "built");
+    expect(built.some((f) => f.source === id(42) && Math.abs(area(f.ring) - 6e6) < 1)).toBe(true);
+  });
+
+  it("leaves what is demolished out of the joined cut", () => {
+    const gone = { ...wall(43, vec2(2500, 0), vec2(2500, 4000)), phase: "demolished" as const };
+    const joined = (model: Model) =>
+      fills(derive({ style: "soft" }, model), "cut")
+        .filter((f) => f.style === "covered")
+        .map((f) => Math.round(area(f.ring)));
+    expect(joined(withAll(gone))).toEqual(joined(house()));
+    expect(derive({ style: "soft" }, withAll(gone)).some((p) => p.source === id(43))).toBe(true);
+  });
+});
+
 const UPPER = "00000000-0000-4000-8000-000000000002" as LevelId;
 const TOP = "00000000-0000-4000-8000-000000000003" as LevelId;
 
