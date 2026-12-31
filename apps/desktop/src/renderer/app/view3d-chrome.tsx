@@ -3,10 +3,11 @@
  * walk settings, and the cards over the view (walk, environment, cut, sun dial). Split from
  * view3d-pane.tsx, which keeps the canvas, the saved views and the notices.
  */
-import type { Level, LevelId } from "@grafita/core";
+import type { Level, LevelId, View } from "@grafita/core";
 import { useMemo, useState, type JSX } from "react";
 import type { Bounds, Quality } from "@grafita/render3d";
 import type { RenderLevel } from "../canvas/use-photoreal.ts";
+import { inkCommand, inkFields } from "../editor/bim/ink-fields.ts";
 import type { View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { EnvironmentPanel } from "../layout/environment-panel.tsx";
@@ -33,8 +34,9 @@ export const useWalk = (scene: SceneState): Walk => {
   const [settings, setSettings] = useState<WalkSettings>(INITIAL_WALK);
   const change = (patch: Partial<WalkSettings>): void => {
     setSettings((current) => ({ ...current, ...patch }));
-    if (patch.mode === "walk" && scene.settings.projection !== "perspective")
-      scene.change({ projection: "perspective" });
+    const { projection, lens } = scene.settings;
+    if (patch.mode === "walk" && (projection !== "perspective" || lens !== undefined))
+      scene.change({ projection: "perspective", lens: undefined });
   };
   const setMode = (mode: WalkSettings["mode"]): void => {
     change({ mode });
@@ -72,6 +74,9 @@ interface BarProps {
   readonly cards: Cards;
   readonly session: EditorSession;
   readonly onIsolate: (level: LevelId | undefined) => void;
+  readonly onMaquette: (on: boolean) => void;
+  /** The saved 3D view that is open, which may have a colour of its own. */
+  readonly open: View | undefined;
 }
 
 /** The project's levels, bottom up, for the Isolado list. */
@@ -83,9 +88,23 @@ const useLevels = (session: EditorSession): readonly Level[] => {
   );
 };
 
+/** The colour of Monocromático: of the open view when it has one, else of the project. */
+const useInk = (session: EditorSession, open: View | undefined) => {
+  const model = useEditorValue(session, (s) => s.model, session.state().model);
+  return {
+    ink: inkFields(model, open),
+    onInk: (key: string, value: string): void => {
+      const command = inkCommand(session.document.model(), open, key, value);
+      if (command !== undefined) session.execute(command);
+    },
+  };
+};
+
 export const Bar = ({
   session,
+  open,
   onIsolate,
+  onMaquette,
   scene,
   bounds,
   mode,
@@ -99,6 +118,8 @@ export const Bar = ({
     currentLevel={session.levelId}
     levels={useLevels(session)}
     onIsolate={onIsolate}
+    onMaquette={onMaquette}
+    {...useInk(session, open)}
     environmentOpen={cards.environment}
     full={mode === "3d"}
     onChange={scene.change}

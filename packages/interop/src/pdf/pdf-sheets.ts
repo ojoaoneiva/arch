@@ -7,13 +7,22 @@
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import type { Affine2 } from "@grafita/core";
 import { PT_PER_MM } from "./pdf-layout.ts";
-import { drawFills, drawLines, drawText, type PdfItem } from "./pdf-write.ts";
+import {
+  drawImages,
+  drawItems,
+  drawPapers,
+  type PdfImage,
+  type PdfItem,
+  type PdfPaper,
+} from "./pdf-write.ts";
 
 export interface PdfSheet {
   /** Paper size in millimetres. */
   readonly width: number;
   readonly height: number;
   readonly items: readonly PdfItem[];
+  readonly papers?: readonly PdfPaper[] | undefined;
+  readonly images?: readonly PdfImage[] | undefined;
 }
 
 /** Paper mm to PDF points: both have y up and the origin at the lower left corner. */
@@ -27,9 +36,9 @@ export const writeSheetsPdf = async (sheets: readonly PdfSheet[]): Promise<Uint8
   const font = await doc.embedFont(StandardFonts.Helvetica);
   for (const sheet of sheets.slice(0, PDF_MAX_SHEETS)) {
     const page = doc.addPage([sheet.width * PT_PER_MM, sheet.height * PT_PER_MM]);
-    drawFills(page, sheet.items, PAPER);
-    drawLines(page, sheet.items, PAPER);
-    for (const item of sheet.items) drawText(page, font, item, PAPER);
+    drawPapers(page, sheet.papers ?? [], PAPER);
+    await drawImages(doc, page, sheet.images ?? [], PAPER);
+    drawItems(page, font, sheet.items, { m: PAPER });
   }
   return doc.save();
 };

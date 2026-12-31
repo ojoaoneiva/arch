@@ -11,10 +11,8 @@
  */
 import type { ElementId, Vec2 } from "@grafita/core";
 import type { DrawingPrimitive, FillTone } from "../primitives/primitives.ts";
-import type { SolidMaterial } from "../solids/solids.ts";
+import type { Solid, SolidMaterial } from "../solids/solids.ts";
 import type { Point3 } from "./section-frame.ts";
-
-type Tri = readonly [Point3, Point3, Point3];
 
 export interface Face {
   readonly source: ElementId;
@@ -24,7 +22,9 @@ export interface Face {
   readonly depth: number;
 }
 
-const TONE: Partial<Record<SolidMaterial, FillTone>> = {
+type Tones = Partial<Record<SolidMaterial, FillTone>>;
+
+const FACADE: Tones = {
   wall: "facade",
   slab: "facade",
   structure: "facade",
@@ -32,30 +32,75 @@ const TONE: Partial<Record<SolidMaterial, FillTone>> = {
   frame: "frame",
 };
 
-const facing = ([a, b, c]: Tri): boolean =>
-  (b.s - a.s) * (c.z - a.z) - (c.s - a.s) * (b.z - a.z) > 1e-6;
+/** Behind a joined cut (M10.24) the rooms read as floor, their furniture over them. */
+const SECTION: Tones = {
+  wall: "room",
+  slab: "room",
+  structure: "room",
+  floor: "room",
+  ceiling: "room",
+  glass: "glass",
+  frame: "frame",
+  furniture: "object",
+};
 
-/** The face a triangle paints, when it is of a painted material, faces the viewer and lies
- * wholly within the view's depth. */
+/** Twice the signed area on the drawing: positive when the face turns to the viewer. */
+const turning = (points: readonly Point3[]): number =>
+  points.reduce((sum, p, i) => {
+    const q = points[(i + 1) % points.length] as Point3;
+    return sum + p.s * q.z - q.s * p.z;
+  }, 0);
+
+/** The face a clipped triangle paints, when its material is painted and it faces the viewer. */
 export const facadeFace = (
-  source: ElementId,
-  material: SolidMaterial,
-  tri: Tri,
-  depth: number,
+  { source, material }: Solid,
+  points: readonly Point3[],
+  where: "facade" | "section",
 ): Face | undefined => {
-  const tone = TONE[material];
-  if (tone === undefined || !facing(tri)) return undefined;
-  if (tri.some((p) => p.t < 0 || p.t > depth)) return undefined;
+  const tone = (where === "facade" ? FACADE : SECTION)[material];
+  if (tone === undefined || points.length < 3 || turning(points) <= 1e-6) return undefined;
   return {
     source,
-    ring: tri.map((p) => ({ x: p.s, y: p.z })),
+    ring: points.map((p) => ({ x: p.s, y: p.z })),
     tone,
-    depth: (tri[0].t + tri[1].t + tri[2].t) / 3,
+    depth: points.reduce((sum, p) => sum + p.t, 0) / points.length,
   };
 };
 
+const byDepth = (faces: readonly Face[]): readonly Face[] =>
+  [...faces].sort((a, b) => b.depth - a.depth);
+
+const fillOf = (f: Face): DrawingPrimitive => ({
+  kind: "fill",
+  source: f.source,
+  ring: f.ring,
+  tone: f.tone,
+  style: "detail",
+});
+
 /** The faces as fills, the farthest first. */
-export const faceFills = (faces: readonly Face[]): DrawingPrimitive[] =>
-  [...faces]
-    .sort((a, b) => b.depth - a.depth)
-    .map((f) => ({ kind: "fill", source: f.source, ring: f.ring, tone: f.tone, style: "detail" }));
+export const faceFills = (faces: readonly Face[]): DrawingPrimitive[] => byDepth(faces).map(fillOf);
+
+const middle = ({ ring, depth }: Face): Point3 => ({
+  s: ring.reduce((sum, p) => sum + p.x, 0) / ring.length,
+  z: ring.reduce((sum, p) => sum + p.y, 0) / ring.length,
+  t: depth,
+});
+
+/** The faces whose middle nothing hides. */
+export const facesSeen = (faces: readonly Face[], hidden: (p: Point3) => boolean): Face[] =>
+  faces.filter((f) => !hidden(middle(f)));
+
+/**
+ * The faces behind a joined cut. Rooms are one tone, so their order does not matter: they go
+ * first; glass, frames and furniture follow where nothing stands in front of their middle (a
+ * floor's long triangles have no one depth to sort them by).
+ */
+export const sectionFills = (
+  faces: readonly Face[],
+  hidden: (p: Point3) => boolean,
+): DrawingPrimitive[] => {
+  const rooms = faces.filter((f) => f.tone === "room");
+  const others = faces.filter((f) => f.tone !== "room" && !hidden(middle(f)));
+  return [...rooms, ...byDepth(others)].map(fillOf);
+};

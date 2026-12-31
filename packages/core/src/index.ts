@@ -48,6 +48,7 @@ export * from "./bim/furniture.ts";
 export * from "./bim/joinery.ts";
 export * from "./bim/object3d.ts";
 export * from "./bim/library-object.ts";
+export * from "./bim/entourage.ts";
 export * from "./mesh/mesh-asset.ts";
 export * from "./mesh/base64.ts";
 export * from "./bim/bim-elements.ts";

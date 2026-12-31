@@ -16,7 +16,7 @@ import {
   type Vec3,
 } from "@grafita/core";
 import { sunDirection, sunPosition } from "@grafita/geometry";
-import type { SolidFilter } from "@grafita/views";
+import type { MaquetteKind, SolidFilter } from "@grafita/views";
 
 export type Projection = "perspective" | "orthographic";
 type SavedStyle = (typeof SCENE_STYLES)[number];
@@ -39,12 +39,16 @@ export interface View3dSettings {
   readonly cut?: SceneCut | undefined;
   /** Pavimentos explodidos (M5C.10): the gap added between levels; none keeps them together. */
   readonly explode?: number | undefined;
+  /** Lines joining the exploded levels (M10.28); the style decides when absent. */
+  readonly links?: boolean | undefined;
   /** Pavimento isolado (M10.20): only this level, without its lid. */
   readonly level?: LevelId | undefined;
   /** Weather, wind (0 to 1) and exposure compensation (stops) of the realistic view (M7.6). */
   readonly weather?: Weather | undefined;
   readonly wind?: number | undefined;
   readonly exposure?: number | undefined;
+  /** Vertical angle of view in degrees; the maquette camera's is long (M10.16). */
+  readonly lens?: number | undefined;
 }
 
 export const INITIAL_VIEW3D: View3dSettings = {
@@ -54,6 +58,23 @@ export const INITIAL_VIEW3D: View3dSettings = {
   month: 6,
   hour: 10,
 };
+
+/** The maquette camera's angle of view: about an 85 mm lens (M10.16). */
+export const MAQUETTE_LENS = 16;
+
+/** Which maquette a style is; none for the others. */
+export const maquetteKind = (style: Style3d): MaquetteKind | undefined => {
+  if (style === "model-paper") return "paper";
+  return style === "model-wood" ? "wood" : undefined;
+};
+
+/**
+ * The live view draws what it does better: the realistic style and the paper maquette, which it
+ * cannot cut nor draw in axonometric (M10.16).
+ */
+export const liveStyle = ({ style, cut, projection }: View3dSettings): boolean =>
+  style === "realistic" ||
+  (style === "model-paper" && cut === undefined && projection === "perspective");
 
 /** The gap between exploded levels (M5C.10), in millimetres. */
 export const EXPLODE_GAP = 6000;
@@ -70,6 +91,14 @@ export const shownFilter = (
   level !== undefined && model.levels.has(level)
     ? { phases, levels: new Set([level]), open: true }
     : { phases, explode };
+
+/** Whether exploded levels are joined by lines: asked for, or on by default in Monocromático. */
+export const linksShown = ({
+  explode,
+  links,
+  style,
+}: Pick<View3dSettings, "explode" | "links" | "style">): boolean =>
+  explode !== undefined && (links ?? style === "monochrome");
 
 /** Day of the year in the middle of `month` (1 to 12). */
 export const midMonthDay = (month: number): number => Math.round((month - 0.5) * (365 / 12));

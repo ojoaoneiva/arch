@@ -21,7 +21,7 @@ import {
   type LevelId,
   type ProjectDocument,
 } from "@grafita/core";
-import { DEFAULT_DRAWING_THEME, toLineBuffers } from "@grafita/render2d";
+import { drawingStyle, toLineBuffers } from "@grafita/render2d";
 import { createProject, openProject } from "@grafita/store";
 import { createPlanRegistry, derivePlan, detailLinePlan, pickElement } from "@grafita/views";
 import { afterAll, describe, expect, it } from "vitest";
@@ -69,7 +69,7 @@ describe("performance budgets", () => {
         selected: new Set(),
         preview: [],
         origin: vec2(0, 0),
-        theme: DEFAULT_DRAWING_THEME,
+        inks: { base: { style: drawingStyle("technical"), unit: 50 } },
       });
     });
     record("rebuild line buffers, 50k segments", ms, limit);

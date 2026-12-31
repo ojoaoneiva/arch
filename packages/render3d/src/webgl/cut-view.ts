@@ -9,6 +9,7 @@ import { Color, Mesh, Plane, Vector3, type Material } from "three";
 import type { ElementId } from "@grafita/core";
 import type { CutPlane } from "../scene/cut-plane.ts";
 import type { Sphere } from "../scene/camera-math.ts";
+import { clipFigures } from "../scene/figure-cards.ts";
 import { applySelection } from "../scene/selection-look.ts";
 import { clearCaps, fillCaps } from "./cut-caps.ts";
 
@@ -41,6 +42,8 @@ export interface CutScene {
   readonly objects: Group;
   readonly caps: Group;
   readonly sphere: Sphere;
+  /** The cut faces' colour. */
+  readonly cap: number;
   /** Whether the style draws the cut building white with furniture in lines (grey). */
   readonly ghost: boolean;
 }
@@ -57,8 +60,9 @@ const applyCut = (scene: CutScene, plane: Plane | undefined): void => {
     if (child.userData["ghostOf"] !== undefined) Object.assign(child, { visible: ghost });
     else if (child.userData["ghosted"] === true) Object.assign(child, { visible: !ghost });
   }
+  clipFigures(scene.objects, planes);
   if (plane === undefined) clearCaps(scene.caps);
-  else fillCaps(scene.caps, scene.objects, plane, scene.sphere);
+  else fillCaps(scene.caps, scene.objects, plane, { sphere: scene.sphere, color: scene.cap });
 };
 
 /**

@@ -91,6 +91,7 @@ uniform float uScale;
 uniform float uRatio;
 uniform float uWide;
 uniform float uOcclusion;
+uniform float uFigures;
 
 vec3 octDecode(vec2 e) {
   vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
@@ -103,7 +104,12 @@ vec3 octDecode(vec2 e) {
 float depthOf(vec4 s) { return uPerspective > 0.5 ? 1.0 / max(s.a, 1.0) : s.a; }
 
 /** Terrain (9) and plants (10) stand around the building; they do not take its outline. */
-bool building(vec4 s) { return !empty(s) && (materialOf(s) < 8.5 || materialOf(s) > 10.5); }
+bool building(vec4 s) {
+  float m = materialOf(s);
+  return !empty(s) && (m < 8.5 || (m > 10.5 && m < 11.5));
+}
+/** The flat drawings of plants (12) and people (13). */
+bool figure(vec4 s) { return materialOf(s) > 11.5; }
 bool ground(vec4 s) { return empty(s) || abs(materialOf(s) - 9.0) < 0.5; }
 
 /** The building ends between this pixel and the one at o. */
@@ -125,7 +131,7 @@ bool alike(vec4 p, vec4 q) {
  */
 bool crease(vec4 c, vec2 o) {
   vec4 a = at(o);
-  if (empty(a)) return false;
+  if (empty(a) || figure(a)) return false;
   return !alike(c, a) && !alike(c, at(2.0 * o));
 }
 
@@ -140,6 +146,7 @@ bool speck(vec4 c, vec2 o) {
 bool depthJump(vec4 c, vec2 o) {
   vec4 a = at(o);
   vec4 b = at(-o);
+  if (uFigures < 0.5 && (figure(c) || figure(a) || figure(b))) return false;
   if (empty(c)) return uWide > 0.5 && (!empty(a) || !empty(b));
   if (empty(a) || empty(b)) return true;
   float ahead = abs(depthOf(a) - depthOf(c));
@@ -180,14 +187,14 @@ void main() {
   bool outline = contour(c, x) || contour(c, -x) || contour(c, y) || contour(c, -y);
   bool jump = !outline && (depthJump(c, x) || depthJump(c, y));
   bool lone = speck(c, x) || speck(c, y);
-  bool corner = !outline && !jump && !empty(c) && !lone && (crease(c, x) || crease(c, y));
+  bool corner = !outline && !jump && !empty(c) && !figure(c) && !lone && (crease(c, x) || crease(c, y));
   gl_FragColor = vec4(outline ? 1.0 : 0.0, jump ? 1.0 : 0.0, corner ? 1.0 : 0.0, occlusion(c));
 }
 `;
 
 export const COMPOSITE_FRAGMENT = /* glsl */ `
 ${SURFACE}
-struct Line { vec3 color; float strength; float relative; };
+struct Line { vec3 color; float strength; float relative; float fade; };
 uniform sampler2D tColor;
 uniform sampler2D tLines;
 uniform Line uContour;
@@ -195,6 +202,14 @@ uniform Line uJump;
 uniform Line uCrease;
 uniform vec3 uAccent;
 uniform float uOcclusion;
+uniform float uGrain;
+
+/** The paper's grain: fixed on the screen, as the sheet is. */
+float grain(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z) - 0.5;
+}
 
 /** The darkest an inner line gets, #707070 as light. */
 const float FLOOR = 0.162;
@@ -213,7 +228,7 @@ vec4 marks() {
 vec3 lay(vec3 face, Line line, float amount, float crowd) {
   vec3 darker = max(face * line.color, min(face, vec3(FLOOR)));
   vec3 target = line.relative > 0.5 ? darker : line.color;
-  float fade = line.relative > 0.5 ? 1.0 - 0.85 * smoothstep(0.22, 0.6, crowd) : 1.0;
+  float fade = 1.0 - line.fade * smoothstep(0.22, 0.6, crowd);
   return mix(face, target, clamp(amount, 0.0, 1.0) * line.strength * fade);
 }
 
@@ -235,6 +250,7 @@ void main() {
   color = lay(color, uCrease, line.b * 1.7, crowd);
   color = lay(color, uJump, line.g * 1.7, crowd);
   color = lay(color, uContour, line.r * 1.25, 0.0);
+  color *= 1.0 + 2.0 * uGrain * grain(floor(gl_FragCoord.xy));
   if (selectionEdge()) color = uAccent;
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>

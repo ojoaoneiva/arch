@@ -102,7 +102,13 @@ describe("selection in 3D (M5C.3)", () => {
     const ids = new Set(["w" as ElementId]);
     const hex = (): number =>
       (mesh.material as unknown as { color: { getHex: () => number } }).color.getHex();
-    const state = { objects: group, caps: new Group(), sphere: sphereOf(undefined), ghost: true };
+    const state = {
+      objects: group,
+      caps: new Group(),
+      sphere: sphereOf(undefined),
+      cap: 0,
+      ghost: true,
+    };
     showCutAndSelection(state, { plane: undefined, selection: ids });
     const tinted = hex();
     expect(tinted).not.toBe(lookOf("grey", "wall").color);

@@ -32,3 +32,10 @@ export {
   type LibraryCategory,
   type LibraryQuery,
 } from "./search.ts";
+export {
+  plantFigure,
+  type FigureAngle,
+  type FigureBand,
+  type FigureFamily,
+  type PlantFigure,
+} from "./figures.ts";

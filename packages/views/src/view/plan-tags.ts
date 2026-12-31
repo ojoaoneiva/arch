@@ -128,8 +128,8 @@ export const floorLevelPrimitives = (room: Element, format: ViewFormat): Drawing
       sweep: 2 * Math.PI,
       style: "detail",
     },
-    { kind: "fill", source: room.id, ring: quarter(0), tone: "cut", style: "detail" },
-    { kind: "fill", source: room.id, ring: quarter(Math.PI), tone: "cut", style: "detail" },
+    { kind: "fill", source: room.id, ring: quarter(0), tone: "ink", style: "detail" },
+    { kind: "fill", source: room.id, ring: quarter(Math.PI), tone: "ink", style: "detail" },
     {
       kind: "text",
       source: room.id,

@@ -42,6 +42,9 @@ const PERSPECTIVE_STEP = 0.01;
 /** The same in the axonometric view, in millimetres. */
 const ORTHO_STEP = 30;
 
+/** How much a relative line fades in a crowd (M10.21). */
+const RELATIVE_FADE = 0.85;
+
 export interface EdgePass {
   /** Draws the groups (the solids and the cut faces), cut by the planes when any. */
   readonly render: (
@@ -88,7 +91,7 @@ const screenTriangle = (): BufferGeometry => {
   return geometry;
 };
 
-const classUniform = () => ({ value: { color: new Color(), strength: 0, relative: 0 } });
+const classUniform = () => ({ value: { color: new Color(), strength: 0, relative: 0, fade: 0 } });
 
 const screenUniforms = (targets: Targets) => ({
   tColor: { value: targets.color.texture },
@@ -103,6 +106,8 @@ const screenUniforms = (targets: Targets) => ({
   uRatio: { value: 1 },
   uWide: { value: 0 },
   uOcclusion: { value: 0 },
+  uGrain: { value: 0 },
+  uFigures: { value: 0 },
   uContour: classUniform(),
   uJump: classUniform(),
   uCrease: classUniform(),
@@ -117,6 +122,7 @@ const setClass = (uniform: ReturnType<typeof classUniform>, line: EdgeClass): vo
   Object.assign(uniform.value, {
     strength: line.strength,
     relative: line.relative === true ? 1 : 0,
+    fade: line.fade ?? (line.relative === true ? RELATIVE_FADE : 0),
   });
 };
 
@@ -130,6 +136,8 @@ const setLook = (uniforms: ScreenUniforms, look: EdgeLook): void => {
   setClass(uniforms.uCrease, look.crease);
   setNumber(uniforms.uWide, look.wide === true ? 1 : 0);
   setNumber(uniforms.uOcclusion, look.occlusion ?? 0);
+  setNumber(uniforms.uGrain, look.grain ?? 0);
+  setNumber(uniforms.uFigures, look.figures === true ? 1 : 0);
 };
 
 const setCamera = (uniforms: ScreenUniforms, camera: Camera, height: number): void => {
@@ -201,6 +209,17 @@ const surfaceMaterials = (): SurfaceMaterials => {
   return { get, clip, all: () => cache.values() };
 };
 
+const surfaceOf = ({ userData }: Mesh, materials: SurfaceMaterials): ShaderMaterial => {
+  const {
+    surfaceId = 0,
+    push = 0,
+    cap,
+  } = userData as Readonly<Record<string, number>> & {
+    readonly cap?: boolean;
+  };
+  return materials.get(surfaceId, push, cap === true);
+};
+
 type Swap = { readonly mesh: Mesh; readonly material: Material | Material[] };
 
 /** Puts the surface materials on the meshes (glass and edge lines hidden, the stencil copies
@@ -211,14 +230,15 @@ const swapIn = (groups: readonly Group[], materials: SurfaceMaterials): (() => v
   for (const child of groups.flatMap((g) => g.children)) {
     if (!child.visible || child.userData["keep"] === true) continue;
     const id = child.userData["surfaceId"] as number | undefined;
-    if (!(child instanceof Mesh) || id === undefined) {
+    // A flat figure turns itself to the camera: it brings its own surface material (M10.26).
+    const own = child.userData["surfaceMaterial"] as ShaderMaterial | undefined;
+    if (!(child instanceof Mesh) || (id === undefined && own === undefined)) {
       hidden.push(child);
       continue;
     }
     const mesh = child as Mesh;
-    const push = (mesh.userData["push"] as number | undefined) ?? 0;
     swaps.push({ mesh, material: mesh.material });
-    mesh.material = materials.get(id, push, mesh.userData["cap"] === true);
+    mesh.material = own ?? surfaceOf(mesh, materials);
   }
   for (const h of hidden) h.visible = false;
   return () => {

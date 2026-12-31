@@ -123,7 +123,7 @@ const levelMark =
       kind: "fill",
       source: element.id,
       ring: [p.position, vec2(x + k * MARK, y), vec2(x, y + k * MARK)],
-      tone: "cut",
+      tone: "ink",
       style: "detail",
     });
     const label = { at: vec2(x + MARK * 1.5, y - TEXT / 2), value: formatLevel(p.level) };

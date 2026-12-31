@@ -31,14 +31,15 @@ Predefinições:
 | Técnico P&B | MVP | Linhas e hachuras padrão de projeto |
 | Executivo | MVP | Mais detalhe, cotas completas, tags |
 | Humanizado | V1 | Pisos com textura, mobília em vista superior (gerada automaticamente da vista de topo do componente 3D, em cache), sombra suave |
-| Apresentação | V1 | Cores de ambiente, tipografia de apresentação, legenda de cores |
-| Preto e branco (nome provisório) | M10 | Fundo branco, linhas pretas finas, cortado em preto cheio; toma o lugar do Apresentação ([14](14-visualization-3d.md) seção 20, ADR-076) |
+| Preto e branco (nome provisório) | M10 | Fundo branco, linhas pretas finas, cortado em preto cheio; tomou o lugar do Apresentação, com o mesmo valor salvo ([14](14-visualization-3d.md) seção 20, ADR-076) |
 | Suave (nome provisório) | M10 | Fundo cinza bem claro, cortado em branco com contorno cinza, móveis quase brancos, sem hachura nem sombra ([14](14-visualization-3d.md) seção 21, ADR-077) |
 | Sálvia (nome provisório) | M10 | Terreno cinza-esverdeado, construção quase branca, contorno do corte quase preto, móveis em cinza médio, pavimentos de baixo apagados ([14](14-visualization-3d.md) seção 22, ADR-078) |
 | Brutalista | M10 | Papel creme, corte preto contínuo, tons em hachura de linhas, corte com perspectiva; também no 3D ([14](14-visualization-3d.md) seção 17, ADR-073) |
 | Jardim (nome provisório) | M10 | Arquitetura branca com linha fina, vegetação ilustrada em verdes, entourage; também no 3D ([14](14-visualization-3d.md) seção 18, ADR-074) |
 | Monocromático (nome provisório) | M10 | Linhas, faces e textos em tons de uma cor; azul por padrão, trocável no projeto ou na vista; também no 3D ([14](14-visualization-3d.md) seção 19, ADR-075) |
 | Conceitual (traço à mão) | V2 | Linhas com variação |
+
+Os estilos do M10 estão implementados desde 2026-12-29; os nomes provisórios esperam o autor.
 
 O usuário pode duplicar e personalizar estilos e salvá-los em templates.
 

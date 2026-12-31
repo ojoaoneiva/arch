@@ -9,7 +9,8 @@
     "modelProject": "Planta baixa – tipo (2 aptos por andar)",
     "demoInterior": "Demonstração – estar e jantar",
     "demoExterior": "Demonstração – casa com jardim tropical",
-    "demoTropical": "Demonstração – jardim tropical"
+    "demoTropical": "Demonstração – jardim tropical",
+    "demoMaquette": "Demonstração – maquete"
   },
   "command": {
     "undo": "Desfazer",
@@ -35,7 +36,8 @@
     "importMaterial": "Importar material (imagem)",
     "openDemoInterior": "Cena de demonstração · interior",
     "openDemoExterior": "Cena de demonstração · exterior",
-    "openDemoTropical": "Cena de demonstração · jardim tropical"
+    "openDemoTropical": "Cena de demonstração · jardim tropical",
+    "openDemoMaquette": "Cena de demonstração · maquete"
   },
   "units": {
     "mm": "mm",
@@ -198,7 +200,12 @@
       "technical": "Técnico",
       "executive": "Executivo",
       "humanized": "Humanizado",
-      "presentation": "Apresentação"
+      "presentation": "Preto e branco",
+      "soft": "Suave",
+      "sage": "Sálvia",
+      "brutalist": "Brutalista",
+      "garden": "Jardim",
+      "monochrome": "Monocromático"
     },
     "category": {
       "walls": "Paredes",
@@ -210,9 +217,29 @@
       "lighting": "Iluminação",
       "annotations": "Anotações",
       "drawing": "Desenho 2D",
-      "comments": "Comentários"
+      "comments": "Comentários",
+      "people": "Pessoas"
     },
-    "levelPlan": "Planta · {{level}}"
+    "levelPlan": "Planta · {{level}}",
+    "projection": {
+      "orthographic": "Ortogonal",
+      "perspective": "Perspectiva"
+    },
+    "note": {
+      "sageBackground": "Sem o fundo, a impressão não separa a construção do terreno."
+    },
+    "hiddenCategory": "Oculto",
+    "inkFill": {
+      "0": "Leve",
+      "1": "Cheio",
+      "05": "Médio"
+    },
+    "people": {
+      "style": "Conforme o estilo",
+      "always": "Mostrar",
+      "never": "Ocultar"
+    },
+    "vanish": "Ponto de fuga (arraste; clique duplo volta ao padrão)"
   },
   "workspace": {
     "label": "Área de trabalho",
@@ -406,7 +433,8 @@
     "spaceMove": "Clique no destino ou digite · → X, ← Y, ↑ altura",
     "spacePaint": "Clique para pintar · Shift: ambiente · Alt: captura",
     "spaceNoSurface": "Esta face não recebe material",
-    "insideBlock": "Dentro do bloco: a edição vale para todas as repetições. Esc sai"
+    "insideBlock": "Dentro do bloco: a edição vale para todas as repetições. Esc sai",
+    "personPlace": "Clique para inserir a pessoa; Espaço gira 90°. Aparece nos estilos ilustrados."
   },
   "exchange": {
     "imported": "{{added}} elementos importados; {{skipped}} ignorados.",
@@ -507,7 +535,14 @@
       "scale": "Escala",
       "template": "Modelo",
       "style": "Estilo",
-      "depth": "Profundidade (mm)"
+      "depth": "Profundidade (mm)",
+      "background": "Fundo na impressão",
+      "showBelow": "Pavimentos de baixo",
+      "projection": "Projeção",
+      "inkColor": "Cor",
+      "inkFill": "Preenchimento",
+      "inkOwn": "Cor só nesta vista",
+      "people": "Pessoas"
     },
     "sheet": {
       "number": "Número",
@@ -686,7 +721,12 @@
       "auto": "Automático (pelo nome)",
       "true": "Sim",
       "false": "Não"
-    }
+    },
+    "yes": "Sim",
+    "no": "Não",
+    "colorSwatch": "Cor {{color}}",
+    "colorOther": "Outra cor",
+    "figure": "Figura"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -860,7 +900,13 @@
     "editingCopies": "Editando: {{name}} (×{{n}})",
     "leaveBlock": "Sair",
     "group": "Grupo",
-    "levelIsolated": "Isolado"
+    "levelIsolated": "Isolado",
+    "white": "Branco",
+    "brutalist": "Brutalista",
+    "garden": "Jardim",
+    "monochrome": "Monocromático",
+    "levelLinks": "Linhas de ligação",
+    "maquetteCamera": "Câmera de maquete"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",
@@ -1197,6 +1243,22 @@
   "figures": {
     "subtitle": "Clique para escolher; cada clique na planta insere uma",
     "option": "{{name}} {{n}}",
-    "empty": "A biblioteca ainda não tem vegetação."
+    "empty": "A biblioteca ainda não tem vegetação.",
+    "vegetation": "Vegetação",
+    "people": "Pessoas",
+    "facing": "Olha para (°)",
+    "mirrored": "Espelhada",
+    "onlyView": "Mostrar em",
+    "everyView": "Todas as vistas com pessoas",
+    "person": {
+      "standing": "Em pé",
+      "waiting": "Esperando",
+      "walking": "Caminhando",
+      "strolling": "Passeando com bolsa",
+      "sitting": "Sentada",
+      "phone": "Ao celular",
+      "pair": "Dupla",
+      "child": "Criança"
+    }
   }
 }

@@ -16,6 +16,7 @@ const TITLES: Readonly<Record<string, (e: Element, t: Translate) => string>> = {
   device: (e, t) => t(`symbol.${String(e.props["symbol"])}`),
   joinery: named("toolbar.cabinet"),
   room: named("toolbar.room"),
+  entourage: (e, t) => t(`figures.person.${String(e.props["figure"])}`),
   "room-separator": (_e, t) => t("toolbar.roomSeparator"),
   object3d: named("toolbar.import"),
   dimension: (_e, t) => t("toolbar.menu.dimensions"),

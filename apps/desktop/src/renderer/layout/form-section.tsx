@@ -13,6 +13,8 @@ export interface FormSectionProps {
   /** The delete button's label key; no button without it. */
   readonly deleteKey?: string;
   readonly onDelete?: () => void;
+  /** A warning under the fields, by its key. */
+  readonly noteKey?: string | undefined;
 }
 
 export const FormSection = ({
@@ -21,12 +23,18 @@ export const FormSection = ({
   onChange,
   deleteKey,
   onDelete,
+  noteKey,
 }: FormSectionProps): JSX.Element => {
   const t = useTranslate();
   return (
     <section aria-label={t(titleKey)} className="app-form-section">
       <h3 className="app-panel-heading">{t(titleKey)}</h3>
       <PropertiesForm fields={fields} onChange={onChange} />
+      {noteKey === undefined ? null : (
+        <p className="app-form-note" role="note">
+          {t(noteKey)}
+        </p>
+      )}
       {deleteKey === undefined || onDelete === undefined ? null : (
         <button className="app-link-button" onClick={onDelete} type="button">
           {t(deleteKey)}

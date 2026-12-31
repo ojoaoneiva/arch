@@ -61,7 +61,7 @@ export const sphereOf = (bounds: Bounds | undefined): Sphere => {
   return { center, radius };
 };
 
-export type ViewPreset = "top" | "front" | "back" | "left" | "right" | "iso";
+export type ViewPreset = "top" | "front" | "back" | "left" | "right" | "iso" | "maquette";
 
 /** Unit direction from the target towards the camera, with north turned by `north` radians. */
 export const presetDirection = (preset: ViewPreset, north: number): Vec3 => {
@@ -74,6 +74,9 @@ export const presetDirection = (preset: ViewPreset, north: number): Vec3 => {
   switch (preset) {
     case "top":
       return vec3(0, -1e-6, 1);
+    // A maquette is looked at from above, like on a table (M10.16).
+    case "maquette":
+      return turn(-0.62, -1, 0.92);
     case "front":
       return turn(0, -1, 0);
     case "back":

@@ -352,7 +352,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - **Coqueiros por cartões (M9.8, teste):** cada fronde é um cartão com a imagem de uma fronde inteira, recortada pelo alfa, curvada ao longo da nervura e dobrada em V invertido. O pipeline lê três imagens de `tooling/content/inputs/coconut/` (fronde verde, fronde seca, tronco), geradas pelo autor no Gemini a partir de descrições da espécie, sem copiar imagem de terceiros. Faz o recorte do fundo branco, o atlas (verde, amarelada derivada, seca) e o mapa normal do tronco. São três variantes, jovem, alta e touceira, com 3,8 a 9 mil triângulos e atlas de 2048 px. Origem registrada como própria. Imagem gerada por IA pode não ter direito autoral (sem exclusividade; VERIFICAR os termos do Gemini). A regra 10 trata de IA no produto; aqui a IA só gerou conteúdo fora do app.
 **Consequências:** sem migração nem dependência nova. O render espera os HDRIs; a vista ao vivo troca de luz quando eles chegam. Desempenho praticamente igual (um termo por fragmento de folha). Os limites vão para o M9.7 a M9.10 do [12](12-implementation-plan.md). Atualiza [02](02-features-roadmap.md), [05](05-geometry-and-rendering.md) e [12](12-implementation-plan.md); o [14](14-visualization-3d.md) recebe o resumo no fechamento do M9.
 
-### ADR-078 - Estilo Sálvia nas vistas 2D e pavimentos de baixo na planta (Proposta; o autor revisa no PR)
+### ADR-078 - Estilo Sálvia nas vistas 2D e pavimentos de baixo na planta (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29, com três plantas de casas como referência: "adicione um novo estilo de planta e cortes baseado nessa imagem". Nelas o terreno é cinza-esverdeado e a construção, clara; as plantas superiores mostram o telhado e o jardim de baixo em tom apagado. Hoje a planta desenha só os elementos do próprio pavimento. **Proposta:**
 - Valor novo `sage` no estilo da vista 2D, com tema completo (M10.24). Não existe no 3D; o padrão continua `technical`.
 - Campo opcional na vista de planta para mostrar os pavimentos de baixo. Ausente significa desligado, então as vistas existentes não mudam. A escolha do Sálvia grava o campo ligado, no mesmo comando.
@@ -360,7 +360,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** sem migração nem dependência nova. Um arquivo salvo com `sage` não é reconhecido por versões anteriores do app. A planta com a opção ligada desenha mais elementos; o desempenho é medido no fechamento. Ficam de fora o telhado com águas e a água da piscina, que pedem elementos novos no modelo. Atualiza [07](07-domain.md), [08](08-ux-ui.md) e [14](14-visualization-3d.md) seção 22.
 
-### ADR-077 - Estilo Suave nas vistas 2D: cortado branco com contorno cinza (Proposta; o autor revisa no PR)
+### ADR-077 - Estilo Suave nas vistas 2D: cortado branco com contorno cinza (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29, com uma planta de apartamento como referência: "adicione um novo estilo de planta e cortes baseado nessa imagem". Nela o cortado é branco sobre fundo cinza-claro, o inverso do Preto e branco. **Proposta:**
 - Valor novo `soft` no estilo da vista 2D, com tema completo (M10.24). Não existe no 3D; o padrão continua `technical`.
 - O cortado é desenhado como a união das peças cortadas, com contorno só por fora. Usa `polygon-clipping`, que o pacote `geometry` já tem.
@@ -368,7 +368,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** nenhuma migração nem dependência nova; vistas existentes não mudam. Um arquivo salvo com `soft` não é reconhecido por versões anteriores do app. Alternativa descartada: uma variante do Preto e branco, porque só o tema simples seria comum e o cortado precisa de outro desenho. Atualiza [07](07-domain.md), [08](08-ux-ui.md) e [14](14-visualization-3d.md) seção 21.
 
-### ADR-076 - Estilo Preto e branco nas vistas 2D, no lugar do Apresentação; entourage começa só com pessoas (Proposta; o autor revisa no PR; o conjunto de figuras foi aceito em 2026-12-29)
+### ADR-076 - Estilo Preto e branco nas vistas 2D, no lugar do Apresentação; entourage começa só com pessoas (Proposta, implementada no M10; o autor revisa no PR; o conjunto de figuras foi aceito em 2026-12-29)
 **Contexto:** pedido do autor em 2026-12-29: um estilo simples de planta e corte, com fundo branco, linhas pretas e cortado preto, mantendo o atual como padrão. Ele também pediu figuras em versões simples, a princípio só vegetação e pessoas. **Proposta:**
 - O estilo `presentation`, que já corta em preto, recebe as novas cores e o nome Preto e branco. Nenhum valor novo no arquivo.
 - Só preto, branco e cinzas; vale para planta, corte e elevação; não existe no 3D. O padrão continua `technical`.
@@ -376,7 +376,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** vistas salvas como Apresentação mudam de aparência. Alternativa descartada: um quinto estilo 2D ao lado do Apresentação, quase igual. Ajusta a ADR-074 no conjunto inicial de entourage. Atualiza [07](07-domain.md) e [14](14-visualization-3d.md) seções 18.5 e 20.
 
-### ADR-075 - Estilo Monocromático derivado de uma cor base; M10 em dois blocos (Proposta; o autor revisa no PR; a divisão em blocos foi aceita em 2026-12-29)
+### ADR-075 - Estilo Monocromático derivado de uma cor base; M10 em dois blocos (Proposta, implementada no M10; o autor revisa no PR; a divisão em blocos foi aceita em 2026-12-29)
 **Contexto:** pedido do autor em 2026-12-29: um estilo de linhas coloridas para 3D, corte e planta, azul por padrão, com troca fácil da cor geral. No mesmo dia ele aprovou dividir o M10, que passou de 28 subentregas. **Proposta:**
 - Estilo `monochrome` nos dois conjuntos (3D e vistas 2D). Todos os tons são misturas da cor base com branco; a força do preenchimento vai de leve a cheio.
 - A cor base e a força ficam no projeto, com exceção opcional por vista. Campos opcionais validados por Zod; sem eles, vale o azul `#173289`. Mudança por comando invertível.
@@ -385,7 +385,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** nenhuma dependência nova. Alternativas descartadas: um estilo por cor (lista sem fim) e cor só por vista (trocar o projeto inteiro exigiria mudar vista por vista). Atualiza [12](12-implementation-plan.md), [13](13-schedule.md) e [14](14-visualization-3d.md) seção 19.
 
-### ADR-074 - Estilo Jardim; plantas com desenho por estilo e entourage como elemento separado (Proposta; o autor revisa no PR)
+### ADR-074 - Estilo Jardim; plantas com desenho por estilo e entourage como elemento separado (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29: arquitetura branca com vegetação ilustrada em verdes, em planta e em perspectiva. Ele perguntou se vegetação e pessoas deveriam ser entourage por vista ou as mesmas plantas do 3D realista. **Proposta:**
 - **Vegetação:** o mesmo `library-object` em todas as vistas (regras 1 e 3). O estilo escolhe a representação: modelo 3D no Realista, figura ilustrada no Jardim.
 - **Figuras das plantas:** polígonos com índice de tom, três ângulos por variante, gerados fora do app pelo pipeline a partir dos modelos do autor. A cor vem do estilo.
@@ -394,7 +394,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** nenhuma dependência nova no app; o pacote de conteúdo cresce (medir e registrar). Desenhos de entourage seguem a regra da ADR-065: só do autor, próprios ou CC0. Alternativas descartadas: vegetação como desenho por vista (precisaria ser repetida e perderia a ligação com o projeto) e simplificar o modelo 3D em tempo real (pesado e sem saída vetorial). Atualiza [14](14-visualization-3d.md) seção 18.
 
-### ADR-073 - Estilo Brutalista em 3D, corte e planta; corte com perspectiva a partir do plano cortado (Proposta; o autor revisa no PR)
+### ADR-073 - Estilo Brutalista em 3D, corte e planta; corte com perspectiva a partir do plano cortado (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29, com quatro referências (duas axonometrias e dois cortes perspectivados). **Proposta:**
 - Um estilo com o mesmo nome nos dois conjuntos que já existem: estilos do 3D (`SCENE_STYLES`) e das vistas 2D (`VIEW_STYLES`).
 - O corte ganha um campo opcional de projeção (ortogonal ou perspectiva, ponto de fuga, distância). A perspectiva é uma transformação dos pontos já projetados que deixa o plano cortado em tamanho real e preserva o cálculo de linhas ocultas.
@@ -412,7 +412,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** muda a aparência das vistas salvas no Padrão, sem mudar o arquivo. Nenhuma dependência nova. Substitui a parte do padrão cinza da ADR-056. Alternativa descartada: arestas como geometria, uma por sólido, que voltaria a riscar o encontro das paredes (M5C.4). Atualiza [14](14-visualization-3d.md) seção 16.
 
-### ADR-071 - Estilo Branco ilustrado, e pavimento isolado como filtro da vista (Proposta; o autor revisa no PR)
+### ADR-071 - Estilo Branco ilustrado, e pavimento isolado como filtro da vista (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29: um estilo em tons brancos e a visão isométrica de um pavimento tipo sozinho. Das duas referências enviadas, ele escolheu a axonometria ilustrada como base de um estilo único, e confirmou as paredes na altura inteira no pavimento isolado. **Proposta:**
 - Novo estilo `white` na vista 3D, no motor de trabalho em qualquer projeção: um tom por direção de face, arestas finas e sombra chapada.
 - A `Scene3d` ganha um campo opcional com o nível isolado. É estado da vista: o modelo não muda, e os sólidos vêm do filtro `levels` que já existe. Nível inexistente equivale a todos.
@@ -420,7 +420,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** nenhuma dependência nova. Alternativas descartadas: aparência de maquete fotografada na perspectiva (o autor preferiu só a ilustrada), e copiar o pavimento para uma vista própria (duplicaria o modelo, regra 3). Atualiza [14](14-visualization-3d.md) seções 14 e 15.
 
-### ADR-070 - Maquete de papel no motor ao vivo, com terreno em placas derivadas (Proposta; o autor revisa no PR)
+### ADR-070 - Maquete de papel no motor ao vivo, com terreno em placas derivadas (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29, com imagem de referência: maquete física de papel, balsa, acrílico e isopor, terreno em curvas de nível. Hoje o estilo é uma paleta de cores chapadas no viewport de trabalho, e o terreno é liso. **Proposta:**
 - A Maquete de papel passa a ser desenhada pelo motor ao vivo (ADR-060), com cenário de estúdio no lugar do céu. O motor de trabalho continua como reserva e quando o plano de corte está ligado.
 - O terreno em placas é derivado do TIN com as bibliotecas que já existem (recorte por cota, união com polygon-clipping, extrusão). Nada é guardado no arquivo.

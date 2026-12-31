@@ -9,7 +9,7 @@
  * so calls made before it is ready are kept and applied when it is. When the GPU is lost or
  * missing, `onError` tells the app, which goes back to the working view.
  */
-import { ACESFilmicToneMapping, PCFShadowMap, WebGPURenderer } from "three/webgpu";
+import { PCFShadowMap, WebGPURenderer } from "three/webgpu";
 import type { ElementId } from "@grafita/core";
 import { fillOverlay } from "../../scene/overlay-objects.ts";
 import { liveHit, liveRay } from "./live-pick.ts";
@@ -23,12 +23,14 @@ import {
 } from "../../scene/camera-math.ts";
 import { pngBytes } from "../../webgl/pick.ts";
 import { createNavigator, type NavigationState } from "../../webgl/navigator.ts";
-import type { CameraPose, Renderer3d } from "../../webgl/renderer3d.ts";
+import type { CameraPose, Renderer3d, View3dOptions } from "../../webgl/renderer3d.ts";
 import { FOV } from "../../webgl/stage.ts";
 import { integratedGpu, type GpuInfo, type Quality } from "../quality.ts";
 import { liveCamera } from "./live-camera.ts";
-import { drawLive, pixelRatioOf, wake, type TurnListener } from "./live-loop.ts";
-import type { LibraryPlacement } from "@grafita/views";
+import type { LiveLook } from "./live-content.ts";
+import { drawLive, pixelRatioOf, wake } from "./live-loop.ts";
+import type { TurnListener } from "../../scene/cube-turn.ts";
+import type { LibraryPlacement, Solid } from "@grafita/views";
 import {
   disposeLive,
   initialLive,
@@ -99,7 +101,6 @@ const gpuOf = (renderer: WebGPURenderer): GpuInfo => {
 const start = async (live: Live, canvas: HTMLCanvasElement, events: LiveEvents): Promise<void> => {
   const renderer = new WebGPURenderer({ canvas, antialias: true });
   await renderer.init();
-  renderer.toneMapping = ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.onDeviceLost = () => {
@@ -126,7 +127,7 @@ const presetPose = (live: Live, preset: ViewPreset | undefined): CameraPose => {
     preset === undefined
       ? { x: away.x / length, y: away.y / length, z: away.z / length }
       : presetDirection(preset, live.north);
-  const distance = fitDistance(sphere, FOV, live.cam.camera.aspect) * 1.05;
+  const distance = fitDistance(sphere, live.cam.camera.fov, live.cam.camera.aspect) * 1.05;
   const { center } = sphere;
   const eye = {
     x: center.x + direction.x * distance,
@@ -198,19 +199,41 @@ const pointerApi = (live: Live, canvas: HTMLCanvasElement, draw: () => void): Po
   },
 });
 
-const liveApi = (live: Live, { canvas, navigator, draw, events }: Wiring): LiveRenderer => {
+const resizer =
+  (live: Live, draw: () => void) =>
+  (w: number, h: number): void => {
+    const [width, height] = [Math.max(1, w), Math.max(1, h)];
+    Object.assign(live.cam.camera, { aspect: width / height });
+    live.cam.camera.updateProjectionMatrix();
+    live.renderer?.setSize(width, height, false);
+    draw();
+  };
+
+const walkApi = (
+  live: Live,
+  navigator: Wiring["navigator"],
+): Pick<LiveRenderer, "navigate" | "walk"> => {
   let passable: ReadonlySet<ElementId> = new Set();
+  return {
+    navigate: (mode) => {
+      navigator.setSolids(live.solids, passable);
+      navigator.setMode(mode);
+    },
+    walk: (options, through) => {
+      passable = through;
+      navigator.setSolids(live.solids, passable);
+      navigator.setWalk(options);
+    },
+  };
+};
+
+const liveApi = (live: Live, { canvas, navigator, draw, events }: Wiring): LiveRenderer => {
   const rebuilt = (): void => {
     rebuild(live, draw);
   };
   return {
     ...sceneApi(live, rebuilt, draw),
-    resize: (width, height) => {
-      Object.assign(live.cam.camera, { aspect: Math.max(1, width) / Math.max(1, height) });
-      live.cam.camera.updateProjectionMatrix();
-      live.renderer?.setSize(Math.max(1, width), Math.max(1, height), false);
-      draw();
-    },
+    resize: resizer(live, draw),
     showPreset: (preset) => {
       navigator.glide(presetPose(live, preset));
     },
@@ -224,15 +247,7 @@ const liveApi = (live: Live, { canvas, navigator, draw, events }: Wiring): LiveR
       Object.assign(live, { framed: true });
       live.cam.setPose(pose);
     },
-    navigate: (mode) => {
-      navigator.setSolids(live.solids, passable);
-      navigator.setMode(mode);
-    },
-    walk: (options, through) => {
-      passable = through;
-      navigator.setSolids(live.solids, passable);
-      navigator.setWalk(options);
-    },
+    ...walkApi(live, navigator),
     dispose: () => {
       navigator.dispose();
       void live.renderer?.setAnimationLoop(null);
@@ -246,16 +261,23 @@ type SceneApi = Pick<
   "update" | "cut" | "select" | "scenery" | "environment" | "quality"
 >;
 
+/** Takes the solids and options in; whether the scene must be built again. */
+const updated = (live: Live, solids: readonly Solid[], options: View3dOptions): boolean => {
+  const look: LiveLook = options.style === "model-paper" ? "maquette" : "realistic";
+  const changed = solids !== live.solids || look !== live.look;
+  Object.assign(live, { north: options.north, solids, look });
+  // Its projection is brought up to date with the depth range, before each frame.
+  Object.assign(live.cam.camera, { fov: options.lens ?? FOV });
+  return changed;
+};
+
 const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi => ({
   update: (solids, options) => {
-    Object.assign(live, { north: options.north });
-    if (solids === live.solids) return;
-    Object.assign(live, { solids });
-    rebuilt();
-    if (!live.framed && solids.length > 0) {
-      Object.assign(live, { framed: true });
-      live.cam.setPose(presetPose(live, "iso"));
-    }
+    if (updated(live, solids, options)) rebuilt();
+    else draw();
+    if (live.framed || solids.length === 0) return;
+    Object.assign(live, { framed: true });
+    live.cam.setPose(presetPose(live, "iso"));
   },
   cut: (cut) => {
     if (JSON.stringify(cut) === JSON.stringify(live.cut)) return;

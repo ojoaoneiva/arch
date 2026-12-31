@@ -1,3 +1,4 @@
+import { chosenFigure } from "../../../app/figures-container.tsx";
 import { LIBRARY_OBJECT, STANDARD_TYPES, vec2, type ModelSnapshot } from "@grafita/core";
 import { modelEntry } from "@grafita/content";
 import { describe, expect, it, vi } from "vitest";
@@ -180,5 +181,25 @@ describe("Figuras tool (M9)", () => {
         ["coconut-palm", 2, 1],
       ],
     );
+  });
+});
+
+describe("people in the Figuras tool (M10.27)", () => {
+  it("sets down the chosen person, turned by Space, and takes it back", () => {
+    const s = open();
+    s.setDefaults({ figure: chosenFigure("person:walking", s.state().defaults.figure) });
+    s.activateTool("figures");
+    click(s, 1000, 2000);
+    const people = () =>
+      [...s.document.model().elements.values()].filter((e) => e.kind === "entourage");
+    expect(people().map((e) => e.props["figure"])).toEqual(["walking"]);
+    const [placed] = people();
+    if (placed === undefined) throw new Error("placed");
+    const keys = elementFields(s.document.model(), placed).map((f) => f.key);
+    expect(keys).toEqual(["figure", "rotation", "mirrored", "scale", "elevation", "onlyView"]);
+    s.undo();
+    expect(people()).toHaveLength(0);
+    s.setDefaults({ figure: chosenFigure("oak#1", s.state().defaults.figure) });
+    expect(s.state().defaults.figure).toEqual({ model: "oak", variant: 1 });
   });
 });

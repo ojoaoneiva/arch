@@ -2,7 +2,14 @@ import { applyAffine, vec2, type AssetId, type ElementId } from "@grafita/core";
 import type { ImagePlacement } from "@grafita/views";
 import { describe, expect, it, vi } from "vitest";
 import { worldToScreen, type Viewport } from "../viewport/viewport.ts";
-import { drawImages, pixelToScreen, type Bitmap, type ImageContext } from "./image-layer.ts";
+import {
+  drawImages,
+  drawPapers,
+  drawPictures,
+  pixelToScreen,
+  type Bitmap,
+  type ImageContext,
+} from "./image-layer.ts";
 
 const view: Viewport = { center: vec2(500, 250), mmPerPixel: 2, width: 800, height: 600 };
 const asset = "00000000-0000-4000-8000-0000000000aa" as AssetId;
@@ -36,7 +43,6 @@ describe("image layer", () => {
       save: vi.fn(),
       restore: vi.fn(),
       transform: vi.fn(),
-      clearRect: vi.fn(),
       globalAlpha: 1,
       drawImage: vi.fn(),
     };
@@ -44,5 +50,23 @@ describe("image layer", () => {
     expect(drawImages(context, [placement, other], new Map([[asset, bitmap]]), view)).toBe(1);
     expect(context.drawImage).toHaveBeenCalledWith(bitmap, 0, 0);
     expect(context.globalAlpha).toBeLessThan(1);
+  });
+
+  it("lays a drawing's own pictures over their rectangle, at full strength", () => {
+    const context = { drawImage: vi.fn(), imageSmoothingQuality: "low" as const };
+    const picture = {} as ImageBitmap;
+    const rect = { x: 500, y: 250, w: 200, h: 100 };
+    drawPictures(context, [{ bitmap: picture, rect }], view);
+    expect(context.drawImage).toHaveBeenCalledWith(picture, 400, 250, 100, 50);
+    expect(context.imageSmoothingQuality).toBe("high");
+  });
+
+  it("fills the canvas with a view's background, on a sheet only the viewport's rectangle", () => {
+    const context = { clearRect: vi.fn(), fillRect: vi.fn(), fillStyle: "" };
+    const color = [1, 0, 0] as const;
+    drawPapers(context, [{ color }, { color, rect: { x: 500, y: 250, w: 200, h: 100 } }], view);
+    expect(context.fillRect).toHaveBeenNthCalledWith(1, 0, 0, 800, 600);
+    expect(context.fillRect).toHaveBeenNthCalledWith(2, 400, 250, 100, 50);
+    expect(context.fillStyle).toBe("rgb(255 0 0)");
   });
 });

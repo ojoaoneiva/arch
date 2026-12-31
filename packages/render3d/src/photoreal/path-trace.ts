@@ -18,6 +18,8 @@ export interface PhotorealRequest {
   readonly solids: readonly Solid[];
   readonly eye: Vec3;
   readonly target: Vec3;
+  /** Vertical angle of view in degrees, as on the screen. */
+  readonly lens?: number | undefined;
   readonly sun: Vec3 | undefined;
   readonly plane?: CutPlane | undefined;
   /** Pixels; 4:3 as on the interior reference unless the caller asks otherwise. */
@@ -47,7 +49,12 @@ const nextFrame = (): Promise<void> =>
   });
 
 const cameraOf = (request: PhotorealRequest): PerspectiveCamera => {
-  const camera = new PerspectiveCamera(FOV, request.width / request.height, 10, 1e7);
+  const camera = new PerspectiveCamera(
+    request.lens ?? FOV,
+    request.width / request.height,
+    10,
+    1e7,
+  );
   camera.up.set(0, 0, 1);
   camera.position.set(request.eye.x, request.eye.y, request.eye.z);
   camera.lookAt(new Vector3(request.target.x, request.target.y, request.target.z));

@@ -21,7 +21,8 @@ import {
   setFillingRgbColor,
   degrees,
   type PDFFont,
-  type PDFOperator,
+  PDFOperator,
+  PDFOperatorNames,
   type PDFPage,
 } from "pdf-lib";
 import { applyAffine, compose, type Affine2, type ImageMime, type Vec2 } from "@grafita/core";
@@ -45,6 +46,19 @@ export interface PdfItem {
   readonly category?: PenCategory | undefined;
   /** The scale of the view the item comes from; the page's when absent. */
   readonly scale?: number | undefined;
+  /** The width of the view's style, in paper millimetres, over the pen's (M10.24). */
+  readonly width?: number | undefined;
+  /** Floors and their patterns: painted, lines and all, under the other fills. */
+  readonly ground?: true | undefined;
+}
+
+/** A background under part of the page, in the units of the items. */
+export interface PdfPaper {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+  readonly color: PdfColor;
 }
 
 export interface PdfImage {
@@ -58,6 +72,7 @@ export interface PdfImage {
 export interface PdfInput {
   readonly items: readonly PdfItem[];
   readonly images: readonly PdfImage[];
+  readonly papers?: readonly PdfPaper[] | undefined;
   /** The note printed in the corner, from the scale denominator (translated by the caller). */
   readonly caption: (scale: number) => string;
 }
@@ -91,20 +106,51 @@ const pathOf = (shape: DxfShape): readonly Vec2[] => {
   }
 };
 
+const closedPath = (ring: readonly Vec2[], m: Affine2): PDFOperator[] => {
+  const [first, ...rest] = ring.map((p) => applyAffine(m, p));
+  if (first === undefined) return [];
+  return [moveTo(first.x, first.y), ...rest.map((p) => lineTo(p.x, p.y)), closePath()];
+};
+
+export const drawPapers = (page: PDFPage, papers: readonly PdfPaper[], m: Affine2): void => {
+  const items = papers.map(({ x, y, w, h, color }): PdfItem => {
+    const points = [
+      { x, y },
+      { x: x + w, y },
+      { x: x + w, y: y + h },
+      { x, y: y + h },
+    ];
+    return { shape: { kind: "fill", points, shade: 1 }, pen: "detail", color };
+  });
+  drawFills(page, items, m);
+};
+
+/** The floors with their patterns, then the other fills under their lines, then the texts. */
+export const drawItems = (
+  page: PDFPage,
+  font: PDFFont,
+  items: readonly PdfItem[],
+  { m, scale }: { readonly m: Affine2; readonly scale?: number },
+): void => {
+  const floors = items.filter((i) => i.ground === true);
+  for (const layer of [floors, items.filter((i) => i.ground !== true)]) {
+    drawFills(page, layer, m);
+    drawLines(page, layer, m, scale);
+  }
+  for (const item of items) drawText(page, font, item, m);
+};
+
 /** Fills go under every line, in the order given (the caller sorts them). */
 export const drawFills = (page: PDFPage, items: readonly PdfItem[], m: Affine2): void => {
   for (const { shape, color } of items) {
-    if (shape.kind !== "fill") continue;
-    const [first, ...rest] = shape.points.map((p) => applyAffine(m, p));
-    if (first === undefined || rest.length < 2) continue;
+    if (shape.kind !== "fill" || shape.points.length < 3) continue;
     const [r, g, b] = color ?? [shape.shade, shape.shade, shape.shade];
     page.pushOperators(
       pushGraphicsState(),
       setFillingRgbColor(r, g, b),
-      moveTo(first.x, first.y),
-      ...rest.map((p) => lineTo(p.x, p.y)),
-      closePath(),
-      fill(),
+      ...[shape.points, ...(shape.holes ?? [])].flatMap((ring) => closedPath(ring, m)),
+      // Even-odd: a point inside a hole is crossed twice, so it stays empty.
+      shape.holes === undefined ? fill() : PDFOperator.of(PDFOperatorNames.FillEvenOdd),
       popGraphicsState(),
     );
   }
@@ -123,6 +169,7 @@ const inkOf = (item: PdfItem): PdfColor => {
 
 /** The item's width on paper: by its kind and scale, or its pen's. */
 const widthOf = (item: PdfItem, scale: number | undefined): number => {
+  if (item.width !== undefined) return item.width;
   const at = item.scale ?? scale;
   return item.category === undefined || at === undefined
     ? PEN_MM[item.pen]
@@ -184,8 +231,13 @@ export const drawText = (page: PDFPage, font: PDFFont, item: PdfItem, m: Affine2
   });
 };
 
-const drawImages = async (doc: PDFDocument, page: PDFPage, input: PdfInput, m: Affine2) => {
-  for (const image of input.images) {
+export const drawImages = async (
+  doc: PDFDocument,
+  page: PDFPage,
+  images: readonly PdfImage[],
+  m: Affine2,
+): Promise<void> => {
+  for (const image of images) {
     const embedded =
       image.mime === "image/png" ? await doc.embedPng(image.data) : await doc.embedJpg(image.data);
     const name = page.node.newXObject("Image", embedded.ref);
@@ -214,10 +266,9 @@ export const writePdf = async (input: PdfInput): Promise<Uint8Array> => {
   const doc = await PDFDocument.create({ updateMetadata: false });
   const page = doc.addPage([layout.width * PT_PER_MM, layout.height * PT_PER_MM]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
-  await drawImages(doc, page, input, layout.matrix);
-  drawFills(page, input.items, layout.matrix);
-  drawLines(page, input.items, layout.matrix, layout.scale);
-  for (const item of input.items) drawText(page, font, item, layout.matrix);
+  drawPapers(page, input.papers ?? [], layout.matrix);
+  await drawImages(doc, page, input.images, layout.matrix);
+  drawItems(page, font, input.items, { m: layout.matrix, scale: layout.scale });
   const caption = encodable(font, input.caption(layout.scale));
   const size = 9;
   page.drawText(caption, {

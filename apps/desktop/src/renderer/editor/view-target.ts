@@ -18,6 +18,9 @@ import {
   type ViewFormat,
 } from "@grafita/views";
 
+import { NO_EYE, sheetTones, viewEye, type DrawingEye } from "./drawing-tones.ts";
+import { sheetInks, viewInks, WORKING, type DrawingInks } from "./drawing-inks.ts";
+
 export type ViewTarget =
   | { readonly kind: "level" }
   | { readonly kind: "view"; readonly id: ViewId }
@@ -63,22 +66,44 @@ export const levelOfTarget = (model: Model, target: ViewTarget, current: LevelId
   return view !== undefined && drawable(model, target) ? view.levelId : current;
 };
 
-export const shownPrimitives = (
+export interface ShownDrawing extends DrawingInks, DrawingEye {
+  readonly primitives: readonly DrawingPrimitive[];
+}
+
+/** What the target draws, with the style and background it draws it in. */
+export const shownDrawing = (model: Model, shown: Shown, setup: ViewSetup): ShownDrawing => {
+  const target = resolveTarget(model, shown.target);
+  if (target.kind === "sheet") {
+    const sheet = model.sheets.get(target.id);
+    if (sheet === undefined) return { primitives: [], ...WORKING, ...NO_EYE };
+    const layout = layoutSheet(model, sheet, setup, setup.format);
+    const tones = sheetTones(model, layout, setup.solids);
+    return { primitives: layout.primitives, ...sheetInks(layout), ...NO_EYE, tones };
+  }
+  const view = target.kind === "view" ? model.views.get(target.id) : undefined;
+  if (view !== undefined)
+    return {
+      primitives: deriveView(model, view, setup, setup.format),
+      ...viewInks(model, view.id),
+      ...viewEye(model, view.id, setup.solids),
+    };
+  const primitives = derivePlan(model, shown.levelId, setup.plans, {
+    phases: shown.phases,
+    separators: shown.separators,
+  });
+  return { primitives, ...WORKING, ...NO_EYE };
+};
+
+export const exchangePrimitives = (
   model: Model,
   shown: Shown,
   setup: ViewSetup,
 ): readonly DrawingPrimitive[] => {
   const target = resolveTarget(model, shown.target);
-  if (target.kind === "sheet") {
-    const sheet = model.sheets.get(target.id);
-    return sheet === undefined ? [] : layoutSheet(model, sheet, setup, setup.format).primitives;
-  }
   const view = target.kind === "view" ? model.views.get(target.id) : undefined;
-  if (view !== undefined) return deriveView(model, view, setup, setup.format);
-  return derivePlan(model, shown.levelId, setup.plans, {
-    phases: shown.phases,
-    separators: shown.separators,
-  });
+  if (view === undefined) return shownDrawing(model, shown, setup).primitives;
+  const plain = { ...view, style: "technical", showBelow: undefined } as const;
+  return deriveView(model, plain, setup, setup.format);
 };
 
 /** Every sheet laid out, in number order (E01, E02...), for the PDF set (M3.6). */

@@ -60,6 +60,7 @@ const view = (renderer: Renderer3d, scene: Scene, job: PhotorealJob) => {
   return {
     solids: scene.solids,
     ...renderer.camera(),
+    lens: scene.settings.lens,
     sun: scene.sun,
     plane: cut === undefined ? undefined : cutPlaneOf(cut),
     ...PHOTOREAL_SIZE,

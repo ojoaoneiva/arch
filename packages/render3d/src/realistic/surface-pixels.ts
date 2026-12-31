@@ -37,6 +37,10 @@ export interface SurfaceRecipe {
   /** Stretch of the noise along x (wood grain); 1 keeps it round. */
   readonly stretch: number;
   readonly joints?: Joints;
+  /** Pressed pearls in a row across the texture (foam), instead of the noise. */
+  readonly pearls?: number;
+  /** Flutes across the texture (fluted card), standing on a wall. */
+  readonly ribs?: number;
   /** Metres of surface one texture covers. */
   readonly size: number;
   readonly metalness?: number;
@@ -102,18 +106,47 @@ export const jointMask = (x: number, y: number, joints: Joints): number => {
   return gx < joints.width || gy < joints.width ? 0 : 1;
 };
 
+/**
+ * Pressed foam: every cell of a grid holds a pearl at a random spot, and a point belongs to the
+ * nearest (a Voronoi tiling). Each pearl is domed, a little higher or lower than its
+ * neighbours, with a crease where two meet.
+ */
+export const pearlHeight = (x: number, y: number, count: number, seed: number): number => {
+  const [px, py] = [x * count, y * count];
+  const [cx, cy] = [Math.floor(px), Math.floor(py)];
+  let [first, second, own] = [Infinity, Infinity, 0];
+  for (let k = 0; k < 9; k += 1) {
+    const [i, j] = [cx + (k % 3) - 1, cy + Math.floor(k / 3) - 1];
+    const [wi, wj] = [wrap(i, count), wrap(j, count)];
+    const at = [i + 0.15 + 0.7 * hash(wi, wj, seed), j + 0.15 + 0.7 * hash(wi, wj, seed + 9)];
+    const d = Math.hypot(px - (at[0] ?? 0), py - (at[1] ?? 0));
+    if (d < first) [first, second, own] = [d, first, hash(wi, wj, seed + 5)];
+    else second = Math.min(second, d);
+  }
+  const crease = Math.min(1, (second - first) * 4);
+  return (0.35 + 0.65 * crease) * (0.72 + 0.28 * own) * (1 - 0.25 * Math.min(1, first));
+};
+
+/** The rounded top of a flute, 0 in the groove between two. */
+const ribHeight = (x: number, ribs: number): number =>
+  Math.sqrt(Math.sin(Math.PI * ((x * ribs) % 1)));
+
+const pointHeight = (recipe: SurfaceRecipe, x: number, y: number, seed: number): number => {
+  if (recipe.pearls !== undefined) return pearlHeight(x, y, recipe.pearls, seed);
+  // Wood: fewer noise columns than rows, so the blobs become long streaks along x.
+  const cells = [Math.max(1, Math.round(recipe.grain / recipe.stretch)), recipe.grain] as const;
+  const h = fractal(x, y, cells, seed);
+  if (recipe.ribs !== undefined) return ribHeight(x, recipe.ribs) * (0.85 + 0.15 * h);
+  return recipe.joints === undefined ? h : h * (0.3 + 0.7 * jointMask(x, y, recipe.joints));
+};
+
 /** The height field of a recipe, TEXTURE_SIZE² values in [0, 1], row by row. */
 export const heightField = (recipe: SurfaceRecipe, seed = 1): Float32Array => {
   const n = TEXTURE_SIZE;
   const field = new Float32Array(n * n);
-  // Wood: fewer noise columns than rows, so the blobs become long streaks along x.
-  const cells = [Math.max(1, Math.round(recipe.grain / recipe.stretch)), recipe.grain] as const;
   for (let j = 0; j < n; j += 1) {
     for (let i = 0; i < n; i += 1) {
-      const [x, y] = [i / n, j / n];
-      let h = fractal(x, y, cells, seed);
-      if (recipe.joints !== undefined) h *= 0.3 + 0.7 * jointMask(x, y, recipe.joints);
-      field[j * n + i] = h;
+      field[j * n + i] = pointHeight(recipe, i / n, j / n, seed);
     }
   }
   return field;

@@ -48,9 +48,20 @@ export const hatchSegments = (
   return segments;
 };
 
-/** Even-odd point-in-polygon test. */
-export const insidePolygon = (polygon: readonly Vec2[], p: Vec2): boolean =>
-  crossingsAt(polygon, p.y).filter((x) => x < p.x).length % 2 === 1;
+/** Whether the edge a–b crosses the horizontal line of `p` to its left (half-open, as above). */
+const crossesLeft = (a: Vec2, b: Vec2, p: Vec2): boolean =>
+  a.y <= p.y !== b.y <= p.y && a.x + ((p.y - a.y) * (b.x - a.x)) / (b.y - a.y) < p.x;
+
+/** Even-odd point-in-polygon test. Sections ask it for every sample: it allocates nothing. */
+export const insidePolygon = (polygon: readonly Vec2[], p: Vec2): boolean => {
+  let inside = false;
+  let a = polygon.at(-1);
+  for (const b of polygon) {
+    if (a !== undefined && crossesLeft(a, b, p)) inside = !inside;
+    a = b;
+  }
+  return inside;
+};
 
 /** Area of a polygon (positive when counter-clockwise), by the shoelace formula. */
 export const signedArea = (polygon: readonly Vec2[]): number =>

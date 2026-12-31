@@ -16,12 +16,15 @@ import { sceneGeometry, type SceneGeometry } from "../../realistic/realistic-geo
 import { grassMesh } from "../../realistic/gpu/realistic-grass.ts";
 import { materialSet, type MaterialSet } from "../../realistic/gpu/realistic-materials.ts";
 import { batchSolids, joined } from "../solid-batches.ts";
+import { maquetteMaterials } from "./maquette-materials.ts";
 
 export interface Pickable {
   readonly mesh: Mesh;
   readonly sources: readonly ElementId[];
   readonly levels: readonly (LevelId | undefined)[];
 }
+
+export type LiveLook = "realistic" | "maquette";
 
 export interface LiveContent {
   readonly root: Object3D;
@@ -70,7 +73,16 @@ const materialFor = (solid: Solid, plant: boolean, materials: MaterialSet) => {
   return solid.faded === true ? FAINT : materials.of(solid);
 };
 
-const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D) => {
+const casts = ({ faded, material }: Solid, maquette: boolean): boolean =>
+  faded !== true && material !== "glass" && (maquette || material !== "terrain");
+
+interface Making {
+  readonly materials: MaterialSet;
+  /** Everything is a piece of the maquette: the stand-ins too, and the terrain casts shadows. */
+  readonly maquette: boolean;
+}
+
+const meshes = (solids: readonly Solid[], { materials, maquette }: Making, root: Object3D) => {
   const pickables: Pickable[] = [];
   const terrains: SceneGeometry[] = [];
   const covers: SceneGeometry[] = [];
@@ -80,10 +92,9 @@ const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D
     if (growsGrass(first)) terrains.push(...parts);
     if (COVERS.has(first.material)) covers.push(...parts);
     // Plants and the library's stand-ins are drawn by their real models; theirs stay pickable.
-    const plant = first.material === "vegetation" || first.proxy === true;
+    const plant = !maquette && (first.material === "vegetation" || first.proxy === true);
     const mesh = new Mesh(bufferOf(joined(parts)), materialFor(first, plant, materials));
-    mesh.castShadow =
-      !plant && first.faded !== true && first.material !== "glass" && first.material !== "terrain";
+    mesh.castShadow = !plant && casts(first, maquette);
     mesh.receiveShadow = !plant;
     root.add(mesh);
     if (batch.pickable) pickables.push({ mesh, sources: batch.sources, levels: batch.levels });
@@ -93,14 +104,19 @@ const meshes = (solids: readonly Solid[], materials: MaterialSet, root: Object3D
 
 export const liveContent = (
   solids: readonly Solid[],
-  options: { readonly plane: CutPlane | undefined; readonly grass: number },
+  options: {
+    readonly plane: CutPlane | undefined;
+    readonly grass: number;
+    readonly look: LiveLook;
+  },
 ): LiveContent => {
+  const maquette = options.look === "maquette";
   const visible = photoSolids(solids, options.plane).filter(shown);
-  const materials = materialSet();
+  const materials = maquette ? maquetteMaterials() : materialSet();
   const root = new Object3D();
-  const { pickables, terrains, covers } = meshes(visible, materials, root);
+  const { pickables, terrains, covers } = meshes(visible, { materials, maquette }, root);
   const tufts =
-    options.grass > 0
+    options.grass > 0 && !maquette
       ? scatterGrass(terrains, coverOf(covers), {
           max: GRASS_MAX,
           density: options.grass,

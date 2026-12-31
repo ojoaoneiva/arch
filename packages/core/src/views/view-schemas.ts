@@ -43,6 +43,7 @@ const sceneSchema = z.object({
   hour: z.number().min(0).max(24),
   cut: z.object({ direction: z.enum(SCENE_CUT_DIRECTIONS), position: coordinate }).optional(),
   explode: z.number().min(0).max(100_000).optional(),
+  links: z.boolean().optional(),
   level: z
     .uuid()
     .transform((v) => v as LevelId)
@@ -50,6 +51,17 @@ const sceneSchema = z.object({
   weather: z.enum(SCENE_WEATHERS).optional(),
   wind: z.number().min(0).max(1).optional(),
   exposure: z.number().min(-3).max(3).optional(),
+  lens: z.number().min(5).max(90).optional(),
+});
+
+export const monochromeInkSchema = z.object({
+  color: z.string().regex(/^#[0-9a-f]{6}$/iu, { error: "a colour needs six hexadecimal digits" }),
+  fill: z.number().min(0).max(1),
+});
+
+const perspectiveSchema = z.object({
+  vanish: pointSchema.optional(),
+  distance: z.number().min(100).max(10_000_000).optional(),
 });
 
 export const viewSchema = z
@@ -70,6 +82,11 @@ export const viewSchema = z
       .transform((v) => v as ElementId)
       .optional(),
     scene: sceneSchema.optional(),
+    plainBackground: z.boolean().optional(),
+    showBelow: z.boolean().optional(),
+    perspective: perspectiveSchema.optional(),
+    ink: monochromeInkSchema.optional(),
+    people: z.boolean().optional(),
   })
   .refine((v) => (v.kind === "3d") === (v.scene !== undefined), {
     error: "a 3D view needs its scene, other views none",

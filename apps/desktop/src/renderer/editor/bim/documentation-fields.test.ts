@@ -15,7 +15,7 @@ import { elementFields, fieldCommand } from "./element-fields.ts";
 import { finishChange, finishFields } from "./finish-fields.ts";
 import { propertyChange } from "./property-change.ts";
 import { infoChange, infoFields, sheetChange, sheetFields } from "./sheet-fields.ts";
-import { viewChange, viewFields } from "./view-fields.ts";
+import { viewChange, viewFields, viewNote } from "./view-fields.ts";
 import { isAddViewOption, sortedSheets } from "./saved-views.ts";
 
 const levelId = newLevelId();
@@ -229,5 +229,31 @@ describe("room and device fields", () => {
       electricalSymbol: "outlet-low",
     });
     expect(propertyChange([outlet], fields, "circuit", "3").defaults).toBeUndefined();
+  });
+});
+
+describe("what a drawing style brings (M10.24)", () => {
+  it("offers the background only where the style has one", () => {
+    expect(keys(viewFields(plan))).not.toContain("background");
+    const soft = { ...plan, style: "soft" } as const;
+    expect(keys(viewFields(soft))).toContain("background");
+    expect(viewChange(soft, "background", "no")?.plainBackground).toBe(true);
+  });
+
+  it("brings the levels below with Sálvia and takes them with it", () => {
+    const sage = viewChange(plan, "style", "sage") ?? plan;
+    expect(sage.showBelow).toBe(true);
+    expect(viewNote({ ...sage, plainBackground: true })).toBe("views.note.sageBackground");
+    expect(viewChange(sage, "style", "soft")?.showBelow).toBeUndefined();
+  });
+
+  it("opens a Brutalista section in perspective, which has no depth to set", () => {
+    const brutalist = viewChange(section, "style", "brutalist") ?? section;
+    expect(brutalist.perspective).toEqual({});
+    expect(keys(viewFields(brutalist))).not.toContain("depth");
+    expect(viewChange(brutalist, "style", "technical")?.perspective).toBeUndefined();
+    const placed = { ...brutalist, perspective: { distance: 9000 } };
+    expect(viewChange(placed, "style", "technical")?.perspective).toEqual({ distance: 9000 });
+    expect(viewChange(brutalist, "projection", "orthographic")?.perspective).toBeUndefined();
   });
 });

@@ -9,7 +9,8 @@
     "modelProject": "Typical floor plan (2 units per floor)",
     "demoInterior": "Demo – living and dining",
     "demoExterior": "Demo – house with tropical garden",
-    "demoTropical": "Demo – tropical garden"
+    "demoTropical": "Demo – tropical garden",
+    "demoMaquette": "Demo – maquette"
   },
   "command": {
     "undo": "Undo",
@@ -35,7 +36,8 @@
     "importMaterial": "Import material (image)",
     "openDemoInterior": "Demo scene · interior",
     "openDemoExterior": "Demo scene · exterior",
-    "openDemoTropical": "Demo scene · tropical garden"
+    "openDemoTropical": "Demo scene · tropical garden",
+    "openDemoMaquette": "Demo scene · maquette"
   },
   "units": {
     "mm": "mm",
@@ -198,7 +200,12 @@
       "technical": "Technical",
       "executive": "Executive",
       "humanized": "Humanized",
-      "presentation": "Presentation"
+      "presentation": "Black and white",
+      "soft": "Soft",
+      "sage": "Sage",
+      "brutalist": "Brutalist",
+      "garden": "Garden",
+      "monochrome": "Monochrome"
     },
     "category": {
       "walls": "Walls",
@@ -210,9 +217,29 @@
       "lighting": "Lighting",
       "annotations": "Annotations",
       "drawing": "2D drawing",
-      "comments": "Comments"
+      "comments": "Comments",
+      "people": "People"
     },
-    "levelPlan": "Plan · {{level}}"
+    "levelPlan": "Plan · {{level}}",
+    "projection": {
+      "orthographic": "Orthographic",
+      "perspective": "Perspective"
+    },
+    "note": {
+      "sageBackground": "Without the background, the print does not tell the building from the ground."
+    },
+    "hiddenCategory": "Hidden",
+    "inkFill": {
+      "0": "Light",
+      "1": "Full",
+      "05": "Medium"
+    },
+    "people": {
+      "style": "As the style",
+      "always": "Show",
+      "never": "Hide"
+    },
+    "vanish": "Vanishing point (drag; double click for the default)"
   },
   "workspace": {
     "label": "Workspace",
@@ -406,7 +433,8 @@
     "spaceMove": "Click the destination or type · → X, ← Y, ↑ height",
     "spacePaint": "Click to paint · Shift: whole room · Alt: pick up",
     "spaceNoSurface": "This face takes no material",
-    "insideBlock": "Inside the block: edits apply to every copy. Esc leaves"
+    "insideBlock": "Inside the block: edits apply to every copy. Esc leaves",
+    "personPlace": "Click to place the person; Space turns it 90°. Shown in the illustrated styles."
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -507,7 +535,14 @@
       "scale": "Scale",
       "template": "Template",
       "style": "Style",
-      "depth": "Depth (mm)"
+      "depth": "Depth (mm)",
+      "background": "Printed background",
+      "showBelow": "Levels below",
+      "projection": "Projection",
+      "inkColor": "Colour",
+      "inkFill": "Fill",
+      "inkOwn": "Colour for this view only",
+      "people": "People"
     },
     "sheet": {
       "number": "Number",
@@ -686,7 +721,12 @@
       "auto": "Automatic (by name)",
       "true": "Yes",
       "false": "No"
-    }
+    },
+    "yes": "Yes",
+    "no": "No",
+    "colorSwatch": "Colour {{color}}",
+    "colorOther": "Another colour",
+    "figure": "Figure"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -860,7 +900,13 @@
     "editingCopies": "Editing: {{name}} (×{{n}})",
     "leaveBlock": "Leave",
     "group": "Group",
-    "levelIsolated": "Isolated"
+    "levelIsolated": "Isolated",
+    "white": "White",
+    "brutalist": "Brutalist",
+    "garden": "Garden",
+    "monochrome": "Monochrome",
+    "levelLinks": "Linking lines",
+    "maquetteCamera": "Maquette camera"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",
@@ -1197,6 +1243,22 @@
   "figures": {
     "subtitle": "Pick one; each click on the plan inserts it",
     "option": "{{name}} {{n}}",
-    "empty": "The library has no vegetation yet."
+    "empty": "The library has no vegetation yet.",
+    "vegetation": "Vegetation",
+    "people": "People",
+    "facing": "Facing (°)",
+    "mirrored": "Mirrored",
+    "onlyView": "Show in",
+    "everyView": "Every view with people",
+    "person": {
+      "standing": "Standing",
+      "waiting": "Waiting",
+      "walking": "Walking",
+      "strolling": "Strolling with a bag",
+      "sitting": "Sitting",
+      "phone": "On the phone",
+      "pair": "Pair",
+      "child": "Child"
+    }
   }
 }

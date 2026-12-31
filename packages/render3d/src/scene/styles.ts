@@ -12,10 +12,14 @@
  *   openings (no glass); diffuse warm light with a long shadow, warm grey background.
  * - `realistic` (RefRender): the library finishes in physical materials, a warm low sun with
  *   soft shadows and a sky; no drawn edges.
+ * - `white`, `brutalist`, `garden` and `monochrome` (M10 block 2): flat tones, no light computed;
+ *   see tone-styles.ts.
  * - `porcelain` and `shaded` are the M2 styles, still read from saved views. The wireframe
  *   style left in M10.14; views saved with it open in grey (the app maps them).
  */
+import type { MonochromeInk } from "@grafita/core";
 import type { SolidMaterial } from "@grafita/views";
+import type { EdgeLook, LightLook, StyleLook } from "./style-look.ts";
 import {
   GREY,
   PAPER,
@@ -24,8 +28,10 @@ import {
   SHADED,
   WOOD,
   type MaterialLook,
-  type Palette,
 } from "./style-palettes.ts";
+import { monochromeLook, TONE_LOOKS } from "./tone-styles.ts";
+
+export * from "./style-look.ts";
 
 export type { MaterialLook, Palette } from "./style-palettes.ts";
 
@@ -33,72 +39,21 @@ export const STYLES_3D = [
   "grey",
   "model-paper",
   "model-wood",
+  "white",
+  "brutalist",
+  "garden",
+  "monochrome",
   "realistic",
   "porcelain",
   "shaded",
 ] as const;
 export type Style3d = (typeof STYLES_3D)[number];
 
-export interface LightLook {
-  readonly ambient: number;
-  readonly sky: number;
-  readonly ground: number;
-  readonly hemisphere: number;
-  /** A light that follows the camera, from its upper left (one grey per face direction). */
-  readonly key: number;
-  /** The same light while the sun is off, when it alone tells the faces apart. */
-  readonly keyAlone?: number;
-  readonly sun: number;
-  readonly sunColor: number;
-  /** A light that shines even with the sun off, from this fixed direction (the studio lamp). */
-  readonly studio?: { readonly x: number; readonly y: number; readonly z: number };
-  /** Blur of the shadow edge, in shadow-map texels. */
-  readonly softness: number;
-}
-
-/**
- * One class of drawn line (M10.21): its colour and how far the pixel goes towards it. A
- * `relative` line darkens the face it lies on (its colour multiplies the face's), so it stays
- * soft on a light roof and on a darker facade, and fades where lines crowd together.
- */
-export interface EdgeClass {
-  readonly color: number;
-  readonly strength: number;
-  readonly relative?: true;
-}
-
-/** The lines of a style, by what the edge pass finds at the pixel. */
-export interface EdgeLook {
-  /** Where the building ends against the background or the terrain. */
-  readonly contour: EdgeClass;
-  /** One volume in front of another. */
-  readonly jump: EdgeClass;
-  /** A corner of the shape, or a change of material. */
-  readonly crease: EdgeClass;
-  /** Jumps drawn on both of their sides (the styles of M5C.4), or only on the nearer one. */
-  readonly wide?: true;
-  /** 0 to 1: how much the inside of recesses and corners darkens. */
-  readonly occlusion?: number;
-}
-
 /** Every class alike, as the edge pass drew before M10.21. */
 export const evenEdges = (color: number, strength: number): EdgeLook => {
   const line = { color, strength };
   return { contour: line, jump: line, crease: line, wide: true };
 };
-
-export interface StyleLook {
-  readonly palette: Palette;
-  /** The library finish colours replace the palette's. */
-  readonly finishes: boolean;
-  /** lambert: matte; standard: physical (PBR). Both take one tone per face. */
-  readonly surface: "lambert" | "standard";
-  /** Top and bottom of the background (a gradient when they differ). */
-  readonly background: readonly [number, number];
-  /** Edges drawn by the edge pass; undefined draws none. */
-  readonly edges: EdgeLook | undefined;
-  readonly light: LightLook;
-}
 
 const LIGHT: LightLook = {
   ambient: 0.3,
@@ -124,6 +79,8 @@ const GREY_EDGES: EdgeLook = {
 };
 
 const LOOKS: Readonly<Record<Style3d, StyleLook>> = {
+  ...TONE_LOOKS,
+  monochrome: monochromeLook(),
   grey: {
     palette: GREY,
     finishes: false,
@@ -213,7 +170,9 @@ const LOOKS: Readonly<Record<Style3d, StyleLook>> = {
   },
 };
 
-export const styleLook = (style: Style3d): StyleLook => LOOKS[style];
+/** The look of a style; the ink only matters to Monocromático (M10.28). */
+export const styleLook = (style: Style3d, ink?: MonochromeInk): StyleLook =>
+  style === "monochrome" ? monochromeLook(ink) : LOOKS[style];
 
 export const lookOf = (style: Style3d, material: SolidMaterial): MaterialLook =>
   LOOKS[style].palette[material];

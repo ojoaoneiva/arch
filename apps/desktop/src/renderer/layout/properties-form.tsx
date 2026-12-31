@@ -9,6 +9,7 @@ import { SegmentedControl } from "@grafita/ui";
 import type { JSX } from "react";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { optionLabel, type FormField } from "./form-field.ts";
+import { ColorChoice } from "./color-choice.tsx";
 import { TypePicker } from "./type-picker.tsx";
 
 export type { FormField, FormOption } from "./form-field.ts";
@@ -89,6 +90,20 @@ const wide = (field: FormField): boolean => field.kind !== "number";
 const Row = ({ field, onChange }: ChangeProps): JSX.Element => {
   const t = useTranslate();
   const label = t(field.labelKey, field.labelValues);
+  if (field.kind === "color")
+    return (
+      <div className="app-field" data-wide="true">
+        <span>{label}</span>
+        <ColorChoice
+          label={label}
+          onPick={(color) => {
+            onChange(field.key, color);
+          }}
+          swatches={(field.options ?? []).map((option) => option.value)}
+          value={String(field.value)}
+        />
+      </div>
+    );
   if (field.kind === "select" && (field.options ?? []).length <= SEGMENTED_MAX)
     return (
       <div className="app-field" data-wide="true">

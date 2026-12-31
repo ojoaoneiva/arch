@@ -7,9 +7,15 @@
 import { putView, type LevelId, type Scene3d, type View } from "@grafita/core";
 import type { CameraPose } from "@grafita/render3d";
 import { useEffect, useMemo, useState, type JSX } from "react";
-import { View3dCanvas } from "../canvas/view3d-canvas.tsx";
+import { View3dCanvas, type AskedLook } from "../canvas/view3d-canvas.tsx";
 import { new3dView, sortedViews } from "../editor/bim/saved-views.ts";
-import { INITIAL_VIEW3D, shownStyle, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import {
+  INITIAL_VIEW3D,
+  MAQUETTE_LENS,
+  maquetteKind,
+  shownStyle,
+  type View3dSettings,
+} from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { SceneNotice, SceneSwitch } from "../layout/scene-notice.tsx";
@@ -39,10 +45,12 @@ const settingsOf = (scene: Scene3d): View3dSettings => ({
   hour: scene.hour,
   cut: scene.cut,
   explode: scene.explode,
+  links: scene.links,
   level: scene.level,
   weather: scene.weather,
   wind: scene.wind,
   exposure: scene.exposure,
+  lens: scene.lens,
 });
 
 const hourText = (hour: number): string =>
@@ -84,7 +92,11 @@ const useScene = (session: EditorSession) => {
     setCreated(view);
   };
   const change = (patch: Partial<View3dSettings>): void => {
-    setSettings((current) => ({ ...current, ...patch }));
+    // The long lens belongs to the maquettes and leaves with them (M10.16).
+    const { style } = patch;
+    const lens =
+      style !== undefined && maquetteKind(style) === undefined ? { lens: undefined } : {};
+    setSettings((current) => ({ ...current, ...patch, ...lens }));
   };
   return { settings, change, created, setCreated, open, save };
 };
@@ -150,14 +162,14 @@ const usePendingPhoto = (
  * the Pavimentos menu or from the navigator; undefined shows every level again.
  */
 const useIsolated = (session: EditorSession, change: ReturnType<typeof useScene>["change"]) => {
-  const [isometric, setIsometric] = useState(0);
+  const [look, setLook] = useState<AskedLook | undefined>(undefined);
   const isolate = (level: LevelId | undefined): void => {
     if (level === undefined) {
       change({ level });
       return;
     }
     change({ level, explode: undefined, projection: "orthographic" });
-    setIsometric((n) => n + 1);
+    setLook({ from: "iso" });
   };
   const asked = useEditorValue(session, (s) => s.space.asked, undefined);
   useEffect(() => {
@@ -165,7 +177,12 @@ const useIsolated = (session: EditorSession, change: ReturnType<typeof useScene>
     isolate(asked);
     session.space.isolate(undefined);
   }, [asked, session]);
-  return { isometric, isolate };
+  /** "Câmera de maquete" (M10.16): a long lens from above, and back to the usual one. */
+  const maquette = (on: boolean): void => {
+    change(on ? { lens: MAQUETTE_LENS, projection: "perspective" } : { lens: undefined });
+    setLook({ from: on ? "maquette" : "iso" });
+  };
+  return { look, isolate, maquette };
 };
 
 /** One number that goes up asks for something once (a photo, the camera). */
@@ -177,21 +194,26 @@ const useRequest = () => {
   return { count, setCount, ask };
 };
 
+const usePhoto = ({ photoPending, onPhotoTaken }: View3dPaneProps) => {
+  const photo = useRequest();
+  usePendingPhoto(photoPending, onPhotoTaken, photo.setCount);
+  return photo;
+};
+
 export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const { session, mode, onMode } = props;
-  const photo = useRequest();
-  usePendingPhoto(props.photoPending, props.onPhotoTaken, photo.setCount);
+  const photo = usePhoto(props);
   const capture = useRequest();
   const cards = useCards();
   const scene = useScene(session);
   const walk = useWalk(scene);
-  const { isometric, isolate } = useIsolated(session, scene.change);
+  const { look, isolate, maquette } = useIsolated(session, scene.change);
   const [bounds, setBounds] = useState<Bounds | undefined>(undefined);
   const photoreal = usePhotorealJob(props.onPhoto);
   return (
     <div className="app-workspace-pane">
       <View3dCanvas
-        {...{ session, isometric }}
+        {...{ session, look }}
         capture={capture.count}
         photo={photo.count}
         onCapture={scene.save}
@@ -201,6 +223,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         onBounds={setBounds}
         photoreal={photoreal.job}
         settings={scene.settings}
+        view={scene.open}
         walk={walk.settings}
         onWalkMode={walk.setMode}
         quality={cards.quality}
@@ -213,6 +236,8 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         cards={cards}
         session={session}
         onIsolate={isolate}
+        onMaquette={maquette}
+        open={scene.open}
         mode={mode}
         onCapture={capture.ask}
         onMode={onMode}

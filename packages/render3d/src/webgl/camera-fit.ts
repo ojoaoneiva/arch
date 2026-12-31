@@ -2,11 +2,18 @@
 /** Fitting the cameras and the sun to the model (M2.7, M5B.6). */
 import type { OrthographicCamera, PerspectiveCamera } from "three";
 import type { Vec3 } from "@grafita/core";
+import type { Solid } from "@grafita/views";
 import { depthRange, fitDistance, type Sphere } from "../scene/camera-math.ts";
 import { sunSetup } from "../scene/sun-light.ts";
 import { FOV, type Stage } from "./stage.ts";
 
 export type Projection = "perspective" | "orthographic";
+
+/** What the view frames: the block being edited when there is one, else everything. */
+export const framedSolids = (solids: readonly Solid[]): readonly Solid[] => {
+  const open = solids.filter((s) => s.faded !== true);
+  return open.length === 0 ? solids : open;
+};
 
 /** What the fitting reads of the view's state. */
 export interface Framing {
@@ -51,9 +58,17 @@ export const fitDepth = (stage: Stage, state: Framing): void => {
   stage.perspective.updateProjectionMatrix();
 };
 
+/** The angle of view: a small one is a long lens, which keeps verticals almost parallel. */
+export const setLens = ({ perspective }: Stage, lens: number = FOV): void => {
+  if (perspective.fov === lens) return;
+  Object.assign(perspective, { fov: lens });
+  perspective.updateProjectionMatrix();
+};
+
 export const look = (stage: Stage, state: Framing, direction: Vec3): void => {
   const { center } = state.sphere;
-  const distance = fitDistance(state.sphere, FOV, state.width / state.height) * 1.05;
+  const distance =
+    fitDistance(state.sphere, stage.perspective.fov, state.width / state.height) * 1.05;
   state.camera.position.set(
     center.x + direction.x * distance,
     center.y + direction.y * distance,

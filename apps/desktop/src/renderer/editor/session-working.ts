@@ -27,6 +27,9 @@ import {
 import { hintOnly, NO_PREVIEW, type Tool, type ToolContext, type ToolStep } from "./tools/tool.ts";
 import { INITIAL_DEFAULTS, type BimDefaults } from "./tools/bim/bim-defaults.ts";
 import { EMPTY_SPACE, type SpacePlace, type SpaceView } from "./space/space-types.ts";
+import type { Inks, Paper } from "@grafita/render2d";
+import { WORKING } from "./drawing-inks.ts";
+import { NO_EYE, type PlacedTones } from "./drawing-tones.ts";
 import { LEVEL_TARGET, type ViewSetup, type ViewTarget } from "./view-target.ts";
 
 export const UNAVAILABLE_HINT = "hint.unavailable";
@@ -54,6 +57,12 @@ export interface Working {
   readonly pickable: readonly DrawingPrimitive[];
   /** Base images under the drawing (M1.7). */
   readonly images: readonly ImagePlacement[];
+  /** The styles the drawing is inked with, and the backgrounds under it (M10.24). */
+  readonly inks: Inks;
+  readonly papers: readonly Paper[];
+  /** Pictures of the 3D engine under a section's lines, and its vanishing point (M10.23). */
+  readonly tones: readonly PlacedTones[];
+  readonly vanish: Vec2 | undefined;
   readonly selection: ReadonlySet<ElementId>;
   readonly tool: Tool;
   readonly step: ToolStep;
@@ -106,6 +115,8 @@ export const initialWorking = (
   primitives,
   pickable: primitives,
   images: [],
+  ...WORKING,
+  ...NO_EYE,
   selection: new Set(),
   tool: noTool,
   step: hintOnly(UNAVAILABLE_HINT),

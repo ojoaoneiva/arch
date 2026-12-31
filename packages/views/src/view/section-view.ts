@@ -1,228 +1,222 @@
 /**
  * Sections and elevations derived from the 3D solids (M3.1, rule 3: nothing is stored).
  * A section fills what its plane cuts and draws, thin, the edges it sees beyond; an elevation
- * only sees. Feature edges are the mesh edges between faces that are not coplanar (or on the
- * border): triangulation diagonals of a flat face are never drawn.
+ * only sees. The joined styles (M10.24) unite what is cut and paint what is behind it; a
+ * perspective section (M10.23) moves the points behind the plane and hides lines the same way.
  */
-import type { ElementId, Model, Vec2, View } from "@grafita/core";
+import {
+  TERRAIN,
+  type ElementId,
+  type Model,
+  type Vec2,
+  type View,
+  type ViewLine,
+} from "@grafita/core";
 import type { DrawingPrimitive, LineStyle } from "../primitives/primitives.ts";
 import { deriveSolids, type SolidRegistry, type Solid } from "../solids/solids.ts";
-import { facadeFace, faceFills, type Face } from "./elevation-faces.ts";
-import { chainRings, cutTriangle, type Segment } from "./section-cut.ts";
-import { clipDepth, sectionFrame, type Point3, type SectionFrame } from "./section-frame.ts";
-import { createOccluders, visibleParts } from "./section-hidden.ts";
-import { drawnInSection, isMassive, penOf } from "./section-pens.ts";
+import { hasDrawing } from "../figure/figure-cards.ts";
+import { covered, joinedCut } from "../style/joined-cut.ts";
+import { styleTraits, type StyleTraits } from "../style/style-traits.ts";
+import { faceFills, facesSeen, sectionFills } from "./elevation-faces.ts";
+import { collect, type Collected, type Scope, type SeenEdge } from "./section-collect.ts";
+import { chainRings, type Segment } from "./section-cut.ts";
+import { figureCover, figureDrawing, seenFigures } from "./section-figures.ts";
+import { sectionFrame } from "./section-frame.ts";
+import type { Tri } from "./occluder-grid.ts";
+import { groundCover } from "./section-ground.ts";
+import { createOccluders, visibleParts, type Occluders } from "./section-hidden.ts";
+import { drawnInSection } from "./section-pens.ts";
+import { toneViewOf, type ToneView } from "./section-tones.ts";
+import { perspectiveOf, squeezeAt, warpOf, type Perspective } from "./section-perspective.ts";
 
-type Tri = readonly [Point3, Point3, Point3];
-
-interface Edge {
-  readonly a: number;
-  readonly b: number;
-  readonly normals: [number, number, number][];
-}
-
-const COPLANAR = Math.cos((1 * Math.PI) / 180);
-
-/** Coordinate `axis` (0 x, 1 y, 2 z) of vertex `i`. */
-const coord = (p: readonly number[], i: number, axis: number): number => p[3 * i + axis] ?? 0;
-
-const vertexKey = (p: readonly number[], i: number): string =>
-  [0, 1, 2].map((axis) => String(Math.round(coord(p, i, axis) * 2))).join(",");
-
-const normalOf = (
-  p: readonly number[],
-  tri: readonly [number, number, number],
-): [number, number, number] => {
-  const [i, j, k] = tri;
-  const [ax, ay, az] = [0, 1, 2].map((axis) => coord(p, j, axis) - coord(p, i, axis)) as [
-    number,
-    number,
-    number,
-  ];
-  const [bx, by, bz] = [0, 1, 2].map((axis) => coord(p, k, axis) - coord(p, i, axis)) as [
-    number,
-    number,
-    number,
-  ];
-  const n: [number, number, number] = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-  const l = Math.hypot(...n) || 1;
-  return [n[0] / l, n[1] / l, n[2] / l];
-};
-
-/** Edges of a mesh where the surface bends (or ends), as vertex index pairs. */
-const featureEdges = (
-  positions: readonly number[],
-  indices: readonly number[],
-): [number, number][] => {
-  const edges = new Map<string, Edge>();
-  for (let t = 0; t < indices.length; t += 3) {
-    const tri = [indices[t] ?? 0, indices[t + 1] ?? 0, indices[t + 2] ?? 0] as const;
-    const normal = normalOf(positions, tri);
-    for (let e = 0; e < 3; e += 1) {
-      const a = tri[e] as number;
-      const b = tri[(e + 1) % 3] as number;
-      const ka = vertexKey(positions, a);
-      const kb = vertexKey(positions, b);
-      const key = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
-      const edge = edges.get(key) ?? { a, b, normals: [] };
-      edge.normals.push(normal);
-      edges.set(key, edge);
-    }
-  }
-  return [...edges.values()]
-    .filter(({ normals }) => {
-      const [n, m] = normals;
-      if (n === undefined || m === undefined || normals.length > 2) return true;
-      return n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < COPLANAR;
-    })
-    .map(({ a, b }) => [a, b]);
-};
-
-interface Collected {
-  readonly cuts: {
-    readonly source: ElementId;
-    readonly segment: Segment;
-    readonly pen?: LineStyle;
-  }[];
-  readonly occluders: Tri[];
-  /** An elevation's painted faces (M5C.13). */
-  readonly faces: Face[];
-  readonly edges: {
-    readonly source: ElementId;
-    readonly p: Point3;
-    readonly q: Point3;
-    readonly pen: LineStyle;
-  }[];
-}
-
-interface Scope {
-  readonly frame: SectionFrame;
-  readonly cut: boolean;
-  readonly depth: number;
-}
-
-/** The part of a triangle within the depth, as occluder triangles. */
-const occlude = (tri: Tri, depth: number, out: Collected): void => {
-  const kept = clipDepth(tri, 0, depth);
-  for (let i = 1; i + 1 < kept.length; i += 1) {
-    out.occluders.push([kept[0] as Point3, kept[i] as Point3, kept[i + 1] as Point3]);
-  }
-};
-
-/** What one triangle gives: its cut (a section), its painted face (an elevation), its cover. */
-const collectTriangle = (solid: Solid, tri: Tri, scope: Scope, out: Collected): void => {
-  const { source } = solid;
-  if (scope.cut) {
-    const segment = cutTriangle(tri);
-    const cutPen = isMassive(solid) ? {} : { pen: penOf(solid) };
-    if (segment !== undefined) out.cuts.push({ source, segment, ...cutPen });
-  } else {
-    const face = facadeFace(source, solid.material, tri, scope.depth);
-    if (face !== undefined) out.faces.push(face);
-  }
-  occlude(tri, scope.depth, out);
-};
-
-const collectSolid = (solid: Solid, scope: Scope, out: Collected): void => {
-  const { mesh, source } = solid;
-  const p = mesh.positions;
-  const pen = penOf(solid);
-  const at = (i: number): Point3 =>
-    scope.frame.project(coord(p, i, 0), coord(p, i, 1), coord(p, i, 2));
-  for (let t = 0; t < mesh.indices.length; t += 3) {
-    const tri: Tri = [
-      at(mesh.indices[t] ?? 0),
-      at(mesh.indices[t + 1] ?? 0),
-      at(mesh.indices[t + 2] ?? 0),
-    ];
-    collectTriangle(solid, tri, scope, out);
-  }
-  for (const [a, b] of featureEdges(p, mesh.indices)) {
-    const clipped = clipSegment(at(a), at(b), 0, scope.depth);
-    if (clipped !== undefined) out.edges.push({ source, pen, ...clipped });
-  }
-};
-
-const collect = (solids: readonly Solid[], scope: Scope): Collected => {
-  const out: Collected = { cuts: [], occluders: [], edges: [], faces: [] };
-  for (const solid of solids) collectSolid(solid, scope, out);
-  return out;
-};
-
-const clipSegment = (
-  p: Point3,
-  q: Point3,
-  near: number,
-  far: number,
-): { p: Point3; q: Point3 } | undefined => {
-  if ((p.t < near && q.t < near) || (p.t > far && q.t > far)) return undefined;
-  const lerp = (t: number): Point3 => {
-    const k = (t - p.t) / (q.t - p.t);
-    return { s: p.s + (q.s - p.s) * k, z: p.z + (q.z - p.z) * k, t };
-  };
-  const lo = Math.max(near, Math.min(p.t, q.t));
-  const hi = Math.min(far, Math.max(p.t, q.t));
-  if (p.t === q.t) return { p, q };
-  return p.t < q.t ? { p: lerp(lo), q: lerp(hi) } : { p: lerp(hi), q: lerp(lo) };
-};
-
-interface Cut {
-  readonly rings: readonly Vec2[][];
+export interface SectionDrawing {
   readonly primitives: readonly DrawingPrimitive[];
+  /** The rings the plane cuts, and where it cuts the terrain (for the ground, M10.24). */
+  readonly cuts: readonly Vec2[][];
+  readonly terrain: readonly Segment[];
+  /** What the 3D engine paints under the lines, in the styles with tones from it (M10.23). */
+  readonly tones: ToneView | undefined;
+  /** Where the lines of a perspective section meet. */
+  readonly vanish: Vec2 | undefined;
 }
 
-/** Cut rings and their outlines, element by element (so a cut wall can still be picked). */
-const cutOf = (cuts: Collected["cuts"]): Cut => {
-  const bySource = new Map<ElementId, { segments: Segment[]; pen?: LineStyle }>();
+const EMPTY: SectionDrawing = {
+  primitives: [],
+  cuts: [],
+  terrain: [],
+  tones: undefined,
+  vanish: undefined,
+};
+
+interface CutOf {
+  readonly source: ElementId;
+  readonly rings: readonly Vec2[][];
+  readonly segments: readonly Segment[];
+  readonly pen: LineStyle | undefined;
+}
+
+/** Cut rings and segments, element by element (so a cut wall can still be picked). */
+const cutsOf = (cuts: Collected["cuts"]): readonly CutOf[] => {
+  const bySource = new Map<ElementId, { segments: Segment[]; pen: LineStyle | undefined }>();
   for (const { source, segment, pen } of cuts) {
-    const known = bySource.get(source) ?? { segments: [], ...(pen === undefined ? {} : { pen }) };
+    const known = bySource.get(source) ?? { segments: [], pen };
     known.segments.push(segment);
     bySource.set(source, known);
   }
-  const rings: Vec2[][] = [];
-  const primitives: DrawingPrimitive[] = [];
-  for (const [source, { segments, pen }] of bySource) {
-    for (const ring of chainRings(segments)) {
-      rings.push(ring);
-      if (pen === undefined)
-        primitives.push({ kind: "fill", source, ring, tone: "cut", style: "detail" });
-    }
-    const style = pen ?? "detail";
-    for (const [a, b] of segments) primitives.push({ kind: "line", source, a, b, style });
-  }
-  return { rings, primitives };
+  return [...bySource].map(([source, { segments, pen }]) => ({
+    source,
+    segments,
+    pen,
+    rings: chainRings(segments),
+  }));
 };
 
-const cache = new WeakMap<Model, Map<View, readonly DrawingPrimitive[]>>();
+const cutLines = ({ source, segments, pen = "detail" }: CutOf): DrawingPrimitive[] =>
+  segments.map(([a, b]) => ({ kind: "line", source, a, b, style: pen }));
 
-/** The drawing of a section or elevation view, in (s, z) millimetres. */
-export const deriveSection = (
-  model: Model,
-  view: View,
-  solids: SolidRegistry,
-): readonly DrawingPrimitive[] => {
-  const known = cache.get(model)?.get(view);
-  if (known !== undefined) return known;
-  if (view.line === undefined) return [];
-  const frame = sectionFrame(view.line);
-  const filter = view.phases === undefined ? {} : { phases: new Set(view.phases) };
-  const cut = view.kind === "section";
-  const all = deriveSolids(model, solids, filter).filter((s) => drawnInSection(model, s));
-  const collected = collect(all, { frame, cut, depth: view.depth ?? 10_000 });
-  const cutDrawn = cutOf(collected.cuts);
-  const occluders = createOccluders(collected.occluders, cutDrawn.rings);
-  const lines = collected.edges.flatMap(({ source: from, p, q, pen }) =>
-    visibleParts(p, q, occluders).map(([a, b]): DrawingPrimitive => ({
+/** Each piece filled and outlined on its own (the working styles). */
+const apart = (cuts: readonly CutOf[]): DrawingPrimitive[] =>
+  cuts.flatMap((cut) => {
+    const fills =
+      cut.pen === undefined
+        ? cut.rings.map((ring): DrawingPrimitive => ({
+            kind: "fill",
+            source: cut.source,
+            ring,
+            tone: "cut",
+            style: "detail",
+          }))
+        : [];
+    return [...fills, ...cutLines(cut)];
+  });
+
+/** What is built as one shape with one contour; furniture and frames keep their outlines. */
+const joined = (cuts: readonly CutOf[], view: View): DrawingPrimitive[] => {
+  const built = cuts.filter((c) => c.pen === undefined);
+  const pieces = built.flatMap(({ source, rings }) => rings.map((ring) => ({ source, ring })));
+  const owner = view.id as unknown as ElementId;
+  return [
+    ...joinedCut(pieces, { owner, tone: "cut", contour: "outline" }),
+    ...built.flatMap(cutLines).map(covered),
+    ...cuts.filter((c) => c.pen !== undefined).flatMap(cutLines),
+  ];
+};
+
+/** Seen this far behind the plane, a line is drawn lighter where the style has a depth cue. */
+const FAR = 5000;
+
+const seenLines = (
+  edges: readonly SeenEdge[],
+  occluders: Occluders,
+  { depthCue }: StyleTraits,
+): DrawingPrimitive[] =>
+  edges.flatMap(({ source, p, q, pen, depth }) => {
+    const style = depthCue && depth > FAR && pen !== "ground" ? "distant" : pen;
+    return visibleParts(p, q, occluders).map(([a, b]): DrawingPrimitive => ({
       kind: "line",
-      source: from,
+      source,
       a,
       b,
-      style: pen,
-    })),
+      style,
+    }));
+  });
+
+const facesOf = (view: View, traits: StyleTraits): Scope["faces"] => {
+  if (traits.tones === "image") return "none";
+  if (view.kind === "elevation") return "facade";
+  return traits.joinedCut ? "section" : "none";
+};
+
+const facesDrawn = (
+  { faces }: Collected,
+  scope: Scope,
+  { building, earth }: { readonly building: Occluders; readonly earth: readonly Tri[] },
+): DrawingPrimitive[] => {
+  if (scope.faces === "section") return sectionFills(faces, building.hidden);
+  return faceFills(
+    earth.length === 0 ? faces : facesSeen(faces, createOccluders(earth, []).hidden),
   );
-  const drawn = [...faceFills(collected.faces), ...cutDrawn.primitives, ...lines];
-  const byView = cache.get(model) ?? new Map<View, readonly DrawingPrimitive[]>();
+};
+
+/** The solids a section or elevation looks at. */
+export const sectionSolids = (
+  model: Model,
+  view: View,
+  registry: SolidRegistry,
+): readonly Solid[] => {
+  const filter = view.phases === undefined ? {} : { phases: new Set(view.phases) };
+  return deriveSolids(model, registry, filter).filter((s) => drawnInSection(model, s));
+};
+
+const scopeOf = (
+  view: View,
+  line: ViewLine,
+  perspective: Perspective | undefined,
+  traits: StyleTraits,
+): Scope => ({
+  frame: sectionFrame(line),
+  cut: view.kind === "section",
+  // A perspective looks through the whole building.
+  depth: perspective === undefined ? (view.depth ?? 10_000) : Infinity,
+  warp: perspective === undefined ? undefined : warpOf(perspective),
+  faces: facesOf(view, traits),
+  groundApart: traits.joinedCut,
+});
+
+/** The stand-in volume of a plant that this style draws as a figure. */
+const replaced = (model: Model, { proxy, source }: Solid, traits: StyleTraits): boolean =>
+  proxy === true && traits.plants !== "symbol" && hasDrawing(model.elements.get(source));
+
+const draw = (model: Model, view: View, solids: readonly Solid[]): SectionDrawing => {
+  if (view.line === undefined) return EMPTY;
+  const traits = styleTraits(view.style);
+  const perspective = perspectiveOf(view, solids);
+  const scope = scopeOf(view, view.line, perspective, traits);
+  const kept = solids.filter((s) => !replaced(model, s, traits));
+  const collected = collect(kept, scope);
+  const all = cutsOf(collected.cuts);
+  const isTerrain = (source: ElementId): boolean => model.elements.get(source)?.kind === TERRAIN;
+  const cuts = traits.joinedCut ? all.filter((c) => !isTerrain(c.source)) : all;
+  const rings = cuts.flatMap((c) => c.rings);
+  const squeeze = perspective === undefined ? undefined : squeezeAt(perspective);
+  const terrain = all.filter((c) => isTerrain(c.source)).flatMap((c) => c.segments);
+  // An elevation sees nothing of what the ground in its plane covers (a lift pit).
+  const earth = scope.cut || !scope.groundApart ? [] : groundCover(terrain);
+  const building = createOccluders([...collected.occluders, ...earth], rings, squeeze);
+  const figures = seenFigures(model, view, { traits, scope });
+  const front = createOccluders(figureCover(figures), [], squeeze);
+  const seen: Occluders =
+    figures.length === 0 ? building : { hidden: (p) => building.hidden(p) || front.hidden(p) };
+  const primitives = [
+    ...facesDrawn(collected, scope, { building, earth }),
+    ...figureDrawing(figures, traits, { building, all: seen }),
+    ...(traits.joinedCut ? joined(cuts, view) : apart(cuts)),
+    ...seenLines(collected.edges, seen, traits),
+  ];
+  const eye = { solids: kept, line: view.line, perspective, depth: scope.depth };
+  const tones = traits.tones === "image" ? toneViewOf({ ...eye, primitives, terrain }) : undefined;
+  return { primitives, cuts: rings, terrain, tones, vanish: perspective?.vanish };
+};
+
+const cache = new WeakMap<Model, Map<View, SectionDrawing>>();
+
+/** The drawing of a section or elevation view, in (s, z) millimetres, with what it cut. */
+export const sectionDrawing = (
+  model: Model,
+  view: View,
+  registry: SolidRegistry,
+): SectionDrawing => {
+  const known = cache.get(model)?.get(view);
+  if (known !== undefined) return known;
+  const drawn = draw(model, view, sectionSolids(model, view, registry));
+  const byView = cache.get(model) ?? new Map<View, SectionDrawing>();
   byView.set(view, drawn);
   cache.set(model, byView);
   return drawn;
 };
+
+export const deriveSection = (
+  model: Model,
+  view: View,
+  registry: SolidRegistry,
+): readonly DrawingPrimitive[] => sectionDrawing(model, view, registry).primitives;

@@ -8,7 +8,7 @@
  * Shaders are compiled ahead (`compileAsync`) before anything is drawn or joins the scene:
  * otherwise the first frame compiles them one by one and the window freezes for seconds.
  */
-import { Group, type Scene } from "three";
+import { ACESFilmicToneMapping, Group, NeutralToneMapping, type Scene } from "three";
 import type { RenderPipeline, WebGPURenderer } from "three/webgpu";
 import type { ElementId, Vec3 } from "@grafita/core";
 import type { LibraryPlacement, Solid } from "@grafita/views";
@@ -31,8 +31,9 @@ import {
   type QualityLevel,
   type Resolution,
 } from "../quality.ts";
-import { liveContent, type LiveContent } from "./live-content.ts";
+import { liveContent, type LiveContent, type LiveLook } from "./live-content.ts";
 import type { LiveCamera } from "./live-camera.ts";
+import { maquetteStage } from "./maquette-stage.ts";
 import { liveSelection, type LiveSelection } from "./live-selection.ts";
 
 /** Lamps lit at once in the live view at night. */
@@ -65,6 +66,8 @@ export interface Live {
   cut: CutPlane | undefined;
   north: number;
   quality: Quality;
+  /** The realistic scene, or the paper maquette in its studio (M10.16). */
+  look: LiveLook;
   environment: Environment;
   blend: Blend | undefined;
   exposure: number;
@@ -113,6 +116,7 @@ export const initialLive = (cam: LiveCamera): Live => ({
   cut: undefined,
   north: 0,
   quality: "auto",
+  look: "realistic",
   environment: NOON,
   blend: undefined,
   exposure: 0,
@@ -147,18 +151,31 @@ const dropScene = (live: Live): void => {
   Object.assign(live, { pipeline: undefined, stage: undefined, content: undefined });
 };
 
+const stageOf = (
+  live: Live & { readonly renderer: WebGPURenderer; readonly content: LiveContent },
+  shadowMap: number,
+): RealisticStage => {
+  const { renderer, content, environment } = live;
+  const { root, materials } = content;
+  const bounds = boundsWithin(live);
+  // The studio's whites are exact: the film curve of the open air would grey them.
+  Object.assign(renderer, {
+    toneMapping: live.look === "maquette" ? NeutralToneMapping : ACESFilmicToneMapping,
+  });
+  return live.look === "maquette"
+    ? maquetteStage(renderer, root, bounds, { materials, shadowMap })
+    : realisticStage(renderer, root, bounds, { materials, environment, shadowMap });
+};
+
 /** Builds the content and the stage again (solids, cut or quality changed); `onReady` once compiled. */
 export const rebuild = (live: Live, onReady: () => void): void => {
   const renderer = live.renderer;
   if (renderer === undefined) return;
   dropScene(live);
   const level = levelNow(live);
-  const content = liveContent(live.solids, { plane: live.cut, grass: level.grass });
-  const stage = realisticStage(renderer, content.root, boundsWithin({ ...live, content }), {
-    materials: content.materials,
-    environment: live.environment,
-    shadowMap: level.shadowMap,
-  });
+  const { look, cut: plane } = live;
+  const content = liveContent(live.solids, { plane, grass: level.grass, look });
+  const stage = stageOf({ ...live, renderer, content }, level.shadowMap);
   extras(live, stage.scene);
   const pipeline = level.post ? postPipeline(renderer, stage.scene, live.cam.camera) : undefined;
   live.selection.show(live.solids, live.selected);

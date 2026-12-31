@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
 import { demoExterior } from "./demo-exterior.ts";
 import { demoInterior } from "./demo-interior.ts";
+import { demoMaquette } from "./demo-maquette.ts";
 
 const opened = (snapshot: ReturnType<typeof demoInterior>) => {
   const editor = openEditor(snapshot, {
@@ -39,6 +40,16 @@ describe("demonstration scenes (M8)", () => {
       expect(models.has(id)).toBe(true);
     expect([...models].every((id) => modelEntry(id) !== undefined)).toBe(true);
     expect(elements.some((e) => e.kind === "terrain")).toBe(true);
+  });
+
+  it("opens the maquette: eight storeys on a hill, seen through a long lens (M10.17)", () => {
+    const model = opened(demoMaquette("Maquete"));
+    expect([...model.levels.values()].filter((l) => l.repeats !== undefined).length).toBe(7);
+    const kinds = new Set([...model.elements.values()].map((e) => e.kind));
+    for (const kind of ["terrain", "stair", "column", "window", "slab"])
+      expect(kinds.has(kind)).toBe(true);
+    const [view] = [...model.views.values()];
+    expect(view?.scene).toMatchObject({ style: "model-paper", lens: 16 });
   });
 
   it("builds the same scene every time", () => {

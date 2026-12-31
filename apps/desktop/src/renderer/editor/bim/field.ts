@@ -20,7 +20,7 @@ export interface Field {
   readonly labelKey: string;
   /** Values of the label's placeholders ("Módulo {{n}}"). */
   readonly labelValues?: Readonly<Record<string, string>>;
-  readonly kind: "number" | "select" | "text";
+  readonly kind: "number" | "select" | "text" | "color";
   readonly value: number | string;
   readonly options?: readonly FieldOption[];
   /** Number fields: where the value lives in props ("params.width" for furniture). */

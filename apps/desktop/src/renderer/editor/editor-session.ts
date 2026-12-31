@@ -29,7 +29,8 @@ import {
   type SessionActions,
 } from "./session-actions.ts";
 import { clipboardActions, type ClipboardActions } from "./clipboard-actions.ts";
-import { FILL_THEMES, type FillTheme } from "@grafita/render2d";
+import { sheetTones, type DrawingEye, type PlacedTones } from "./drawing-tones.ts";
+import type { DrawingInks } from "./drawing-inks.ts";
 import { createNotifier } from "./session-notifier.ts";
 import { viewActions, type ViewActions } from "./view-actions.ts";
 import {
@@ -56,21 +57,21 @@ import {
   drawable,
   levelOfTarget,
   resolveTarget,
+  exchangePrimitives,
   sheetLayouts,
   shownImages,
-  shownPrimitives,
+  shownDrawing,
   type ViewTarget,
 } from "./view-target.ts";
 
 export { UNAVAILABLE_HINT } from "./session-working.ts";
 
-export interface EditorScene {
+/** The open view's style, or each viewport's on a sheet, and what lies under its lines. */
+export interface EditorScene extends DrawingInks, DrawingEye {
   readonly primitives: readonly DrawingPrimitive[];
   readonly selected: ReadonlySet<ElementId>;
   readonly preview: readonly DrawingPrimitive[];
   readonly images: readonly ImagePlacement[];
-  /** Fill colours of the open view's style (M5.5). */
-  readonly fills: FillTheme;
 }
 
 export interface EditorState {
@@ -112,6 +113,13 @@ export interface EditorSession extends SessionActions, ClipboardActions, PanelAc
   readonly openView: (target: ViewTarget) => void;
   /** Every sheet laid out on paper, in number order (M3.6). */
   readonly sheetLayouts: () => readonly SheetLayout[];
+  /** The pictures under the views of a sheet (M10.23), for the PDF. */
+  readonly sheetTones: (layout: SheetLayout) => readonly PlacedTones[];
+  /**
+   * What is shown as an exchange drawing (DXF): the same view in the technical style, without
+   * what a style adds only to be seen (joined cuts, figures, the levels below).
+   */
+  readonly exchangePrimitives: () => readonly DrawingPrimitive[];
   readonly document: ProjectDocument;
   /** The level the plan shows; imports land on it. */
   readonly levelId: LevelId;
@@ -138,7 +146,10 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
     images: working.images,
     selected: working.selection,
     preview: previewOf(working),
-    fills: fillsOf(document.model(), working.target),
+    inks: working.inks,
+    papers: working.papers,
+    tones: working.tones,
+    vanish: working.vanish,
   },
   hintKey: working.step.hintKey,
   snapKind: working.snapKind,
@@ -160,12 +171,6 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   space: working.space,
 });
 
-/** The open view's style decides the fills; plans of a level and sheets use the default. */
-const fillsOf = (model: Model, target: ViewTarget): FillTheme => {
-  const style = target.kind === "view" ? model.views.get(target.id)?.style : undefined;
-  return FILL_THEMES[style ?? "technical"];
-};
-
 /** The tool's rubber band, the snap guides and the outline of what Selecionar would pick. */
 const previewOf = (working: Working): readonly DrawingPrimitive[] => {
   const hover = hoverOutline(working.primitives, working.step.hover);
@@ -176,17 +181,23 @@ const previewOf = (working: Working): readonly DrawingPrimitive[] => {
   return [...rooms, ...hover, ...working.step.preview, ...working.guides];
 };
 
+type Drawn = Pick<
+  Working,
+  "primitives" | "pickable" | "images" | keyof DrawingInks | keyof DrawingEye
+>;
+
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
 const derived = (
   setup: EditorSetup,
   view: Pick<Working, "levelId" | "phases" | "target" | "separators">,
-): Pick<Working, "primitives" | "pickable" | "images"> => {
+): Drawn => {
   const model = setup.document.model();
-  const primitives = shownPrimitives(model, view, setup);
-  if (!drawable(model, view.target)) return { primitives, pickable: [], images: [] };
+  const shown = shownDrawing(model, view, setup);
+  const { primitives } = shown;
+  if (!drawable(model, view.target)) return { ...shown, pickable: [], images: [] };
   const pickable = primitives.filter((p) => !isLocked(model, p.source));
   return {
-    primitives,
+    ...shown,
     pickable: pickable.length === primitives.length ? primitives : pickable,
     images: shownImages(model, view),
   };
@@ -277,8 +288,7 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
   const { document } = setup;
   const notifier = createNotifier();
   const store = createWorkingStore(initialWorking([], setup.levelId));
-  const derive = (): Pick<Working, "primitives" | "pickable" | "images"> =>
-    derived(setup, store.get());
+  const derive = (): Drawn => derived(setup, store.get());
   store.set(derive());
   let state = stateOf(document, store.get());
   const driver = createDriver(setup, store, () => {
@@ -300,6 +310,8 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     },
     ...viewActions(driver, store, derive, document),
     sheetLayouts: () => sheetLayouts(document.model(), setup),
+    sheetTones: (layout) => sheetTones(document.model(), layout, setup.solids),
+    exchangePrimitives: () => exchangePrimitives(document.model(), store.get(), setup),
     openView: opener(setup, driver, store, () => {
       store.set(derive());
       activate(undefined);

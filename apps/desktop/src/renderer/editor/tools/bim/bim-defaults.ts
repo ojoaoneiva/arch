@@ -7,6 +7,7 @@ import {
   DEFAULT_WINDOW,
   DEFAULT_WALL_HEIGHT,
   WALL_TYPE_MASONRY_15,
+  type EntourageFigure,
   type TypeId,
   type WallAlignment,
 } from "@grafita/core";
@@ -29,7 +30,7 @@ export interface BimDefaults {
   readonly materialSurface: MaterialSurface;
   /** The content library's model the Biblioteca tool places next, and how (M8). */
   readonly library: LibraryDefaults;
-  /** The plant the Figuras tool places next (M9): one of the vegetation library's variants. */
+  /** What the Figuras tool places next: a plant's variant (M9) or a person (M10.27). */
   readonly figure: FigureDefaults;
   /** Size and kind of the next door and window, set in Properties before placing (M5B). */
   readonly door: DoorDefaults;
@@ -51,6 +52,8 @@ export interface LibraryDefaults {
 export interface FigureDefaults {
   readonly model: string;
   readonly variant: number;
+  /** A person instead of the plant (M10.27). */
+  readonly person?: EntourageFigure | undefined;
 }
 
 export type DoorDefaults = Pick<typeof DEFAULT_DOOR, "width" | "height" | "operation">;

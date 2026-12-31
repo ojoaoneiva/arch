@@ -4,11 +4,12 @@
  * the hint line; failures other than "cancelled" also go to the local log.
  */
 import { toSnapshot, type PlatformError, type PlatformServices, type Result } from "@grafita/core";
-import { writeDxf, writePdf, writeSheetsPdf } from "@grafita/interop";
+import { writeDxf, writePdf, writeSheetsPdf, type PdfImage } from "@grafita/interop";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { tonePdfImages } from "../canvas/tone-pictures.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { dxfItems } from "../editor/exchange/export-drawing.ts";
-import { pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
+import { pdfBackground, pdfImages, pdfItems } from "../editor/exchange/export-pdf.ts";
 import { pdfSheets } from "../editor/exchange/export-sheets.ts";
 import { planImport } from "../editor/exchange/import-drawing.ts";
 import { placeImage } from "../editor/exchange/place-image.ts";
@@ -167,7 +168,7 @@ const exportSkp = ({ platform, session, settle, setNotice, t }: ActionContext): 
 };
 
 const exportDxf = ({ platform, session, settle, setNotice, t }: ActionContext): void => {
-  const items = dxfItems(session.document.model(), session.state().scene.primitives);
+  const items = dxfItems(session.document.model(), session.exchangePrimitives());
   settle(platform.exchange.exportFile("dxf", writeDxf(items)), () => {
     setNotice(t("exchange.exported"));
   });
@@ -176,12 +177,16 @@ const exportDxf = ({ platform, session, settle, setNotice, t }: ActionContext): 
 const exportPdf = (context: ActionContext): void => {
   const { scene, model } = context.session.state();
   const caption = (scale: number): string => context.t("exchange.scale", { scale: String(scale) });
+  const { tones } = scene;
   const input = {
-    items: pdfItems(scene.primitives),
+    items: pdfItems(scene.primitives, scene.inks),
+    papers: pdfBackground(scene.primitives, scene.inks, scene.papers),
     images: pdfImages(model, scene.images),
     caption,
   };
-  savePdf(context, () => writePdf(input));
+  savePdf(context, async () =>
+    writePdf({ ...input, images: [...input.images, ...(await tonePdfImages(tones))] }),
+  );
 };
 
 /** Writes the bytes from `write` to a PDF file the user picks; a failure is shown. */
@@ -206,7 +211,13 @@ const exportSheets = (context: ActionContext): void => {
     context.setNotice(context.t("exchange.noSheets"));
     return;
   }
-  savePdf(context, () => writeSheetsPdf(pdfSheets(layouts)));
+  const tones = layouts.map((layout) => context.session.sheetTones(layout));
+  savePdf(context, async () => {
+    const images: PdfImage[][] = [];
+    // One at a time: each is a large picture.
+    for (const placed of tones) images.push(await tonePdfImages(placed));
+    return writeSheetsPdf(pdfSheets(layouts, images));
+  });
 };
 
 const RUNNERS: Readonly<Record<ExchangeAction, (context: ActionContext) => void>> = {
