@@ -66,4 +66,14 @@ describe("SketchUp reader", () => {
     expect(result.value.height).toBe(4);
     expect(result.value.groups[0]?.positions.slice(0, 3)).toEqual([-10, -20, 0]);
   });
+
+  it("centres a block with more vertices than a call takes arguments", () => {
+    const positions = Array.from({ length: 200_000 * 3 }, (_, i) => (i % 3 === 0 ? i / 3 : 0));
+    positions[5] = 40;
+    positions[7] = 50;
+    const result = centred([{ positions, indices: [0, 1, 2], color: [0, 0, 0] }]);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.height).toBe(40);
+    expect(result.value.origin.x).toBe(199_999 / 2);
+  });
 });

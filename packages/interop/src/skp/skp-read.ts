@@ -65,8 +65,15 @@ export const collect = (
 };
 
 const range = (groups: readonly Building[], axis: 0 | 1 | 2): { min: number; max: number } => {
-  const values = groups.flatMap((g) => triples(g.positions).map((p) => p[axis]));
-  return { min: Math.min(...values), max: Math.max(...values) };
+  // A loop, not Math.min(...values): a real block has more vertices than a call takes arguments.
+  let [min, max] = [Infinity, -Infinity];
+  for (const { positions } of groups)
+    for (let i = axis; i < positions.length; i += 3) {
+      const value = positions[i] ?? 0;
+      min = Math.min(min, value);
+      max = Math.max(max, value);
+    }
+  return { min, max };
 };
 
 /** Centred on the footprint, z = 0 at the lowest point, with the outline seen from above. */
