@@ -128,8 +128,8 @@ describe("where the realistic views draw library models (M8)", () => {
     const emitter = modelEntry("street-lamp")?.emitter?.height ?? 0;
     expect(emitter).toBeGreaterThan(0);
     const lamps = libraryLamps(model, { levels: new Set(["one" as LevelId]) });
-    expect(lamps).toEqual([{ x: 1000, y: 2000, z: 3000 + emitter * 0.5 }]);
-    expect(luminairePlacements(model).filter((p) => p.x === 1000)).toHaveLength(2);
+    expect(lamps.map((l) => l.at)).toEqual([{ x: 1000, y: 2000, z: 3000 + emitter * 0.5 }]);
+    expect(luminairePlacements(model).filter((p) => p.at.x === 1000)).toHaveLength(2);
   });
 });
 

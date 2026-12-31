@@ -1,5 +1,5 @@
 /** One derived solid (M2.7): what every representation gives and every 3D style draws. */
-import type { Element, LevelId } from "@grafita/core";
+import type { Element, LevelId, LightSwitch } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
 import type { SurfaceFinish } from "../bim/finish-materials.ts";
 
@@ -29,6 +29,8 @@ export interface Solid {
   /** A finish a few millimetres thick over another solid: it shows its colour, but its edges
    * are the covered solid's (its own thin sides would draw broken lines, M5C.4). */
   readonly skin?: true;
+  /** The wall a room's paint lies on: hidden with it (M11.4). */
+  readonly covers?: Element["id"];
   /**
    * A stand-in volume (M8): a library model's footprint raised to its height. The working views
    * draw it and clicks, sections and the walk collide with it; the realistic views hide it and
@@ -39,4 +41,12 @@ export interface Solid {
   readonly level?: LevelId;
   /** Outside the block being edited: drawn faint, and not hit by clicks (M10.10). */
   readonly faded?: true;
+  /** While hidden elements are being shown (M11.5): what the view shows, drawn half through. */
+  readonly veiled?: true;
+  /** And what it hides, drawn in the accent colour. */
+  readonly revealed?: true;
+  /** A lamp (M11.6), and when it is on: the realistic views make it glow. */
+  readonly lamp?: LightSwitch;
+  /** The face a cut plane opens, black in every style (M11.1). */
+  readonly cutFace?: true;
 }

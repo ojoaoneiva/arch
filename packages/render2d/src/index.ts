@@ -10,3 +10,4 @@ export * from "./theme/drawing-style.ts";
 export * from "./theme/drawing-styles.ts";
 export * from "./theme/monochrome.ts";
 export * from "./theme/theme-colors.ts";
+export * from "./theme/revealing.ts";

@@ -23,6 +23,7 @@ import { clipBand, extrude, mergeMeshes, type Mesh } from "@grafita/geometry";
 import { furnitureParts } from "../furniture/furniture-plan.ts";
 import { JOINERY_SOLIDS } from "../joinery/joinery-model.ts";
 import { OBJECT3D_SOLIDS } from "../object3d/object3d-model.ts";
+import { LUMINAIRE_SOLIDS } from "../lighting/luminaire-solids.ts";
 import { LIBRARY_OBJECT_SOLIDS } from "../library/library-object-model.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
 import type { Solid, SolidRepresentation } from "./solids.ts";
@@ -143,4 +144,5 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ...CIRCULATION_SOLIDS,
   ...RAILING_SOLIDS,
   LIBRARY_OBJECT_SOLIDS,
+  LUMINAIRE_SOLIDS,
 ];

@@ -6,7 +6,15 @@
  */
 import { inItsView } from "../figure/figure-cards.ts";
 import { joineryDetail } from "../joinery/joinery-detail.ts";
-import { ROOM, DEVICE, type DeviceProps, type Element, type Model, type View } from "@grafita/core";
+import {
+  ROOM,
+  DEVICE,
+  withHosted,
+  type DeviceProps,
+  type Element,
+  type Model,
+  type View,
+} from "@grafita/core";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import { derivePlan, scopeAt } from "../plan/derive-plan.ts";
 import type { PlanRegistry } from "../plan/plan-registry.ts";
@@ -129,8 +137,11 @@ export const deriveView = (
   }
   const hidden = hiddenCategories(view);
   const phases = view.phases === undefined ? undefined : new Set(view.phases);
+  const concealed = withHosted(model, view.concealed);
   const include = (element: Element): boolean =>
-    !hidden.has(categoryOf(element)) && inItsView(model, element, view.id);
+    !hidden.has(categoryOf(element)) &&
+    !concealed.has(element.id) &&
+    inItsView(model, element, view.id);
   const elements = derivePlan(model, view.levelId, registries.plans, { phases, include });
   const styled = styledPlan(model, view, elements, styleTraits(view.style));
   const below =
@@ -144,7 +155,8 @@ export const deriveView = (
     [
       ...below,
       ...styled,
-      ...templateOverlays(model, view, format),
+      // Tags and notes go with what they name.
+      ...templateOverlays(model, view, format).filter((p) => !concealed.has(p.source)),
       ...viewMarkers(model, view.levelId),
     ],
     view.scale,

@@ -13,7 +13,7 @@ import {
   type Vec3,
 } from "@grafita/core";
 import { modelEntry } from "@grafita/content";
-import { drawnOn, levelHeights, type SolidFilter } from "../solids/solids.ts";
+import { drawnOn, levelHeights, wanted, type SolidFilter } from "../solids/solids.ts";
 
 export interface LibraryPlacement {
   readonly source: ElementId;
@@ -28,8 +28,7 @@ export interface LibraryPlacement {
 }
 
 const shown = (element: Element, filter: SolidFilter): boolean =>
-  element.kind === LIBRARY_OBJECT &&
-  (filter.phases === undefined || filter.phases.has(element.phase ?? "new"));
+  element.kind === LIBRARY_OBJECT && wanted(element, filter);
 
 /** Each shown library object once per level that draws it, with `base` the height there. */
 const each = (
@@ -67,13 +66,21 @@ export const libraryPlacements = (
   return out;
 };
 
+export interface LibraryLamp {
+  readonly source: ElementId;
+  readonly at: Vec3;
+}
+
 /** The library's lamps (M8): where each one's light comes from, lit at night like luminaires. */
-export const libraryLamps = (model: Model, filter: SolidFilter = {}): readonly Vec3[] => {
-  const out: Vec3[] = [];
-  each(model, filter, (p, _element, z) => {
+export const libraryLamps = (model: Model, filter: SolidFilter = {}): readonly LibraryLamp[] => {
+  const out: LibraryLamp[] = [];
+  each(model, filter, (p, { id }, z) => {
     const emitter = modelEntry(p.model)?.emitter;
     if (emitter !== undefined)
-      out.push(vec3(p.position.x, p.position.y, z + emitter.height * p.scale));
+      out.push({
+        source: id,
+        at: vec3(p.position.x, p.position.y, z + emitter.height * p.scale),
+      });
   });
   return out;
 };

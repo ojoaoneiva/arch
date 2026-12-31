@@ -18,6 +18,15 @@ const linear =
     return out;
   };
 
+/** A disc with the way it points: the lamps that are aimed (M11.6). */
+const aimed =
+  (radius: number, reach: number) =>
+  (k: Kit): readonly DrawingPrimitive[] => [
+    k.disc(v(0, 0), radius, "paper"),
+    k.circle(v(0, 0), radius),
+    k.fill([v(radius, -35), v(reach, 0), v(radius, 35)], "electrical"),
+  ];
+
 export const LIGHTING_SYMBOLS: readonly TechnicalSymbol[] = [
   {
     id: "spot-square",
@@ -94,6 +103,64 @@ export const LIGHTING_SYMBOLS: readonly TechnicalSymbol[] = [
         k.disc(v(0, 0), 22, "electrical"),
       ];
     },
+  },
+  {
+    id: "spot-adjustable",
+    system: "lighting",
+    onWall: false,
+    label: v(190, 130),
+    draw: aimed(80, 150),
+  },
+  {
+    id: "spot-free",
+    system: "lighting",
+    onWall: false,
+    label: v(190, 130),
+    draw: aimed(60, 170),
+  },
+  {
+    id: "garden-spike",
+    system: "lighting",
+    onWall: false,
+    label: v(150, 120),
+    draw: (k: Kit): readonly DrawingPrimitive[] => {
+      const tri = [v(-70, -60), v(70, -60), v(0, 80)];
+      return [k.fill(tri, "paper"), ...k.polygon(tri), k.disc(v(0, -14), 24, "electrical")];
+    },
+  },
+  {
+    id: "bollard",
+    system: "lighting",
+    onWall: false,
+    label: v(140, 120),
+    draw: (k: Kit): readonly DrawingPrimitive[] => [
+      k.disc(v(0, 0), 60, "paper"),
+      k.circle(v(0, 0), 60),
+      k.circle(v(0, 0), 25),
+    ],
+  },
+  {
+    id: "table-lamp",
+    system: "lighting",
+    onWall: false,
+    label: v(190, 160),
+    draw: (k: Kit): readonly DrawingPrimitive[] => [
+      k.disc(v(0, 0), 120, "paper"),
+      k.circle(v(0, 0), 120),
+      k.circle(v(0, 0), 60),
+      k.line(v(-60, 0), v(60, 0)),
+      k.line(v(0, -60), v(0, 60)),
+    ],
+  },
+  {
+    id: "pool-light",
+    system: "lighting",
+    onWall: false,
+    label: v(190, 120),
+    draw: (k: Kit): readonly DrawingPrimitive[] => [
+      k.disc(v(0, 0), 70, "electrical"),
+      k.circle(v(0, 0), 110),
+    ],
   },
   { id: "track", system: "lighting", onWall: false, label: v(0, 130), draw: linear("track") },
   { id: "led-strip", system: "lighting", onWall: false, label: v(0, 110), draw: linear("strip") },

@@ -78,6 +78,7 @@ export const wallSkin = (
       finish: surfaceOf(material),
       pickThrough: true,
       skin: true,
+      covers: face.wall.element.id,
     },
   ];
 };
