@@ -161,7 +161,10 @@
     "extend": "Extend",
     "delete": "Delete",
     "calibrate": "Calibrate image",
-    "separators": "Hidden lines"
+    "separators": "Hidden lines",
+    "conceal": "Hide in view",
+    "unconceal": "Unhide in view",
+    "reveal": "Show hidden elements"
   },
   "views": {
     "label": "Open views",
@@ -434,7 +437,8 @@
     "spacePaint": "Click to paint · Shift: whole room · Alt: pick up",
     "spaceNoSurface": "This face takes no material",
     "insideBlock": "Inside the block: edits apply to every copy. Esc leaves",
-    "personPlace": "Click to place the person; Space turns it 90°. Shown in the illustrated styles."
+    "personPlace": "Click to place the person; Space turns it 90°. Shown in the illustrated styles.",
+    "lightPlace": "Click to place the light (in plan or in 3D)"
   },
   "exchange": {
     "imported": "{{added}} elements imported; {{skipped}} skipped.",
@@ -592,7 +596,8 @@
       "organization": "Organisation",
       "composition": "Composition · {{n}} layers",
       "leaves": "Leaves ({{n}})",
-      "series": "Typical floor"
+      "series": "Typical floor",
+      "light": "Light"
     },
     "preset": "Joinery preset",
     "typeCount": "{{shown}} of {{total}} types",
@@ -828,7 +833,6 @@
     "modelWood": "Wooden model",
     "realistic": "Realistic",
     "cut": "Cut plane",
-    "cutHint": "Drag the control or type the position. The building is cut as the plane moves.",
     "cutDirection": "Cut direction",
     "cutLongitudinal": "Longitudinal",
     "cutTransversal": "Transversal",
@@ -894,7 +898,9 @@
         "medium": "Medium",
         "high": "High"
       },
-      "hint": "Hour, weather and wind show in the Realistic style and in renders."
+      "hint": "Hour, weather and wind show in the Realistic style and in renders.",
+      "lamps": "Lights",
+      "stillWater": "Still water"
     },
     "editing": "Editing: {{name}}",
     "editingCopies": "Editing: {{name}} (×{{n}})",
@@ -906,7 +912,12 @@
     "garden": "Garden",
     "monochrome": "Monochrome",
     "levelLinks": "Linking lines",
-    "maquetteCamera": "Maquette camera"
+    "maquetteCamera": "Maquette camera",
+    "cutOn": "Cut the model",
+    "cutShowPlane": "Show plane",
+    "cutFlip": "Flip side",
+    "cutPlaneHidden": "Cutting · plane hidden",
+    "properties": "3D view"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",
@@ -937,7 +948,13 @@
     "finish-floor": "Floor",
     "finish-wall": "Wall finish",
     "finish-ceiling": "Ceiling",
-    "finish-baseboard": "Skirting"
+    "finish-baseboard": "Skirting",
+    "spot-adjustable": "Adjustable spot",
+    "spot-free": "Free spot",
+    "garden-spike": "Garden spike",
+    "bollard": "Bollard",
+    "table-lamp": "Table lamp",
+    "pool-light": "Pool light"
   },
   "ceiling": {
     "gypsum": "Plasterboard ceiling",
@@ -1259,6 +1276,40 @@
       "phone": "On the phone",
       "pair": "Pair",
       "child": "Child"
+    },
+    "lights": "Lights"
+  },
+  "conceal": {
+    "count": "Hidden: {{n}}",
+    "show": "Show hidden elements",
+    "mode": "Hidden elements",
+    "hide": "Hide in view",
+    "unhide": "Unhide in view",
+    "unhideAll": "Unhide all",
+    "leave": "Leave hidden elements",
+    "menu": "Element actions"
+  },
+  "light": {
+    "switch": "Turn on",
+    "shape": "Type",
+    "lumens": "Intensity",
+    "kelvin": "Temperature",
+    "range": "Range",
+    "beam": "Beam angle",
+    "softness": "Soft edge",
+    "tilt": "Tilt",
+    "turn": "Direction",
+    "color": "Colour",
+    "shadow": "Casts shadow",
+    "switches": {
+      "auto": "At dusk",
+      "on": "Always",
+      "off": "Off"
+    },
+    "shapes": {
+      "spot": "Spot",
+      "point": "Point",
+      "line": "Line"
     }
   }
 }

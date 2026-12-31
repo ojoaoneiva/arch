@@ -47,6 +47,10 @@ export interface View3dSettings {
   readonly weather?: Weather | undefined;
   readonly wind?: number | undefined;
   readonly exposure?: number | undefined;
+  /** Every lamp's strength at once, 1 as each is set (M11.6). */
+  readonly lamps?: number | undefined;
+  /** The water stands still (M11.13). */
+  readonly stillWater?: boolean | undefined;
   /** Vertical angle of view in degrees; the maquette camera's is long (M10.16). */
   readonly lens?: number | undefined;
 }

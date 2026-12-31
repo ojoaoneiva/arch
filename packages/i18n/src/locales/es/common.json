@@ -161,7 +161,10 @@
     "extend": "Alargar",
     "delete": "Eliminar",
     "calibrate": "Calibrar imagen",
-    "separators": "Líneas ocultas"
+    "separators": "Líneas ocultas",
+    "conceal": "Ocultar en la vista",
+    "unconceal": "Volver a mostrar en la vista",
+    "reveal": "Mostrar ocultos"
   },
   "views": {
     "label": "Vistas abiertas",
@@ -434,7 +437,8 @@
     "spacePaint": "Clic para pintar · Shift: ambiente · Alt: captura",
     "spaceNoSurface": "Esta cara no recibe material",
     "insideBlock": "Dentro del bloque: la edición vale para todas las copias. Esc sale",
-    "personPlace": "Haga clic para insertar la persona; Espacio la gira 90°. Aparece en los estilos ilustrados."
+    "personPlace": "Haga clic para insertar la persona; Espacio la gira 90°. Aparece en los estilos ilustrados.",
+    "lightPlace": "Haga clic para colocar la luz (en planta o en 3D)"
   },
   "exchange": {
     "imported": "Se importaron {{added}} elementos; se omitieron {{skipped}}.",
@@ -592,7 +596,8 @@
       "organization": "Organización",
       "composition": "Composición · {{n}} capas",
       "leaves": "Hojas ({{n}})",
-      "series": "Planta tipo"
+      "series": "Planta tipo",
+      "light": "Luz"
     },
     "preset": "Diseño de carpintería",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -828,7 +833,6 @@
     "modelWood": "Maqueta de madera",
     "realistic": "Realista",
     "cut": "Plano de corte",
-    "cutHint": "Arrastre el control o escriba la posición. El edificio se corta a medida que avanza el plano.",
     "cutDirection": "Dirección del corte",
     "cutLongitudinal": "Longitudinal",
     "cutTransversal": "Transversal",
@@ -894,7 +898,9 @@
         "medium": "Media",
         "high": "Alta"
       },
-      "hint": "La hora, el clima y el viento se ven en el estilo Realista y en el render."
+      "hint": "La hora, el clima y el viento se ven en el estilo Realista y en el render.",
+      "lamps": "Luces",
+      "stillWater": "Agua quieta"
     },
     "editing": "Editando: {{name}}",
     "editingCopies": "Editando: {{name}} (×{{n}})",
@@ -906,7 +912,12 @@
     "garden": "Jardín",
     "monochrome": "Monocromático",
     "levelLinks": "Líneas de unión",
-    "maquetteCamera": "Cámara de maqueta"
+    "maquetteCamera": "Cámara de maqueta",
+    "cutOn": "Cortar el modelo",
+    "cutShowPlane": "Mostrar plano",
+    "cutFlip": "Invertir lado",
+    "cutPlaneHidden": "Cortando · plano oculto",
+    "properties": "Vista 3D"
   },
   "symbol": {
     "outlet-low": "Tomacorriente bajo (30 cm)",
@@ -937,7 +948,13 @@
     "finish-floor": "Piso",
     "finish-wall": "Revestimiento de muro",
     "finish-ceiling": "Cielorraso",
-    "finish-baseboard": "Zócalo"
+    "finish-baseboard": "Zócalo",
+    "spot-adjustable": "Foco orientable",
+    "spot-free": "Foco libre",
+    "garden-spike": "Estaca de jardín",
+    "bollard": "Baliza",
+    "table-lamp": "Lámpara de mesa",
+    "pool-light": "Luz de piscina"
   },
   "ceiling": {
     "gypsum": "Cielo de yeso",
@@ -1259,6 +1276,40 @@
       "phone": "Con el móvil",
       "pair": "Pareja",
       "child": "Niño"
+    },
+    "lights": "Luces"
+  },
+  "conceal": {
+    "count": "Ocultos: {{n}}",
+    "show": "Mostrar elementos ocultos",
+    "mode": "Elementos ocultos",
+    "hide": "Ocultar en la vista",
+    "unhide": "Volver a mostrar en la vista",
+    "unhideAll": "Mostrar todos",
+    "leave": "Salir de los ocultos",
+    "menu": "Acciones del elemento"
+  },
+  "light": {
+    "switch": "Encender",
+    "shape": "Tipo",
+    "lumens": "Intensidad",
+    "kelvin": "Temperatura",
+    "range": "Alcance",
+    "beam": "Apertura",
+    "softness": "Borde suave",
+    "tilt": "Inclinación",
+    "turn": "Dirección",
+    "color": "Color",
+    "shadow": "Proyecta sombra",
+    "switches": {
+      "auto": "Al anochecer",
+      "on": "Siempre",
+      "off": "Apagada"
+    },
+    "shapes": {
+      "spot": "Foco",
+      "point": "Punto",
+      "line": "Línea"
     }
   }
 }

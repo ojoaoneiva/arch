@@ -4,7 +4,15 @@
  * plan and plan or ceiling views. Sections, elevations and sheets are read-only on screen;
  * their content changes through the model and the properties panel.
  */
-import type { LevelId, Model, Phase, SheetId, ViewId } from "@grafita/core";
+import {
+  withHosted,
+  type Element,
+  type ElementId,
+  type LevelId,
+  type Model,
+  type Phase,
+  type View,
+} from "@grafita/core";
 import {
   derivePlan,
   deriveView,
@@ -19,14 +27,12 @@ import {
 } from "@grafita/views";
 
 import { NO_EYE, sheetTones, viewEye, type DrawingEye } from "./drawing-tones.ts";
+import { revealingInks } from "@grafita/render2d";
+import { concealedAt } from "./conceal-place.ts";
+import { resolveTarget, type ViewTarget } from "./target.ts";
 import { sheetInks, viewInks, WORKING, type DrawingInks } from "./drawing-inks.ts";
 
-export type ViewTarget =
-  | { readonly kind: "level" }
-  | { readonly kind: "view"; readonly id: ViewId }
-  | { readonly kind: "sheet"; readonly id: SheetId };
-
-export const LEVEL_TARGET: ViewTarget = { kind: "level" };
+export { LEVEL_TARGET, resolveTarget, type ViewTarget } from "./target.ts";
 
 export interface ViewSetup {
   readonly plans: PlanRegistry;
@@ -39,14 +45,9 @@ export interface Shown {
   readonly phases: ReadonlySet<Phase> | undefined;
   readonly target: ViewTarget;
   readonly separators?: boolean;
+  /** The plan pane shows what it hides (M11.5): everything drawn, in the inks that tell them. */
+  readonly revealing?: "plan" | "scene" | undefined;
 }
-
-/** A target whose view or sheet was deleted falls back to the level plan. */
-export const resolveTarget = (model: Model, target: ViewTarget): ViewTarget => {
-  if (target.kind === "view" && !model.views.has(target.id)) return LEVEL_TARGET;
-  if (target.kind === "sheet" && !model.sheets.has(target.id)) return LEVEL_TARGET;
-  return target;
-};
 
 /** Whether tools may draw on what is shown: plan coordinates on a level (a plan, a ceiling
  * plan, or the plan a 3D view shows beside it). */
@@ -66,6 +67,8 @@ export const levelOfTarget = (model: Model, target: ViewTarget, current: LevelId
   return view !== undefined && drawable(model, target) ? view.levelId : current;
 };
 
+type Hidden = readonly ElementId[] | undefined;
+
 export interface ShownDrawing extends DrawingInks, DrawingEye {
   readonly primitives: readonly DrawingPrimitive[];
 }
@@ -81,16 +84,28 @@ export const shownDrawing = (model: Model, shown: Shown, setup: ViewSetup): Show
     return { primitives: layout.primitives, ...sheetInks(layout), ...NO_EYE, tones };
   }
   const view = target.kind === "view" ? model.views.get(target.id) : undefined;
-  if (view !== undefined)
-    return {
-      primitives: deriveView(model, view, setup, setup.format),
-      ...viewInks(model, view.id),
-      ...viewEye(model, view.id, setup.solids),
-    };
-  const primitives = derivePlan(model, shown.levelId, setup.plans, {
-    phases: shown.phases,
-    separators: shown.separators,
-  });
+  const hidden = shown.revealing === "plan" ? undefined : concealedAt(model, target, "plan");
+  const drawn = view === undefined ? workingPlan(model, shown, { setup, hidden }) : undefined;
+  const drawing = drawn ?? savedView(model, { ...(view as View), concealed: hidden }, setup);
+  if (hidden !== undefined) return drawing;
+  const marked = withHosted(model, concealedAt(model, target, "plan"));
+  return { ...drawing, inks: revealingInks(drawing.inks, marked) };
+};
+
+const savedView = (model: Model, view: View, setup: ViewSetup): ShownDrawing => ({
+  primitives: deriveView(model, view, setup, setup.format),
+  ...viewInks(model, view.id),
+  ...viewEye(model, view.id, setup.solids),
+});
+
+const workingPlan = (
+  model: Model,
+  { levelId, phases, separators }: Shown,
+  { setup, hidden }: { readonly setup: ViewSetup; readonly hidden: Hidden },
+): ShownDrawing => {
+  const concealed = withHosted(model, hidden);
+  const include = (element: Element): boolean => !concealed.has(element.id);
+  const primitives = derivePlan(model, levelId, setup.plans, { phases, separators, include });
   return { primitives, ...WORKING, ...NO_EYE };
 };
 

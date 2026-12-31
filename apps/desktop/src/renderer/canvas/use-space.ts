@@ -4,9 +4,11 @@
  * answers (hover, preview, guides, grips) is drawn over the model.
  */
 import type { Model } from "@grafita/core";
-import type { Overlay3d, OverlayLine, Renderer3d } from "@grafita/render3d";
+import { cutWidget, type Overlay3d, type OverlayLine, type Renderer3d } from "@grafita/render3d";
 import { finishMaterial, type Solid, type SolidFilter } from "@grafita/views";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { coneLines } from "./aim-cone.ts";
+import { tipOf } from "../editor/space/space-aim.ts";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import { isTyping } from "../commands/use-command-line.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -34,7 +36,7 @@ export const dragged = (
 type Mouse = Pick<MouseEvent, "clientX" | "clientY" | "shiftKey" | "altKey">;
 
 /** The ray under the pointer; what it meets is looked for only if someone asks. */
-const spaceEvent = (renderer: Renderer3d, canvas: Element, mouse: Mouse): SpaceEvent => {
+export const spaceEvent = (renderer: Renderer3d, canvas: Element, mouse: Mouse): SpaceEvent => {
   const box = canvas.getBoundingClientRect();
   const [x, y] = [mouse.clientX - box.left, mouse.clientY - box.top];
   let found: { readonly hit: SpaceEvent["hit"] } | undefined;
@@ -206,6 +208,18 @@ export interface SpaceShown {
   readonly version: number;
 }
 
+/** The guide, the light's cone and what is held, as lines and points. */
+const marksOf = ({ ghost, guide, grips, aim }: SpaceView): Pick<Overlay3d, "lines" | "grips"> => ({
+  lines: [
+    ...(guide === undefined ? [] : [guideLine(guide)]),
+    ...(aim === undefined ? [] : coneLines(aim)),
+  ],
+  grips: [...(ghost === undefined ? grips : []), ...(aim === undefined ? [] : [tipOf(aim)])],
+});
+
+const showsSomething = ({ plane, hover, ghost, lines, grips }: Overlay3d): boolean =>
+  plane !== undefined || [hover, ghost, lines, grips].some((part) => (part?.length ?? 0) > 0);
+
 /** Draws the session's hover, preview, guide and grips over the model. */
 export const useSpaceOverlay = (
   session: EditorSession,
@@ -213,21 +227,31 @@ export const useSpaceOverlay = (
   { solids, filter, version }: SpaceShown,
 ): SpaceView => {
   const space = useEditorValue(session, (s) => s.space, session.state().space);
-  const { hover, ghost, guide, grips, blocks } = space;
+  const { hover, ghost, guide, grips, blocks, aim } = space;
   const { picked } = blocks;
   const drawn = useRef(false);
+  const { settings, bounds, cutSelected } = useEditorValue(
+    session,
+    (s) => s.view3d,
+    session.state().view3d,
+  );
+  const plane = useMemo(() => {
+    const { cut } = settings;
+    if (cut === undefined || cut.visible === false || bounds === undefined) return undefined;
+    return cutWidget(cut, bounds, cutSelected);
+  }, [settings.cut, bounds, cutSelected]);
   useEffect(() => {
     const overlay: Overlay3d = {
+      ...marksOf(space),
+      plane,
       hover: outlined(solids, space),
       ghost: ghost === undefined ? [] : session.space.ghostSolids(filter),
-      lines: guide === undefined ? [] : [guideLine(guide)],
-      grips: ghost === undefined ? grips : [],
     };
-    const some = Object.values(overlay).some((part: readonly unknown[]) => part.length > 0);
+    const some = showsSomething(overlay);
     if (!some && !drawn.current) return;
     drawn.current = some;
     renderer.current?.overlay(overlay);
-  }, [session, renderer, solids, filter, version, hover, ghost, guide, grips, picked]);
+  }, [session, renderer, solids, filter, version, hover, ghost, guide, grips, picked, plane, aim]);
   return space;
 };
 

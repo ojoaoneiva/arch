@@ -21,6 +21,15 @@ const ACTIONS: Readonly<Record<string, (session: EditorSession) => void>> = {
   delete: (session) => {
     session.deleteSelection();
   },
+  conceal: (session) => {
+    session.conceal();
+  },
+  unconceal: (session) => {
+    session.unconceal();
+  },
+  reveal: (session) => {
+    session.toggleReveal();
+  },
 };
 
 export const useEditorKeyboard = (registry: CommandRegistry, keyboard: EditorKeyboard): string => {

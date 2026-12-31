@@ -15,7 +15,12 @@ import {
 } from "@grafita/render3d";
 import { cutPlaneOf } from "@grafita/render3d";
 import type { Model, Vec3 } from "@grafita/core";
-import { luminairePlacements, type Solid, type SolidFilter } from "@grafita/views";
+import {
+  luminairePlacements,
+  type LightPlacement,
+  type Solid,
+  type SolidFilter,
+} from "@grafita/views";
 import { useEffect, useMemo, useRef } from "react";
 import { environmentInput, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import { useLibraryScene, type LibraryScene } from "./library-scene.ts";
@@ -52,7 +57,7 @@ interface Scene extends LibraryScene {
   readonly settings: View3dSettings;
   readonly sun: Vec3 | undefined;
   readonly model: Model;
-  readonly luminaires: readonly Vec3[];
+  readonly luminaires: readonly LightPlacement[];
 }
 
 const view = (renderer: Renderer3d, scene: Scene, job: PhotorealJob) => {
@@ -78,6 +83,7 @@ const run = async (renderer: Renderer3d, scene: Scene, job: PhotorealJob): Promi
         imported: scene.imported,
         environment: environmentInput(scene.model, scene.settings),
         luminaires: scene.luminaires,
+        lampPower: scene.settings.lamps,
         preset: job.level,
       }),
     );

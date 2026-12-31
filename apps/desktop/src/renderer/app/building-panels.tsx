@@ -8,6 +8,7 @@ import type { JSX } from "react";
 import { commonPhase, elementFields, PHASE_OPTIONS } from "../editor/bim/element-fields.ts";
 import { laidOut } from "../editor/bim/field-layout.ts";
 import { detailJoinery } from "../editor/bim/joinery-sheet.ts";
+import { sharedLight } from "../editor/bim/light-fields.ts";
 import { propertyChange } from "../editor/bim/property-change.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
@@ -56,7 +57,7 @@ export const BuildingProperties = ({ session }: Props): JSX.Element | null => {
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   const elements = [...selection].flatMap((id) => model.elements.get(id) ?? []);
   const single = elements.length === 1 ? elements[0] : undefined;
-  const fields = single === undefined ? [] : elementFields(model, single);
+  const fields = single === undefined ? sharedLight(elements) : elementFields(model, single);
   if (elements.length === 0) return null;
   const phase: FormField = {
     key: "phase",

@@ -25,8 +25,6 @@ export interface View3dBarProps {
   /** The sun dial and hour bar are shown (M5B.4). */
   readonly sunOpen: boolean;
   readonly onSun: (open: boolean) => void;
-  /** Shows or takes away the cut plane (M5C.6). */
-  readonly onCut: () => void;
   /** Starts a render: an architectural preset (M7.10) or fotorrealista (path traced, M5C.7). */
   readonly onRender: (level: RenderPreset | "photoreal") => void;
   /** The environment card: hour, weather, wind, exposure, quality (M7.5, M7.6). */

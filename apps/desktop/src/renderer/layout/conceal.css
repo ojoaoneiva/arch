@@ -1,0 +1,113 @@
+/* The cut plane and the hidden elements of a view (M11.1 to M11.5). */
+.app-cut-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.app-check {
+  align-items: center;
+  display: flex;
+  font-size: 12px;
+  gap: 7px;
+}
+.app-check input {
+  accent-color: #2f7fd8;
+  margin: 0;
+}
+.app-cut-position {
+  align-items: center;
+  display: grid;
+  font-size: 12px;
+  gap: 4px 8px;
+  grid-template-columns: 1fr 78px;
+}
+.app-cut-position > span:first-child {
+  grid-column: 1 / -1;
+}
+.app-cut-position input[type="range"] {
+  accent-color: #2f7fd8;
+  min-width: 0;
+}
+.app-cut-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.app-hidden-row {
+  align-items: center;
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.app-hidden-eye {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  color: var(--ui-icon);
+  cursor: pointer;
+  display: inline-flex;
+  height: 26px;
+  justify-content: center;
+  width: 28px;
+}
+.app-hidden-eye:hover {
+  background: rgb(0 0 0 / 5%);
+}
+.app-hidden-eye[aria-pressed="true"] {
+  background: #c2267a;
+  color: #fff;
+}
+.app-reveal-frame {
+  border: 2px solid #c2267a;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+}
+.app-reveal-banner {
+  align-items: center;
+  background: var(--ui-surface);
+  border: 1px solid #c2267a;
+  border-radius: 10px;
+  bottom: 64px;
+  box-shadow: 0 6px 18px rgb(20 28 30 / 14%);
+  display: flex;
+  font-size: 12px;
+  gap: 6px;
+  left: 50%;
+  padding: 5px 6px 5px 12px;
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 4;
+}
+.app-reveal-banner button {
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+  padding: 5px 9px;
+}
+.app-reveal-banner button:hover {
+  background: #eef0ef;
+}
+.app-reveal-banner .app-reveal-main,
+.app-reveal-banner .app-reveal-main:hover {
+  background: #a81f69;
+  color: #fff;
+}
+.app-canvas-menu {
+  z-index: 6;
+}
+.app-canvas-menu .app-menu-item {
+  justify-content: space-between;
+}
+.app-canvas-menu kbd {
+  color: #6d7473;
+  font: inherit;
+  font-size: 11px;
+  margin-left: 18px;
+}

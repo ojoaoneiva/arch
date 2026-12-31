@@ -14,6 +14,7 @@ import {
   type Vec2,
 } from "@grafita/core";
 import { anchorOnWall, drawDevice, technicalSymbol } from "@grafita/views";
+import type { BimDefaults } from "./bim-defaults.ts";
 import { hintOnly, PREVIEW_SOURCE, type Tool, type ToolContext, type ToolStep } from "../tool.ts";
 
 export const DEVICE_HINTS = {
@@ -35,6 +36,10 @@ const HEIGHTS: Readonly<Record<string, number>> = {
   sconce: 1800,
   ac: 2200,
   panel: 1500,
+  "garden-spike": 120,
+  bollard: 500,
+  "table-lamp": 650,
+  "pool-light": -600,
 };
 const SYSTEM_HEIGHT: Readonly<Record<DeviceSystem, number>> = {
   electrical: 1100,
@@ -54,12 +59,25 @@ const placement = (
     : { position: anchor.position, rotation: anchor.rotation };
 };
 
-/** "any" is the Símbolos tool (M5B.16): its symbol decides the system. */
-type Which = DeviceSystem | "any";
+/** "any" is the Símbolos tool (M5B.16): its symbol decides the system. "figure": Figuras. */
+type Which = DeviceSystem | "any" | "figure";
+
+/** The light the active tool sets down, when it sets one down. */
+export const lightingSymbol = (
+  toolId: string | undefined,
+  { figure, lightingSymbol: luminaire }: BimDefaults,
+): string | undefined => {
+  if (toolId === "figures") return figure.light;
+  return toolId === "luminaire" ? luminaire : undefined;
+};
+
+export const deviceHeight = (symbol: string, system: DeviceSystem): number =>
+  HEIGHTS[symbol] ?? SYSTEM_HEIGHT[system];
 
 const chosen = (context: ToolContext, which: Which): readonly [DeviceSystem, string] => {
   const { defaults } = context;
   if (which === "lighting") return [which, defaults.lightingSymbol];
+  if (which === "figure") return ["lighting", defaults.figure.light ?? defaults.lightingSymbol];
   if (which === "electrical") return [which, defaults.electricalSymbol];
   return [technicalSymbol(defaults.symbol)?.system ?? "electrical", defaults.symbol];
 };
@@ -81,16 +99,21 @@ const deviceAt = (
       system,
       symbol,
       ...place,
-      height: HEIGHTS[symbol] ?? SYSTEM_HEIGHT[system],
+      height: deviceHeight(symbol, system),
       circuit: "",
       note: "",
     },
   };
 };
 
+const HINTS: Readonly<Record<Which, string>> = {
+  ...DEVICE_HINTS,
+  any: "hint.symbolPlace",
+  figure: "hint.lightPlace",
+};
+
 export const createDeviceTool = (system: Which): Tool => {
-  const waiting = (): ToolStep =>
-    hintOnly(system === "any" ? "hint.symbolPlace" : DEVICE_HINTS[system]);
+  const waiting = (): ToolStep => hintOnly(HINTS[system]);
   return {
     start: waiting,
     pointerDown: (context, point) => {

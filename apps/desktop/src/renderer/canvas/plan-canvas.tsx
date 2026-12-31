@@ -4,12 +4,13 @@
  */
 import type { JSX } from "react";
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
-import type { Viewport } from "@grafita/render2d";
+import { screenToWorld, type Viewport } from "@grafita/render2d";
+import { useCanvasMenu } from "../app/conceal-containers.tsx";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
-import { useCanvasPointer } from "./use-canvas-pointer.ts";
-import { fitView, useCanvasView } from "./use-canvas-view.ts";
+import { PICK_PIXELS, useCanvasPointer } from "./use-canvas-pointer.ts";
+import { fitView, screenPoint, useCanvasView } from "./use-canvas-view.ts";
 import { useImageLayer } from "./use-image-layer.ts";
 import { usePlanRenderer } from "./use-plan-renderer.ts";
 import { useTextLayer } from "./use-text-layer.ts";
@@ -70,6 +71,9 @@ export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProp
     view,
   });
   const handlers = useCanvasPointer(session, view, setView);
+  const menu = useCanvasMenu({ session, pane: "plan" }, (event) => {
+    session.pickUnder(screenToWorld(view, screenPoint(event)), PICK_PIXELS * view.mmPerPixel);
+  });
   const cursor = useEditorValue(session, (state) => state.cursor, "default");
   useFraming(session, { view, setView, fit });
   return (
@@ -85,8 +89,11 @@ export const PlanCanvas = ({ session, onRendererError, fit = 0 }: PlanCanvasProp
         data-selected={scene.selected.size}
         ref={canvasRef}
         {...handlers}
+        onContextMenu={menu.onContextMenu}
+        onMouseDown={menu.onRightPress}
       />
       <canvas aria-hidden="true" className="app-text-canvas" ref={textRef} />
+      {menu.menu}
       {scene.vanish === undefined ? null : (
         <VanishingHandle session={session} view={view} vanish={scene.vanish} />
       )}

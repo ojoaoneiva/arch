@@ -19,7 +19,8 @@ import "./layout/type-picker.css";
 import "./layout/composition.css";
 import "./layout/navigator.css";
 import "./layout/view-chrome.css";
-import "./layout/cut-panel.css";
+import "./layout/photoreal.css";
+import "./layout/conceal.css";
 import "./layout/view3d-panels.css";
 import "./layout/library.css";
 

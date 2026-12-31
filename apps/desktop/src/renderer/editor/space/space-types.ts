@@ -58,6 +58,17 @@ export interface SpaceView {
   readonly cursor: SpaceCursor;
   /** A level the interface asked to see alone (M10.20), until the 3D view takes it. */
   readonly asked: LevelId | undefined;
+  readonly aim: SpaceAim | undefined;
+}
+
+/** The cone of the selected spot (M11.6): from the lamp, along a unit vector. */
+export interface SpaceAim {
+  readonly from: Vec3;
+  readonly toward: Vec3;
+  /** The whole angle, in degrees. */
+  readonly beam: number;
+  /** How long it is drawn; its handle is at the end. */
+  readonly reach: number;
 }
 
 export const EMPTY_SPACE: SpaceView = {
@@ -66,6 +77,7 @@ export const EMPTY_SPACE: SpaceView = {
   ghost: undefined,
   guide: undefined,
   grips: [],
+  aim: undefined,
   readout: undefined,
   cursor: "grab",
   asked: undefined,
@@ -95,6 +107,8 @@ export interface SpaceActions {
   readonly out: () => void;
   /** An arrow key: locks the move to an axis, or frees it; false when nothing is being moved. */
   readonly lock: (axis: Axis) => boolean;
+  /** The right button, pressed and released in place: selects what is under it. */
+  readonly pick: (event: SpaceEvent) => void;
   /** One step out of the entered blocks; false when none is entered. */
   readonly leave: () => boolean;
   /** The solids of the preview, for the renderer's overlay. */

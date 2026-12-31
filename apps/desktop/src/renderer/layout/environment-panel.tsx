@@ -117,6 +117,38 @@ const Conditions = ({
   );
 };
 
+/** What is lit and what moves (M11.6, M11.13). */
+const Effects = ({
+  settings,
+  onChange,
+}: Pick<EnvironmentPanelProps, "settings" | "onChange">): JSX.Element => {
+  const t = useTranslate();
+  const lamps = settings.lamps ?? 1;
+  return (
+    <>
+      <Range
+        label={t("view3d.environment.lamps")}
+        onChange={(value) => {
+          onChange({ lamps: value });
+        }}
+        range={[0, 4, 0.1]}
+        text={t("view3d.percent", { value: String(Math.round(lamps * 100)) })}
+        value={lamps}
+      />
+      <label className="app-walk-row">
+        {t("view3d.environment.stillWater")}
+        <input
+          checked={settings.stillWater === true}
+          onChange={(event) => {
+            onChange({ stillWater: event.currentTarget.checked ? true : undefined });
+          }}
+          type="checkbox"
+        />
+      </label>
+    </>
+  );
+};
+
 export const EnvironmentPanel = (props: EnvironmentPanelProps): JSX.Element => {
   const t = useTranslate();
   const { settings, onChange } = props;
@@ -128,6 +160,7 @@ export const EnvironmentPanel = (props: EnvironmentPanelProps): JSX.Element => {
     >
       <strong>{t("view3d.environment.title")}</strong>
       <Conditions onChange={onChange} settings={settings} />
+      <Effects onChange={onChange} settings={settings} />
       <Choice<Quality>
         label={t("view3d.environment.quality")}
         onChange={props.onQuality}
