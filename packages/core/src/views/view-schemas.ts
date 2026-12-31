@@ -41,7 +41,14 @@ const sceneSchema = z.object({
   sun: z.boolean(),
   month: z.number().int().min(1).max(12),
   hour: z.number().min(0).max(24),
-  cut: z.object({ direction: z.enum(SCENE_CUT_DIRECTIONS), position: coordinate }).optional(),
+  cut: z
+    .object({
+      direction: z.enum(SCENE_CUT_DIRECTIONS),
+      position: coordinate,
+      flipped: z.boolean().optional(),
+      visible: z.boolean().optional(),
+    })
+    .optional(),
   explode: z.number().min(0).max(100_000).optional(),
   links: z.boolean().optional(),
   level: z
@@ -51,7 +58,20 @@ const sceneSchema = z.object({
   weather: z.enum(SCENE_WEATHERS).optional(),
   wind: z.number().min(0).max(1).optional(),
   exposure: z.number().min(-3).max(3).optional(),
+  lamps: z.number().min(0).max(4).optional(),
+  stillWater: z.boolean().optional(),
   lens: z.number().min(5).max(90).optional(),
+});
+
+/** Elements one view can hide; past this a category or a layer is the tool. */
+export const VIEW_MAX_CONCEALED = 100_000;
+const concealedSchema = z
+  .array(z.uuid().transform((v) => v as ElementId))
+  .max(VIEW_MAX_CONCEALED)
+  .readonly();
+export const projectConcealedSchema = z.object({
+  plan: concealedSchema.optional(),
+  scene: concealedSchema.optional(),
 });
 
 export const monochromeInkSchema = z.object({
@@ -75,6 +95,7 @@ export const viewSchema = z
     scale: z.number().int().min(1).max(10_000),
     phases: z.array(z.enum(PHASES)).max(PHASES.length).readonly().optional(),
     hidden: z.array(z.enum(VIEW_CATEGORIES)).max(VIEW_CATEGORIES.length).readonly(),
+    concealed: concealedSchema.optional(),
     line: z.object({ a: pointSchema, b: pointSchema }).optional(),
     depth: z.number().positive().max(1_000_000).optional(),
     element: z

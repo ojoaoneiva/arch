@@ -9,6 +9,7 @@ import type { ElementDefinition } from "../registry/registry.ts";
 import { applyAffine, type Affine2 } from "../transform2.ts";
 import { vec2, type Vec2 } from "../vector.ts";
 import { angleSchema, lengthSchema, pointSchema } from "../elements/plan-geometry.ts";
+import { lightSchema, type LightPatch } from "./light.ts";
 import { plainText } from "../views/view-schemas.ts";
 
 export const DEVICE = "device";
@@ -30,6 +31,8 @@ export interface DeviceProps {
   readonly length?: number | undefined;
   /** Specification printed in the callout ("Spot GU10 7 W 2700 K"). */
   readonly note: string;
+  /** What this luminaire changes of its symbol's light (M11.6). */
+  readonly light?: LightPatch | undefined;
 }
 
 export const deviceSchema = z.object({
@@ -37,11 +40,13 @@ export const deviceSchema = z.object({
   symbol: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/),
   position: pointSchema,
   rotation: angleSchema,
-  height: z.number().min(0).max(100_000),
+  // Below the floor too: a pool's lights (M11.6).
+  height: z.number().min(-100_000).max(100_000),
   circuit: plainText(10),
   voltage: z.union([z.literal(127), z.literal(220)]).optional(),
   length: lengthSchema.optional(),
   note: plainText(200),
+  light: lightSchema.optional(),
 });
 
 const transformDevice = (p: DeviceProps, m: Affine2): DeviceProps => {

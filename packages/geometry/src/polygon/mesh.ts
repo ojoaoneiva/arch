@@ -58,7 +58,7 @@ export const mergeMeshes = (meshes: readonly Mesh[]): Mesh => {
   const indices: number[] = [];
   for (const mesh of meshes) {
     const base = positions.length / 3;
-    positions.push(...mesh.positions);
+    for (const value of mesh.positions) positions.push(value);
     for (const index of mesh.indices) indices.push(index + base);
   }
   return { positions, indices };
