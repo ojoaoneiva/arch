@@ -48,16 +48,27 @@ export const colorOf = (style: Style3d, solid: Solid): number => {
 
 /** How much of what lies outside the block being edited still shows (M10.10). */
 export const FADED = 0.12;
+/** And of what a view shows, while what it hides is being shown (M11.5). */
+const VEILED = 0.3;
+/** What a view hides, while it is being shown. */
+export const REVEALED_COLOR = 0xc2267a;
+
+/** How much of the solid's own opacity is left. */
+const shareOf = ({ faded, veiled }: Solid): number => {
+  if (faded === true) return FADED;
+  return veiled === true ? VEILED : 1;
+};
+const ghostly = (solid: Solid): boolean => shareOf(solid) < 1;
 
 const litMaterial = (style: Style3d, solid: Solid): Material => {
   const look = lookOf(style, solid.material);
   const push = depthPush(solid.material);
-  const opacity = look.opacity * (solid.faded === true ? FADED : 1);
+  const opacity = look.opacity * shareOf(solid);
   const common = {
-    color: colorOf(style, solid),
+    color: solid.revealed === true ? REVEALED_COLOR : colorOf(style, solid),
     transparent: opacity < 1,
     opacity,
-    depthWrite: solid.faded !== true,
+    depthWrite: !ghostly(solid),
     side: DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: push,
@@ -136,9 +147,9 @@ const meshOf = (solid: Solid, drawn: Drawn, style: Style3d): Mesh => {
     open: solid.material === "terrain",
   });
   // Glass and finish skins leave the surface pass: their edges are those of what is behind.
-  if (solid.material !== "glass" && solid.skin !== true && solid.faded !== true)
+  if (solid.material !== "glass" && solid.skin !== true && !ghostly(solid))
     mesh.userData["surfaceId"] = surfaceIdOf(solid.material);
-  mesh.castShadow = solid.material !== "glass" && solid.faded !== true;
+  mesh.castShadow = solid.material !== "glass" && !ghostly(solid);
   mesh.receiveShadow = true;
   // A hidden mesh is still hit by the ray (the wooden model's open windows).
   mesh.visible = lookOf(style, solid.material).opacity > 0;

@@ -57,6 +57,7 @@ export const maquetteMaterials = (): MaterialSet => {
       ),
     // Indoors: neither rain nor night.
     weather: () => undefined,
+    lit: () => undefined,
     ready: () => Promise.resolve(),
     dispose: () => {
       made.forEach((material) => {

@@ -54,7 +54,8 @@ const applyCut = (scene: CutScene, plane: Plane | undefined): void => {
   const ghost = scene.ghost && plane !== undefined;
   for (const child of scene.objects.children) {
     for (const material of materialsOf(child)) {
-      Object.assign(material, { clippingPlanes: planes });
+      // The removed side casts no shadow either (M11.1).
+      Object.assign(material, { clippingPlanes: planes, clipShadows: planes !== null });
       if (child instanceof Mesh) lighten(material, ghost);
     }
     if (child.userData["ghostOf"] !== undefined) Object.assign(child, { visible: ghost });

@@ -18,12 +18,24 @@ export interface QualityLevel {
   readonly post: boolean;
   /** Grass tufts per m² (0: none). */
   readonly grass: number;
+  /** Lamps lit at once, and the spots among them with a shadow (M11.7). */
+  readonly lights: {
+    readonly count: number;
+    readonly shadows: number;
+    readonly shadowMap: number;
+  };
 }
 
+const LIGHTS = {
+  low: { count: 24, shadows: 0, shadowMap: 512 },
+  medium: { count: 64, shadows: 2, shadowMap: 512 },
+  high: { count: 256, shadows: 6, shadowMap: 1024 },
+} as const;
+
 const LEVELS: Readonly<Record<Exclude<Quality, "auto">, QualityLevel>> = {
-  low: { pixelRatio: 1, shadowMap: 1024, post: false, grass: 0 },
-  medium: { pixelRatio: 1.25, shadowMap: 2048, post: false, grass: 15 },
-  high: { pixelRatio: 2, shadowMap: 4096, post: true, grass: 40 },
+  low: { pixelRatio: 1, shadowMap: 1024, post: false, grass: 0, lights: LIGHTS.low },
+  medium: { pixelRatio: 1.25, shadowMap: 2048, post: false, grass: 15, lights: LIGHTS.medium },
+  high: { pixelRatio: 2, shadowMap: 4096, post: true, grass: 40, lights: LIGHTS.high },
 };
 
 export interface GpuInfo {

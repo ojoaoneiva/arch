@@ -30,7 +30,8 @@ import { liveCamera } from "./live-camera.ts";
 import type { LiveLook } from "./live-content.ts";
 import { drawLive, pixelRatioOf, wake } from "./live-loop.ts";
 import type { TurnListener } from "../../scene/cube-turn.ts";
-import type { LibraryPlacement, Solid } from "@grafita/views";
+import type { LibraryPlacement, LightPlacement, Solid } from "@grafita/views";
+import { clusterLights } from "../../realistic/gpu/artificial-lights.ts";
 import {
   disposeLive,
   initialLive,
@@ -41,7 +42,9 @@ import {
 } from "./live-state.ts";
 
 export interface LiveScenery {
-  readonly luminaires: readonly CameraPose["eye"][];
+  readonly luminaires: readonly LightPlacement[];
+  /** Multiplies every lamp; 1 when absent. */
+  readonly lampPower?: number | undefined;
   /** The content library's models (M8) and the project's imported model files. */
   readonly models?: readonly LibraryPlacement[] | undefined;
   readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
@@ -101,6 +104,7 @@ const gpuOf = (renderer: WebGPURenderer): GpuInfo => {
 const start = async (live: Live, canvas: HTMLCanvasElement, events: LiveEvents): Promise<void> => {
   const renderer = new WebGPURenderer({ canvas, antialias: true });
   await renderer.init();
+  clusterLights(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.onDeviceLost = () => {
@@ -281,16 +285,22 @@ const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi =
   },
   cut: (cut) => {
     if (JSON.stringify(cut) === JSON.stringify(live.cut)) return;
+    const turned = (cut === undefined) !== (live.cut === undefined);
     Object.assign(live, { cut });
-    rebuilt();
+    // Cutting or not changes every shader; a plane that moves only its numbers.
+    if (turned) rebuilt();
+    else {
+      live.clip.show(cut, live.solids);
+      draw();
+    }
   },
   select: (ids) => {
     Object.assign(live, { selected: ids });
     live.selection.show(live.solids, ids);
     draw();
   },
-  scenery: ({ luminaires, models, imported }) => {
-    relamp(live, luminaires);
+  scenery: ({ luminaires, lampPower, models, imported }) => {
+    relamp(live, luminaires, lampPower ?? 1);
     reloadModels(live, models ?? NO_MODELS, imported ?? (() => undefined), draw);
     draw();
   },

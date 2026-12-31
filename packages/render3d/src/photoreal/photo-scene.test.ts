@@ -2,8 +2,7 @@ import { extrude } from "@grafita/geometry";
 import type { ElementId } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { describe, expect, it } from "vitest";
-import { cutPlaneOf } from "../scene/cut-plane.ts";
-import { disposePhotoScene, photoScene, photoSolids } from "./photo-scene.ts";
+import { disposePhotoScene, photoScene } from "./photo-scene.ts";
 
 const square = [
   { x: 0, y: 0 },
@@ -18,13 +17,6 @@ const box = (id: string, z0: number, z1: number, material: Solid["material"] = "
 });
 
 describe("photorealistic render scene (M5C.7)", () => {
-  it("leaves out what lies wholly above a horizontal cut and keeps what it crosses", () => {
-    const plane = cutPlaneOf({ direction: "horizontal", position: 1500 });
-    const solids = [box("wall", 0, 2800), box("above", 3000, 5800), box("below", -150, 0)];
-    expect(photoSolids(solids, plane).map((s) => s.source)).toEqual(["wall", "below"]);
-    expect(photoSolids(solids)).toHaveLength(3);
-  });
-
   it("lights the scene with the sky and the sun, and makes glass clear", () => {
     const scene = photoScene([box("wall", 0, 2800), box("pane", 0, 2000, "glass")], undefined);
     expect(scene.environment).not.toBeNull();

@@ -4,9 +4,8 @@
  * everything a little and the sun. Built once per render and thrown away after it.
  *
  * Path tracing follows the light: rays leave the camera, bounce on the surfaces by their
- * roughness and reach the sky or the sun. A cut plane cannot clip rays, so the render leaves
- * out whatever lies wholly on the cut side (the floors above a horizontal cut); what the plane
- * crosses stays whole.
+ * roughness and reach the sky or the sun. A cut plane cannot clip rays, so the solids themselves
+ * are cut before (scene/cut-solids.ts).
  */
 import {
   Color,
@@ -21,22 +20,8 @@ import {
 import { GradientEquirectTexture } from "three-gpu-pathtracer";
 import type { Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
-import { keeps, type CutPlane } from "../scene/cut-plane.ts";
 import { geometryOf } from "../scene/scene-objects.ts";
 import { lookOf } from "../scene/styles.ts";
-
-/** Whether any corner of the solid lies on the kept side of the plane. */
-const kept = (solid: Solid, plane: CutPlane): boolean => {
-  const p = solid.mesh.positions;
-  for (let i = 0; i + 2 < p.length; i += 3) {
-    if (keeps(plane, { x: p[i] ?? 0, y: p[i + 1] ?? 0, z: p[i + 2] ?? 0 })) return true;
-  }
-  return false;
-};
-
-/** The solids the render draws: all, or those the cut leaves at least in part. */
-export const photoSolids = (solids: readonly Solid[], plane?: CutPlane): readonly Solid[] =>
-  plane === undefined ? solids : solids.filter((s) => kept(s, plane));
 
 const materialOf = (solid: Solid): Material => {
   const look = lookOf("realistic", solid.material);

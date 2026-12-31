@@ -18,6 +18,8 @@ export type CutDirection = (typeof CUT_DIRECTIONS)[number];
 export interface Cut3d {
   readonly direction: CutDirection;
   readonly position: number;
+  /** Keeps the other side (M11.3). */
+  readonly flipped?: boolean | undefined;
 }
 
 export interface CutPlane {
@@ -37,10 +39,11 @@ export const cutRange = (
 };
 
 /** The plane of a cut; what is on its negative side is hidden. */
-export const cutPlaneOf = ({ direction, position }: Cut3d): CutPlane => {
-  if (direction === "horizontal") return { normal: { x: 0, y: 0, z: -1 }, constant: position };
-  const normal = direction === "longitudinal" ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
-  return { normal, constant: -position };
+export const cutPlaneOf = ({ direction, position, flipped }: Cut3d): CutPlane => {
+  // A horizontal cut keeps what is below, the others what is beyond.
+  const side = (direction === "horizontal") === (flipped === true) ? 1 : -1;
+  const normal = { x: 0, y: 0, z: 0, [AXIS[direction]]: side };
+  return { normal, constant: -side * position };
 };
 
 /** Whether a point is kept (on the plane or on its visible side). */

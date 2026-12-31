@@ -12,7 +12,8 @@ import type { Solid } from "@grafita/views";
 import type { CutPlane } from "../scene/cut-plane.ts";
 import { pngBytes } from "../webgl/pick.ts";
 import { FOV } from "../webgl/stage.ts";
-import { disposePhotoScene, photoScene, photoSolids } from "./photo-scene.ts";
+import { cutSolids } from "../scene/cut-solids.ts";
+import { disposePhotoScene, photoScene } from "./photo-scene.ts";
 
 export interface PhotorealRequest {
   readonly solids: readonly Solid[];
@@ -104,7 +105,7 @@ export const renderPhotoreal = async (
 ): Promise<Uint8Array | undefined> => {
   const canvas = document.createElement("canvas");
   const renderer = new WebGPURenderer({ canvas, antialias: false });
-  const scene = photoScene(photoSolids(request.solids, request.plane), request.sun);
+  const scene = photoScene(cutSolids(request.solids, request.plane), request.sun);
   const tracer = new WebGPUPathTracer(renderer);
   try {
     await renderer.init();

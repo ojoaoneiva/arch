@@ -9,8 +9,6 @@ import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Object3D } fr
 import type { ElementId, LevelId } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
-import type { CutPlane } from "../../scene/cut-plane.ts";
-import { photoSolids } from "../../photoreal/photo-scene.ts";
 import { coverOf, growsGrass, scatterGrass } from "../../realistic/grass-scatter.ts";
 import { sceneGeometry, type SceneGeometry } from "../../realistic/realistic-geometry.ts";
 import { grassMesh } from "../../realistic/gpu/realistic-grass.ts";
@@ -105,13 +103,12 @@ const meshes = (solids: readonly Solid[], { materials, maquette }: Making, root:
 export const liveContent = (
   solids: readonly Solid[],
   options: {
-    readonly plane: CutPlane | undefined;
     readonly grass: number;
     readonly look: LiveLook;
   },
 ): LiveContent => {
   const maquette = options.look === "maquette";
-  const visible = photoSolids(solids, options.plane).filter(shown);
+  const visible = solids.filter(shown);
   const materials = maquette ? maquetteMaterials() : materialSet();
   const root = new Object3D();
   const { pickables, terrains, covers } = meshes(visible, { materials, maquette }, root);

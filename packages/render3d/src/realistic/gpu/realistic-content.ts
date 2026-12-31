@@ -2,16 +2,17 @@
 /**
  * What the realistic render shows (M5C.16, ADR-059): the solids with their physical materials,
  * the library's models (plants included) in place of their stand-in volumes (M8), and grass on
- * the terrain. A cut plane leaves out what lies
- * wholly on its cut side, as in the path tracer.
+ * the terrain. A cut plane cuts both, with black faces on the solids (M11.1).
  */
 import { BufferAttribute, BufferGeometry, Mesh, Object3D } from "three";
+import { ClippingGroup } from "three/webgpu";
+import { scenePlane } from "../../live/gpu/live-clip.ts";
 import { vec3 } from "@grafita/core";
 import type { LibraryPlacement, Solid } from "@grafita/views";
 import { modelSet } from "../../library/gpu/model-set.ts";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
-import { photoSolids } from "../../photoreal/photo-scene.ts";
+import { cutSolids } from "../../scene/cut-solids.ts";
 import { coverOf, growsGrass, scatterGrass } from "../grass-scatter.ts";
 import { sceneGeometry, type SceneGeometry } from "../realistic-geometry.ts";
 import { grassMesh } from "./realistic-grass.ts";
@@ -72,8 +73,16 @@ export interface ContentRequest {
   readonly signal: AbortSignal;
 }
 
+/** The library's models are cut as they are drawn: they have no solids to cut. */
+const cutModels = (models: Object3D, plane: CutPlane | undefined): Object3D => {
+  if (plane === undefined) return models;
+  const group = new ClippingGroup();
+  Object.assign(group, { clipShadows: true, clippingPlanes: [scenePlane(plane)] });
+  return group.add(models);
+};
+
 export const realisticContent = async (request: ContentRequest): Promise<RealisticContent> => {
-  const shown = photoSolids(request.solids, request.plane);
+  const shown = cutSolids(request.solids, request.plane);
   const solids = shown.filter(drawn);
   const materials = materialSet();
   const { root, terrains, covers } = solidsRoot(solids, materials);
@@ -87,7 +96,7 @@ export const realisticContent = async (request: ContentRequest): Promise<Realist
     signal: request.signal,
   });
   await Promise.all([models.ready, materials.ready()]);
-  root.add(models.root);
+  root.add(cutModels(models.root, request.plane));
   return {
     root,
     // The stand-in volumes hold the models' room in the shadow box.

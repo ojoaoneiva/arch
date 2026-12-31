@@ -57,17 +57,27 @@ const adapt = (live: Live, now: number, ms: number): boolean => {
   return moving;
 };
 
-const weather = (live: Live, now: number): boolean => {
+/** The lamps' turn: which are lit follows the camera; a shadow still fading asks for frames. */
+const lamps = (live: Live, now: number, ms: number): boolean => {
+  if (!live.fading && now - live.lastLamps < LAMPS_EVERY_MS) return false;
+  const state = {
+    night: live.environment.night,
+    power: live.lampPower,
+    eye: live.cam.pose().eye,
+  };
+  const fading = live.lamps.apply(state, Math.min(ms, 50));
+  Object.assign(live, { lastLamps: now, fading });
+  return fading;
+};
+
+const weather = (live: Live, now: number, ms: number): boolean => {
   const env = live.environment;
   const eye = live.cam.pose().eye;
-  if (now - live.lastLamps > LAMPS_EVERY_MS) {
-    live.lamps.apply(env.night, eye);
-    Object.assign(live, { lastLamps: now });
-  }
+  const fading = lamps(live, now, ms);
   live.rain.apply(env.rain, toScene(eye));
   if (live.renderer !== undefined)
     Object.assign(live.renderer, { toneMappingExposure: exposureOf(live, env) });
-  return env.rain > 0.01 || env.wind > 0.01;
+  return fading || env.rain > 0.01 || env.wind > 0.01;
 };
 
 export const drawLive = (live: Live, onTurn: TurnListener | undefined): void => {
@@ -93,7 +103,7 @@ export const wake = (live: Live, onTurn: TurnListener | undefined): void => {
     last = now;
     const easing = easeEnvironment(live, now);
     const moving = adapt(live, now, ms);
-    const animated = weather(live, now);
+    const animated = weather(live, now, ms);
     if (live.dirty || easing || animated || moving) drawLive(live, onTurn);
     if (!(easing || animated || moving || live.dirty)) {
       void live.renderer?.setAnimationLoop(null);

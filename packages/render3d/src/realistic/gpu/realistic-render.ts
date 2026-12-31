@@ -14,7 +14,7 @@
 import { ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, Vector3 } from "three";
 import { WebGPURenderer } from "three/webgpu";
 import type { Vec3 } from "@grafita/core";
-import type { LibraryPlacement, Solid } from "@grafita/views";
+import type { LibraryPlacement, LightPlacement, Solid } from "@grafita/views";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
 import { pngBytes } from "../../webgl/pick.ts";
 import { FOV } from "../../webgl/stage.ts";
@@ -22,7 +22,7 @@ import type { CutPlane } from "../../scene/cut-plane.ts";
 import { toScene } from "../realistic-geometry.ts";
 import { PRESETS, type PresetSettings, type RenderPreset } from "../render-presets.ts";
 import { accumulateFrames } from "./accumulate-frames.ts";
-import { nightLights } from "./night-lights.ts";
+import { artificialLights, clusterLights, type LightLimits } from "./artificial-lights.ts";
 import { postPipeline } from "./post-pipeline.ts";
 import { realisticContent } from "./realistic-content.ts";
 import { realisticStage } from "./realistic-scene.ts";
@@ -38,8 +38,9 @@ export interface RealisticRequest {
   /** Vertical angle of view in degrees, as on the screen. */
   readonly lens?: number | undefined;
   readonly environment: EnvironmentInput;
-  /** The model's luminaires (model millimetres), lit at night. */
-  readonly luminaires?: readonly Vec3[] | undefined;
+  /** The model's lights, and what multiplies them all. */
+  readonly luminaires?: readonly LightPlacement[] | undefined;
+  readonly lampPower?: number | undefined;
   readonly preset: RenderPreset;
   readonly plane?: CutPlane | undefined;
   /** 0 to 1, after each step. */
@@ -47,8 +48,8 @@ export interface RealisticRequest {
   readonly signal: AbortSignal;
 }
 
-/** Lamps lit in a render at night (more than the live view's). */
-const RENDER_LAMPS = 24;
+/** More shadows than the live view, and sharper: a render draws each once. */
+const RENDER_LIGHTS: LightLimits = { count: 256, shadows: 10, shadowMap: 2048 };
 
 /** Read through a call: the signal changes while the render awaits. */
 const cancelled = (signal: AbortSignal): boolean => signal.aborted;
@@ -76,6 +77,7 @@ const cameraOf = (request: RealisticRequest, preset: PresetSettings): Perspectiv
 const rendererOf = async (canvas: HTMLCanvasElement, preset: PresetSettings) => {
   const renderer = new WebGPURenderer({ canvas, antialias: false });
   await renderer.init();
+  clusterLights(renderer);
   renderer.setPixelRatio(1);
   renderer.setSize(preset.width * preset.supersample, preset.height * preset.supersample, false);
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -104,8 +106,13 @@ const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: D
     shadowMap: shadowFor(renderer, preset),
   });
   d.push(stage.dispose);
-  const lamps = nightLights(request.luminaires ?? [], RENDER_LAMPS);
-  lamps.apply(environment.night, request.eye);
+  const luminaires = request.luminaires ?? [];
+  content.materials.lit(luminaires.length > 0);
+  content.materials.weather(environment.wetness, environment.night);
+  const lamps = artificialLights(luminaires, RENDER_LIGHTS);
+  const state = { night: environment.night, power: request.lampPower ?? 1, eye: request.eye };
+  // Nothing to fade from: every shadow at once.
+  lamps.apply(state, Infinity);
   stage.scene.add(lamps.root);
   d.push(lamps.dispose);
   Object.assign(renderer, { toneMappingExposure: environment.exposure });

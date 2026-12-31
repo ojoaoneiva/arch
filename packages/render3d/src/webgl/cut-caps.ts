@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The cut faces of the 3D cut plane (M5C.6, ADR-057), solid #505050 as on Ref3D. A cut opens
+ * The cut faces of the 3D cut plane (M5C.6, M11.1), black as on the author's references. A cut opens
  * every solid it crosses; to fill the opening, each solid is drawn once more into the stencil
  * buffer, adding one where its back faces are and taking one away where its front faces are.
  * Along a ray that starts inside a solid at the plane, the solid's back faces outnumber its
@@ -24,8 +24,8 @@ import {
 } from "three";
 import type { Sphere } from "../scene/camera-math.ts";
 
-/** The colour of what the plane cuts (Ref3D), unless the style has its own. */
-export const CUT_COLOR = 0x505050;
+/** The colour of what the plane cuts (black since M11.1), unless the style has its own. */
+export const CUT_COLOR = 0x0b0b0b;
 /** The surface id the edge pass gives the cut faces. */
 export const CUT_SURFACE_ID = 32;
 
