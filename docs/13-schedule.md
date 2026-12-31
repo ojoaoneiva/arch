@@ -30,6 +30,9 @@ Resumo do que entra no MVP e na V1, com o bloco previsto e a data real de cada e
 | M5C | Edifício, 3D e fidelidade: defeitos de seleção e atalhos, seleção e plano de corte no 3D, estilos de render e fotorrealista, pavimento tipo, elevador, edifício modelo com terreno, escala gráfica, penas por escala, planta, fachadas e corte iguais às referências (doc 12, ADR-055 a 058) | 2026-12-26 | 2027-01-05 | 2026-12-24 (parcial: M5C.12 a M5C.15 com pontos em aberto no doc 12) | -2 dias |
 | M10 · bloco 1 | Uso e edição: defeitos da planta, seleção, edição e pintura no 3D, Padrão cinza refinado, pavimento isolado (doc 12, ADR-068, 069, 071 e 072); começa depois do merge do PR #43 | 2026-12-31 [HIPÓTESE] | — | 2026-12-29 (PR #45) | -2 dias |
 | M10 · bloco 2 | Estilos: maquete de papel, Branco, Brutalista com corte em perspectiva, Jardim e entourage, Monocromático, Preto e branco, Suave, Sálvia e pavimentos de baixo na planta (doc 12, ADR-070, 071, 073 a 078) | 2027-01-02 [HIPÓTESE, recalculado no fim do bloco 1] | — | 2026-12-29 (PR aberto; falta o merge; M10.18 espera referências) | -4 dias |
+| M11 | 3D e render: corte, ocultar por vista, luz artificial, fim de tarde, água, casa de validação (doc 12, ADR-079 a 083) | iniciado em 2026-12-31 | — | | |
+| M12 · bloco 1 | Executivo: filtros, anotação por vista, chamadas, apartamento base, E105 a E107 (doc 12, ADR-084 a 086) | a definir | — | | |
+| M12 · bloco 2 | Executivo: vistas internas, detalhes, marcenaria, E108 e E110 | a definir | — | | |
 | M6 | Comercialização (sem data; depende de CNPJ, pagamento, certificado) | — | — | | |
 | V2 | IA com normas (depois do lançamento) | — | — | | |
 

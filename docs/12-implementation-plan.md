@@ -501,6 +501,89 @@ O M10.33 (fechamento) vale para cada bloco. O passe de linhas do M10.21 fica no 
 
 Decidido pelo autor em 2026-12-29: o estilo Branco é um só, baseado na referência isométrica (M10.19); no pavimento isolado as paredes ficam na altura inteira (M10.20); as figuras são só vegetação e pessoas, em versões simples (M10.26 e M10.27).
 
+### M11 - Cena de fim de tarde, água, luz artificial, corte e ocultação [DECIDIDO pelo autor, 2026-12-31; em andamento desde 2026-12-31]
+Pedido do autor em 2026-12-31, depois do M10. Entra antes do M6 e não renumera os marcos. Referências do autor, só na máquina dele: `arq/externo fim de tarde` (6 imagens), `arq/plano de corte` (2 imagens) e `arq/blocos sketchups` (14 arquivos). Análise das imagens, luz, água, reflexos e aceite no [14](14-visualization-3d.md) seções 23 a 27; tela no [08](08-ux-ui.md) seção 2.4; decisões nas ADR-079 a ADR-083. Um bloco, um PR. Ordem: corte e ocultação primeiro (independentes e úteis para montar a cena), depois os sistemas, por fim a cena.
+
+**Plano de corte no 3D**
+- [ ] M11.1 **Plano como na referência**: retângulo com contorno azul fino e preenchimento azul translúcido, maior que o modelo, com um botão redondo na borda que se arrasta. O lado removido some por completo: faces, arestas, vegetação, figuras, objetos importados e a sombra deles. Tampa do corte preta no estilo Padrão (hoje `#505050`). Testes: nenhum pixel do lado removido, nos dois motores; arrastar move o plano; captura ao lado das duas imagens.
+- [ ] M11.2 **Selecionar e ocultar o plano**: o plano recebe clique, como um elemento. "Ocultar plano" esconde retângulo e botão, e o corte continua. Volta pelas propriedades da vista. Campo opcional no corte da cena, guardado na vista salva. Testes: ocultar não muda a imagem do modelo; a vista reabre igual; arquivo antigo abre com o plano visível.
+- [ ] M11.3 **Corte nas propriedades da vista 3D**: seção "Plano de corte" (ligar, direção, posição, inverter lado, mostrar plano, salvar como corte). Saem o botão da barra do 3D e o painel flutuante. Hoje o lado que fica é fixo; inverter é novo.
+
+**Ocultar elementos na vista**
+- [ ] M11.4 **Ocultar na vista**: um ou vários elementos selecionados, em planta, forro, corte, elevação ou 3D, pelo menu de contexto e por atalho. Somem só daquela vista, na tela, na prancha e no PDF. Comando invertível; quantitativos não mudam. Regras na ADR-080. Testes: a outra vista não muda; desfazer; apagar o elemento limpa a lista; as junções de parede e o ambiente continuam iguais.
+- [ ] M11.5 **Mostrar ocultos**: controle pequeno nas propriedades da vista, com a contagem ("Ocultos: 3"). Ligado, os ocultos aparecem em destaque e o resto fica meio transparente. Clicar num oculto permite reexibir; clicar num visível permite ocultar; "Reexibir todos". Modo de trabalho: não é salvo nem impresso. Testes: entrar, reexibir um, ocultar outro, sair.
+
+**Luz, céu e materiais**
+- [ ] M11.6 **Luz artificial editável** (ADR-081): spot com abertura, suavidade da borda, intensidade, temperatura de cor e direção; ponto; linha (fita e perfil de LED). Inserida pela ferramenta Figuras, como a vegetação, em planta ou no 3D. Predefinições: embutido de forro, spot orientável, espeto de jardim, arandela, pendente, abajur, balizador, luz de piscina, fita. As luminárias que o modelo já tem usam o mesmo sistema. Hoje toda luminária é um ponto igual, sem foco nem sombra. Testes: conversão de lúmens para candelas, comandos, arquivo antigo, escolha das luzes ativas.
+- [ ] M11.7 **Sombra e quantidade de luzes**: sombra só nas luzes mais importantes para a câmera, limite por nível de qualidade, sem piscar quando a escolha muda. Avaliar luzes agrupadas (`ClusteredLightsNode` do three.js). Medir antes de fixar os limites.
+- [ ] M11.8 **Céu de fim de tarde**: azul em cima, faixa rosada no horizonte, nuvens finas violáceas, com o sol logo abaixo do horizonte. Hoje a hora azul é um degradê sem cor quente nem nuvens. O céu que se vê é o mesmo que ilumina e que aparece nos reflexos. Predefinição "Fim de tarde" no painel de ambiente.
+- [ ] M11.9 **Vidro e reflexos** (ADR-081): vidro que deixa ver dentro e fora e, ao mesmo tempo, reflete o ambiente aceso; piso e tampos com reflexo suave. Hoje só refletem o céu. Reflexo plano real na água e nos vidros principais, reflexo em tela nos demais, traçado no render fotorrealista.
+- [ ] M11.10 **Luz rebatida no interior**: o forro e as paredes da referência são claros pela luz que rebate no piso, o que o motor ao vivo não calcula. Comparar iluminação em tela (`SSGINode`) com grade de sondas (`LightProbeGridNode`) e ficar com a que couber no tempo de quadro; reserva: luz de preenchimento por ambiente.
+- [ ] M11.11 **Materiais da cena**: madeira do piso e dos móveis, linho e bouclê, metal escuro, reboco quente, pedra do deck, granilite ou concreto do beiral. Usa os 150 materiais do catálogo; material novo só CC0 e só se faltar. Escala, relevo e brilho conferidos sob a luz quente.
+
+**Água**
+- [ ] M11.12 **Elemento Piscina** (ADR-082): contorno livre, profundidade, nível da água, borda e revestimento interno. Recorta o terreno e os pisos. Aparece em planta, corte e 3D; área, volume e revestimento nos quantitativos. Testes: comandos, recorte, corte, quantitativos, arquivo antigo.
+- [ ] M11.13 **Água em movimento**: cor, transparência, turbulência, tamanho e velocidade das ondas, reflexo e cáusticas. Predefinições: piscina azul, piscina turquesa, espelho d'água escuro, lago. Movimento só na água, calculado na GPU, com limite de quadros e opção de pausar. A vegetação fica parada nesta cena.
+
+**Cena de validação**
+- [ ] M11.14 **Desempenho da vegetação** (é o M9.7, em aberto): a cena com 400 plantas roda a cerca de 3 fps, e a referência tem jardim denso. Sem isso a cena não é navegável. Inclui impostor ou corte por distância e densidade por nível de qualidade. O M9.9 e o M9.10 entram só no que a cena exigir.
+- [ ] M11.15 **Blocos do SketchUp com material**: importar os blocos do autor e trocar o material de cada grupo por um do catálogo. Hoje o `.skp` importado perde texturas, e a cor por grupo não aparece no 3D: tudo sai com o material "mobiliário". Falta também coordenada de textura; usar projeção por caixa. O limite de triângulos (500 mil) pode barrar algum bloco; se barrar, reduzir a malha na importação.
+- [ ] M11.16 **Casa da referência**: fachada de fundo, lateral, área gourmet interna e externa, piscina, espelho d'água, jardim e muro. O resto da casa é só volume. Cinco câmeras salvas, iguais às imagens. Escala da vegetação ajustada à referência. Composição e lista de blocos no [14](14-visualization-3d.md) seção 27.
+- [ ] M11.17 **Render das cinco câmeras** nos níveis Alto e Fotorrealista, lado a lado com as referências, e ajuste final de exposição e cor.
+- [ ] M11.18 Testes, medições, textos nos três idiomas, relatório no doc 13 e PR do bloco.
+- **Aceite**: o autor abre a casa, vê as cinco câmeras lado a lado com as imagens e as aprova; muda a cor e a turbulência da água e a abertura de um foco e vê o efeito na hora; corta a casa, oculta o plano e o corte continua; oculta uma parede no 3D e ela segue na planta; reexibe pelo modo de ocultos. Órbita acima de 30 fps no nível automático [HIPÓTESE, medir].
+
+**Pontos a confirmar (sigo com o padrão indicado)**
+1. A imagem do terraço com vista da cidade é de outro projeto. Decidido pelo autor em 2026-12-31: só para céu, luz e materiais; não reproduzir.
+2. O autor enviou espreguiçadeiras, cortina de voil, pendente linear e mais um sofá em 2026-12-31. Guarda-sol e vasos grandes não vieram: ficam simples, feitos com as ferramentas do app.
+3. Na primeira imagem do corte, uma torre passa acima do plano. Padrão: vale o texto do pedido, e tudo acima some.
+4. Ocultar num pavimento tipo: padrão, oculta em todas as repetições.
+5. Alcance: "igual à foto" vale para o render das câmeras salvas. Ao vivo, o objetivo é a mesma cena e o mesmo clima, com menos precisão de luz ([14](14-visualization-3d.md) seção 25).
+
+### M12 - Projeto executivo completo [DECIDIDO pelo autor, 2026-12-31; não iniciado]
+Pedido do autor em 2026-12-31: montar no software, igual às pranchas de `arq/executivo`, um apartamento real, e usar esse projeto como base dos filtros do executivo. São 5 pranchas A2 (E105 a E108 e E110). Conteúdo de cada prancha, filtros por planta e lacunas no [07](07-domain.md), seção "Projeto executivo de referência"; decisões nas ADR-084 a ADR-086. Usa o ocultar por vista do M11.4. **Dois blocos, dois PRs:**
+
+| Bloco | O que entra | Subentregas |
+|---|---|---|
+| **1 · Plantas** | sistema de filtros, anotação por vista, chamadas, apartamento, plantas E105 a E107 | M12.1 a M12.12 |
+| **2 · Vistas internas e marcenaria** | vistas internas, recortes, detalhes, marcenaria completa, E108 e E110 | M12.13 a M12.20 |
+
+**Bloco 1: sistema**
+- [ ] M12.1 **Filtros por planta (modelos de vista)**: cada categoria pode estar normal, em meio-tom ou oculta, e não só visível ou oculta como hoje. Categorias mais finas: louças e metais, marcenaria, eletrodomésticos, forro, paginação, projeções, etiquetas, cotas, chamadas. Regra por propriedade (ex.: fase "a demolir" em vermelho). Modelos prontos: Planta baixa técnica, Revestimentos, Forro, Elétrica, Luminotécnica layout, Luminotécnica cotas, Vista interna, Detalhe. O usuário edita, duplica e aplica. Testes: um caso por célula da tabela do doc 07; vistas antigas não mudam.
+- [ ] M12.2 **Anotação por vista**: cota, texto e chamada pertencem a uma vista. Hoje ficam no nível e apareceriam em todas as plantas ao mesmo tempo. É a base de todo o resto. Duplicar a vista copia ou não as anotações, à escolha. Anotações existentes continuam em todas as plantas.
+- [ ] M12.3 **Chamada** (linha com ponto e texto): ligada ao elemento, com texto da especificação dele ou livre; textos alinhados em coluna, sem cruzar linhas; várias pontas para um texto. Não existe hoje.
+- [ ] M12.4 **Cotas do executivo**: várias cadeias paralelas geradas dos eixos e das faces, cotas internas, cota angular, unidade por vista (metros com duas casas; centímetros com uma casa nos detalhes) e textos pequenos que não se sobrepõem. Cota presa ao elemento.
+- [ ] M12.5 **Pranchas**: vista posicionada e arrastada na folha, legendas e observações móveis, título com número da vista, marcas de dobra, linha de aviso acima do carimbo. Carimbo do software, com os campos da referência.
+
+**Bloco 1: conteúdo das plantas**
+- [ ] M12.6 **Apartamento base**: paredes por tipo (alvenaria, concreto, drywall), shafts, níveis, esquadrias com código próprio (hoje a numeração é só automática), porta faceada com painel, porta pivotante, soleiras, guarda-corpos, projeções de viga e de forro.
+- [ ] M12.7 **Revestimentos**: paginação de 120 × 120 com ponto e sentido de início do piso; revestimento por trecho de parede; rodapé colorido por tipo; etiquetas de detalhe (piso, parede, forro, rodapé, soleira); tabela com grupo, código, modelo, marca, dimensão e metragem calculada. Hoje o acabamento só tem código e descrição.
+- [ ] M12.8 **Forro**: áreas com tipo, material e pé-direito próprios num mesmo ambiente; sanca aberta e invertida, cortineiro (simples e iluminado), tabica de 5 cm, rodateto, ripado de MDF, recorte para chuveiro, exaustor, projeção de cassete; comprimento e área calculados. Também no 3D e no corte. Hoje o forro é um contorno com espessura.
+- [ ] M12.9 **Elétrica**: símbolos que faltam (telefone interno e externo, antena, rede e HDMI conforme a legenda, caixa de ar-condicionado, exaustor), conferidos um a um; pontos agrupados em linha com alturas; circuitos nos interruptores (1C, 2C, 3C); a acrescentar ou manter em azul, a demolir em vermelho; legenda completa da prancha.
+- [ ] M12.10 **Luminotécnica**: fita de LED por caminho livre, com comprimento calculado; ponto de alimentação; trilho, perfil, embutido e painel com especificação; circuito e comando. Uma planta de layout e outra de cotas do mesmo modelo. As luminárias iluminam o 3D pelo M11.6.
+- [ ] M12.11 **Pranchas E105, E106 e E107** montadas e comparadas com as referências.
+- [ ] M12.12 Testes, PDF, medições, relatório e PR do bloco 1.
+
+**Bloco 2: vistas internas e marcenaria**
+- [ ] M12.13 **Vistas internas**: marcador com até quatro direções, número da prancha dentro e nome da vista em cada seta (B1, B2...); limites tirados do ambiente; cotas, textos e chamadas no próprio corte ou elevação. Hoje cortes e elevações são só leitura.
+- [ ] M12.14 **Recorte e detalhe**: limite de recorte por vista e detalhe em círculo (1:5 e 1:10) com chamada numerada que aponta para a prancha. O detalhe parte do modelo e aceita complementos em 2D (perfis, canaleta, tirante, massa), que ficam só nele.
+- [ ] M12.15 **Marcenaria completa**: módulos empilhados, nicho, painel e tamponamento, gaveta interna, porta basculante, veneziana e de vidro com perfil, puxador cava, friso, espaço para eletrodoméstico, mesa retrátil, base em alvenaria; material por parte (caixaria, frente, tamponamento). Símbolo de abertura e nome de cada parte na vista. Hoje um armário tem uma fila de módulos e um material só.
+- [ ] M12.16 **Bancadas, louças, metais e equipamentos**: bancada com rodopia, recortes e rebaixo; cubas, tanque, bacia, banheira, chuveiro, torneiras, acessórios; forno, micro-ondas, cooktop, coifa, geladeira, lava e seca, aquecedor; box, espelho e nicho. Com planta, elevação e 3D simples próprios, sem copiar modelo de fabricante; marca e referência são texto.
+- [ ] M12.17 **Prancha da cozinha (E108)**: planta, seis vistas (B1 a B6), com frentes fechadas e com interior à mostra, e o detalhe da sanca. **Mais uma vista 3D da cozinha**, que a referência não tem e o autor pediu. Para isso, vista 3D salva passa a entrar em prancha; hoje só a isométrica do armário entra.
+- [ ] M12.18 **Prancha dos sanitários (E110)**: lavabo e sanitário da suíte 1, com 2 plantas, 5 vistas e 5 detalhes.
+- [ ] M12.19 **Modelo de projeto executivo**: filtros, pranchas, legendas e tabelas viram ponto de partida para projetos novos, sem os dados do apartamento.
+- [ ] M12.20 Testes, PDF, medições, relatório e PR do bloco 2.
+- **Aceite**: as 5 pranchas saem em PDF vetorial A2, comparadas uma a uma com as referências: mesmas vistas, escalas, cotas, símbolos, chamadas, tabelas e legendas, no carimbo do software. Mudar uma parede ou um ponto elétrico atualiza todas as pranchas. Trocar o modelo de vista transforma uma planta na outra.
+
+**Pontos a confirmar (sigo com o padrão indicado)**
+1. **Dados do cliente.** O repositório é público. Decidido pelo autor em 2026-12-31: a planta pode ficar pública, sem nomes de pessoas, cliente, escritório nem endereço. Assim: nomes, endereço, responsável e logo ficam fora dele; o projeto versionado se chama "Apartamento modelo", com suíte 1 e suíte 2. O autor preenche os dados reais na cópia dele.
+2. Faltam a E109 (provavelmente o sanitário da suíte 2) e as anteriores à E105, como demolição e construção. Decidido pelo autor em 2026-12-31: ficam fora por enquanto; só as cinco enviadas.
+3. As imagens têm cerca de 150 pontos por polegada e algumas cotas se sobrepõem. Padrão: ler o que der e listar as dúvidas. O DWG, o RVT ou o PDF original evitaria isso.
+4. As pranchas têm valores que não batem (lista no doc 07). Padrão: o modelo tem um valor só, e as diferenças vão para o relatório.
+5. Vermelho hoje quer dizer 220 V; na referência quer dizer "a demolir". Padrão: nos modelos do executivo vale a referência, e a tensão vai escrita.
+6. Desde o M10.3 a paginação só aparece em área molhada. Padrão: os modelos do executivo a mostram em todos os ambientes; o resto não muda.
+7. Marcas e referências de produtos. Padrão: entram como texto da especificação.
+
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
 - [ ] M6.1 Decisões: pagamento e nota fiscal, hospedagem, stack do backend, preços e política (ADR-015, 018, 019)
 - [ ] M6.2 Backend mínimo: contas, licença (ativação + tolerância offline), webhooks de pagamento
