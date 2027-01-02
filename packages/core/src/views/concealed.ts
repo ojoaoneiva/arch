@@ -7,13 +7,6 @@
 import type { ElementId, ViewId } from "../ids.ts";
 import type { Model } from "../model/model.ts";
 
-export interface ProjectConcealed {
-  /** Hidden in the plan of the levels. */
-  readonly plan?: readonly ElementId[] | undefined;
-  /** Hidden in the working 3D view. */
-  readonly scene?: readonly ElementId[] | undefined;
-}
-
 /** The drawing whose hidden elements are meant. */
 export type ConcealPlace =
   | { readonly kind: "plan" }

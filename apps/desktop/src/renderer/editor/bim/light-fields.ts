@@ -173,5 +173,5 @@ export const lightsCommand = (
     const props = edited(e, key.slice(PREFIX.length), value);
     return props === undefined ? [] : [setElementProps(e.id, props)];
   });
-  return commands.length === 0 ? undefined : transaction("light.edit", commands);
+  return commands.length === 0 ? undefined : transaction("device.light", commands);
 };

@@ -13,7 +13,7 @@ import type {
   ViewId,
 } from "../ids.ts";
 import type { Finish, MonochromeInk, ProjectInfo, Sheet, View } from "../views/views.ts";
-import type { ProjectConcealed } from "../views/concealed.ts";
+import type { ProjectConcealed } from "./project-concealed.ts";
 import type { Millimeters } from "../units.ts";
 
 export interface Project {
