@@ -14,7 +14,7 @@ import {
   type Renderer3d,
 } from "@grafita/render3d";
 import { cutPlaneOf } from "@grafita/render3d";
-import type { Model, Vec3 } from "@grafita/core";
+import type { Model } from "@grafita/core";
 import {
   luminairePlacements,
   type LightPlacement,
@@ -22,7 +22,7 @@ import {
   type SolidFilter,
 } from "@grafita/views";
 import { useEffect, useMemo, useRef } from "react";
-import { environmentInput, sunVector, type View3dSettings } from "../editor/bim/view3d-options.ts";
+import { environmentInput, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import { useLibraryScene, type LibraryScene } from "./library-scene.ts";
 
 export type PhotorealFailure = "unavailable" | "failed";
@@ -55,7 +55,6 @@ interface Shown {
 interface Scene extends LibraryScene {
   readonly solids: readonly Solid[];
   readonly settings: View3dSettings;
-  readonly sun: Vec3 | undefined;
   readonly model: Model;
   readonly luminaires: readonly LightPlacement[];
 }
@@ -66,7 +65,12 @@ const view = (renderer: Renderer3d, scene: Scene, job: PhotorealJob) => {
     solids: scene.solids,
     ...renderer.camera(),
     lens: scene.settings.lens,
-    sun: scene.sun,
+    models: scene.models,
+    imported: scene.imported,
+    environment: environmentInput(scene.model, scene.settings),
+    luminaires: scene.luminaires,
+    lampPower: scene.settings.lamps,
+    exposure: scene.settings.exposure,
     plane: cut === undefined ? undefined : cutPlaneOf(cut),
     ...PHOTOREAL_SIZE,
     onProgress: job.onProgress,
@@ -79,11 +83,6 @@ const run = async (renderer: Renderer3d, scene: Scene, job: PhotorealJob): Promi
     job.onDone(
       await renderRealistic({
         ...view(renderer, scene, job),
-        models: scene.models,
-        imported: scene.imported,
-        environment: environmentInput(scene.model, scene.settings),
-        luminaires: scene.luminaires,
-        lampPower: scene.settings.lamps,
         preset: job.level,
       }),
     );
@@ -93,7 +92,12 @@ const run = async (renderer: Renderer3d, scene: Scene, job: PhotorealJob): Promi
     job.onFail("unavailable");
     return;
   }
-  job.onDone(await renderPhotoreal({ ...view(renderer, scene, job), samples: PHOTOREAL_SAMPLES }));
+  job.onDone(
+    await renderPhotoreal({
+      ...view(renderer, scene, job),
+      samples: PHOTOREAL_SAMPLES,
+    }),
+  );
 };
 
 export const usePhotoreal = (
@@ -101,10 +105,10 @@ export const usePhotoreal = (
   shown: Shown,
   job: PhotorealJob | undefined,
 ): void => {
-  const { model, filter, settings } = shown;
+  const { model, filter } = shown;
   const luminaires = useMemo(() => luminairePlacements(model, filter), [model, filter]);
   const library = useLibraryScene(model, filter);
-  const scene: Scene = { ...shown, ...library, sun: sunVector(model, settings), luminaires };
+  const scene: Scene = { ...shown, ...library, luminaires };
   const latest = useRef(scene);
   latest.current = scene;
   useEffect(() => {

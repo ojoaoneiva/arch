@@ -1,70 +1,105 @@
+/// <reference lib="dom" />
 /**
- * The scene of the photorealistic render (M5C.7, ADR-056): the solids with physical materials
- * from the realistic style (concrete, light floor, wood, linen; clear glass), a sky that lights
- * everything a little and the sun. Built once per render and thrown away after it.
+ * The scene of the photorealistic render (M5C.7, ADR-056, M11.17): what the live realistic view
+ * shows (its solids with their materials, the library's models, the grass, the ground, the
+ * lamps) in the terms of a path tracer: physical glass and water, the sky as a picture all
+ * around, and the sun. Built once per render and thrown away after it.
  *
  * Path tracing follows the light: rays leave the camera, bounce on the surfaces by their
- * roughness and reach the sky or the sun. A cut plane cannot clip rays, so the solids themselves
- * are cut before (scene/cut-solids.ts).
+ * roughness and reach a lamp, the sky or the sun. A cut plane cannot clip rays, so the solids
+ * are cut before (cut-solids.ts) and the models on the removed side left out.
  */
 import {
   Color,
-  type BufferGeometry,
+  DataTexture,
   DirectionalLight,
-  Mesh,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  Scene,
+  EquirectangularReflectionMapping,
+  FloatType,
+  LinearFilter,
   type Material,
+  Mesh,
+  type Object3D,
+  RepeatWrapping,
+  Scene,
+  type Texture,
 } from "three";
-import { GradientEquirectTexture } from "three-gpu-pathtracer";
-import type { Vec3 } from "@grafita/core";
-import type { Solid } from "@grafita/views";
-import { geometryOf } from "../scene/scene-objects.ts";
-import { lookOf } from "../scene/styles.ts";
+import type { LightPlacement, Solid } from "@grafita/views";
+import type { Environment } from "../environment/environment.ts";
+import { plainLights } from "../realistic/gpu/artificial-lights.ts";
+import { daylightFor } from "../realistic/gpu/daylight.ts";
+import { toScene } from "../realistic/realistic-geometry.ts";
+import { letsLightThrough, photoMaterial } from "./photo-materials.ts";
+import { skyPicture } from "./photo-sky.ts";
 
-const materialOf = (solid: Solid): Material => {
-  const look = lookOf("realistic", solid.material);
-  const color = solid.color === undefined ? new Color(look.color) : new Color(...solid.color);
-  if (solid.material === "glass")
-    return new MeshPhysicalMaterial({ color, roughness: 0.02, transmission: 1, thickness: 6 });
-  return new MeshStandardMaterial({ color, roughness: look.roughness ?? 0.85, metalness: 0 });
-};
+const SKY_WIDTH = 512;
 
-/** A low warm sun, as on the interior reference, when the view has none. */
-const DEFAULT_SUN: Vec3 = { x: -0.55, y: -0.7, z: 0.45 };
-
-/** The scene to trace: physical solids, the sky as the environment and the sun. */
-export const photoScene = (solids: readonly Solid[], sun: Vec3 | undefined): Scene => {
-  const scene = new Scene();
-  for (const solid of solids) {
-    if (solid.skin === true && solid.material === "glass") continue;
-    scene.add(new Mesh(geometryOf(solid), materialOf(solid)));
-  }
-  const sky = new GradientEquirectTexture(256);
-  sky.topColor.set(0x9fc3e6);
-  sky.bottomColor.set(0xf2e6d4);
-  sky.update();
-  scene.environment = sky;
-  scene.background = sky;
-  // The sky texture has its zenith on +y; the model has it on +z.
-  scene.environmentRotation.set(Math.PI / 2, 0, 0);
-  scene.backgroundRotation.set(Math.PI / 2, 0, 0);
-  const to = sun ?? DEFAULT_SUN;
-  const light = new DirectionalLight(0xffe2b8, 3.2);
-  light.position.set(to.x, to.y, to.z);
-  scene.add(light, light.target);
-  return scene;
-};
-
-/** Frees the geometry and materials of a traced scene. */
-export const disposePhotoScene = (scene: Scene): void => {
-  scene.traverse((object) => {
-    if (!(object instanceof Mesh)) return;
-    const mesh = object as Mesh<BufferGeometry, Material>;
-    mesh.geometry.dispose();
-    mesh.material.dispose();
+const skyTexture = (env: Environment): DataTexture => {
+  const texture = new DataTexture(skyPicture(env, SKY_WIDTH), SKY_WIDTH, SKY_WIDTH / 2);
+  return Object.assign(texture, {
+    type: FloatType,
+    mapping: EquirectangularReflectionMapping,
+    wrapS: RepeatWrapping,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    needsUpdate: true,
   });
-  const sky = scene.environment as { dispose: () => void } | null;
-  sky?.dispose();
+};
+
+const sunOf = (env: Environment): DirectionalLight => {
+  const light = new DirectionalLight(new Color().setRGB(...env.lightColor), env.lightIntensity);
+  light.position.set(...toScene(env.lightDirection));
+  return light;
+};
+
+export interface PhotoContent {
+  /** The live view's content (realistic-content.ts); its materials are replaced. */
+  readonly root: Object3D;
+  readonly environment: Environment;
+  readonly luminaires: readonly LightPlacement[];
+  readonly lampPower: number;
+}
+
+export interface PhotoScene {
+  readonly scene: Scene;
+  readonly dispose: () => void;
+}
+
+/** Gives every mesh its material for the tracer; returns the materials made. */
+const repaint = (root: Object3D, night: number): readonly Material[] => {
+  const made = new Map<Material, Material>();
+  root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    const mesh = o as Mesh;
+    const solid = mesh.userData["solid"] as Solid | undefined;
+    const drawn = mesh.material as Material;
+    const material = made.get(drawn) ?? photoMaterial(solid, drawn, night);
+    made.set(drawn, material);
+    Object.assign(mesh, { material, visibleToShadowRays: !letsLightThrough(solid) });
+  });
+  return [...made.values()];
+};
+
+/** The scene to trace. */
+export const photoScene = (content: PhotoContent): PhotoScene => {
+  const { root, environment, luminaires, lampPower } = content;
+  const scene = new Scene();
+  const materials = repaint(root, environment.night);
+  const own = daylightFor(environment) === undefined ? skyTexture(environment) : undefined;
+  const sky: Texture | undefined = own ?? daylightFor(environment);
+  Object.assign(scene, {
+    environment: sky,
+    background: sky,
+    environmentIntensity: environment.skyLight,
+  });
+  const lamps = plainLights(luminaires, { night: environment.night, power: lampPower });
+  const sun = sunOf(environment);
+  scene.add(root, lamps, sun, sun.target);
+  scene.updateMatrixWorld(true);
+  return {
+    scene,
+    dispose: () => {
+      for (const material of materials) material.dispose();
+      own?.dispose();
+    },
+  };
 };
