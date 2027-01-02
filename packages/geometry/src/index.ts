@@ -19,3 +19,4 @@ export * from "./sun/sun.ts";
 export * from "./terrain/tin.ts";
 export * from "./terrain/contours.ts";
 export * from "./terrain/plates.ts";
+export * from "./terrain/carve.ts";

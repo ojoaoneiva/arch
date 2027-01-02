@@ -41,3 +41,6 @@ export const perimeter = (ring: readonly { readonly x: number; readonly y: numbe
     const b = ring[(i + 1) % ring.length] ?? a;
     return sum + Math.hypot(b.x - a.x, b.y - a.y);
   }, 0);
+
+/** A quantity: its label's key, how much and in what. */
+export type Row = readonly [key: string, value: number, unit: string];

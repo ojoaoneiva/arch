@@ -18,6 +18,7 @@ import { infoChange, infoFields, sheetChange, sheetFields } from "../editor/bim/
 import { viewChange, viewFields, viewNote } from "../editor/bim/view-fields.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { FormSection } from "../layout/form-section.tsx";
+import { HiddenRowContainer } from "./conceal-containers.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 
 type Props = { readonly session: EditorSession };
@@ -71,7 +72,16 @@ export const ShownProperties = ({ session }: Props): JSX.Element | null => {
   const target = useEditorValue(session, (s) => s.target, session.state().target);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
   if (selection.size > 0) return null;
-  if (target.kind === "view") return <ViewProperties id={target.id} session={session} />;
+  if (target.kind === "view")
+    return (
+      <>
+        <ViewProperties id={target.id} session={session} />
+        {/* A 3D view hides by its own row, with the rest of its scene. */}
+        {session.state().model.views.get(target.id)?.kind === "3d" ? null : (
+          <HiddenRowContainer pane="plan" session={session} />
+        )}
+      </>
+    );
   if (target.kind === "sheet") return <SheetProperties id={target.id} session={session} />;
   return null;
 };

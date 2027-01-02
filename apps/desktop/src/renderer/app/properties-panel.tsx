@@ -13,8 +13,10 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 import { PanelHeader } from "../layout/panel-header.tsx";
 import { PropertiesForm, type FormField } from "../layout/properties-form.tsx";
 import { BuildingProperties } from "./building-panels.tsx";
+import { HiddenRowContainer } from "./conceal-containers.tsx";
 import { FiguresContainer } from "./figures-container.tsx";
 import { LevelSeriesPanel } from "./level-series-panel.tsx";
+import { CutProperties, SceneProperties } from "./scene-properties.tsx";
 import { SelectionContainer } from "./use-drawing-panels.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { useShownTitle } from "./use-shown-title.ts";
@@ -108,11 +110,13 @@ const ShownView = ({ session }: Props): JSX.Element => {
       {target.kind === "level" ? (
         <>
           <LevelPlanProperties session={session} />
+          <HiddenRowContainer pane="plan" session={session} />
           <LevelSeriesPanel session={session} />
         </>
       ) : (
         <ShownProperties session={session} />
       )}
+      <SceneProperties session={session} />
     </>
   );
 };
@@ -123,12 +127,10 @@ export const PropertiesContent = ({
 }: Props & { readonly toolId: string | undefined }): JSX.Element => {
   const panel = useToolPanel(session, toolId);
   const selection = useEditorValue(session, (s) => s.selection, session.state().selection);
+  const cutSelected = useEditorValue(session, (s) => s.view3d.cutSelected, false);
   if (toolId === "figures") return <FiguresContainer session={session} />;
   if (panel !== undefined && toolId !== undefined)
     return <ToolProperties session={session} toolId={toolId} />;
-  return selection.size > 0 ? (
-    <SelectedProperties session={session} />
-  ) : (
-    <ShownView session={session} />
-  );
+  if (selection.size > 0) return <SelectedProperties session={session} />;
+  return cutSelected ? <CutProperties session={session} /> : <ShownView session={session} />;
 };

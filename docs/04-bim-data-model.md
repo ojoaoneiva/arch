@@ -37,6 +37,14 @@ Princípios:
 8. **Estilos gráficos** (espessura de linha por categoria, corte vs projeção, cores, hachuras por material, preenchimento de ambiente, fundo) são objetos do projeto aplicados a vistas. Plantas inteligentes = vistas + estilos; ver [07](07-domain.md).
 9. **Cada tipo de elemento é uma definição registrada** (schema, parâmetros, geometria 3D, representação 2D, campos de propriedades e tabelas), conforme [03](03-architecture.md). Adicionar um tipo novo não exige alterar o núcleo.
 
+**Campos do M11 [PROPOSTO, ADR-079 a 083]**, todos opcionais e sem migração:
+
+- Elemento `pool`: contorno, profundidade, nível da água, borda, revestimento e aparência da água. O recorte do terreno e dos pisos é derivado.
+- `device`: dados de luz (forma, abertura, borda, lúmens, temperatura ou cor, direção, alcance, quando acende, sombra). Ausentes, valem os do símbolo.
+- `object3d.materials`: material do catálogo por grupo da malha importada, ou grupo oculto.
+- Elementos ocultos: lista de ids na vista; a da planta do nível e a do 3D de trabalho ficam no projeto.
+- Corte do 3D: plano visível e lado invertido.
+
 **Pavimento tipo [PROPOSTO, ADR-055; M5C.8]:** um nível pode ter `repeats` (o nível de origem da série). Os elementos ficam só na origem; as repetições são derivadas em todas as vistas, no 3D e nos quantitativos. Editar em qualquer nível da série edita a origem; "Desligar da série" copia os elementos para o nível.
 
 ## Vistas, camadas e pranchas: o que o modelo guarda (ADR-030) [PROPOSTO]

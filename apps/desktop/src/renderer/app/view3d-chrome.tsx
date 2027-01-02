@@ -1,21 +1,20 @@
 /**
  * The chrome around the 3D canvas (M7.2, M7.5, M7.6): the bar wired to the pane's state, the
- * walk settings, and the cards over the view (walk, environment, cut, sun dial). Split from
+ * walk settings, and the cards over the view (walk, environment, sun dial). Split from
  * view3d-pane.tsx, which keeps the canvas, the saved views and the notices.
  */
 import type { Level, LevelId, View } from "@grafita/core";
 import { useMemo, useState, type JSX } from "react";
-import type { Bounds, Quality } from "@grafita/render3d";
+import type { Quality } from "@grafita/render3d";
 import type { RenderLevel } from "../canvas/use-photoreal.ts";
 import { inkCommand, inkFields } from "../editor/bim/ink-fields.ts";
-import type { View3dSettings } from "../editor/bim/view3d-options.ts";
+import { duskHour, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { EnvironmentPanel } from "../layout/environment-panel.tsx";
 import { View3dBar } from "../layout/view3d-bar.tsx";
 import { INITIAL_WALK, WalkPanel, type WalkSettings } from "../layout/walk-panel.tsx";
 import type { WorkspaceMode } from "../layout/workspace-controls.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
-import { CutPane, cutToggle } from "./cut-pane.tsx";
 import { SunDialContainer } from "./sun-dial-container.tsx";
 
 export interface SceneState {
@@ -65,7 +64,6 @@ export const useCards = (): Cards => {
 
 interface BarProps {
   readonly scene: SceneState;
-  readonly bounds: Bounds | undefined;
   readonly mode: WorkspaceMode;
   readonly onMode: (mode: WorkspaceMode) => void;
   readonly onCapture: () => void;
@@ -106,7 +104,6 @@ export const Bar = ({
   onIsolate,
   onMaquette,
   scene,
-  bounds,
   mode,
   onMode,
   onCapture,
@@ -125,9 +122,6 @@ export const Bar = ({
     onChange={scene.change}
     onClose={() => {
       onMode("plan");
-    }}
-    onCut={() => {
-      scene.change({ cut: cutToggle(scene.settings, bounds) });
     }}
     onEnvironment={cards.setEnvironment}
     onExpand={() => {
@@ -149,12 +143,11 @@ interface OverlayProps {
   readonly session: EditorSession;
   readonly scene: SceneState;
   readonly walk: Walk;
-  readonly bounds: Bounds | undefined;
   readonly cards: Cards;
 }
 
-/** The cards over the 3D view: walk, environment, cut and the sun dial. */
-export const Overlays = ({ session, scene, walk, bounds, cards }: OverlayProps): JSX.Element => (
+/** The cards over the 3D view: walk, environment and the sun dial. */
+export const Overlays = ({ session, scene, walk, cards }: OverlayProps): JSX.Element => (
   <>
     {walk.settings.mode === "walk" ? (
       <WalkPanel onChange={walk.change} walk={walk.settings} />
@@ -162,12 +155,14 @@ export const Overlays = ({ session, scene, walk, bounds, cards }: OverlayProps):
     {cards.environment ? (
       <EnvironmentPanel
         onChange={scene.change}
+        onDusk={() => {
+          scene.change({ hour: duskHour(session.document.model(), scene.settings), sun: true });
+        }}
         onQuality={cards.setQuality}
         quality={cards.quality}
         settings={scene.settings}
       />
     ) : null}
-    <CutPane {...{ bounds, session }} onChange={scene.change} settings={scene.settings} />
     {cards.sun ? (
       <SunDialContainer onChange={scene.change} session={session} settings={scene.settings} />
     ) : null}

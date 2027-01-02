@@ -102,7 +102,8 @@ const levelsOf = (scene: Object3D): ModelLevels[] => {
   return [[whole, whole, whole]];
 };
 
-const KEYS = [
+/** What a material keeps when another stands in for it. */
+export const MATERIAL_KEYS = [
   "map",
   "normalMap",
   "normalScale",
@@ -125,7 +126,10 @@ const KEYS = [
 const swayingMaterial = (material: Material, height: number, wind: number): Material => {
   const source = material as unknown as Record<string, unknown>;
   const values = Object.fromEntries(
-    KEYS.filter((k) => source[k] !== undefined && source[k] !== null).map((k) => [k, source[k]]),
+    MATERIAL_KEYS.filter((k) => source[k] !== undefined && source[k] !== null).map((k) => [
+      k,
+      source[k],
+    ]),
   );
   const node = new MeshStandardNodeMaterial(values);
   const leafy = isLeafy(material);
@@ -199,7 +203,7 @@ const free = (model: LoadedModel): void => {
       }
   materials.forEach((m) => {
     const values = m as unknown as Record<string, { isTexture?: boolean; dispose?: () => void }>;
-    for (const key of KEYS) {
+    for (const key of MATERIAL_KEYS) {
       const value = values[key];
       if (value?.isTexture !== true) continue;
       closeImage(value as unknown as Texture);

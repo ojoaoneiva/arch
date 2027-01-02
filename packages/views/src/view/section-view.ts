@@ -6,6 +6,7 @@
  */
 import {
   TERRAIN,
+  withHosted,
   type ElementId,
   type Model,
   type Vec2,
@@ -144,8 +145,9 @@ export const sectionSolids = (
   view: View,
   registry: SolidRegistry,
 ): readonly Solid[] => {
-  const filter = view.phases === undefined ? {} : { phases: new Set(view.phases) };
-  return deriveSolids(model, registry, filter).filter((s) => drawnInSection(model, s));
+  const phases = view.phases === undefined ? undefined : new Set(view.phases);
+  const hidden = withHosted(model, view.concealed);
+  return deriveSolids(model, registry, { phases, hidden }).filter((s) => drawnInSection(model, s));
 };
 
 const scopeOf = (

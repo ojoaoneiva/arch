@@ -30,7 +30,10 @@ import type { Field, FieldOption } from "./field.ts";
 import { entourageFields } from "./entourage-fields.ts";
 import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
+import { lightFields } from "./light-fields.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
+import { object3dFields } from "./object3d-fields.ts";
+import { poolFields } from "./pool-fields.ts";
 import { libraryObjectFields } from "./library-fields.ts";
 import { roomFields } from "./room-fields.ts";
 import { wallTypeField } from "./wall-type-field.ts";
@@ -107,6 +110,7 @@ const electricalFields = (e: Element): Field[] => [
     options: VOLTAGES.map((v) => ({ value: String(v), label: `${String(v)} V`, literal: true })),
   },
   textField(e, "note"),
+  ...lightFields(e),
 ];
 
 const pointField = (e: Element, end: "start" | "end", axis: "x" | "y"): Field => {
@@ -172,10 +176,11 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   ceiling: surfaceFields,
   room: roomFields,
   furniture: furnitureFields,
-  object3d: (_model, e) => [textField(e, "name"), numberField(e, "elevation")],
+  object3d: object3dFields,
   device: deviceFields,
   joinery: joineryFields,
   ...M5_FIELDS,
+  pool: poolFields,
   "library-object": libraryObjectFields,
   entourage: entourageFields,
 };
@@ -185,7 +190,11 @@ export const elementFields = (model: Model, element: Element): readonly Field[] 
   FIELDS[element.kind]?.(model, element) ?? [];
 
 const parsed = (field: Field, raw: string): number | string | undefined => {
-  if (field.kind === "text" || (field.kind === "select" && typeof field.value === "string"))
+  if (
+    field.kind === "text" ||
+    field.kind === "color" ||
+    (field.kind === "select" && typeof field.value === "string")
+  )
     return raw;
   const value = Number(raw.replace(",", "."));
   return Number.isFinite(value) ? value : undefined;

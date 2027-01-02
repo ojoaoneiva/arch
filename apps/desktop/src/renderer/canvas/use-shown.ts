@@ -13,9 +13,10 @@ import {
   type Solid,
   type SolidFilter,
 } from "@grafita/views";
-import type { Model } from "@grafita/core";
+import { withHosted, type ElementId, type Model } from "@grafita/core";
 import { useEffect, useMemo } from "react";
 import { useEditorValue } from "../app/use-editor-value.ts";
+import { concealedAt } from "../editor/conceal-place.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { fadedOutside } from "../editor/space/blocks.ts";
 
@@ -28,9 +29,11 @@ const styleShown = (style: View3dSettings["style"], painting: boolean): View3dSe
 /** The settings with the style really drawn. */
 export const useDrawn = (session: EditorSession, settings: View3dSettings): View3dSettings => {
   const painting = useEditorValue(session, (s) => s.space.cursor === "bucket", false);
+  const revealing = useEditorValue(session, (s) => s.revealing === "scene", false);
   return useMemo(
-    () => ({ ...settings, style: styleShown(settings.style, painting) }),
-    [settings, painting],
+    // The working view's grey tells apart what is hidden and what is not (M11.5).
+    () => ({ ...settings, style: revealing ? "grey" : styleShown(settings.style, painting) }),
+    [settings, painting, revealing],
   );
 };
 
@@ -44,14 +47,36 @@ export interface Shown {
   readonly solids: readonly Solid[];
 }
 
+/** What the 3D view hides, with what it hosts (M11.4). */
+const useConcealed = (session: EditorSession, model: Model): ReadonlySet<ElementId> => {
+  const target = useEditorValue(session, (s) => s.target, session.state().target);
+  return useMemo(() => withHosted(model, concealedAt(model, target, "scene")), [model, target]);
+};
+
+/** While the hidden elements are being shown: they in colour, the rest half through (M11.5). */
+const told = (
+  solids: readonly Solid[],
+  hidden: ReadonlySet<ElementId> | undefined,
+): readonly Solid[] =>
+  hidden === undefined
+    ? solids
+    : solids.map((s) =>
+        hidden.has(s.source) || (s.covers !== undefined && hidden.has(s.covers))
+          ? { ...s, revealed: true as const }
+          : { ...s, veiled: true as const },
+      );
+
 export const useShown = (session: EditorSession, settings: View3dSettings): Shown => {
   const model = useEditorValue(session, (s) => s.model, session.state().model);
   const phases = useEditorValue(session, (s) => s.phases, undefined);
   const blocks = useEditorValue(session, (s) => s.space.blocks, session.state().space.blocks);
   const { level, explode, style } = settings;
+  const concealed = useConcealed(session, model);
+  const revealing = useEditorValue(session, (s) => s.revealing === "scene", false);
+  const hidden = revealing ? undefined : concealed;
   const filter = useMemo(
-    () => shownFilter(model, { level, explode }, phases),
-    [model, level, explode, phases],
+    () => ({ ...shownFilter(model, { level, explode }, phases), hidden }),
+    [model, level, explode, phases, hidden],
   );
   const isolated = filter.open === true ? level : undefined;
   useEffect(() => {
@@ -65,8 +90,12 @@ export const useShown = (session: EditorSession, settings: View3dSettings): Show
   );
   const { level: entered, group } = blocks;
   const solids = useMemo(
-    () => fadedOutside(whole, model, { level: entered, group }),
-    [whole, model, entered, group],
+    () =>
+      fadedOutside(told(whole, revealing ? concealed : undefined), model, {
+        level: entered,
+        group,
+      }),
+    [whole, model, entered, group, revealing, concealed],
   );
   // The library's models have no faint look: inside a block only its own are placed.
   const near = useMemo(

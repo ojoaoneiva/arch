@@ -6,11 +6,13 @@ import {
   MeshLambertMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Object3D,
   type Material,
   type Texture,
 } from "three";
 import { surfaceMaps, type MaterialSet } from "../../realistic/gpu/realistic-materials.ts";
 import { maquetteSurface, type MaquetteSurface } from "../../realistic/maquette-recipes.ts";
+import { mirrorTurns } from "../../realistic/mirror-turns.ts";
 
 const acrylic = (): Material =>
   new MeshPhysicalMaterial({
@@ -57,6 +59,8 @@ export const maquetteMaterials = (): MaterialSet => {
       ),
     // Indoors: neither rain nor night.
     weather: () => undefined,
+    lit: () => undefined,
+    mirrors: { root: new Object3D(), face: () => undefined, turns: mirrorTurns() },
     ready: () => Promise.resolve(),
     dispose: () => {
       made.forEach((material) => {

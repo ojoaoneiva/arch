@@ -16,7 +16,7 @@ import {
   type ViewId,
 } from "@grafita/core";
 import type { FigureAngle } from "@grafita/content";
-import { drawnOn, levelHeights, type SolidFilter } from "../solids/solids.ts";
+import { drawnOn, levelHeights, wanted, type SolidFilter } from "../solids/solids.ts";
 import { plantDrawing, type Figure } from "./figure.ts";
 import { personDrawing } from "./people-figures.ts";
 
@@ -82,9 +82,9 @@ const placedCard = (model: Model, element: Element, filter: CardFilter): Placed 
 
 export const figureCards = (model: Model, filter: CardFilter): readonly FigureCard[] => {
   const heights = levelHeights(model, filter.explode);
-  const { phases, levels } = filter;
+  const { levels } = filter;
   return [...model.elements.values()].flatMap((element) => {
-    if (phases !== undefined && !phases.has(element.phase ?? "new")) return [];
+    if (!wanted(element, filter)) return [];
     const placed = placedCard(model, element, filter);
     if (placed === undefined) return [];
     const { figure, rotation, mirrored, scale, seed, position, elevation } = placed;

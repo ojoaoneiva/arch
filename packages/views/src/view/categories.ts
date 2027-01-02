@@ -22,6 +22,7 @@ const BY_KIND: Readonly<Record<string, ViewCategory>> = {
   stair: "surfaces",
   ramp: "surfaces",
   terrain: "surfaces",
+  pool: "surfaces",
   slab: "surfaces",
   floor: "surfaces",
   ceiling: "surfaces",

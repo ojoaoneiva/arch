@@ -1,5 +1,5 @@
 /**
- * Slab (SB), floor and ceiling (M2.4): click the corners and press Enter, or click the first
+ * Slab (SB), floor, ceiling (M2.4) and pool (M11.12): click the corners and press Enter, or click the first
  * corner again to close. Enter after a single click inside a room takes the room's outline,
  * so a floor fills a room in one click and one key.
  */
@@ -26,7 +26,19 @@ export const SURFACE_HINTS = { start: "hint.surfaceStart", next: "hint.surfaceNe
 
 type SurfaceKind = (typeof SURFACE_KINDS)[number];
 
-export const createSurfaceTool = (kind: SurfaceKind): Tool => {
+/** The outline of the room around a point. */
+const roomAt = (context: ToolContext, seed: Vec2 | undefined): readonly Vec2[] | undefined =>
+  seed === undefined
+    ? undefined
+    : closedRegions(context.model, context.levelId).find((r) => pointInRing(seed, r));
+
+/** A closed outline of any kind, over the props it starts with (M11.12 adds the pool). */
+export function createSurfaceTool(kind: SurfaceKind): Tool;
+export function createSurfaceTool(kind: string, defaults: object): Tool;
+export function createSurfaceTool(
+  kind: string,
+  defaults: object = SURFACE_DEFAULTS[kind as SurfaceKind],
+): Tool {
   let points: Vec2[] = [];
   const waiting = (): ToolStep => ({
     ...hintOnly(points.length === 0 ? SURFACE_HINTS.start : SURFACE_HINTS.next),
@@ -34,20 +46,15 @@ export const createSurfaceTool = (kind: SurfaceKind): Tool => {
   });
   const add = (context: ToolContext, boundary: readonly Vec2[]): ToolStep => {
     points = [];
-    const props = { ...SURFACE_DEFAULTS[kind], boundary };
+    const props = { ...defaults, boundary };
     return {
       ...waiting(),
       command: addElement({ id: newElementId(), kind, levelId: context.levelId, props }),
     };
   };
   const commit = (context: ToolContext): ToolStep => {
-    if (points.length >= 3) return add(context, points);
-    const seed = points[0];
-    const region =
-      seed === undefined
-        ? undefined
-        : closedRegions(context.model, context.levelId).find((r) => pointInRing(seed, r));
-    if (region !== undefined) return add(context, region);
+    const outline = points.length >= 3 ? points : roomAt(context, points[0]);
+    if (outline !== undefined) return add(context, outline);
     points = [];
     return waiting();
   };
@@ -75,4 +82,4 @@ export const createSurfaceTool = (kind: SurfaceKind): Tool => {
     },
     finish: (context) => commit(context),
   };
-};
+}

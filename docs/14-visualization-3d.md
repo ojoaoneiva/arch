@@ -696,3 +696,93 @@ Os dois têm fundo cinza e parede clara. No Suave tudo é leve: contorno cinza e
 
 **Como ficou (2026-12-29):**
 - Parede cortada em branco. Os pavimentos de baixo não recebem clique nem snap e não vão para o DXF.
+
+## 23. Cena de fim de tarde: o que as referências mostram (M11) [DECIDIDO o objetivo, 2026-12-31]
+
+Seis capturas de vídeo do autor, com pedaços de outras janelas e textos sobrepostos que não fazem parte da cena. Não vão para o repositório. Subentregas no [12](12-implementation-plan.md) M11.
+
+| Câmera | O que mostra | O que copiar |
+|---|---|---|
+| F1 · Fachada | Pavilhão de vidro com cobertura plana, beiral largo de borda escura e forro claro iluminado; volume de dois pavimentos à esquerda; espelho d'água escuro na frente; piscina turquesa à direita | Interior aceso visto de fora; reflexo da fachada na água escura |
+| F2 · Interior | Sofá claro, poltronas de madeira, luminária de piso em arco, tapete arredondado, mesa de madeira com cadeiras escuras, pendente linear, nicho em arco com prateleiras, cortina, piso de madeira clara | Layout, luz quente rebatida, reflexo fraco das lâmpadas no vidro |
+| F3 · Canto de vidro, jardim | Vidro dos dois lados do canto, pilar escuro, quarto aceso ao fundo, bananeiras iluminadas de baixo | Transparência e reflexo ao mesmo tempo |
+| F4 · Canto de vidro, piscina | O mesmo canto, com poltrona dentro e espreguiçadeira fora | Continuidade entre dentro e fora |
+| F5 · Piscina | Água turquesa com pontos de luz submersos, deck claro, espreguiçadeira, muro, jardim com focos, céu rosado | Água, focos de jardim e céu |
+| Apoio | Terraço de outro projeto, com vista da cidade | Só céu, deck com brilho e lanternas |
+
+**Luz:** três famílias que contrastam. O céu, azul-violeta e fraco; o interior, âmbar (cerca de 2.700 a 3.000 K [HIPÓTESE, medir na imagem]); os focos do jardim, amarelados, estreitos e de baixo para cima. As copas ao fundo ficam quase pretas contra o céu.
+
+**Vegetação do catálogo que mais se aproxima:** coqueiro (palmeiras altas), bananeira (as folhas largas iluminadas), areca e licuala (maciços), fícus e tipuana (copas do fundo), pândano (a árvore de galhos do terraço), dracena-vermelha e bromélia (bordas). Falta uma folhagem baixa e densa, como filodendro: compor com o que existe e escala reduzida.
+
+## 24. Luz artificial (M11.6 e M11.7) [PROPOSTO, ADR-081; implementado, à espera da revisão do autor]
+
+**Como ficou:** luzes agrupadas por região da tela (`ClusteredLighting`), até 40, 128 ou 256 conforme a qualidade. Com sombra: 0, 2 ou 6. O teto de 6 não é de desempenho: cada sombra é mais uma textura lida por todo material, e a GPU garante só 16 por material; acima disso ele some da imagem. Luminárias quentes são puxadas 42 % para o branco, como o balanço de branco de uma câmera; em 2.700 K puros a sala ficaria laranja ao lado do céu azul.
+
+| Tipo | Parâmetros | Uso na cena |
+|---|---|---|
+| Spot | abertura (5° a 120°), suavidade da borda, intensidade em lúmens, temperatura (2.200 a 6.500 K) ou cor, direção, alcance, sombra | embutidos do forro, espetos de jardim, luz da piscina |
+| Ponto | intensidade, temperatura ou cor, alcance | abajur, lanterna |
+| Linha | comprimento ou caminho, intensidade por metro, temperatura ou cor | pendente linear, prateleiras, sanca |
+
+**Por que a abertura muda o brilho.** Lúmens medem a luz total que sai da lâmpada; candelas medem a força numa direção. Num cone de abertura θ, a mesma luz se espalha por uma área de 2π(1 − cos(θ/2)). Fechar o cone concentra a luz: 500 lm dão cerca de 1.600 cd a 36° e cerca de 14.500 cd a 12°. O usuário mexe em lúmens e abertura, como na embalagem da lâmpada, e o app faz a conta.
+
+- **Acender:** automático ao anoitecer (padrão), sempre ou desligada; por luz e por grupo. Intensidade geral no painel de ambiente.
+- **Edição no 3D:** alça de direção e cone desenhado só com a luz selecionada.
+- **Limites:** cada luz com sombra redesenha a cena do ponto de vista dela. Quantas cabem se mede na GPU do autor. A escolha considera distância, intensidade e o que está no quadro, com transição suave.
+- **Fora:** arquivos fotométricos IES de fabricante, nesta entrega.
+
+## 25. Céu, vidro, reflexos e luz rebatida (M11.8 a M11.11) [PROPOSTO, ADR-081; implementado, à espera da revisão do autor]
+
+**Como ficou**, onde difere do plano abaixo:
+
+- **Céu:** cores próprias no shader, sem HDRI novo.
+- **Espelhos em rodízio:** um espelho desenha a cena inteira de novo e custa mais que a própria vista. Quando a máquina não acompanha, só um é refeito a cada dois quadros durante o movimento; com a câmera parada e só a água ondulando, nenhum. Ao parar, todos são atualizados.
+- **Reflexo em tela:** não entrou.
+- **Luz rebatida:** cada grupo de luminárias ganha uma luz fraca que sobe do piso. É barata e não depende da GPU, mas não faz sombra; por isso os móveis têm pouca sombra de contato ao vivo.
+
+- **Céu:** HDRI CC0 de crepúsculo como fundo e como luz, pelo mesmo caminho do M9.3, com ajuste de cor e giro. Se nenhum servir, degradê próprio de três cores mais nuvens. A fonte e a licença entram no catálogo.
+- **Reflexos, do mais fiel ao mais barato:**
+  1. **Plano** (`ReflectorNode`): a cena é desenhada de novo, espelhada. Fiel, mas quase dobra o custo por plano. Fica para a água e para um ou dois planos de vidro em destaque.
+  2. **Em tela** (`SSRNode`): reaproveita a imagem já desenhada. Barato, mas não reflete o que está fora do quadro. Piso, tampos e vidros secundários.
+  3. **Mapa de ambiente**: só o céu, como hoje. Nível baixo e reserva.
+- **Vidro:** reflete mais em ângulo rasante e mais quando o lado de quem olha está claro. O brilho artificial que o vidro ganha à noite (M7) sai onde houver luz real dentro.
+- **Verificar no início:** os nós existem no three.js 0.188 do projeto, mas não achei documentação que garanta o reflexo em tela na reserva WebGL 2. Sem suporte, usa o mapa de ambiente.
+- **Alcance honesto:** ao vivo não haverá luz física completa, sobretudo na luz rebatida e em vidro atrás de vidro. O render Fotorrealista traça os raios e é onde a comparação com a foto vale. Ele também precisa receber as luzes, a água e os blocos importados.
+
+## 26. Água (M11.12 e M11.13) [PROPOSTO, ADR-082; implementado, à espera da revisão do autor]
+
+| Controle | O que faz |
+|---|---|
+| Cor | tom da água; aparece mais onde é mais fundo |
+| Transparência | até que profundidade se vê o fundo |
+| Turbulência | altura das ondas, de lisa a agitada |
+| Tamanho e velocidade das ondas | escala e ritmo; velocidade zero congela |
+| Reflexo | força do espelho |
+| Cáusticas | desenho de luz no fundo |
+
+Os nomes seguem a ideia do Lumion (cor, altura de onda, cáusticas). Espuma fica de fora: não faz sentido em piscina.
+
+- **Como funciona:** a superfície é um plano só. Dois mapas de ondas deslizam em direções diferentes e inclinam a luz, sem mover vértices; por isso é leve. O fundo é geometria real, com o revestimento escolhido.
+- **Movimento:** o viewport ao vivo hoje só desenha quando algo muda. Com água visível, ele passa a desenhar em ritmo limitado (cerca de 30 quadros por segundo [HIPÓTESE]) e para quando a janela perde o foco, quando a água sai do quadro ou com "Pausar água".
+- **Estilos técnicos e 2D:** água parada, no tom do estilo. No corte, linha d'água e fundo.
+- **Render:** a fase da onda é fixa, para repetir a mesma imagem.
+
+## 27. A casa e os blocos (M11.14 a M11.17)
+
+- **Só o que as câmeras veem.** Fundo, lateral, área gourmet, varanda, piscina, espelho d'água, jardim e muro. O quarto ao fundo é um cômodo raso com cortina, luz e um móvel. Medidas estimadas pelas imagens [HIPÓTESE], com porta de 2,10 m, mesa de 0,75 m e poltrona como régua.
+- **Blocos**, conferidos em 2027-01-02. Entraram as primeiras opções da tabela, o pendente linear e as espreguiçadeiras. O `sofa-martin` traz dois sofás, e só um é usado; a `luminaria-de-piso-solon` é reta, não em arco; o `voil` tem 2,60 m e não alcança o forro, então a cortina é a do app.
+
+| Lugar | Primeira opção | Alternativa |
+|---|---|---|
+| Sofá claro | `sofa-martin` | `sofa-otto` |
+| Poltronas de madeira | `poltrona-aracaju` | `poltrona-costela`, `potlrona-asa` |
+| Mesa de jantar | `Mesa+de+Jantar+Retangular+Olímpia` | `mesa-de-jantas-jasper` |
+| Cadeiras | `cadeira-martini` | conjuntos Maori e Almeria |
+| Mesa de centro | `mesa-de-centro-fachadas` | - |
+| Luminária em arco | `luminaria-de-piso-solon` | - |
+| Tapete | `tapete-basel` | - |
+| Vasos | `trio-de-vasos-garrafa` | - |
+
+- **Onde fica o projeto:** os blocos são de terceiros, e a licença não foi verificada. Eles e qualquer arquivo que os contenha ficam fora do repositório e do instalador (ADR-083). O código versiona a casa sem os blocos; o projeto completo fica só na máquina do autor.
+- **Medições:** primeira imagem, quadros por segundo na órbita, memória e tempo de cada render, com o jardim completo.
+- **Aceite visual:** cada câmera ao lado da referência, com uma nota sobre céu, luz interna, focos, vidro, água, materiais e vegetação. Diferenças que sobrarem são descritas, não escondidas.

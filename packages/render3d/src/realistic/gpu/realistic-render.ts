@@ -14,15 +14,16 @@
 import { ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, Vector3 } from "three";
 import { WebGPURenderer } from "three/webgpu";
 import type { Vec3 } from "@grafita/core";
-import type { LibraryPlacement, Solid } from "@grafita/views";
+import type { LibraryPlacement, LightPlacement, Solid } from "@grafita/views";
 import { environmentOf, type EnvironmentInput } from "../../environment/environment.ts";
 import { pngBytes } from "../../webgl/pick.ts";
 import { FOV } from "../../webgl/stage.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { toScene } from "../realistic-geometry.ts";
+import { MOST_SHADOWS } from "../../live/quality.ts";
 import { PRESETS, type PresetSettings, type RenderPreset } from "../render-presets.ts";
 import { accumulateFrames } from "./accumulate-frames.ts";
-import { nightLights } from "./night-lights.ts";
+import { artificialLights, clusterLights, type LightLimits } from "./artificial-lights.ts";
 import { postPipeline } from "./post-pipeline.ts";
 import { realisticContent } from "./realistic-content.ts";
 import { realisticStage } from "./realistic-scene.ts";
@@ -38,8 +39,11 @@ export interface RealisticRequest {
   /** Vertical angle of view in degrees, as on the screen. */
   readonly lens?: number | undefined;
   readonly environment: EnvironmentInput;
-  /** The model's luminaires (model millimetres), lit at night. */
-  readonly luminaires?: readonly Vec3[] | undefined;
+  /** The model's lights, and what multiplies them all. */
+  readonly luminaires?: readonly LightPlacement[] | undefined;
+  readonly lampPower?: number | undefined;
+  /** In stops, over the environment's own, as in the live view. */
+  readonly exposure?: number | undefined;
   readonly preset: RenderPreset;
   readonly plane?: CutPlane | undefined;
   /** 0 to 1, after each step. */
@@ -47,8 +51,14 @@ export interface RealisticRequest {
   readonly signal: AbortSignal;
 }
 
-/** Lamps lit in a render at night (more than the live view's). */
-const RENDER_LAMPS = 24;
+/** Sharper shadows than the live view's: a render draws each once. */
+const RENDER_LIGHTS: LightLimits = { count: 256, shadows: MOST_SHADOWS, shadowMap: 2048, fuse: 0 };
+
+/**
+ * Each mirror is a picture of its own, smoothed: at the render's full size a few would fill the
+ * memory of a small machine.
+ */
+const RENDER_MIRRORS = { count: 2, glass: 3, scale: 0.5 };
 
 /** Read through a call: the signal changes while the render awaits. */
 const cancelled = (signal: AbortSignal): boolean => signal.aborted;
@@ -76,6 +86,7 @@ const cameraOf = (request: RealisticRequest, preset: PresetSettings): Perspectiv
 const rendererOf = async (canvas: HTMLCanvasElement, preset: PresetSettings) => {
   const renderer = new WebGPURenderer({ canvas, antialias: false });
   await renderer.init();
+  clusterLights(renderer);
   renderer.setPixelRatio(1);
   renderer.setSize(preset.width * preset.supersample, preset.height * preset.supersample, false);
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -94,7 +105,11 @@ type Disposers = (() => void)[];
 
 const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: Disposers) => {
   const preset = PRESETS[request.preset];
-  const content = await realisticContent({ ...request, eye: toScene(request.eye) });
+  const content = await realisticContent({
+    ...request,
+    eye: toScene(request.eye),
+    mirrors: RENDER_MIRRORS,
+  });
   d.push(content.dispose);
   const environment = environmentOf(request.environment);
   await loadDaylight();
@@ -102,14 +117,22 @@ const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: D
     materials: content.materials,
     environment,
     shadowMap: shadowFor(renderer, preset),
+    ground: content.ground,
   });
   d.push(stage.dispose);
-  const lamps = nightLights(request.luminaires ?? [], RENDER_LAMPS);
-  lamps.apply(environment.night, request.eye);
+  const luminaires = request.luminaires ?? [];
+  content.materials.lit(luminaires.length > 0);
+  content.materials.weather(environment.wetness, environment.night);
+  const lamps = artificialLights(luminaires, RENDER_LIGHTS);
+  const state = { night: environment.night, power: request.lampPower ?? 1, eye: request.eye };
+  // Nothing to fade from: every shadow at once.
+  lamps.apply(state, Infinity);
   stage.scene.add(lamps.root);
   d.push(lamps.dispose);
-  Object.assign(renderer, { toneMappingExposure: environment.exposure });
-  return { stage, environment, preset };
+  Object.assign(renderer, {
+    toneMappingExposure: environment.exposure * 2 ** (request.exposure ?? 0),
+  });
+  return { stage, environment, preset, mirrors: content.materials.mirrors };
 };
 
 /** Renders the view; undefined when cancelled. */
@@ -121,24 +144,23 @@ export const renderRealistic = async (
   const disposers: Disposers = [];
   try {
     request.onProgress?.(0.05);
-    const { stage, environment, preset } = await sceneOf(renderer, request, disposers);
+    const { stage, environment, preset, mirrors } = await sceneOf(renderer, request, disposers);
     request.onProgress?.(0.5);
     if (cancelled(request.signal)) return undefined;
     const camera = cameraOf(request, preset);
-    await renderer.compileAsync(stage.scene, camera);
-    const pipeline = preset.post ? postPipeline(renderer, stage.scene, camera) : undefined;
-    disposers.push(() => pipeline?.dispose());
-    const draw = (): void => {
-      if (pipeline === undefined) renderer.render(stage.scene, camera);
-      else pipeline.render();
-    };
+    mirrors.face(camera.position);
+    const pipeline = postPipeline(renderer, stage.scene, camera);
+    disposers.push(pipeline.dispose);
+    await pipeline.compile();
     // The first frames build the shadow map and the pipeline's targets.
-    for (let frame = 0; frame < 3; frame += 1) {
+    for (let frame = 0; frame < 2; frame += 1) {
       await nextFrame();
       if (cancelled(request.signal)) return undefined;
-      draw();
+      pipeline.render();
     }
     request.onProgress?.(0.6);
+    // What they show stays: drawing them again for every frame would take most of the time.
+    mirrors.turns.begin("still");
     const picture = await accumulateFrames({
       canvas,
       camera,
@@ -146,7 +168,7 @@ export const renderRealistic = async (
       apply: (env) => {
         stage.apply(env, false);
       },
-      draw,
+      draw: pipeline.render,
       width: preset.width,
       height: preset.height,
       frames: preset.frames,

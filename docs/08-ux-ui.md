@@ -405,6 +405,34 @@ Pedido do autor em 2026-12-29; decisões nas ADR-068, ADR-069 e ADR-071. [DECIDI
 - No Navegador, menu do pavimento: **Isolar no 3D** abre a vista em axonométrica, no ângulo isométrico, enquadrada, mantendo o estilo atual. [PROPOSTO]
 - Uma etiqueta na vista mostra o nome do pavimento isolado e um × que volta a mostrar todos. [PROPOSTO]
 
+## 2.4 Plano de corte e elementos ocultos (M11, 2026-12-31; implementado em 2027-01-02)
+
+Pedido do autor em 2026-12-31; decisões nas ADR-079 e ADR-080. Onde conflitar com as seções anteriores, vale esta.
+
+### Plano de corte no 3D
+- Aparência: contorno azul fino, preenchimento azul bem claro e translúcido, botão redondo com setas na borda. O corte fica preto. [DECIDIDO, pelas referências]
+- Tudo do lado removido fica invisível. [DECIDIDO]
+- Arrastar o botão move o plano; um clique seleciona o plano e abre as propriedades dele. [PROPOSTO]
+- Com o plano selecionado: **Ocultar plano**. Ele some e continua cortando. [DECIDIDO]
+- Os controles ficam nas propriedades da vista 3D, sem botão na barra. [DECIDIDO, aceitando a sugestão do autor] Seção "Plano de corte": ligar, direção, posição, inverter lado, mostrar plano, salvar como corte. [PROPOSTO]
+- Com o plano oculto, a seção diz "Cortando · plano oculto", para ninguém procurar por que falta metade do modelo. [PROPOSTO]
+
+### Ocultar elementos na vista
+
+Como o Revit faz ([mostrar e reexibir ocultos](https://help.autodesk.com/view/RVT/2024/ENU/?guid=GUID-B61C4920-0F8D-4243-9AD5-C75EC5BF0C53), [ocultação temporária](https://knowledge.autodesk.com/support/revit/learn-explore/caas/CloudHelp/cloudhelp/2018/ENU/Revit-DocumentPresent/files/GUID-A5E51D5E-8E18-4834-8A2F-8B4E3E6379A1-htm.html)): ocultar na vista é permanente e vale só para ela. Um botão de lâmpada na barra da vista liga o modo de revelar: a área ganha uma borda colorida, os ocultos aparecem em cor e o resto em meio-tom. Ali se seleciona um oculto e se manda reexibir. Existe ainda uma ocultação temporária, que não imprime e se perde ao fechar.
+
+| | Revit | Aqui |
+|---|---|---|
+| Ocultar | menu de contexto, por elemento, categoria ou filtro | menu de contexto e atalho, por elemento [DECIDIDO]; categoria continua nas propriedades da vista |
+| Revelar | lâmpada na barra da vista | linha pequena nas propriedades da vista: "Ocultos: 3" e um olho [DECIDIDO o lugar] |
+| Aparência | borda e ocultos em cor, resto em meio-tom | ocultos na cor de destaque, resto meio transparente [DECIDIDO]; borda fina na mesma cor [PROPOSTO] |
+| Dentro do modo | só reexibir | reexibir e também ocultar outros [DECIDIDO] |
+| Ocultação temporária | sim | fica fora, para manter simples [PROPOSTO] |
+
+- No modo, a seleção mostra um botão só: **Reexibir** ou **Ocultar**, conforme o elemento. Esc sai do modo. [PROPOSTO]
+- Atalhos: EH oculta, EU reexibe, RH mostra os ocultos. [PROPOSTO]
+- A água entra pelo botão **Piscina**, ao lado de Terreno. [PROPOSTO]
+
 ## 3. Painel direito (substituído pelo item 1 da seção 2.1; conteúdo mantido)
 
 - **Propriedades**: sem seleção, mostra as propriedades da **vista** (nível, escala, estilo gráfico, fase, visibilidade); com seleção, mostra tipo e parâmetros do elemento (instância e tipo), com edição direta e campos numéricos. Múltiplos selecionados mostram só o comum.

@@ -6,16 +6,16 @@
  */
 import { putView, type LevelId, type Scene3d, type View } from "@grafita/core";
 import type { CameraPose } from "@grafita/render3d";
-import { useEffect, useMemo, useState, type JSX } from "react";
+import { useCallback, useEffect, useMemo, useState, type JSX } from "react";
 import { View3dCanvas, type AskedLook } from "../canvas/view3d-canvas.tsx";
 import { new3dView, sortedViews } from "../editor/bim/saved-views.ts";
 import {
-  INITIAL_VIEW3D,
   MAQUETTE_LENS,
   maquetteKind,
   shownStyle,
   type View3dSettings,
 } from "../editor/bim/view3d-options.ts";
+import { concealedAt } from "../editor/conceal-place.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { useTranslate } from "../i18n/i18n-context.tsx";
 import { SceneNotice, SceneSwitch } from "../layout/scene-notice.tsx";
@@ -23,6 +23,7 @@ import type { WorkspaceMode } from "../layout/workspace-controls.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { PhotorealCard, usePhotorealJob } from "./photoreal-pane.tsx";
 import type { Bounds } from "@grafita/render3d";
+import { RevealContainer } from "./conceal-containers.tsx";
 import { BlockBannerContainer } from "./block-banner-container.tsx";
 import { Bar, Overlays, useCards, useWalk } from "./view3d-chrome.tsx";
 
@@ -50,6 +51,8 @@ const settingsOf = (scene: Scene3d): View3dSettings => ({
   weather: scene.weather,
   wind: scene.wind,
   exposure: scene.exposure,
+  lamps: scene.lamps,
+  stillWater: scene.stillWater,
   lens: scene.lens,
 });
 
@@ -79,14 +82,26 @@ const useScenes = (session: EditorSession) => {
 /** The settings, the open saved view and the Câmera action that saves a new one. */
 const useScene = (session: EditorSession) => {
   const t = useTranslate();
-  const [settings, setSettings] = useState<View3dSettings>(INITIAL_VIEW3D);
+  const { settings } = useEditorValue(session, (s) => s.view3d, session.state().view3d);
   const [created, setCreated] = useState<View | undefined>(undefined);
   const open = useOpenScene(session);
+  const scene = open?.scene;
   useEffect(() => {
-    if (open?.scene !== undefined) setSettings(settingsOf(open.scene));
-  }, [open]);
+    // Hiding an element changes the view, not its scene: what was set since stays.
+    if (scene !== undefined) session.setScene({ settings: settingsOf(scene) });
+  }, [session, scene]);
+  useEffect(() => {
+    session.setScene({ shown: true });
+    return () => {
+      session.setScene({ shown: false, cutSelected: false });
+    };
+  }, [session]);
   const save = (pose: CameraPose): void => {
-    const view = new3dView(session.document.model(), session.levelId, { ...pose, ...settings }, t);
+    const model = session.document.model();
+    // The new view hides what this one hides, so it opens as it was seen.
+    const hidden = concealedAt(model, session.state().target, "scene");
+    const made = new3dView(model, session.levelId, { ...pose, ...settings }, t);
+    const view = hidden.length === 0 ? made : { ...made, concealed: hidden };
     if (!session.execute(putView(view))) return;
     session.openView({ kind: "view", id: view.id });
     setCreated(view);
@@ -96,7 +111,7 @@ const useScene = (session: EditorSession) => {
     const { style } = patch;
     const lens =
       style !== undefined && maquetteKind(style) === undefined ? { lens: undefined } : {};
-    setSettings((current) => ({ ...current, ...patch, ...lens }));
+    session.setSceneSettings({ ...patch, ...lens });
   };
   return { settings, change, created, setCreated, open, save };
 };
@@ -200,6 +215,15 @@ const usePhoto = ({ photoPending, onPhotoTaken }: View3dPaneProps) => {
   return photo;
 };
 
+/** The model's extent, which Properties needs to place the cut plane (M11.3). */
+const useBounds = (session: EditorSession) =>
+  useCallback(
+    (bounds: Bounds | undefined): void => {
+      session.setScene({ bounds });
+    },
+    [session],
+  );
+
 export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const { session, mode, onMode } = props;
   const photo = usePhoto(props);
@@ -208,7 +232,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
   const scene = useScene(session);
   const walk = useWalk(scene);
   const { look, isolate, maquette } = useIsolated(session, scene.change);
-  const [bounds, setBounds] = useState<Bounds | undefined>(undefined);
+  const onBounds = useBounds(session);
   const photoreal = usePhotorealJob(props.onPhoto);
   return (
     <div className="app-workspace-pane">
@@ -220,7 +244,7 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         onPhoto={props.onPhoto}
         onRendererError={props.onRendererError}
         pose={scene.open?.scene}
-        onBounds={setBounds}
+        onBounds={onBounds}
         photoreal={photoreal.job}
         settings={scene.settings}
         view={scene.open}
@@ -229,10 +253,10 @@ export const View3dPane = (props: View3dPaneProps): JSX.Element => {
         quality={cards.quality}
       />
       <BlockBannerContainer isolated={scene.settings.level !== undefined} session={session} />
-      <Overlays {...{ session, scene, walk, bounds, cards }} />
+      <Overlays {...{ session, scene, walk, cards }} />
+      <RevealContainer pane="scene" session={session} />
       <Switch current={scene.open?.id} session={session} />
       <Bar
-        bounds={bounds}
         cards={cards}
         session={session}
         onIsolate={isolate}

@@ -14,6 +14,7 @@ import { PHASES } from "./model.ts";
 import {
   finishSchema,
   monochromeInkSchema,
+  projectConcealedSchema,
   projectInfoSchema,
   PROJECT_MAX_FINISHES,
 } from "../views/view-schemas.ts";
@@ -50,6 +51,7 @@ export const projectSchema = z.object({
   finishes: z.array(finishSchema).max(PROJECT_MAX_FINISHES).readonly().optional(),
   materials: z.array(projectMaterialSchema).max(PROJECT_MAX_MATERIALS).readonly().optional(),
   ink: monochromeInkSchema.optional(),
+  concealed: projectConcealedSchema.optional(),
 });
 
 export const levelSchema = z.object({

@@ -29,9 +29,11 @@ export interface RendererHandle {
   readonly version: number;
   /** The engine actually running (live falls back to work after a failure). */
   readonly engine: Engine;
+  /** The live view is getting its scene ready. */
+  readonly busy: boolean;
 }
 
-type Latest = React.RefObject<RendererEvents & { fail: () => void }>;
+type Latest = React.RefObject<RendererEvents & { fail: () => void; busy: (on: boolean) => void }>;
 
 const created = (
   engine: Engine,
@@ -50,6 +52,9 @@ const created = (
   return createLiveRenderer(element, {
     onTurn,
     onNavigation,
+    onBusy: (on) => {
+      latest.current.busy(on);
+    },
     onError: (message) => {
       latest.current.onError(message);
       latest.current.fail();
@@ -67,11 +72,12 @@ export const useRenderer3d = (
   const pose = useRef<CameraPose | undefined>(undefined);
   const [version, setVersion] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const fail = (): void => {
     setFailed(true);
   };
-  const latest: Latest = useRef({ ...events, fail });
-  latest.current = { ...events, fail };
+  const latest: Latest = useRef({ ...events, fail, busy: setBusy });
+  latest.current = { ...events, fail, busy: setBusy };
   const engine: Engine = wanted === "live" && !failed ? "live" : "work";
   useEffect(() => {
     const element = canvas.current;
@@ -95,5 +101,5 @@ export const useRenderer3d = (
       renderer.current = undefined;
     };
   }, [canvas, cube, engine]);
-  return { renderer, version, engine };
+  return { renderer, version, engine, busy: busy && engine === "live" };
 };

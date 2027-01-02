@@ -19,6 +19,7 @@ const MATERIALS: readonly SolidMaterial[] = [
   "structure",
   "terrain",
   "vegetation",
+  "water",
 ];
 
 const solid = (material: SolidMaterial, id: string): Solid =>

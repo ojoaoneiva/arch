@@ -252,7 +252,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** os renderizadores ficam em `render3d`, alimentados pelos mesmos sólidos derivados (regra 3). Atualiza [05](05-geometry-and-rendering.md).
 
-### ADR-057 - Plano de corte no 3D por planos de recorte, sem booleana (Proposta; o autor revisa no PR)
+### ADR-057 - Plano de corte no 3D por planos de recorte, sem booleana (Proposta; o autor revisa no PR; **controles e aparência substituídos em parte pela ADR-079**)
 **Contexto:** M5C.6, Ref3D e Corte3DMovel. **Proposta:**
 - O corte usa os planos de recorte da GPU do three.js: nada de booleana 3D (ADR-047), nada de dependência nova.
 - As tampas do que foi cortado (#505050 sólido) saem por máscara de estêncil por sólido; o restante clareia para branco; móveis e portas do interior ficam em linha fina cinza clara.
@@ -362,6 +362,78 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 - As folhas da árvore tropical vêm do LeafSet022 (ambientCG, CC0) e a casca do coqueiro do palm_tree_bark (Poly Haven, CC0); o resto é do autor ou desenhado por script. Imagem da Maxtree serviu só para estudo de forma.
 
 **Consequências:** os arquivos de trabalho do Blender ficam fora do repositório; refazer uma planta exige o Blender na máquina do autor, e os scripts entram no repositório no M13.1. Substitui em parte as ADR-065 e ADR-067 (método das próximas plantas). Atualiza [02](02-features-roadmap.md), [05](05-geometry-and-rendering.md), [07](07-domain.md), [12](12-implementation-plan.md), [13](13-schedule.md) e [14](14-visualization-3d.md).
+
+### ADR-086 - Dados reais e arquivos de terceiros ficam fora do repositório (Aceita em 2026-12-31)
+**Contexto:** o M11 e o M12 partem de imagens, blocos `.skp` e pranchas de um cliente real, e o repositório é público. As pranchas trazem nomes, endereço, registro profissional e logo. **Proposta:**
+- Nenhuma imagem de referência, bloco, prancha original nem projeto que os contenha entra no git, no instalador, em PR ou em tarefa do Copilot.
+- O projeto do M12 é versionado como "Apartamento modelo", com nomes neutros e carimbo vazio ou fictício. O autor preenche os dados reais na própria cópia.
+- Comparações com a referência ficam na máquina do autor; o PR leva só capturas do software, sem dados pessoais.
+
+**Consequências:** testes automáticos não dependem desses arquivos. A planta do apartamento fica pública sem os nomes: autorizado pelo autor em 2026-12-31. Aplica [11](11-security-and-privacy.md).
+
+### ADR-085 - Anotações pertencem à vista; chamadas, recortes e detalhes (Proposta)
+**Contexto:** cotas, textos e hachuras são elementos do nível e aparecem em todas as plantas dele. O executivo tem seis plantas do mesmo nível, cada uma com cotas próprias, e anota também cortes e elevações, hoje só leitura. **Proposta:**
+- Campo opcional que liga a anotação a uma vista. Ausente, continua em todas as plantas, como hoje. Em corte e elevação, a posição é dada no plano da vista: distância ao longo da linha e altura.
+- Elemento novo de chamada, preso a um elemento do modelo, com texto da especificação ou livre. Sem o elemento, a chamada fica e avisa.
+- Recorte opcional por vista, e tipo de vista detalhe, que aponta para a vista de origem e aceita complementos 2D próprios.
+- Apagar a vista apaga as anotações dela no mesmo comando.
+
+**Consequências:** campos opcionais e tipos novos, sem quebrar arquivos; versões antigas do app não reconhecem os tipos novos. Atualiza [04](04-bim-data-model.md).
+
+### ADR-084 - Modelos de vista com regra por categoria (Proposta)
+**Contexto:** o filtro atual só mostra ou esconde 11 categorias, com cinco modelos fixos no código. As pranchas usam meio-tom e categorias mais finas. **Proposta:**
+- Modelo de vista é dado do projeto: para cada categoria, normal, meio-tom ou oculto, e regras simples por propriedade com cor. Os modelos prontos são dados, não código.
+- A vista aponta para o modelo e guarda só as exceções. Mudar o modelo muda todas as vistas que o usam.
+- Ordem de decisão: elemento oculto na vista (ADR-080), exceção da vista, regra por propriedade, categoria do modelo.
+- Os cinco modelos atuais viram modelos prontos equivalentes, e as vistas existentes saem iguais.
+
+**Consequências:** precisa de leitura compatível do campo atual e teste com arquivo antigo. Se os modelos pedirem tabela própria, há migração testada (regra 8). Atualiza [04](04-bim-data-model.md) e [08](08-ux-ui.md).
+
+### ADR-083 - Cena de validação com blocos do SketchUp só na máquina do autor (Proposta, implementada no M11; o autor revisa no PR)
+**Contexto:** o autor quer a cena montada com os blocos `.skp` dele, não gerados. A licença não foi verificada, e o importador perde material e textura. **Proposta:**
+- O objeto importado ganha material por grupo, escolhido do catálogo, com textura projetada por caixa. Texturas do `.skp` continuam fora.
+- O código versiona a casa sem os blocos. O projeto completo é um arquivo local.
+- A importação segue pelo worker isolado e com os limites atuais (ADR-052).
+
+**Consequências:** a cena que outros abrem no app sai sem esses móveis. Se o autor quiser distribuí-la, é preciso trocar os blocos por modelos com licença.
+
+### ADR-082 - Piscina como elemento do modelo, com água animada na GPU (Proposta, implementada no M11; o autor revisa no PR)
+**Contexto:** o modelo não tem água (ponto 9 do M10). **Proposta:**
+- Elemento `pool`: contorno, profundidade, nível da água, borda, revestimento e aparência da água. Espelho d'água e lago são predefinições do mesmo elemento.
+- O recorte do terreno e dos pisos é derivado, não gravado neles; apagar a piscina devolve o chão.
+- As ondas são só de aparência: não mudam o modelo nem as vistas 2D.
+- O viewport ao vivo passa a ter animação contínua com limite de quadros quando há água à vista.
+
+**Consequências:** mais consumo de GPU e bateria com a água em movimento, por isso a pausa. Base nos nós do three.js já instalado, sem dependência nova. Atualiza [04](04-bim-data-model.md) e [14](14-visualization-3d.md).
+
+### ADR-081 - Luz artificial com fotometria simples, céu de crepúsculo e reflexos em três níveis (Proposta, implementada no M11; o autor revisa no PR)
+**Contexto:** as luminárias acendem como pontos iguais, o vidro só reflete o céu e a hora azul não tem cor quente. **Proposta:**
+- A luminária (`device`) ganha dados de luz opcionais: tipo, abertura, borda, lúmens, temperatura ou cor, direção, quando acende, sombra. Ausentes, valem os padrões do símbolo. Assim a mesma luminária serve à luminotécnica do M12 e ao 3D.
+- Luzes sem peça visível (foco livre) são o mesmo elemento, com símbolo próprio.
+- Céu de crepúsculo por HDRI CC0 embutido, como na ADR-064. *Na implementação: cores próprias no shader, sem HDRI.*
+- Reflexo plano na água e nos vidros principais, em tela no resto, mapa de ambiente como reserva; limites por nível de qualidade.
+- Luz rebatida: escolher entre as duas técnicas do three.js por medição. *Na implementação: luzes de rebatimento derivadas das luminárias; o reflexo em tela não entrou.*
+
+**Consequências:** sem dependência nova e sem migração. Projetos existentes mudam de aparência à noite, porque as luminárias passam a ter foco. Custo de quadro maior, controlado pelos níveis de qualidade.
+
+### ADR-080 - Ocultar elementos por vista (Proposta, implementada no M11; o autor revisa no PR)
+**Contexto:** o doc 04 já previa "elementos ocultos nela", mas a vista só esconde categorias. **Proposta:**
+- Lista de ids ocultos na vista. A planta do nível e o 3D de trabalho não são vistas salvas; a lista deles fica no projeto, para sobreviver ao fechar.
+- Oculta só o desenho. Junções de parede, contorno de ambiente e quantitativos usam o modelo inteiro. Portas e janelas somem com a parede. Em corte e elevação, o oculto não encobre o que está atrás.
+- Num pavimento tipo, oculta em todas as repetições da vista.
+- Duplicar a vista copia a lista. Apagar o elemento o tira das listas no mesmo comando.
+- O modo que mostra os ocultos é estado da tela, não do modelo.
+
+**Consequências:** campos opcionais, sem migração. Vale para tela, prancha e PDF.
+
+### ADR-079 - Plano de corte do 3D nas propriedades da vista, com plano ocultável (Proposta, implementada no M11; o autor revisa no PR)
+**Contexto:** pedido do autor em 2026-12-31, com duas imagens. Hoje o corte liga por um botão na barra e tem painel flutuante. Substitui essa parte da ADR-057. **Proposta:**
+- Os controles vão para as propriedades da vista 3D; o botão e o painel saem.
+- O plano é desenhado, arrastável e selecionável, mas continua sendo estado da vista, não elemento.
+- Dois campos opcionais no corte: plano visível (ausente = sim) e lado invertido (ausente = não).
+- O lado removido também não lança sombra. O viewport ao vivo ganha tampa de corte.
+
+**Consequências:** sem migração. Atualiza [08](08-ux-ui.md) e [14](14-visualization-3d.md).
 
 ### ADR-078 - Estilo Sálvia nas vistas 2D e pavimentos de baixo na planta (Proposta, implementada no M10; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-29, com três plantas de casas como referência: "adicione um novo estilo de planta e cortes baseado nessa imagem". Nelas o terreno é cinza-esverdeado e a construção, clara; as plantas superiores mostram o telhado e o jardim de baixo em tom apagado. Hoje a planta desenha só os elementos do próprio pavimento. **Proposta:**

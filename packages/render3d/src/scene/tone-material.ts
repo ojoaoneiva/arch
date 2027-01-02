@@ -42,7 +42,13 @@ export interface ToneMaterialOptions {
 const colour = (hex: number) => ({ value: new Color(hex) });
 
 /** Glass, plants, frames and furniture keep their flat tone under a hatch. */
-const PLAIN: ReadonlySet<SolidMaterial> = new Set(["glass", "vegetation", "furniture", "frame"]);
+const PLAIN: ReadonlySet<SolidMaterial> = new Set([
+  "glass",
+  "vegetation",
+  "furniture",
+  "frame",
+  "water",
+]);
 const ROOF: ReadonlySet<SolidMaterial> = new Set(["slab", "structure"]);
 
 /** What a style leaves out draws nothing: no joints, no base, no patches. */

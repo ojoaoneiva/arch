@@ -6,6 +6,7 @@
 import type { PlatformServices, ProjectFiles, ProjectView } from "@grafita/core";
 import { ok, toSnapshot } from "@grafita/core";
 import { modelProject } from "../editor/model-project/model-project.ts";
+import { demoDusk } from "../editor/model-project/demo-dusk.ts";
 import { demoExterior } from "../editor/model-project/demo-exterior.ts";
 import { demoInterior } from "../editor/model-project/demo-interior.ts";
 import { demoMaquette } from "../editor/model-project/demo-maquette.ts";
@@ -33,6 +34,7 @@ interface Names {
   readonly exterior: string;
   readonly tropical: string;
   readonly maquette: string;
+  readonly dusk: string;
 }
 
 /** A new, unsaved project from the platform, holding a built snapshot. */
@@ -81,6 +83,9 @@ const editActions = (
   openDemoTropical: () => {
     load(withContent(files, names.tropical, demoTropical));
   },
+  openDemoDusk: () => {
+    load(withContent(files, names.dusk, demoDusk));
+  },
   openDemoMaquette: () => {
     load(withContent(files, names.maquette, demoMaquette));
   },
@@ -107,9 +112,10 @@ const useNames = (t: Translate): Names => {
   const exterior = t("app.demoExterior");
   const tropical = t("app.demoTropical");
   const maquette = t("app.demoMaquette");
+  const dusk = t("app.demoDusk");
   return useMemo(
-    () => ({ untitled, model, interior, exterior, tropical, maquette }),
-    [untitled, model, interior, exterior, tropical, maquette],
+    () => ({ untitled, model, interior, exterior, tropical, maquette, dusk }),
+    [untitled, model, interior, exterior, tropical, maquette, dusk],
   );
 };
 

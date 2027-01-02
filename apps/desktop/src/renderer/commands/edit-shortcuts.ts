@@ -14,6 +14,7 @@ export type EditAction =
   | "openDemoInterior"
   | "openDemoExterior"
   | "openDemoTropical"
+  | "openDemoDusk"
   | "openDemoMaquette"
   | "selectAll"
   | "copy"

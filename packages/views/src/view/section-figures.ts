@@ -4,7 +4,7 @@
  * is one, and cut where the building stands in front of it. The lines behind it are hidden by
  * its silhouette, as by any other solid.
  */
-import { vec2, type Model, type Vec2, type View } from "@grafita/core";
+import { vec2, withHosted, type Model, type Vec2, type View } from "@grafita/core";
 import { intersectPolygons, triangulate, type Ring } from "@grafita/geometry";
 import type { DrawingPrimitive } from "../primitives/primitives.ts";
 import { cardDrawing, figureCards, type FigureCard } from "../figure/figure-cards.ts";
@@ -63,7 +63,8 @@ export const seenFigures = (
   const people = !hiddenCategories(view).has("people");
   if (traits.plants === "symbol" && !people) return [];
   const phases = view.phases === undefined ? undefined : new Set(view.phases);
-  return figureCards(model, { phases, people, view: view.id })
+  const hidden = withHosted(model, view.concealed);
+  return figureCards(model, { phases, people, hidden, view: view.id })
     .filter((card) => card.figure.kind === "person" || traits.plants !== "symbol")
     .flatMap((card) => {
       const figure = cardDrawing(card.figure, "side");

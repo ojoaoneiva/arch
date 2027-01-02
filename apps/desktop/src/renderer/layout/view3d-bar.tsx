@@ -64,7 +64,7 @@ const RenderButtons = ({
   );
 };
 
-/** Walk, sun and cut: how the scene is looked at. */
+/** Walk, sun and weather: how the scene is looked at. */
 const SceneButtons = (props: View3dBarProps): JSX.Element => {
   const t = useTranslate();
   return (
@@ -82,12 +82,6 @@ const SceneButtons = (props: View3dBarProps): JSX.Element => {
           props.onSun(!props.sunOpen);
         }}
         pressed={props.sunOpen}
-      />
-      <GlassButton
-        icon="section"
-        label={t("view3d.cut")}
-        onClick={props.onCut}
-        pressed={props.settings.cut !== undefined}
       />
       <GlassButton
         icon="cloud"

@@ -339,6 +339,19 @@ body {
   position: relative;
   width: 100%;
 }
+.app-view3d-busy {
+  background: var(--ui-surface);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgb(20 28 30 / 14%);
+  font-size: 12px;
+  left: 50%;
+  margin: 0;
+  padding: 9px 16px;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
 .app-view3d-canvas {
   cursor: grab;
   display: block;

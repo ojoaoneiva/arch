@@ -11,6 +11,7 @@ import { doorDefinition, wallOpeningDefinition, windowDefinition } from "./openi
 import { rampDefinition, stairDefinition } from "./circulation.ts";
 import { columnDefinition, foundationDefinition } from "./structure.ts";
 import { terrainDefinition } from "./terrain.ts";
+import { poolDefinition } from "./pool.ts";
 import { roomDefinition } from "./room.ts";
 import { roomSeparatorDefinition } from "./room-separator.ts";
 import { railingDefinition } from "./railing.ts";
@@ -37,6 +38,7 @@ export const BIM_ELEMENT_DEFINITIONS: readonly ElementDefinition[] = [
   rampDefinition,
   railingDefinition,
   terrainDefinition,
+  poolDefinition,
   elevatorDefinition,
   libraryObjectDefinition,
   entourageDefinition,

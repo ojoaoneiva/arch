@@ -5,6 +5,8 @@ import { elementSchema } from "../model/schemas.ts";
 import { err, ok } from "../result.ts";
 import { elementChange } from "./changes.ts";
 import type { Command, CommandContext, CommandError } from "./command.ts";
+import { forgetConcealed } from "./conceal-commands.ts";
+import { transaction } from "./transaction.ts";
 import type { Result } from "../result.ts";
 import { translation, type Affine2 } from "../transform2.ts";
 import type { Vec2 } from "../vector.ts";
@@ -60,10 +62,15 @@ export const removeElement = (id: ElementId): Command => ({
     if (existing === undefined) return err({ code: "element-not-found", id });
     const dependant = findDependant(model.elements.values(), context.registry, new Set([id]));
     if (dependant !== undefined) return err({ code: "element-in-use", id });
+    const forgotten = forgetConcealed(model, new Set([id]));
+    const { undo } = forgotten;
     return ok({
-      model: { ...model, elements: withoutEntry(model.elements, id) },
+      model: { ...forgotten.model, elements: withoutEntry(model.elements, id) },
       changes: elementChange("removed", id),
-      inverse: addElement(existing),
+      inverse:
+        undo.length === 0
+          ? addElement(existing)
+          : transaction("element.unremove", [addElement(existing), ...undo]),
     });
   },
 });

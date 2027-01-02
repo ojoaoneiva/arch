@@ -56,6 +56,7 @@ export const monochromeStyle = (ink: MonochromeInk): DrawingStyle => {
       below: WHITE,
       plant: lit,
       person: WHITE,
+      water: WHITE,
     },
     plants,
     widths: { outline: 0.25, ground: 0.5 },

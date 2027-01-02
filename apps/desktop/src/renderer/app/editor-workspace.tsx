@@ -10,6 +10,7 @@ import { useTranslate } from "../i18n/i18n-context.tsx";
 import { TextEntry } from "../layout/text-entry.tsx";
 import { Workspace } from "../layout/workspace.tsx";
 import { WorkspaceControls, type WorkspaceMode } from "../layout/workspace-controls.tsx";
+import { RevealContainer } from "./conceal-containers.tsx";
 import { useEditorValue } from "./use-editor-value.ts";
 import { useOpenScene, View3dPane } from "./view3d-pane.tsx";
 
@@ -43,6 +44,7 @@ const PlanPane = ({ session, mode, onMode, onRendererError }: ViewsProps): JSX.E
   return (
     <div className="app-workspace-pane">
       <PlanCanvas fit={fit} onRendererError={onRendererError} session={session} />
+      <RevealContainer pane="plan" session={session} />
       <WorkspaceControls
         mode={mode}
         onFit={() => {

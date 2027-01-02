@@ -4,6 +4,7 @@
  */
 import type { Command, Element, TypeId, WallAlignment } from "@grafita/core";
 import type { BimDefaults } from "../tools/bim/bim-defaults.ts";
+import { lightsCommand } from "./light-fields.ts";
 import { fieldCommand, NEW_TYPE, phaseCommand, type Field } from "./element-fields.ts";
 
 export interface PropertyChange {
@@ -32,7 +33,7 @@ const defaultsAfter = (
     : { electricalSymbol: value };
 };
 
-/** `fields` are those of the single selected element (empty for a multiple selection). */
+/** `fields` are those of the single selected element; of several, only lights change together. */
 export const propertyChange = (
   elements: readonly Element[],
   fields: readonly Field[],
@@ -40,6 +41,8 @@ export const propertyChange = (
   value: string,
 ): PropertyChange => {
   if (key === "phase") return { command: phaseCommand(elements, value), defaults: undefined };
+  if (elements.length > 1)
+    return { command: lightsCommand(elements, key, value), defaults: undefined };
   const single = elements.length === 1 ? elements[0] : undefined;
   const field = fields.find((f) => f.key === key);
   if (single === undefined || field === undefined)

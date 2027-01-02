@@ -13,6 +13,7 @@ import type {
   ViewId,
 } from "../ids.ts";
 import type { Finish, MonochromeInk, ProjectInfo, Sheet, View } from "../views/views.ts";
+import type { ProjectConcealed } from "./project-concealed.ts";
 import type { Millimeters } from "../units.ts";
 
 export interface Project {
@@ -33,6 +34,8 @@ export interface Project {
   readonly materials?: readonly ProjectMaterial[] | undefined;
   /** The ink of every view in the Monocromático style (M10.28); the default blue when absent. */
   readonly ink?: MonochromeInk | undefined;
+  /** What the levels' plan and the working 3D view hide (M11.4). */
+  readonly concealed?: ProjectConcealed | undefined;
 }
 
 /**

@@ -5,7 +5,7 @@
  * first time a mesh is asked, skips the far ones. It keeps the triangles' order (`indirect`), which
  * is what tells the element of each.
  */
-import type { Vector3 } from "three";
+import type { Ray, Vector3 } from "three";
 import { DoubleSide, Raycaster, Vector2, type Mesh } from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import type { Vec3 } from "@grafita/core";
@@ -52,19 +52,26 @@ interface Nearest {
   readonly normal: Vector3;
 }
 
-const hitOf = (pickable: Pickable, { ray }: Raycaster): Nearest | undefined => {
+type Span = readonly [near: number, far: number];
+
+const hitOf = (pickable: Pickable, ray: Ray, [near, far]: Span): Nearest | undefined => {
   const sphere = pickable.mesh.geometry.boundingSphere;
   if (sphere !== null && !ray.intersectsSphere(sphere)) return undefined;
-  const hit = treeOf(pickable.mesh).raycastFirst(ray, DoubleSide);
+  const hit = treeOf(pickable.mesh).raycastFirst(ray, DoubleSide, near, far);
   if (hit?.faceIndex === undefined || hit.faceIndex === null) return undefined;
   const normal = hit.face?.normal ?? ray.direction.clone().negate();
   return { pickable, distance: hit.distance, triangle: hit.faceIndex, point: hit.point, normal };
 };
 
-const nearestOf = (pickables: readonly Pickable[], caster: Raycaster): Nearest | undefined => {
+const nearestOf = (
+  pickables: readonly Pickable[],
+  ray: Ray,
+  span: Span | undefined,
+): Nearest | undefined => {
+  if (span === undefined) return undefined;
   let best: Nearest | undefined;
   for (const pickable of pickables) {
-    const hit = hitOf(pickable, caster);
+    const hit = hitOf(pickable, ray, span);
     if (hit !== undefined && (best === undefined || hit.distance < best.distance)) best = hit;
   }
   return best;
@@ -77,7 +84,7 @@ export const liveHit = (
   y: number,
 ): Hit3d | undefined => {
   const caster = casterAt(live, canvas, x, y);
-  const best = nearestOf(live.content?.pickables ?? [], caster);
+  const best = nearestOf(live.content?.pickables ?? [], caster.ray, live.clip.span(caster.ray));
   const source = best?.pickable.sources[best.triangle];
   if (best === undefined || source === undefined) return undefined;
   const normal = best.normal.clone();

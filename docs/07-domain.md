@@ -60,6 +60,75 @@ Seis referências de documentação viram **modelos de estilo** a perseguir. O q
 
 Consequências: o motor de estilos precisa cobrir **fundo, cor por categoria, texturas de piso, cor e fonte de anotação, estilo de chamada, e legendas automáticas** desde o início, e não só espessura de linha.
 
+## Projeto executivo de referência (M12) [DECIDIDO o objetivo, 2026-12-31; não implementado]
+
+Cinco pranchas de um apartamento, enviadas pelo autor, que servem de gabarito para os filtros do executivo. Folha A2, conferida pelas cotas nas escalas 1:50 e 1:25. Nomes, endereço, responsável e logo não entram aqui nem no repositório (ADR-086). Subentregas no [12](12-implementation-plan.md) M12.
+
+### Pranchas
+
+| Prancha | Vistas | Escala | Outros |
+|---|---|---|---|
+| E105 | Planta de revestimentos; planta baixa pós-reforma | 1:50 | tabela de revestimentos com metragem; legenda de etiquetas; aviso |
+| E106 | Luminotécnica cotas; luminotécnica layout | 1:50 | duas observações |
+| E107 | Planta de forro; planta elétrica | 1:50 | legendas elétrica e de forro |
+| E108 | Planta da cozinha; vistas B1 a B6; detalhe da sanca invertida | 1:25; detalhe 1:10 | carimbo com escala "Como indicado" |
+| E110 | Plantas do lavabo e do sanitário da suíte 1; vistas A1, A2, E1, E2 e E3; cinco detalhes | 1:25; detalhes 1:5 | cotas angulares nas vistas do lavabo |
+
+Na E108, B1 mostra as frentes fechadas e B4 a mesma parede com o interior à mostra. B3 e B6 repetem o par do outro lado. Isso pede uma opção "esconder portas e frentes" na vista.
+
+### Filtro de cada planta
+
+**N** normal, **M** meio-tom, **–** oculto. Lido das pranchas; é o conteúdo dos modelos de vista do M12.1.
+
+| Categoria | Revestimentos | Planta baixa | Forro | Elétrica | Lum. layout | Lum. cotas |
+|---|---|---|---|---|---|---|
+| Paredes, pilares, shafts | N | N | M | M | M | M |
+| Portas e janelas | N | N | M | M | M | M |
+| Códigos de esquadria | N | N | – | N | – | – |
+| Nome e área do ambiente | N | N | N | N | N | N |
+| Pé-direito e nível do piso | N | N | só pé-direito | N | só pé-direito | só pé-direito |
+| Paginação do piso | N | M | – | M | – | – |
+| Etiquetas de revestimento, rodapé, soleira, início do piso | N | – | – | – | – | – |
+| Marcenaria e bancadas | M | M | – | – | – | – |
+| Louças, metais, eletrodomésticos | – | M | – | – | – | – |
+| Forro, sanca, cortineiro | – | – | N, em cores | – | M | M |
+| Projeções (viga, forro) | N | N | – | N | – | – |
+| Projeção do ar-condicionado cassete | – | – | M | M | – | – |
+| Luminárias e fitas | – | – | M | – | N | N |
+| Interruptores | – | – | – | N | N | N |
+| Tomadas e demais pontos | – | – | – | N | – | – |
+| Pontos de alimentação de luz | – | – | – | – | N | N |
+| Cotas | N | N | N | N | poucas | N |
+| Chamadas | poucas | especificações | comprimentos e áreas | alturas e cargas | especificações | só alimentação |
+
+### Padrão gráfico
+- Textos e chamadas em vermelho escuro; cotas em preto; elétrica e fitas de LED em azul; "a demolir" em vermelho.
+- Chamada: ponto cheio na ponta, linha reta com uma quebra, texto alinhado em coluna fora do desenho.
+- Cotas: ponto e traço nas pontas, metros com duas casas; nos detalhes, centímetros com uma casa.
+- Vistas internas: cortado em preto cheio, marcenaria em cinzas conforme o acabamento, bancada com hachura inclinada, sombra leve, abertura em linha tracejada.
+- Forro: tabica rosa, sanca amarelo claro, dois tipos de cortineiro em bege e marrom, rodateto ciano, MDF ripado, gesso pontilhado.
+- Rodapés em linha grossa: magenta e azul, um por tipo.
+
+### Ambientes lidos nas pranchas
+
+| Ambiente | Área (m²) | Pé-direito (m) | Nível (m) |
+|---|---|---|---|
+| Suíte 1 | 10,33 | 2,50 | 0,00 |
+| Sanitário da suíte 1 | 2,77 | 2,30 | -0,02 |
+| Circulação | 1,49 | 2,50 | 0,00 |
+| Suíte 2 | 8,32 | 2,50 | 0,00 |
+| Sanitário da suíte 2 | 5,16 | 2,30; box 2,20 | -0,02; box 0,05 |
+| Cozinha | 8,27 | 2,50; serviço 2,45 | -0,02 |
+| Sala de estar e jantar | 19,46 | 2,50 | 0,00 |
+| Varanda gourmet | 11,90 | 2,35 | 0,00 |
+| Lavabo | 1,66 | 2,30 | -0,02 |
+| Área técnica | 1,61 | 2,35 | -0,02 |
+
+**Valores que não batem entre as pranchas** (o modelo terá um só; o autor decide): pé-direito da circulação, 2,50 na E105 e 2,55 na E106 e na E107; projeção do forro da cozinha, 2,45 na E105 e 2,47 na E107; lavabo, 2,30 no ambiente e 2,50 na nota do forro; cozinha, 8,27 m² no ambiente e 9,74 m² na nota do piso; sinal do nível do box da suíte 2, a conferir.
+
+### O que o software já tem
+Símbolos de tomada, interruptor, quadro, ar-condicionado, dados, TV, campainha, HDMI, spots, pendente, painel, arandela, trilho, fita e perfil; planta de forro básica; códigos de revestimento por ambiente e legenda com metragem; carimbo e PDF vetorial A2; fases; armário paramétrico com detalhamento. As lacunas estão nas subentregas do M12.
+
 ## Normas e referências [PROPOSTO; conteúdo VERIFICAR]
 
 Objetivo: **lembrar e orientar**, nunca "aprovar". Sem IA, sem texto de normas reproduzido.

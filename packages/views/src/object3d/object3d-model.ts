@@ -6,6 +6,7 @@
 import {
   applyAffine,
   decodeMesh,
+  HIDDEN_GROUP,
   MESH_MIME,
   OBJECT3D,
   triples,
@@ -17,6 +18,7 @@ import {
   type Object3dProps,
 } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
+import { finishMaterial, surfaceOf } from "../bim/finish-materials.ts";
 import { furnitureMatrix, seenFromAbove } from "../furniture/furniture-plan.ts";
 import { PLAN_CUT_HEIGHT } from "../joinery/joinery-model.ts";
 import type { PlanRepresentation } from "../plan/plan-registry.ts";
@@ -74,13 +76,33 @@ const placed = (group: MeshGroup, props: Object3dProps): Mesh => {
   return { positions, indices };
 };
 
+/** sRGB from 0 to 255, as the file has it, to 0 to 1. */
+const channels = ([r, g, b]: MeshGroup["color"]): readonly [number, number, number] => [
+  r / 255,
+  g / 255,
+  b / 255,
+];
+
 const object3dSolids = (element: Element, model: Model): readonly Solid[] => {
   const props = element.props as unknown as Object3dProps;
-  return object3dGroups(model, props).map((group) => ({
-    source: element.id,
-    mesh: placed(group, props),
-    material: "furniture",
-  }));
+  return object3dGroups(model, props).flatMap((group, i) => {
+    const given = props.materials?.[String(i)];
+    if (given === HIDDEN_GROUP) return [];
+    const finish = finishMaterial(given, model.project);
+    const look =
+      finish === undefined
+        ? { color: channels(group.color) }
+        : { color: finish.color, finish: surfaceOf(finish) };
+    return [
+      {
+        source: element.id,
+        mesh: placed(group, props),
+        material: "furniture" as const,
+        smooth: true as const,
+        ...look,
+      },
+    ];
+  });
 };
 
 export const OBJECT3D_SOLIDS: SolidRepresentation = { kind: OBJECT3D, solids: object3dSolids };

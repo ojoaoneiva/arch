@@ -12,6 +12,7 @@ import {
 import { createRoomPlan, roomSeparatorPlan } from "./room-plan.ts";
 import { railingPlan } from "../circulation/railing-model.ts";
 import { ceilingPlan, floorPlan, slabPlan } from "./surface-plan.ts";
+import { poolPlan } from "../pool/pool-model.ts";
 import { wallPlan } from "./wall-plan.ts";
 import { devicePlan } from "../technical/device-plan.ts";
 import { joineryPlan } from "../joinery/joinery-model.ts";
@@ -33,6 +34,7 @@ export const bimPlans = (
   windowPlan,
   slabPlan,
   floorPlan,
+  poolPlan,
   ceilingPlan,
   createRoomPlan(formatArea),
   roomSeparatorPlan,

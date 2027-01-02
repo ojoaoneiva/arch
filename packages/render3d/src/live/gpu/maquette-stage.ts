@@ -106,6 +106,8 @@ export const maquetteStage = (
     scene,
     exposure: 1,
     apply: () => undefined,
+    // The studio's light draws its shadow with every picture.
+    reshadow: () => undefined,
     dispose: () => {
       environment.dispose();
       pmrem.dispose();

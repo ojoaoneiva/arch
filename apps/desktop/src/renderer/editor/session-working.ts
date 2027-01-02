@@ -29,6 +29,8 @@ import { INITIAL_DEFAULTS, type BimDefaults } from "./tools/bim/bim-defaults.ts"
 import { EMPTY_SPACE, type SpacePlace, type SpaceView } from "./space/space-types.ts";
 import type { Inks, Paper } from "@grafita/render2d";
 import { WORKING } from "./drawing-inks.ts";
+import type { Pane } from "./conceal-place.ts";
+import { INITIAL_SCENE, type SceneState } from "./scene-state.ts";
 import { NO_EYE, type PlacedTones } from "./drawing-tones.ts";
 import { LEVEL_TARGET, type ViewSetup, type ViewTarget } from "./view-target.ts";
 
@@ -90,6 +92,11 @@ export interface Working {
   readonly space: SpaceView;
   /** Where the 3D pointer works; none while the pointer is on the plan. */
   readonly place: SpacePlace | undefined;
+  /** The 3D view's settings, extent and cut plane (M11.3). */
+  readonly scene: SceneState;
+  /** The pane last worked on, and the one that shows what it hides (M11.5). */
+  readonly pane: Pane;
+  readonly revealing: Pane | undefined;
 }
 
 /** The session's mutable state lives here, replaced as a whole on every change. */
@@ -136,6 +143,9 @@ export const initialWorking = (
   toolId: undefined,
   space: EMPTY_SPACE,
   place: undefined,
+  scene: INITIAL_SCENE,
+  pane: "plan",
+  revealing: undefined,
 });
 
 /** Whether an element sits on a locked layer (then it cannot be picked or selected). */

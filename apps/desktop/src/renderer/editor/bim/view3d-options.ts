@@ -47,6 +47,10 @@ export interface View3dSettings {
   readonly weather?: Weather | undefined;
   readonly wind?: number | undefined;
   readonly exposure?: number | undefined;
+  /** Every lamp's strength at once, 1 as each is set (M11.6). */
+  readonly lamps?: number | undefined;
+  /** The water stands still (M11.13). */
+  readonly stillWater?: boolean | undefined;
   /** Vertical angle of view in degrees; the maquette camera's is long (M10.16). */
   readonly lens?: number | undefined;
 }
@@ -107,6 +111,20 @@ const skyDirection = (model: Model, settings: View3dSettings): Vec3 => {
   const latitude = model.project.latitude ?? DEFAULT_LATITUDE;
   const position = sunPosition(latitude, { day: midMonthDay(settings.month), hour: settings.hour });
   return sunDirection(position, model.project.north ?? 0);
+};
+
+/** The sun this far under the horizon: the sky still lit, the lamps already on (M11.8). */
+const DUSK_HEIGHT = -Math.sin((3 * Math.PI) / 180);
+
+/** The hour of the month's late dusk where the project is, for the "fim de tarde" button. */
+export const duskHour = (model: Model, settings: View3dSettings): number => {
+  let [early, late] = [12, 24];
+  for (let i = 0; i < 20; i += 1) {
+    const hour = (early + late) / 2;
+    if (skyDirection(model, { ...settings, hour }).z > DUSK_HEIGHT) early = hour;
+    else late = hour;
+  }
+  return Math.round(late * 100) / 100;
 };
 
 /** Unit vector towards the sun, or undefined when the sun is off or below the horizon. */

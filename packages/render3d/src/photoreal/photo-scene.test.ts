@@ -1,9 +1,10 @@
+import { BoxGeometry, InstancedMesh, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { extrude } from "@grafita/geometry";
-import type { ElementId } from "@grafita/core";
-import type { Solid } from "@grafita/views";
+import { vec3, waterOf, type ElementId } from "@grafita/core";
+import { presetLight, type LightPlacement, type Solid } from "@grafita/views";
 import { describe, expect, it } from "vitest";
-import { cutPlaneOf } from "../scene/cut-plane.ts";
-import { disposePhotoScene, photoScene, photoSolids } from "./photo-scene.ts";
+import { environmentOf } from "../environment/environment.ts";
+import { photoScene } from "./photo-scene.ts";
 
 const square = [
   { x: 0, y: 0 },
@@ -11,52 +12,85 @@ const square = [
   { x: 1000, y: 1000 },
   { x: 0, y: 1000 },
 ];
-const box = (id: string, z0: number, z1: number, material: Solid["material"] = "wall"): Solid => ({
-  source: id as ElementId,
-  mesh: extrude(square, z0, z1),
-  material,
+const solidOf = (patch: Partial<Solid>): Solid => ({
+  source: "s" as ElementId,
+  mesh: extrude(square, 0, 1000),
+  material: "wall",
+  ...patch,
 });
 
-describe("photorealistic render scene (M5C.7)", () => {
-  it("leaves out what lies wholly above a horizontal cut and keeps what it crosses", () => {
-    const plane = cutPlaneOf({ direction: "horizontal", position: 1500 });
-    const solids = [box("wall", 0, 2800), box("above", 3000, 5800), box("below", -150, 0)];
-    expect(photoSolids(solids, plane).map((s) => s.source)).toEqual(["wall", "below"]);
-    expect(photoSolids(solids)).toHaveLength(3);
+const drawn = (solid: Solid): Mesh => {
+  const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: 0x804020 }));
+  Object.assign(mesh.userData, { solid });
+  return mesh;
+};
+
+const lamp: LightPlacement = {
+  key: "lamp",
+  source: "l" as ElementId,
+  at: vec3(0, 0, 2600),
+  toward: vec3(0, 0, -1),
+  floor: 0,
+  light: presetLight("spot-round"),
+};
+
+const night = environmentOf({ sun: vec3(0, 1, -0.7), weather: "clear", wind: 0 });
+const made = (meshes: readonly Mesh[], environment = night) =>
+  photoScene({
+    root: new Object3D().add(...meshes),
+    environment,
+    luminaires: [lamp],
+    lampPower: 1,
   });
 
-  it("lights the scene with the sky and the sun, and makes glass clear", () => {
-    const scene = photoScene([box("wall", 0, 2800), box("pane", 0, 2000, "glass")], undefined);
-    expect(scene.environment).not.toBeNull();
-    const kinds = scene.children.map((c) => c.type);
-    expect(kinds.filter((k) => k === "Mesh")).toHaveLength(2);
-    expect(kinds).toContain("DirectionalLight");
-    const glass = scene.children[1] as unknown as { material: { transmission: number } };
-    expect(glass.material.transmission).toBe(1);
+const physical = (mesh: Mesh | undefined) =>
+  mesh?.material as unknown as {
+    transmission?: number;
+    attenuationDistance?: number;
+    emissiveIntensity: number;
+    color: { getHex: () => number };
+  };
+
+describe("photorealistic render scene (M5C.7, M11.17)", () => {
+  it("makes glass and water clear, and lets the lamps shine through them", () => {
+    const water = { ...waterOf({ preset: "blue" }), depth: 1400, opening: square };
+    const meshes = [
+      drawn(solidOf({ material: "glass" })),
+      drawn(solidOf({ material: "water", water })),
+      drawn(solidOf({})),
+    ];
+    made(meshes);
+    expect(physical(meshes[0]).transmission).toBe(1);
+    expect(physical(meshes[1]).attenuationDistance).toBeCloseTo(water.clarity / 1000);
+    expect(meshes.map((m) => m.visibleToShadowRays)).toEqual([false, false, true]);
+    expect(physical(meshes[2]).color.getHex()).toBe(0x804020);
   });
 
-  it("frees the meshes and the sky, and follows a given sun", () => {
-    const scene = photoScene([box("wall", 0, 2800)], { x: 1, y: 2, z: 3 });
-    const light = scene.children.find((c) => c.type === "DirectionalLight");
-    expect(light?.position.toArray()).toEqual([1, 2, 3]);
-    let freed = 0;
-    scene.traverse((o) => {
-      const mesh = o as unknown as {
-        geometry?: { addEventListener: (e: string, f: () => void) => void };
-      };
-      mesh.geometry?.addEventListener("dispose", () => (freed += 1));
-    });
-    disposePhotoScene(scene);
-    expect(freed).toBe(1);
-  });
-
-  it("keeps a solid's own colour, with a matte finish", () => {
-    const coloured: Solid = { ...box("sofa", 0, 400, "furniture"), color: [0.5, 0.25, 0] };
-    const scene = photoScene([coloured], undefined);
-    const mesh = scene.children[0] as unknown as {
-      material: { color: { toArray: () => number[] }; roughness: number };
+  it("lights the lamps at night and not by day", () => {
+    const day = environmentOf({ sun: vec3(0, -1, 1), weather: "clear", wind: 0 });
+    const lights = (env: typeof night): number => {
+      let count = 0;
+      made([], env).scene.traverse((o) => (count += o.type === "SpotLight" ? 1 : 0));
+      return count;
     };
-    expect(mesh.material.color.toArray()).toEqual([0.5, 0.25, 0]);
-    expect(mesh.material.roughness).toBeGreaterThan(0.1);
+    expect(lights(night)).toBe(1);
+    expect(lights(day)).toBe(0);
+    const face = drawn(solidOf({ lamp: "auto" }));
+    made([face]);
+    expect(physical(face).emissiveIntensity).toBeGreaterThan(1);
+  });
+
+  it("keeps the copies of a model, shares their material and frees what it made", () => {
+    const leaves = new MeshStandardMaterial({ alphaTest: 0.5 });
+    const plants = [1, 2].map(() => new InstancedMesh(new BoxGeometry(), leaves, 3));
+    const { scene, dispose } = made(plants);
+    expect(scene.environment).not.toBeNull();
+    const [first, second] = plants.map((p) => p.material);
+    expect(first).toBe(second);
+    expect(first?.alphaTest).toBe(0.5);
+    let freed = 0;
+    first?.addEventListener("dispose", () => (freed += 1));
+    dispose();
+    expect(freed).toBe(1);
   });
 });

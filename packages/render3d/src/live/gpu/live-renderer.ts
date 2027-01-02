@@ -25,12 +25,14 @@ import { pngBytes } from "../../webgl/pick.ts";
 import { createNavigator, type NavigationState } from "../../webgl/navigator.ts";
 import type { CameraPose, Renderer3d, View3dOptions } from "../../webgl/renderer3d.ts";
 import { FOV } from "../../webgl/stage.ts";
-import { integratedGpu, type GpuInfo, type Quality } from "../quality.ts";
+import type { Quality } from "../quality.ts";
+import { gpuOf } from "./gpu-info.ts";
 import { liveCamera } from "./live-camera.ts";
 import type { LiveLook } from "./live-content.ts";
 import { drawLive, pixelRatioOf, wake } from "./live-loop.ts";
 import type { TurnListener } from "../../scene/cube-turn.ts";
-import type { LibraryPlacement, Solid } from "@grafita/views";
+import type { LibraryPlacement, LightPlacement, Solid } from "@grafita/views";
+import { clusterLights } from "../../realistic/gpu/artificial-lights.ts";
 import {
   disposeLive,
   initialLive,
@@ -41,7 +43,10 @@ import {
 } from "./live-state.ts";
 
 export interface LiveScenery {
-  readonly luminaires: readonly CameraPose["eye"][];
+  readonly luminaires: readonly LightPlacement[];
+  /** Multiplies every lamp; 1 when absent. */
+  readonly lampPower?: number | undefined;
+  readonly stillWater?: boolean | undefined;
   /** The content library's models (M8) and the project's imported model files. */
   readonly models?: readonly LibraryPlacement[] | undefined;
   readonly imported?: ((assetId: string) => Uint8Array | undefined) | undefined;
@@ -58,49 +63,25 @@ export interface LiveEvents {
   readonly onTurn?: TurnListener | undefined;
   readonly onNavigation?: ((state: NavigationState) => void) | undefined;
   readonly onError?: ((message: string) => void) | undefined;
+  /** The scene's shaders are compiling (the first time takes a while), or are done. */
+  readonly onBusy?: ((busy: boolean) => void) | undefined;
 }
 
-interface Backend {
-  readonly isWebGPUBackend?: boolean;
-  readonly device?: {
-    readonly limits?: { readonly maxTextureDimension2D?: number };
-    readonly adapterInfo?: { readonly vendor?: string; readonly description?: string };
-  };
-  readonly gl?: WebGL2RenderingContext;
-}
+/** Builds the scene again and draws it, telling when it starts and when it shows. */
+const rebuildWith = (live: Live, events: LiveEvents): void => {
+  events.onBusy?.(true);
+  rebuild(live, () => {
+    wake(live, events.onTurn);
+    if (live.ready) events.onBusy?.(false);
+  });
+};
 
-/** The GL renderer's name, when the browser tells it (WEBGL_debug_renderer_info). */
 const NO_MODELS: readonly LibraryPlacement[] = [];
-
-const glName = (gl: WebGL2RenderingContext | undefined): string => {
-  const info = gl?.getExtension("WEBGL_debug_renderer_info");
-  if (gl === undefined || info === null || info === undefined) return "";
-  return String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
-};
-
-const webgpuOf = (device: Backend["device"]): GpuInfo => {
-  const info = device?.adapterInfo;
-  return {
-    webgpu: true,
-    maxTextureSize: device?.limits?.maxTextureDimension2D ?? 8192,
-    integrated: integratedGpu(info?.vendor ?? "", info?.description ?? ""),
-  };
-};
-
-const webglOf = (gl: WebGL2RenderingContext | undefined): GpuInfo => ({
-  webgpu: false,
-  maxTextureSize: (gl?.getParameter(gl.MAX_TEXTURE_SIZE) as number | undefined) ?? 4096,
-  integrated: integratedGpu("", glName(gl)),
-});
-
-const gpuOf = (renderer: WebGPURenderer): GpuInfo => {
-  const backend = renderer.backend as Backend;
-  return backend.isWebGPUBackend === true ? webgpuOf(backend.device) : webglOf(backend.gl);
-};
 
 const start = async (live: Live, canvas: HTMLCanvasElement, events: LiveEvents): Promise<void> => {
   const renderer = new WebGPURenderer({ canvas, antialias: true });
   await renderer.init();
+  clusterLights(renderer);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.onDeviceLost = () => {
@@ -109,9 +90,7 @@ const start = async (live: Live, canvas: HTMLCanvasElement, events: LiveEvents):
   Object.assign(live, { renderer, gpu: gpuOf(renderer) });
   renderer.setPixelRatio(pixelRatioOf(live));
   renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
-  rebuild(live, () => {
-    wake(live, events.onTurn);
-  });
+  rebuildWith(live, events);
 };
 
 const presetPose = (live: Live, preset: ViewPreset | undefined): CameraPose => {
@@ -140,6 +119,7 @@ const presetPose = (live: Live, preset: ViewPreset | undefined): CameraPose => {
 const photoOf = (live: Live, onTurn: TurnListener | undefined): Uint8Array => {
   const canvas = live.renderer?.domElement;
   if (canvas === undefined) return new Uint8Array();
+  live.content?.materials.mirrors.turns.begin("all");
   drawLive(live, onTurn);
   const copy = document.createElement("canvas");
   copy.width = canvas.width;
@@ -175,7 +155,16 @@ export const createLiveRenderer = (
   start(live, canvas, events).catch((error: unknown) => {
     events.onError?.(error instanceof Error ? error.message : "webgpu unavailable");
   });
-  return liveApi(live, { canvas, navigator, draw, events });
+  // The water waits while nobody looks at the window.
+  window.addEventListener("focus", draw);
+  const api = liveApi(live, { canvas, navigator, draw, events });
+  return {
+    ...api,
+    dispose: () => {
+      window.removeEventListener("focus", draw);
+      api.dispose();
+    },
+  };
 };
 
 interface Wiring {
@@ -229,7 +218,7 @@ const walkApi = (
 
 const liveApi = (live: Live, { canvas, navigator, draw, events }: Wiring): LiveRenderer => {
   const rebuilt = (): void => {
-    rebuild(live, draw);
+    if (live.renderer !== undefined) rebuildWith(live, events);
   };
   return {
     ...sceneApi(live, rebuilt, draw),
@@ -271,6 +260,19 @@ const updated = (live: Live, solids: readonly Solid[], options: View3dOptions): 
   return changed;
 };
 
+/** Starts easing to another hour, weather and wind. */
+const eased = (live: Live, input: EnvironmentInput, exposure: number): void => {
+  const to = environmentOf(input);
+  // Before the first frame there is nothing to ease from.
+  const blend =
+    live.stage === undefined ? undefined : { from: live.environment, to, start: performance.now() };
+  Object.assign(live, {
+    exposure,
+    blend,
+    environment: blend === undefined ? to : live.environment,
+  });
+};
+
 const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi => ({
   update: (solids, options) => {
     if (updated(live, solids, options)) rebuilt();
@@ -281,31 +283,30 @@ const sceneApi = (live: Live, rebuilt: () => void, draw: () => void): SceneApi =
   },
   cut: (cut) => {
     if (JSON.stringify(cut) === JSON.stringify(live.cut)) return;
+    const turned = (cut === undefined) !== (live.cut === undefined);
     Object.assign(live, { cut });
-    rebuilt();
+    // Cutting or not changes every shader; a plane that moves only its numbers.
+    if (turned) rebuilt();
+    else {
+      live.clip.show(cut, live.solids);
+      live.stage?.reshadow();
+      live.lamps.refresh();
+      draw();
+    }
   },
   select: (ids) => {
     Object.assign(live, { selected: ids });
     live.selection.show(live.solids, ids);
     draw();
   },
-  scenery: ({ luminaires, models, imported }) => {
-    relamp(live, luminaires);
+  scenery: ({ luminaires, lampPower, stillWater, models, imported }) => {
+    Object.assign(live, { stillWater: stillWater === true });
+    relamp(live, luminaires, lampPower ?? 1);
     reloadModels(live, models ?? NO_MODELS, imported ?? (() => undefined), draw);
     draw();
   },
   environment: (input, exposure) => {
-    const to = environmentOf(input);
-    // Before the first frame there is nothing to ease from.
-    const blend =
-      live.stage === undefined
-        ? undefined
-        : { from: live.environment, to, start: performance.now() };
-    Object.assign(live, {
-      exposure,
-      blend,
-      environment: blend === undefined ? to : live.environment,
-    });
+    eased(live, input, exposure);
     draw();
   },
   quality: (quality) => {

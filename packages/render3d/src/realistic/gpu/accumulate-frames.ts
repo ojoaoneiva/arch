@@ -23,6 +23,8 @@ export interface FrameLoop {
   readonly cancelled: () => boolean;
 }
 
+const FAINT_SUN = 0.4;
+
 const nextFrame = (): Promise<void> =>
   new Promise((resolve) => {
     requestAnimationFrame(() => {
@@ -41,6 +43,8 @@ const shifted = (loop: FrameLoop, i: number): void => {
   const [w, h] = [loop.canvas.width, loop.canvas.height];
   loop.camera.setViewOffset(w, h, x, y, w, h);
   const env = loop.environment;
+  // By moonlight there is no penumbra to draw, nor a shadow to draw again.
+  if (env.lightIntensity < FAINT_SUN) return;
   loop.apply({ ...env, lightDirection: sunSample(env.lightDirection, i, loop.frames) });
 };
 

@@ -52,6 +52,10 @@ export interface Scene3d {
   readonly wind?: number | undefined;
   /** Exposure compensation in stops (EV), −3 to 3; 0 when absent. */
   readonly exposure?: number | undefined;
+  /** Multiplies every lamp of the realistic view (M11.6), 0 to 4; 1 when absent. */
+  readonly lamps?: number | undefined;
+  /** The water stands still (M11.13). */
+  readonly stillWater?: boolean | undefined;
   /** Vertical angle of view in degrees (M10.16): a small one is a long lens; 45 when absent. */
   readonly lens?: number | undefined;
 }
@@ -68,6 +72,10 @@ export const SCENE_CUT_DIRECTIONS = ["longitudinal", "transversal", "horizontal"
 export interface SceneCut {
   readonly direction: (typeof SCENE_CUT_DIRECTIONS)[number];
   readonly position: number;
+  /** Keeps the other side of the plane (M11.3); absent keeps the usual one. */
+  readonly flipped?: boolean | undefined;
+  /** Whether the plane itself is drawn (M11.2); it cuts all the same. Drawn when absent. */
+  readonly visible?: boolean | undefined;
 }
 
 /** Plan and ceiling look down at a level; section and elevation look across a line. */
@@ -155,6 +163,8 @@ export interface View {
   /** Renovation phases shown; all when absent (M2.9). */
   readonly phases?: readonly Phase[] | undefined;
   readonly hidden: readonly ViewCategory[];
+  /** Elements hidden in this view alone (M11.4, ADR-080). */
+  readonly concealed?: readonly ElementId[] | undefined;
   /** Section and elevation only. */
   readonly line?: ViewLine | undefined;
   /** How far a section or elevation sees beyond its line, in millimetres. */

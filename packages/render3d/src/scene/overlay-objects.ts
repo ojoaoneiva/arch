@@ -20,6 +20,7 @@ import {
 } from "three";
 import type { Vec3 } from "@grafita/core";
 import type { Solid } from "@grafita/views";
+import { cutWidgetObjects, faceHandle, type CutWidget } from "./cut-widget.ts";
 import { SELECTION_COLOR } from "./selection-look.ts";
 import { EDGE_ANGLE_DEG } from "./styles.ts";
 
@@ -36,6 +37,8 @@ export interface Overlay3d {
   readonly ghost?: readonly Solid[] | undefined;
   readonly lines?: readonly OverlayLine[] | undefined;
   readonly grips?: readonly Vec3[] | undefined;
+  /** The cut plane, when the view shows it (M11.1). */
+  readonly plane?: CutWidget | undefined;
 }
 
 /** Side of a grip on screen, in CSS pixels. */
@@ -114,6 +117,7 @@ export const fillOverlay = (group: Group, overlay: Overlay3d): void => {
     ...meshes(overlay.hover).map(outlineOf),
     ...(overlay.lines ?? []).map(lineOf),
     ...(overlay.grips ?? []).map(gripOf),
+    ...(overlay.plane === undefined ? [] : cutWidgetObjects(overlay.plane)),
   ];
   // `add()` without arguments is an error in Three.js.
   if (drawn.length > 0) group.add(...drawn);
@@ -135,6 +139,8 @@ export const fitGrips = (group: Group, camera: Camera, height: number): void => 
     const world = child.getWorldPosition(child.position.clone());
     const distance = perspective ? world.distanceTo(camera.position) : 1;
     // The group may be scaled (metres in the live view): the size is set in the group's units.
-    child.scale.setScalar((GRIP_PIXELS * distance) / k / group.scale.x);
+    const pixels = (child.userData["pixels"] as number | undefined) ?? GRIP_PIXELS;
+    child.scale.setScalar((pixels * distance) / k / group.scale.x);
+    faceHandle(child, camera);
   }
 };

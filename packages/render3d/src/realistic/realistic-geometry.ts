@@ -14,6 +14,7 @@
  */
 import type { Vec3 } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
+import { smoothNormals } from "./smooth-normals.ts";
 
 export const METRES_PER_MM = 0.001;
 
@@ -57,7 +58,7 @@ export const projectionAxes = (normal: Triple): readonly [number, number] => {
 };
 
 /** A solid's mesh in the scene's axes, with flat normals and box-projected coordinates. */
-export const sceneGeometry = (mesh: Mesh): SceneGeometry => {
+const flatGeometry = (mesh: Mesh): SceneGeometry => {
   const count = mesh.indices.length;
   const positions = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
@@ -74,6 +75,12 @@ export const sceneGeometry = (mesh: Mesh): SceneGeometry => {
     });
   }
   return { positions, normals, uvs };
+};
+
+/** As `flatGeometry`, and rounded where `smooth`: an imported sofa's facets read as one surface. */
+export const sceneGeometry = (mesh: Mesh, smooth = false): SceneGeometry => {
+  const flat = flatGeometry(mesh);
+  return smooth ? { ...flat, normals: smoothNormals(flat) } : flat;
 };
 
 /** Total area (m²) of the triangles that face up (normal y above `minUp`). */

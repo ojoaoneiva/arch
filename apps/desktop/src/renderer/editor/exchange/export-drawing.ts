@@ -15,6 +15,7 @@ export const FILL_SHADE: Readonly<Record<FillTone, number>> = {
   "cut-light": 0.7,
   room: 0.97,
   surface: 0.93,
+  water: 0.9,
   object: 0.95,
   paper: 1,
   electrical: 0.4,

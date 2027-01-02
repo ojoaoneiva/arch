@@ -6,15 +6,7 @@
  * Every pointer position goes through the snap engine first, so tools receive snapped points;
  * typed values become points too (typed-input), so tools never deal with the keyboard.
  */
-import type {
-  ElementId,
-  LayerId,
-  LevelId,
-  Model,
-  Phase,
-  ProjectDocument,
-  Vec2,
-} from "@grafita/core";
+import type { ElementId, LayerId, LevelId, Model, Phase, ProjectDocument } from "@grafita/core";
 import {
   type DrawingPrimitive,
   type SheetLayout,
@@ -31,6 +23,11 @@ import {
 import { clipboardActions, type ClipboardActions } from "./clipboard-actions.ts";
 import { sheetTones, type DrawingEye, type PlacedTones } from "./drawing-tones.ts";
 import type { DrawingInks } from "./drawing-inks.ts";
+import type { Pane } from "./conceal-place.ts";
+import type { SceneState } from "./scene-state.ts";
+import { pickActions, type PickActions } from "./pick-actions.ts";
+import { planPointer, pointerActions, type PlanPointer } from "./plan-pointer.ts";
+import { keysWithSpace, leaveModes, paneActions, type PaneActions } from "./pane-actions.ts";
 import { createNotifier } from "./session-notifier.ts";
 import { viewActions, type ViewActions } from "./view-actions.ts";
 import {
@@ -101,6 +98,10 @@ export interface EditorState {
   readonly cursor: CanvasCursor;
   /** Hover, previews, grips and entered blocks of the 3D view (M10.6 to M10.11). */
   readonly space: SpaceView;
+  /** The 3D view's settings and cut plane (M11.3). */
+  readonly view3d: SceneState;
+  /** The pane that shows what it hides (M11.5). */
+  readonly revealing: Pane | undefined;
 }
 
 export interface EditorSetup extends SessionSetup {
@@ -108,7 +109,9 @@ export interface EditorSetup extends SessionSetup {
   readonly defaultTool: string;
 }
 
-export interface EditorSession extends SessionActions, ClipboardActions, PanelActions, ViewActions {
+type Actions = SessionActions & ClipboardActions & PanelActions & ViewActions;
+
+export interface EditorSession extends Actions, PaneActions, PickActions, PlanPointer {
   /** Shows a level plan, a saved view or a sheet; the selection is cleared (M3). */
   readonly openView: (target: ViewTarget) => void;
   /** Every sheet laid out on paper, in number order (M3.6). */
@@ -127,11 +130,6 @@ export interface EditorSession extends SessionActions, ClipboardActions, PanelAc
   readonly subscribe: (listener: () => void) => () => void;
   /** Activates a tool by command id; undefined returns to the default tool. */
   readonly activateTool: (id: string | undefined) => void;
-  /** `additive` (Shift) adds to or removes from the selection instead of replacing it. */
-  readonly pointerDown: (point: Vec2, toleranceMm: number, additive?: boolean) => void;
-  readonly pointerMove: (point: Vec2, toleranceMm: number) => void;
-  /** The primary button released: ends a drag the tool began on the press (M5B.2, M5B.9). */
-  readonly pointerUp: (point: Vec2, toleranceMm: number) => void;
   /** Enter with an empty bar: commits what the tool has in progress; false when idle. */
   readonly finish: () => boolean;
   readonly undo: () => void;
@@ -169,6 +167,8 @@ const stateOf = (document: ProjectDocument, working: Working): EditorState => ({
   finished: working.finished,
   cursor: canvasCursor(working.toolId),
   space: working.space,
+  view3d: working.scene,
+  revealing: working.revealing,
 });
 
 /** The tool's rubber band, the snap guides and the outline of what Selecionar would pick. */
@@ -189,7 +189,7 @@ type Drawn = Pick<
 /** The drawn plan, what of it may be picked (locked layers are drawn, not picked) and the images. */
 const derived = (
   setup: EditorSetup,
-  view: Pick<Working, "levelId" | "phases" | "target" | "separators">,
+  view: Pick<Working, "levelId" | "phases" | "target" | "separators" | "revealing">,
 ): Drawn => {
   const model = setup.document.model();
   const shown = shownDrawing(model, view, setup);
@@ -209,6 +209,7 @@ const openTarget = (model: Model, store: WorkingStore, target: ViewTarget): void
     target: resolved,
     levelId: levelOfTarget(model, resolved, store.get().levelId),
     selection: new Set(),
+    revealing: undefined,
   });
 };
 
@@ -233,40 +234,6 @@ const opener =
     after();
   };
 
-type Store = ReturnType<typeof createWorkingStore>;
-
-/** The pointer, snapped, handed to the active tool. */
-const pointerActions = (
-  driver: Driver,
-  store: Store,
-  { snap, onPlan }: { snap: ReturnType<typeof snapper>; onPlan: () => boolean },
-): Pick<EditorSession, "pointerDown" | "pointerMove" | "pointerUp"> => ({
-  pointerDown: (point, toleranceMm, additive = false) => {
-    if (!onPlan()) return;
-    store.set({ additive });
-    driver.apply(store.get().tool.pointerDown(driver.context(), snap(point, toleranceMm)));
-  },
-  pointerMove: (point, toleranceMm) => {
-    if (!onPlan()) return;
-    driver.apply(store.get().tool.pointerMove(driver.context(), snap(point, toleranceMm)));
-  },
-  pointerUp: (point, toleranceMm) => {
-    if (!onPlan()) return;
-    const step = store.get().tool.pointerUp?.(driver.context(), snap(point, toleranceMm));
-    if (step !== undefined) driver.apply(step);
-  },
-});
-
-/**
- * The pointer came to the plan: the 3D gesture lets go of it. False on a section or a sheet
- * while a tool of the 3D view is on: their coordinates are not the plan's.
- */
-const planPointer = (setup: EditorSetup, store: Store) => (): boolean => {
-  store.set({ place: undefined });
-  const { target, toolId } = store.get();
-  return drawable(setup.document.model(), target) || toolId === setup.defaultTool;
-};
-
 /** What of the interface's state still holds in the changed model. */
 const afterChange = (model: Model, { space, selection }: Working): Partial<Working> => {
   const blocks = existing(model, space.blocks);
@@ -277,12 +244,38 @@ const afterChange = (model: Model, { space, selection }: Working): Partial<Worki
   };
 };
 
-/** The 3D gesture reads typed values first, and Esc undoes it before anything else. */
-const keysWithSpace = (keys: SessionActions, space: Space): SessionActions => ({
-  ...keys,
-  typed: (text) => space.typed(text) || keys.typed(text),
-  escape: () => space.cancel() || keys.escape() || space.actions.leave(),
-});
+interface InputParts {
+  readonly driver: Driver;
+  readonly store: WorkingStore;
+  readonly snap: ReturnType<typeof snapper>;
+  readonly space: Space;
+  /** Derives the drawing again, for what changes it without changing the model. */
+  readonly redraw: () => void;
+}
+
+/** What the person does: pointer, keys, panels, clipboard, undo. */
+const inputActions = (setup: EditorSetup, parts: InputParts) => {
+  const { driver, store, snap, space, redraw } = parts;
+  const { read, pickUnder } = pickActions(driver, store, setup.document);
+  const panes = paneActions(driver, store, setup, () => {
+    redraw();
+    driver.apply(store.get().step);
+  });
+  return {
+    ...historyActions(driver, store, setup.document),
+    finish: (): boolean => {
+      const busy = driver.busy();
+      if (busy) driver.leaveSequence();
+      return busy;
+    },
+    ...pointerActions(driver, store, { snap, onPlan: planPointer(setup, store), read }),
+    pickUnder,
+    ...keysWithSpace(keyboardActions(driver, store, setup), space, () => leaveModes(store, panes)),
+    ...panes,
+    ...clipboardActions(driver, store, setup),
+    ...panelActions(driver, store, setup),
+  };
+};
 
 export const createEditorSession = (setup: EditorSetup): EditorSession => {
   const { document } = setup;
@@ -303,7 +296,11 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     store.set({ ...derive(), ...afterChange(model, store.get()) });
   });
   activate(undefined);
+  const redraw = (): void => {
+    store.set(derive());
+  };
   return {
+    ...inputActions(setup, { driver, store, snap, space, redraw }),
     document,
     get levelId() {
       return store.get().levelId;
@@ -313,22 +310,12 @@ export const createEditorSession = (setup: EditorSetup): EditorSession => {
     sheetTones: (layout) => sheetTones(document.model(), layout, setup.solids),
     exchangePrimitives: () => exchangePrimitives(document.model(), store.get(), setup),
     openView: opener(setup, driver, store, () => {
-      store.set(derive());
+      redraw();
       activate(undefined);
     }),
     state: () => state,
     subscribe: notifier.subscribe,
     activateTool: activate,
-    ...pointerActions(driver, store, { snap, onPlan: planPointer(setup, store) }),
-    ...keysWithSpace(keyboardActions(driver, store, setup), space),
     space: space.actions,
-    ...clipboardActions(driver, store, setup),
-    ...panelActions(driver, store, setup),
-    finish: () => {
-      if (!driver.busy()) return false;
-      driver.leaveSequence();
-      return true;
-    },
-    ...historyActions(driver, store, document),
   };
 };

@@ -54,6 +54,8 @@ export interface FigureDefaults {
   readonly variant: number;
   /** A person instead of the plant (M10.27). */
   readonly person?: EntourageFigure | undefined;
+  /** A light instead (M11.6): the symbol of a luminaire. */
+  readonly light?: string | undefined;
 }
 
 export type DoorDefaults = Pick<typeof DEFAULT_DOOR, "width" | "height" | "operation">;

@@ -13,6 +13,10 @@ Convenção: o nome no código é sempre em inglês. A interface usa o termo PT-
 | Escada | Stair | `Stair` | |
 | Vegetação (árvore, arbusto) | Vegetation | `vegetation` | Espécie, altura, copa e semente; árvore gerada no render realista (M5C.17) |
 | Entourage (pessoas, pássaros, objetos de cena) | Entourage | `entourage` | Figuras que dão escala ao desenho; não são projeto nem entram em quantitativos (M10.27, ADR-074, proposto) |
+| Piscina / espelho d'água | Pool / reflecting pool | `pool` | Contorno, profundidade e água editável (M11, ADR-082, proposto) |
+| Chamada | Leader / callout | `leader` | Linha com ponto e texto, presa a um elemento (M12, ADR-085, proposto) |
+| Modelo de vista | View template | `ViewTemplate` | Regra por categoria: normal, meio-tom ou oculto (M12, ADR-084, proposto) |
+| Vista interna | Interior elevation | `ElevationView` | Elevação de uma parede do ambiente, com marcador de até quatro direções (M12) |
 | Render realista / fotorrealista | Realistic / photoreal render | `renderRealistic` / `renderPhotoreal` | Rápido (rasterizado) ou por path tracing (ADR-059, ADR-056) |
 | Rampa | Ramp | `Ramp` | |
 | Porta / janela (esquadria) | Door / Window | `Door`, `Window` | Hospedadas em parede |

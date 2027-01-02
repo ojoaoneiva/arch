@@ -17,6 +17,7 @@ import {
 } from "@grafita/render3d";
 import type { ElementId, Model, MonochromeInk, View } from "@grafita/core";
 import { useEffect, useMemo, useRef, type JSX } from "react";
+import { useCanvasMenu } from "../app/conceal-containers.tsx";
 import { useEditorValue } from "../app/use-editor-value.ts";
 import {
   linksShown,
@@ -26,7 +27,13 @@ import {
   type View3dSettings,
 } from "../editor/bim/view3d-options.ts";
 import type { SpaceView } from "../editor/space/space-types.ts";
-import { useAxisKeys, useSpaceCursor, useSpaceOverlay, useSpacePointer } from "./use-space.ts";
+import {
+  spaceEvent,
+  useAxisKeys,
+  useSpaceCursor,
+  useSpaceOverlay,
+  useSpacePointer,
+} from "./use-space.ts";
 import type { WalkSettings } from "../layout/walk-panel.tsx";
 import { usePhotoreal, type PhotorealJob } from "./use-photoreal.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
@@ -239,6 +246,23 @@ const useSceneOn = (
   return space;
 };
 
+const useSceneMenu = (session: EditorSession, renderer: React.RefObject<Renderer3d | undefined>) =>
+  useCanvasMenu({ session, pane: "scene" }, (event) => {
+    const current = renderer.current;
+    if (current !== undefined) session.space.pick(spaceEvent(current, event.currentTarget, event));
+  });
+
+/** Said while the live view compiles its shaders: the first time takes some seconds. */
+const Preparing = ({ busy }: { readonly busy: boolean }): JSX.Element | null => {
+  const t = useTranslate();
+  if (!busy) return null;
+  return (
+    <p className="app-view3d-busy" role="status">
+      {t("view3d.preparing")}
+    </p>
+  );
+};
+
 export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const { session, onRendererError, photo = 0, onPhoto } = props;
   const t = useTranslate();
@@ -248,13 +272,14 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const events = { onError: onRendererError, onWalkMode: props.onWalkMode };
   const drawn = useDrawn(session, props.settings);
   const wanted = liveStyle(drawn) ? "live" : "work";
-  const { renderer, version, engine } = useRenderer3d(canvas, cube, events, wanted);
+  const { renderer, version, engine, busy } = useRenderer3d(canvas, cube, events, wanted);
   usePhoto(renderer, photo, onPhoto);
   useCamera(renderer, props);
   const shown = useShown(session, drawn);
   const space = useSceneOn(renderer, { ...props, settings: drawn }, { shown, version });
   const pointer = useSpacePointer(session, renderer, props.walk?.mode === "walk");
   const middle = useMiddleClick(renderer);
+  const menu = useSceneMenu(session, renderer);
   useAxisKeys(session);
   useSpaceCursor(session, canvas, { cursor: space.cursor, version });
   return (
@@ -267,6 +292,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
       <canvas
         aria-label={t("view3d.label")}
         className="app-view3d-canvas"
+        aria-busy={busy}
         data-view-engine={engine}
         data-solids={shown.solids.length}
         {...pointer}
@@ -274,17 +300,16 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
           middle(event);
           pointer.onPointerDown?.(event);
         }}
+        onContextMenu={menu.onContextMenu}
+        onMouseDown={menu.onRightPress}
         key={engine}
         ref={canvas}
         role="img"
       />
+      <Preparing busy={busy} />
       <Readout at={readout} text={space.readout} />
-      <ViewCube
-        turnRef={cube}
-        onPreset={(preset) => {
-          renderer.current?.showPreset(preset);
-        }}
-      />
+      {menu.menu}
+      <ViewCube turnRef={cube} onPreset={(preset) => renderer.current?.showPreset(preset)} />
     </div>
   );
 };

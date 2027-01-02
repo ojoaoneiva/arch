@@ -4,7 +4,12 @@ import { vec3, type ElementId } from "@grafita/core";
 import { box } from "@grafita/geometry";
 import type { Solid } from "@grafita/views";
 import { boundsOf, depthRange, fitDistance, presetDirection, sphereOf } from "./camera-math.ts";
-import { buildSceneObjects, colorOf, disposeSceneObjects } from "./scene-objects.ts";
+import {
+  buildSceneObjects,
+  colorOf,
+  disposeSceneObjects,
+  REVEALED_COLOR,
+} from "./scene-objects.ts";
 import { sunSetup } from "./sun-light.ts";
 import { applySelection, pickable, SELECTION_COLOR } from "./selection-look.ts";
 import { lookOf, styleLook, STYLES_3D } from "./styles.ts";
@@ -156,5 +161,26 @@ describe("render styles (M5C.5)", () => {
     expect(colorOf("grey", finish)).toBe(lookOf("grey", "floor").color);
     disposeSceneObjects(wood);
     disposeSceneObjects(real);
+  });
+
+  it("shows what a view hides in its own colour, over the rest made faint (M11.5)", () => {
+    const solids: readonly Solid[] = [
+      { ...solid("wall"), revealed: true },
+      { ...solid("wall"), veiled: true },
+      { ...solid("wall"), faded: true },
+    ];
+    const { children } = buildSceneObjects(solids, "porcelain");
+    const [hidden, rest, outside] = children.filter((o) => o instanceof Mesh);
+    const look = (mesh: Mesh | undefined) => mesh?.material as MeshStandardMaterial;
+    expect(look(hidden).color.getHex()).toBe(REVEALED_COLOR);
+    expect(look(hidden).opacity).toBe(1);
+    expect(look(rest).opacity).toBeGreaterThan(look(outside).opacity);
+    expect(look(rest).opacity).toBeLessThan(1);
+    expect(rest?.castShadow).toBe(false);
+    expect([hidden, rest, outside].map((m) => m?.userData["pickThrough"] as boolean)).toEqual([
+      false,
+      false,
+      true,
+    ]);
   });
 });

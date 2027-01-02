@@ -2,6 +2,7 @@ import { LIBRARY_OBJECT } from "@grafita/core";
 import { materialEntry, modelEntry } from "@grafita/content";
 import { describe, expect, it, vi } from "vitest";
 import { openEditor } from "../open-editor.ts";
+import { demoDusk } from "./demo-dusk.ts";
 import { demoExterior } from "./demo-exterior.ts";
 import { demoInterior } from "./demo-interior.ts";
 import { demoMaquette } from "./demo-maquette.ts";
@@ -50,6 +51,20 @@ describe("demonstration scenes (M8)", () => {
       expect(kinds.has(kind)).toBe(true);
     const [view] = [...model.views.values()];
     expect(view?.scene).toMatchObject({ style: "model-paper", lens: 16 });
+  });
+
+  it("opens the house at dusk: two pools, lamps of every kind and five views (M11.16)", () => {
+    const model = opened(demoDusk("Dusk"));
+    const elements = [...model.elements.values()];
+    const count = (kind: string): number => elements.filter((e) => e.kind === kind).length;
+    expect(count("pool")).toBe(2);
+    expect(count("device")).toBeGreaterThan(50);
+    expect([...model.views.values()].map((v) => v.scene?.hour)).toEqual(Array(5).fill(18.15));
+    for (const e of elements) {
+      if (e.kind === LIBRARY_OBJECT) expect(modelEntry(String(e.props["model"]))).toBeDefined();
+      if (typeof e.props["finish"] === "string")
+        expect(materialEntry(e.props["finish"]), e.props["finish"]).toBeDefined();
+    }
   });
 
   it("builds the same scene every time", () => {

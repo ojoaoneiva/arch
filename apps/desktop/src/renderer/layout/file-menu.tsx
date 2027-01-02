@@ -14,6 +14,7 @@ type FileAction = Extract<
   | "openDemoInterior"
   | "openDemoExterior"
   | "openDemoTropical"
+  | "openDemoDusk"
   | "openDemoMaquette"
   | "save"
   | "saveAs"
@@ -30,6 +31,7 @@ const ITEMS: readonly FileAction[] = [
   "openDemoInterior",
   "openDemoExterior",
   "openDemoTropical",
+  "openDemoDusk",
   "openDemoMaquette",
   "save",
   "saveAs",

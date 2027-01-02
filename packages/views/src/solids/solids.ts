@@ -15,7 +15,7 @@ import { openedSolids } from "./open-storey.ts";
 import type { Solid } from "./solid.ts";
 import { finishMaterial, surfaceOf } from "../bim/finish-materials.ts";
 
-export type { Solid, SolidMaterial } from "./solid.ts";
+export type { Solid, SolidMaterial, SolidWater } from "./solid.ts";
 
 export interface SolidRepresentation {
   readonly kind: string;
@@ -45,7 +45,7 @@ const painted = (solids: readonly Solid[], element: Element, model: Model): read
   const finish = typeof id === "string" ? finishMaterial(id, model.project) : undefined;
   if (finish === undefined) return solids;
   return solids.map((s) =>
-    s.material === "glass" || s.finish !== undefined
+    s.material === "glass" || s.material === "water" || s.finish !== undefined
       ? s
       : { ...s, color: finish.color, finish: surfaceOf(finish) },
   );
@@ -62,6 +62,8 @@ export interface SolidFilter {
   readonly open?: boolean | undefined;
   /** Only these elements (a preview of what a command would change, M10.8). */
   readonly only?: ReadonlySet<ElementId> | undefined;
+  /** Elements the view hides (M11.4), with what they host. */
+  readonly hidden?: ReadonlySet<ElementId> | undefined;
 }
 
 const lifted = (solid: Solid, level: LevelId, dz: number): Solid => {
@@ -89,9 +91,17 @@ export const levelHeights = (model: Model, explode = 0): ReadonlyMap<LevelId, nu
   return new Map(levels.map((level, rank) => [level.id, level.elevation + rank * explode]));
 };
 
-const wanted = (element: Element, { only, phases }: SolidFilter): boolean =>
+/** Whether a view shows the element, wherever its level is. */
+export const wanted = (element: Element, { only, phases, hidden }: SolidFilter): boolean =>
   (only === undefined || only.has(element.id)) &&
+  hidden?.has(element.id) !== true &&
   (phases === undefined || phases.has(element.phase ?? "new"));
+
+/** Paint goes with the wall it covers; the room that owns it stays. */
+const uncovered = (solids: readonly Solid[], { hidden }: SolidFilter): readonly Solid[] =>
+  hidden === undefined || hidden.size === 0
+    ? solids
+    : solids.filter((s) => s.covers === undefined || !hidden.has(s.covers));
 
 export const deriveSolids = (
   model: Model,
@@ -106,7 +116,7 @@ export const deriveSolids = (
       (id) => filter.levels === undefined || filter.levels.has(id),
     );
     if (levels.length === 0) continue;
-    const whole = registry.solids(element, model);
+    const whole = uncovered(registry.solids(element, model), filter);
     const solids = filter.open === true ? openedSolids(whole, element, model) : whole;
     for (const id of levels) {
       const height = heights.get(id) ?? 0;

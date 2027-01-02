@@ -18,12 +18,64 @@ export interface QualityLevel {
   readonly post: boolean;
   /** Grass tufts per m² (0: none). */
   readonly grass: number;
+  /** Lamps lit at once, and the spots among them with a shadow (M11.7). */
+  readonly lights: {
+    readonly count: number;
+    readonly shadows: number;
+    readonly shadowMap: number;
+    readonly fuse: number;
+  };
+  /** Above 1 keeps the plants' closest levels of detail longer; below, steps down sooner. */
+  readonly detail: number;
+  /** How many pools and glazed planes mirror the scene, and how sharply (M11.9, M11.13). */
+  readonly mirrors: {
+    readonly count: number;
+    readonly glass: number;
+    readonly scale: number;
+  };
 }
 
+/**
+ * The most lamps with a shadow. Every shadow is one more picture read by every material, and a
+ * GPU grants sixteen to each: with a surface's own maps, the sky, a mirror and the sun's shadow,
+ * a material with more than this would not be drawn at all.
+ */
+export const MOST_SHADOWS = 6;
+
+const LIGHTS = {
+  low: { count: 40, shadows: 0, shadowMap: 512, fuse: 400 },
+  medium: { count: 128, shadows: 2, shadowMap: 512, fuse: 400 },
+  high: { count: 256, shadows: MOST_SHADOWS, shadowMap: 1024, fuse: 0 },
+} as const;
+
 const LEVELS: Readonly<Record<Exclude<Quality, "auto">, QualityLevel>> = {
-  low: { pixelRatio: 1, shadowMap: 1024, post: false, grass: 0 },
-  medium: { pixelRatio: 1.25, shadowMap: 2048, post: false, grass: 15 },
-  high: { pixelRatio: 2, shadowMap: 4096, post: true, grass: 40 },
+  low: {
+    pixelRatio: 1,
+    shadowMap: 1024,
+    post: false,
+    grass: 0,
+    lights: LIGHTS.low,
+    detail: 0.25,
+    mirrors: { count: 0, glass: 0, scale: 0 },
+  },
+  medium: {
+    pixelRatio: 1.25,
+    shadowMap: 2048,
+    post: false,
+    grass: 15,
+    lights: LIGHTS.medium,
+    detail: 0.4,
+    mirrors: { count: 2, glass: 1, scale: 0.35 },
+  },
+  high: {
+    pixelRatio: 2,
+    shadowMap: 4096,
+    post: true,
+    grass: 40,
+    lights: LIGHTS.high,
+    detail: 1,
+    mirrors: { count: 2, glass: 2, scale: 0.5 },
+  },
 };
 
 export interface GpuInfo {
