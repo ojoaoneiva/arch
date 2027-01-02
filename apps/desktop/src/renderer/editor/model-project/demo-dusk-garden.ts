@@ -44,8 +44,8 @@ const site = (b: Builder): void => {
         height: 2400,
         baseOffset: -60,
         alignment: "center",
-        leftMaterial: "concrete-troweled",
-        rightMaterial: "concrete-troweled",
+        leftMaterial: "cement-grey",
+        rightMaterial: "cement-grey",
       },
       GROUND,
     );
@@ -93,7 +93,7 @@ const pools = (b: Builder): void => {
       at: [18_340, y],
       height: -600,
       rotation: Math.PI,
-      light: { shadow: false, lumens: 2200 },
+      light: { shadow: false, lumens: 800 },
     });
 };
 
@@ -104,7 +104,7 @@ const uplit = (b: Builder, model: string, [x, y]: Xy, more: Placement = {}): voi
     at: [x - 1100, y - 1100],
     height: -40,
     rotation: Math.PI / 4,
-    light: { lumens: 700, beam: 55, tilt: 145, kelvin: 2800, shadow: false },
+    light: { lumens: 480, beam: 55, tilt: 145, kelvin: 2800, shadow: false },
   });
 };
 

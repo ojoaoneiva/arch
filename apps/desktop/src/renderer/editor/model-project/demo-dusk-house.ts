@@ -154,15 +154,15 @@ const wings = (b: Builder): void => {
     panes: [1650, 1650],
     transom: 700,
   });
-  plate(b, HALL, { top: 0, thickness: 120, finish: "floor-light-planks", out: 0 });
+  plate(b, HALL, { top: 0, thickness: 120, finish: "floor-oak-planks", out: 0 });
   const link = box(b, LINK, 3000, GROUND);
   glaze(b, { hostId: link.east, from: 400, to: 7100, height: 2900, panes: [2200, 2200] });
-  plate(b, LINK, { top: 0, thickness: 120, finish: "floor-light-planks" });
+  plate(b, LINK, { top: 0, thickness: 120, finish: "floor-oak-planks" });
   roof(b, LINK, 900, [3000, GROUND]);
   const bedroom = box(b, BEDROOM, 3000, GROUND);
   glaze(b, { hostId: bedroom.south, from: 2900, to: 7410, height: 2900, panes: [1500, 1500] });
   glaze(b, { hostId: bedroom.east, from: 90, to: 3000, height: 2900, panes: [1450] });
-  plate(b, BEDROOM, { top: 0, thickness: 120, finish: "floor-light-planks" });
+  plate(b, BEDROOM, { top: 0, thickness: 120, finish: "floor-oak-planks" });
   roof(b, BEDROOM, 1200, [3000, GROUND]);
 };
 
@@ -198,7 +198,7 @@ const rooms = (b: Builder): void => {
         name,
         number,
         ceilingHeight: height,
-        floorMaterial: "floor-light-planks",
+        floorMaterial: "floor-oak-planks",
         wallMaterial: "paint-beige",
         ceilingMaterial: "paint-off-white",
       },

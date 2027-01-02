@@ -83,9 +83,9 @@ const GREY: Rgb = [0.72, 0.745, 0.77];
 /** The night sky's colour at the horizon (night-sky.ts), so the distance fades into it. */
 const NIGHT_FOG: Rgb = [0.035, 0.045, 0.085];
 /** And at dusk: the violet grey over the horizon. */
-const DUSK_FOG: Rgb = [0.11, 0.1, 0.14];
+const DUSK_FOG: Rgb = [0.115, 0.115, 0.15];
 /** The garden under a dusk sky is dark, and the lamps tell. */
-const DUSK_LIGHT = 0.3;
+const DUSK_LIGHT = 0.55;
 
 const WEATHER_LOOKS: Readonly<Record<Weather, WeatherLook>> = {
   clear: {

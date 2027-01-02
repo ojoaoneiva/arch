@@ -90,7 +90,7 @@ const ceilingSpots = (b: Builder): void => {
         lamp(b, "spot-round", {
           at: [x + dx, y + dx],
           height: HEIGHT - 10,
-          light: { beam: 95, lumens: 360, softness: 1, shadow },
+          light: { beam: 95, lumens: 150, softness: 1, shadow },
         });
 };
 
@@ -111,7 +111,7 @@ const otherLamps = (b: Builder): void => {
     height: 2050,
     rotation: Math.PI / 2,
     length: 1800,
-    light: { lumens: 900, kelvin: 2700 },
+    light: { lumens: 500, kelvin: 2700 },
   });
   lamp(b, "pendant", { at: [2300, 9900], height: 1950, light: { lumens: 500 } });
   lamp(b, "table-lamp", { at: [350, 5950], height: 850, light: { lumens: 300 } });
