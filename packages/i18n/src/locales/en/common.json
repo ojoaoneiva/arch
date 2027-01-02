@@ -10,7 +10,8 @@
     "demoInterior": "Demo – living and dining",
     "demoExterior": "Demo – house with tropical garden",
     "demoTropical": "Demo – tropical garden",
-    "demoMaquette": "Demo – maquette"
+    "demoMaquette": "Demo – maquette",
+    "demoDusk": "Demo – house at dusk"
   },
   "command": {
     "undo": "Undo",
@@ -37,7 +38,8 @@
     "openDemoInterior": "Demo scene · interior",
     "openDemoExterior": "Demo scene · exterior",
     "openDemoTropical": "Demo scene · tropical garden",
-    "openDemoMaquette": "Demo scene · maquette"
+    "openDemoMaquette": "Demo scene · maquette",
+    "openDemoDusk": "Demo scene · house at dusk"
   },
   "units": {
     "mm": "mm",
@@ -139,7 +141,8 @@
     "symbols": "Symbols",
     "roomSeparator": "Room separator",
     "elevator": "Elevator",
-    "library": "Library"
+    "library": "Library",
+    "pool": "Pool"
   },
   "modify": {
     "label": "Modify",
@@ -597,7 +600,9 @@
       "composition": "Composition · {{n}} layers",
       "leaves": "Leaves ({{n}})",
       "series": "Typical floor",
-      "light": "Light"
+      "light": "Light",
+      "water": "Water",
+      "materials": "Materials"
     },
     "preset": "Joinery preset",
     "typeCount": "{{shown}} of {{total}} types",
@@ -731,7 +736,15 @@
     "no": "No",
     "colorSwatch": "Colour {{color}}",
     "colorOther": "Another colour",
-    "figure": "Figure"
+    "figure": "Figure",
+    "copingMaterial": "Coping material",
+    "lining": "Lining",
+    "waterLevel": "Water below the rim",
+    "coping": "Coping width",
+    "poolPlain": "Default",
+    "groupMaterial": "Material {{n}}",
+    "groupAsImported": "As in the file",
+    "groupHidden": "Do not show"
   },
   "furniture": {
     "sofa": "Sofa",
@@ -900,7 +913,8 @@
       },
       "hint": "Hour, weather and wind show in the Realistic style and in renders.",
       "lamps": "Lights",
-      "stillWater": "Still water"
+      "stillWater": "Still water",
+      "dusk": "Dusk"
     },
     "editing": "Editing: {{name}}",
     "editingCopies": "Editing: {{name}} (×{{n}})",
@@ -917,7 +931,8 @@
     "cutShowPlane": "Show plane",
     "cutFlip": "Flip side",
     "cutPlaneHidden": "Cutting · plane hidden",
-    "properties": "3D view"
+    "properties": "3D view",
+    "preparing": "Getting light and materials ready…"
   },
   "symbol": {
     "outlet-low": "Low outlet (30 cm)",
@@ -1123,7 +1138,11 @@
         "stone": "Layers: stone",
         "glass": "Layers: glass",
         "generic": "Layers: generic"
-      }
+      },
+      "waterArea": "Pool: water surface",
+      "waterVolume": "Pool: water volume",
+      "poolLining": "Pool: lining",
+      "coping": "Pool: coping"
     }
   },
   "check": {
@@ -1310,6 +1329,22 @@
       "spot": "Spot",
       "point": "Point",
       "line": "Line"
+    }
+  },
+  "water": {
+    "preset": "Look",
+    "color": "Color",
+    "clarity": "Clarity",
+    "turbulence": "Turbulence",
+    "waveSize": "Wave size",
+    "speed": "Speed",
+    "reflection": "Reflection",
+    "caustics": "Light on the bottom",
+    "presets": {
+      "blue": "Blue pool",
+      "turquoise": "Turquoise pool",
+      "mirror": "Reflecting pool",
+      "lake": "Lake"
     }
   }
 }

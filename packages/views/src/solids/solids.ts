@@ -15,7 +15,7 @@ import { openedSolids } from "./open-storey.ts";
 import type { Solid } from "./solid.ts";
 import { finishMaterial, surfaceOf } from "../bim/finish-materials.ts";
 
-export type { Solid, SolidMaterial } from "./solid.ts";
+export type { Solid, SolidMaterial, SolidWater } from "./solid.ts";
 
 export interface SolidRepresentation {
   readonly kind: string;
@@ -45,7 +45,7 @@ const painted = (solids: readonly Solid[], element: Element, model: Model): read
   const finish = typeof id === "string" ? finishMaterial(id, model.project) : undefined;
   if (finish === undefined) return solids;
   return solids.map((s) =>
-    s.material === "glass" || s.finish !== undefined
+    s.material === "glass" || s.material === "water" || s.finish !== undefined
       ? s
       : { ...s, color: finish.color, finish: surfaceOf(finish) },
   );

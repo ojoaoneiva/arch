@@ -83,6 +83,8 @@ export const SURFACE_RECIPES: Readonly<Record<SolidMaterial, SurfaceRecipe>> = {
   structure: CONCRETE,
   terrain: LAWN,
   vegetation: LAWN,
+  // Water has its own material (gpu/water-material.ts).
+  water: CEILING,
 };
 
 /** The ground around the model: the same lawn as the terrain's, so they meet unseen. */

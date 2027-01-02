@@ -147,6 +147,7 @@ const facesMesh = (segments: readonly Segment[], frame: Frame): Mesh => {
 const filled = ({ material, skin, faded, veiled, proxy }: Solid): boolean =>
   material !== "glass" &&
   material !== "terrain" &&
+  material !== "water" &&
   skin !== true &&
   faded !== true &&
   veiled !== true &&

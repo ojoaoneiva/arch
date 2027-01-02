@@ -91,6 +91,7 @@ const copyTriangle = (target: Triangles, solid: Solid, k: number): void => {
 
 const walksOn = (solid: Solid, options: CollisionOptions): boolean =>
   solid.material !== "vegetation" &&
+  solid.material !== "water" &&
   solid.skin !== true &&
   options.passable?.has(solid.source) !== true;
 

@@ -27,6 +27,7 @@ const ORDER: Readonly<Record<FillTone, number>> = {
   built: 0,
   room: 0,
   surface: 1,
+  water: 2,
   // An elevation's faces share one rank: their own order, far to near, is kept.
   facade: 1,
   glass: 1,

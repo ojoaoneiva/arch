@@ -76,5 +76,7 @@ export * from "./joinery/joinery-presets.ts";
 export * from "./object3d/object3d-model.ts";
 export * from "./sheet/layout-sheet.ts";
 export * from "./terrain/terrain-model.ts";
+export * from "./terrain/setback.ts";
+export * from "./pool/pool-model.ts";
 export * from "./schedules/schedule-types.ts";
 export * from "./schedules/schedules.ts";

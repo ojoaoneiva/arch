@@ -107,7 +107,9 @@ export type FillTone =
   | "built"
   | "below"
   | "plant"
-  | "person";
+  | "person"
+  // M11.12: the water of a pool.
+  | "water";
 
 /** The tone of one patch of an illustrated plant (M10.26): the style gives it a colour. */
 export interface PlantShade {

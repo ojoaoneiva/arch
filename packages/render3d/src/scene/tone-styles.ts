@@ -70,6 +70,7 @@ const allFaces = (
   structure: built,
   terrain: built,
   vegetation: built,
+  water: built,
   ...others,
 });
 
@@ -94,6 +95,7 @@ const WHITE = drawn({
       furniture: faces(0xfafaf7, 0xf0f1eb, 0xcfd0ca, WHITE_SHADOW),
       terrain: faces(0xeeefe4, 0xe6e7d9, 0xb9b9b1, { under: 0xb9b9b1, shadow: 0xc9cabf }),
       vegetation: OLIVE,
+      water: faces(0xdfe6e4, 0xdfe6e4, 0xccd3d0, WHITE_SHADOW),
     }),
     joints: { color: 0xdfe0d8, size: 600 },
     base: { color: 0x59654d, height: 120 },
@@ -163,6 +165,7 @@ const GARDEN = drawn({
     faces: allFaces(faces(0xffffff, 0xfafafa, 0xeeeeee, PALE), {
       floor: faces(0xf6f6f5, 0xf6f6f5, 0xeeeeee, PALE),
       terrain: faces(0xe4ebd3, 0xdbe4c6, 0xcfd6bd, { under: 0xcfd6bd, shadow: 0xc9d3b4 }),
+      water: faces(0xe3ecee, 0xe3ecee, 0xd3dcde, PALE),
       vegetation: faces(0xbac9a5, 0xa8b69a, 0x97a48a, { under: 0x97a48a, shadow: 0x97a48a }),
     }),
     patches: [0xdde6ca, 0xd3dfba],
@@ -209,6 +212,7 @@ const monochrome = (ink: MonochromeInk): StyleLook => {
           shadow: hex(mix(floor, lit, 0.7)),
         }),
         vegetation: light,
+        water: light,
       }),
       figures: {
         plants: oneFamily([hex(shade), hex(lit), hex(floor), hex(mix(white, floor, 0.5))]),

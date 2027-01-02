@@ -48,6 +48,7 @@ const allFills = (color: Rgb): FillTheme => ({
   below: color,
   plant: color,
   person: color,
+  water: color,
 });
 
 const TECHNICAL = plain(DEFAULT_FILL_THEME);

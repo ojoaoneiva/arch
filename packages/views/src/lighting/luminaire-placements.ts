@@ -25,6 +25,8 @@ export interface LightPlacement {
   /** Where it points, a unit vector (points and lines too: a line's strip faces it). */
   readonly toward: Vec3;
   readonly light: Light;
+  /** The height of the floor of its level: where its light bounces. */
+  readonly floor: number;
 }
 
 const isLuminaire = (element: Element): boolean =>
@@ -69,6 +71,7 @@ const ofDevice = (element: Element, height: number, copy: string): readonly Ligh
     ),
     toward,
     light: part,
+    floor: height,
   }));
 };
 
@@ -80,6 +83,7 @@ const ofLibrary = (model: Model, filter: SolidFilter): readonly LightPlacement[]
     at,
     toward: vec3(0, 0, -1),
     light: presetLight("pendant"),
+    floor: at.z,
   }));
 
 export const luminairePlacements = (

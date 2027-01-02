@@ -19,7 +19,14 @@ import {
   type SurfaceProps,
   type WindowProps,
 } from "@grafita/core";
-import { clipBand, extrude, mergeMeshes, type Mesh } from "@grafita/geometry";
+import {
+  clipBand,
+  differenceRings,
+  extrude,
+  extrudeOutline,
+  mergeMeshes,
+  type Mesh,
+} from "@grafita/geometry";
 import { furnitureParts } from "../furniture/furniture-plan.ts";
 import { JOINERY_SOLIDS } from "../joinery/joinery-model.ts";
 import { OBJECT3D_SOLIDS } from "../object3d/object3d-model.ts";
@@ -27,6 +34,8 @@ import { LUMINAIRE_SOLIDS } from "../lighting/luminaire-solids.ts";
 import { LIBRARY_OBJECT_SOLIDS } from "../library/library-object-model.ts";
 import { solidSpans, wallInfo, wallPoint, type WallInfo } from "../bim/wall-model.ts";
 import type { Solid, SolidRepresentation } from "./solids.ts";
+import { POOL_SOLIDS } from "../pool/pool-model.ts";
+import { poolHoles } from "../pool/pool-parts.ts";
 import { STRUCTURE_SOLIDS } from "../structure/structure-model.ts";
 import { TERRAIN_SOLIDS } from "../terrain/terrain-model.ts";
 import { CIRCULATION_SOLIDS } from "../circulation/circulation-model.ts";
@@ -97,12 +106,15 @@ const openingSolids = (element: Element, model: Model): readonly Solid[] => {
 
 const surfaceSolids =
   (material: "slab" | "floor" | "ceiling", below: boolean) =>
-  (element: Element): readonly Solid[] => {
+  (element: Element, model: Model): readonly Solid[] => {
     const s = element.props as unknown as SurfaceProps;
     const [z0, z1] = below
       ? [s.offset - s.thickness, s.offset]
       : [s.offset, s.offset + s.thickness];
-    const slab: Solid = { source: element.id, mesh: extrude(s.boundary, z0, z1), material };
+    // A pool opens what it crosses (M11.12).
+    const holes = poolHoles(model, element.levelId, [z0, z1]).map((ring) => [ring]);
+    const outline = holes.length === 0 ? [[s.boundary]] : differenceRings(s.boundary, holes);
+    const slab: Solid = { source: element.id, mesh: extrudeOutline(outline, z0, z1), material };
     const strips = parapetStrips(s).map((ring) =>
       extrude(ring, s.offset, s.offset + (s.parapet ?? 0)),
     );
@@ -141,6 +153,7 @@ export const BIM_SOLIDS: readonly SolidRepresentation[] = [
   ...STRUCTURE_SOLIDS,
   ELEVATOR_SOLIDS,
   ...TERRAIN_SOLIDS,
+  POOL_SOLIDS,
   ...CIRCULATION_SOLIDS,
   ...RAILING_SOLIDS,
   LIBRARY_OBJECT_SOLIDS,

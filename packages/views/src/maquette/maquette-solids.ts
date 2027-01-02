@@ -19,6 +19,7 @@ import {
   type Outline,
   type TerrainPlate,
 } from "@grafita/geometry";
+import { poolHoles } from "../pool/pool-parts.ts";
 import type { Solid } from "../solids/solids.ts";
 import { ballTree } from "./ball-tree.ts";
 
@@ -96,6 +97,16 @@ const pileOf = (plates: readonly TerrainPlate[], interval: number): Pile => {
   return { plates: [...base, ...plates], step };
 };
 
+/** The pools dug in the ground, between two heights above project zero (M11.12). */
+const holesOf =
+  (model: Model, { source }: Solid) =>
+  ([z0, z1]: readonly [number, number]): Outline => {
+    const level = model.elements.get(source)?.levelId;
+    if (level === undefined) return [];
+    const base = model.levels.get(level)?.elevation ?? 0;
+    return poolHoles(model, level, [z0 - base, z1 - base]).map((ring) => [ring]);
+  };
+
 const terrainPieces = (model: Model, solid: Solid, board: Board | undefined): Solid[] => {
   const props = model.elements.get(solid.source)?.props as unknown as TerrainProps;
   const tin = terrainTin(props.boundary, props.points);
@@ -112,11 +123,13 @@ const terrainPieces = (model: Model, solid: Solid, board: Board | undefined): So
     ...(faded === undefined ? {} : { faded }),
     ...(pickThrough === undefined ? {} : { pickThrough }),
   });
+  const holes = holesOf(model, solid);
   const floor = board === undefined ? Infinity : board.top - BOARD;
   const pieces = plates.map(({ top, outline }) => {
     const [z0, z1] = [top - step * (1 - JOINT) + lift, top + lift];
     const open = board !== undefined && z1 > floor;
-    const kept = open ? differencePolygons(outline, board.outline) : outline;
+    const above = open ? differencePolygons(outline, board.outline) : outline;
+    const kept = differencePolygons(above, holes([z0, z1]));
     return piece(extrudeOutline(kept, z0, z1), "terrain");
   });
   if (board === undefined) return pieces;

@@ -32,6 +32,8 @@ import { joineryFields } from "./joinery-fields.ts";
 import { numberField, selectField, textField } from "./field-builders.ts";
 import { lightFields } from "./light-fields.ts";
 import { M5_FIELDS } from "./m5-fields.ts";
+import { object3dFields } from "./object3d-fields.ts";
+import { poolFields } from "./pool-fields.ts";
 import { libraryObjectFields } from "./library-fields.ts";
 import { roomFields } from "./room-fields.ts";
 import { wallTypeField } from "./wall-type-field.ts";
@@ -174,10 +176,11 @@ const FIELDS: Readonly<Record<string, (model: Model, element: Element) => Field[
   ceiling: surfaceFields,
   room: roomFields,
   furniture: furnitureFields,
-  object3d: (_model, e) => [textField(e, "name"), numberField(e, "elevation")],
+  object3d: object3dFields,
   device: deviceFields,
   joinery: joineryFields,
   ...M5_FIELDS,
+  pool: poolFields,
   "library-object": libraryObjectFields,
   entourage: entourageFields,
 };

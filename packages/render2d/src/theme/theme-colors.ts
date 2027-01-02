@@ -95,4 +95,5 @@ export const DEFAULT_FILL_THEME: FillTheme = {
   below: [0.969, 0.969, 0.969],
   plant: [0.93, 0.94, 0.93],
   person: [1, 1, 1],
+  water: [0.86, 0.92, 0.94],
 };

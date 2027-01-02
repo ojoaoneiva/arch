@@ -21,6 +21,7 @@ const PEN: Partial<Record<SolidMaterial, LineStyle>> = {
   frame: "opening",
   furniture: "object",
   vegetation: "object",
+  water: "object",
 };
 
 /** Whether the section fills this solid where its plane cuts it. */

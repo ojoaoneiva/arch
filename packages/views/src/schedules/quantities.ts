@@ -7,6 +7,7 @@
  * height range of the survey.
  */
 import {
+  POOL,
   TERRAIN,
   wallLayers,
   type ColumnProps,
@@ -19,17 +20,17 @@ import {
   type WallTypeProps,
 } from "@grafita/core";
 import { area } from "@grafita/geometry";
-import { setbackRing } from "../terrain/terrain-model.ts";
+import { setbackRing } from "../terrain/setback.ts";
+import { poolRows } from "../pool/pool-quantities.ts";
 import {
   column,
   label,
   perimeter,
   round2,
+  type Row,
   type Schedule,
   type ScheduleCell,
 } from "./schedule-types.ts";
-
-type Row = readonly [key: string, value: number, unit: string];
 
 const sum = (elements: readonly Element[], f: (e: Element) => number): number =>
   elements.reduce((total, e) => total + f(e), 0);
@@ -77,7 +78,17 @@ const layerRows = (model: Model, walls: readonly Element[]): Row[] => {
   ]);
 };
 
-const COUNTED = ["door", "window", "opening", "stair", "ramp", "furniture", "device", "joinery"];
+const COUNTED = [
+  "door",
+  "window",
+  "opening",
+  "stair",
+  "ramp",
+  "pool",
+  "furniture",
+  "device",
+  "joinery",
+];
 /** The label of a count: the toolbar name of what is placed. */
 const COUNT_LABEL: Readonly<Record<string, string>> = {
   device: "schedule.item.devices",
@@ -111,6 +122,7 @@ export const quantities = (model: Model): Schedule => {
       }) / 1e9,
       "m³",
     ],
+    ...poolRows(of(POOL)),
     ...["column", "foundation", ...COUNTED].map((kind): Row => [
       COUNT_LABEL[kind] ?? `toolbar.${kind}`,
       of(kind).length,

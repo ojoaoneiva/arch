@@ -57,6 +57,7 @@ export * from "./bim/light.ts";
 export * from "./bim/structure.ts";
 export * from "./bim/elevator.ts";
 export * from "./bim/terrain.ts";
+export * from "./bim/pool.ts";
 export * from "./elements/markers.ts";
 export * from "./elements/sheet-marks.ts";
 export * from "./bim/circulation.ts";

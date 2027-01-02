@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { id, LEVEL, modelOf } from "../bim/house.fixture.ts";
 import { BIM_SOLIDS } from "../solids/bim-solids.ts";
 import { createSolidRegistry, deriveSolids } from "../solids/solids.ts";
-import { createTerrainPlan, setbackRing } from "./terrain-model.ts";
+import { setbackRing } from "./setback.ts";
+import { createTerrainPlan } from "./terrain-model.ts";
 
 const lot = [vec2(0, 0), vec2(10_000, 0), vec2(10_000, 20_000), vec2(0, 20_000)];
 const terrain = (points: readonly { x: number; y: number; z: number }[], setback = 0): Element => ({

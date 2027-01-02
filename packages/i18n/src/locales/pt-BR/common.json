@@ -10,7 +10,8 @@
     "demoInterior": "Demonstração – estar e jantar",
     "demoExterior": "Demonstração – casa com jardim tropical",
     "demoTropical": "Demonstração – jardim tropical",
-    "demoMaquette": "Demonstração – maquete"
+    "demoMaquette": "Demonstração – maquete",
+    "demoDusk": "Demonstração – casa ao entardecer"
   },
   "command": {
     "undo": "Desfazer",
@@ -37,7 +38,8 @@
     "openDemoInterior": "Cena de demonstração · interior",
     "openDemoExterior": "Cena de demonstração · exterior",
     "openDemoTropical": "Cena de demonstração · jardim tropical",
-    "openDemoMaquette": "Cena de demonstração · maquete"
+    "openDemoMaquette": "Cena de demonstração · maquete",
+    "openDemoDusk": "Cena de demonstração · casa ao entardecer"
   },
   "units": {
     "mm": "mm",
@@ -139,7 +141,8 @@
     "symbols": "Símbolos",
     "roomSeparator": "Separador de ambientes",
     "elevator": "Elevador",
-    "library": "Biblioteca"
+    "library": "Biblioteca",
+    "pool": "Piscina"
   },
   "modify": {
     "label": "Modificar",
@@ -597,7 +600,9 @@
       "composition": "Composição · {{n}} camadas",
       "leaves": "Folhas ({{n}})",
       "series": "Pavimento tipo",
-      "light": "Luz"
+      "light": "Luz",
+      "water": "Água",
+      "materials": "Materiais"
     },
     "preset": "Modelo de marcenaria",
     "typeCount": "{{shown}} de {{total}} tipos",
@@ -731,7 +736,15 @@
     "no": "Não",
     "colorSwatch": "Cor {{color}}",
     "colorOther": "Outra cor",
-    "figure": "Figura"
+    "figure": "Figura",
+    "copingMaterial": "Material da borda",
+    "lining": "Revestimento",
+    "waterLevel": "Água abaixo da borda",
+    "coping": "Largura da borda",
+    "poolPlain": "Padrão",
+    "groupMaterial": "Material {{n}}",
+    "groupAsImported": "Como no arquivo",
+    "groupHidden": "Não mostrar"
   },
   "furniture": {
     "sofa": "Sofá",
@@ -900,7 +913,8 @@
       },
       "hint": "Hora, clima e vento aparecem no estilo Realista e no render.",
       "lamps": "Luzes",
-      "stillWater": "Água parada"
+      "stillWater": "Água parada",
+      "dusk": "Fim de tarde"
     },
     "editing": "Editando: {{name}}",
     "editingCopies": "Editando: {{name}} (×{{n}})",
@@ -917,7 +931,8 @@
     "cutShowPlane": "Mostrar plano",
     "cutFlip": "Inverter lado",
     "cutPlaneHidden": "Cortando · plano oculto",
-    "properties": "Vista 3D"
+    "properties": "Vista 3D",
+    "preparing": "Preparando a luz e os materiais…"
   },
   "symbol": {
     "outlet-low": "Tomada baixa (30 cm)",
@@ -1123,7 +1138,11 @@
         "stone": "Camadas: pedra",
         "glass": "Camadas: vidro",
         "generic": "Camadas: genérico"
-      }
+      },
+      "waterArea": "Piscina: espelho d'água",
+      "waterVolume": "Piscina: volume de água",
+      "poolLining": "Piscina: revestimento",
+      "coping": "Piscina: borda"
     }
   },
   "check": {
@@ -1310,6 +1329,22 @@
       "spot": "Foco",
       "point": "Ponto",
       "line": "Linha"
+    }
+  },
+  "water": {
+    "preset": "Aparência",
+    "color": "Cor",
+    "clarity": "Transparência",
+    "turbulence": "Turbulência",
+    "waveSize": "Tamanho da onda",
+    "speed": "Velocidade",
+    "reflection": "Reflexo",
+    "caustics": "Luz no fundo",
+    "presets": {
+      "blue": "Piscina azul",
+      "turquoise": "Piscina turquesa",
+      "mirror": "Espelho d'água",
+      "lake": "Lago"
     }
   }
 }

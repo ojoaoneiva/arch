@@ -12,6 +12,7 @@ import { createWallTool } from "./wall-tool.ts";
 import { createPlacedTool } from "./placed-tool.ts";
 import { PLACED } from "./placed-specs.ts";
 import { createTerrainTool } from "./terrain-tool.ts";
+import { POOL_DEFAULTS } from "@grafita/core";
 import { createMaterialTool } from "./material-tool.ts";
 import { createFiguresTool } from "./figures-tool.ts";
 import { createLibraryTool } from "./library-tool.ts";
@@ -35,6 +36,7 @@ export const bimTools = (names: BimToolNames): ReadonlyMap<string, ToolFactory> 
     ["slab", () => createSurfaceTool("slab")],
     ["floor", () => createSurfaceTool("floor")],
     ["ceiling", () => createSurfaceTool("ceiling")],
+    ["pool", () => createSurfaceTool("pool", POOL_DEFAULTS)],
     ["room", () => createRoomTool(names.room)],
     ["roomSeparator", createRoomSeparatorTool],
     ["furniture", createFurnitureTool],

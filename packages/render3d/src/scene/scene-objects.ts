@@ -120,6 +120,7 @@ const SOLID_MATERIALS: readonly Solid["material"][] = [
   "structure",
   "terrain",
   "vegetation",
+  "water",
 ];
 
 /** The id the edge pass tells materials apart by (1 and up; 0 is the background). */
@@ -143,8 +144,8 @@ const meshOf = (solid: Solid, drawn: Drawn, style: Style3d): Mesh => {
       solid.pickThrough === true ||
       solid.faded === true ||
       lookOf(style, solid.material).opacity === 0,
-    // The terrain is a surface, not a closed solid: the cut fill cannot count through it.
-    open: solid.material === "terrain",
+    // The terrain and the water are surfaces, not closed solids: the cut fill cannot count through it.
+    open: solid.material === "terrain" || solid.material === "water",
   });
   // Glass and finish skins leave the surface pass: their edges are those of what is behind.
   if (solid.material !== "glass" && solid.skin !== true && !ghostly(solid))

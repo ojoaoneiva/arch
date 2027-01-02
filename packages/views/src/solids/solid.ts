@@ -1,5 +1,5 @@
 /** One derived solid (M2.7): what every representation gives and every 3D style draws. */
-import type { Element, LevelId, LightSwitch } from "@grafita/core";
+import type { Element, LevelId, LightSwitch, Vec2, Water } from "@grafita/core";
 import type { Mesh } from "@grafita/geometry";
 import type { SurfaceFinish } from "../bim/finish-materials.ts";
 
@@ -14,7 +14,15 @@ export type SolidMaterial =
   | "furniture"
   | "structure"
   | "terrain"
-  | "vegetation";
+  | "vegetation"
+  | "water";
+
+/** The water of a pool (M11.12): its look, how deep it is and what the pool opens. */
+export interface SolidWater extends Water {
+  readonly depth: number;
+  /** The pool's outer edge in plan: the ground around the model stops there. */
+  readonly opening: readonly Vec2[];
+}
 
 export interface Solid {
   readonly source: Element["id"];
@@ -47,6 +55,10 @@ export interface Solid {
   readonly revealed?: true;
   /** A lamp (M11.6), and when it is on: the realistic views make it glow. */
   readonly lamp?: LightSwitch;
+  /** A flat face of water, which the realistic views ripple. */
+  readonly water?: SolidWater;
+  /** An imported mesh, whose small facets stand for curves: the realistic views round them. */
+  readonly smooth?: true;
   /** The face a cut plane opens, black in every style (M11.1). */
   readonly cutFace?: true;
 }

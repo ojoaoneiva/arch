@@ -80,6 +80,7 @@ const CUT_FROM: Readonly<Record<Solid["material"], MaquetteSurface | undefined>>
   furniture: BALSA,
   terrain: FOAM,
   vegetation: FOAM,
+  water: FOAM,
 };
 
 /** The material each solid is cut from; undefined for glass, which is acrylic. */
