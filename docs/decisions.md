@@ -252,7 +252,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** os renderizadores ficam em `render3d`, alimentados pelos mesmos sólidos derivados (regra 3). Atualiza [05](05-geometry-and-rendering.md).
 
-### ADR-057 - Plano de corte no 3D por planos de recorte, sem booleana (Proposta; o autor revisa no PR; **controles e aparência substituídos em parte pela ADR-079**, ainda não implementada)
+### ADR-057 - Plano de corte no 3D por planos de recorte, sem booleana (Proposta; o autor revisa no PR; **controles e aparência substituídos em parte pela ADR-079**)
 **Contexto:** M5C.6, Ref3D e Corte3DMovel. **Proposta:**
 - O corte usa os planos de recorte da GPU do three.js: nada de booleana 3D (ADR-047), nada de dependência nova.
 - As tampas do que foi cortado (#505050 sólido) saem por máscara de estêncil por sólido; o restante clareia para branco; móveis e portas do interior ficam em linha fina cinza clara.
@@ -378,7 +378,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** precisa de leitura compatível do campo atual e teste com arquivo antigo. Se os modelos pedirem tabela própria, há migração testada (regra 8). Atualiza [04](04-bim-data-model.md) e [08](08-ux-ui.md).
 
-### ADR-083 - Cena de validação com blocos do SketchUp só na máquina do autor (Proposta)
+### ADR-083 - Cena de validação com blocos do SketchUp só na máquina do autor (Proposta, implementada no M11; o autor revisa no PR)
 **Contexto:** o autor quer a cena montada com os blocos `.skp` dele, não gerados. A licença não foi verificada, e o importador perde material e textura. **Proposta:**
 - O objeto importado ganha material por grupo, escolhido do catálogo, com textura projetada por caixa. Texturas do `.skp` continuam fora.
 - O código versiona a casa sem os blocos. O projeto completo é um arquivo local.
@@ -386,7 +386,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** a cena que outros abrem no app sai sem esses móveis. Se o autor quiser distribuí-la, é preciso trocar os blocos por modelos com licença.
 
-### ADR-082 - Piscina como elemento do modelo, com água animada na GPU (Proposta)
+### ADR-082 - Piscina como elemento do modelo, com água animada na GPU (Proposta, implementada no M11; o autor revisa no PR)
 **Contexto:** o modelo não tem água (ponto 9 do M10). **Proposta:**
 - Elemento `pool`: contorno, profundidade, nível da água, borda, revestimento e aparência da água. Espelho d'água e lago são predefinições do mesmo elemento.
 - O recorte do terreno e dos pisos é derivado, não gravado neles; apagar a piscina devolve o chão.
@@ -395,17 +395,17 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** mais consumo de GPU e bateria com a água em movimento, por isso a pausa. Base nos nós do three.js já instalado, sem dependência nova. Atualiza [04](04-bim-data-model.md) e [14](14-visualization-3d.md).
 
-### ADR-081 - Luz artificial com fotometria simples, céu de crepúsculo e reflexos em três níveis (Proposta)
+### ADR-081 - Luz artificial com fotometria simples, céu de crepúsculo e reflexos em três níveis (Proposta, implementada no M11; o autor revisa no PR)
 **Contexto:** as luminárias acendem como pontos iguais, o vidro só reflete o céu e a hora azul não tem cor quente. **Proposta:**
 - A luminária (`device`) ganha dados de luz opcionais: tipo, abertura, borda, lúmens, temperatura ou cor, direção, quando acende, sombra. Ausentes, valem os padrões do símbolo. Assim a mesma luminária serve à luminotécnica do M12 e ao 3D.
 - Luzes sem peça visível (foco livre) são o mesmo elemento, com símbolo próprio.
-- Céu de crepúsculo por HDRI CC0 embutido, como na ADR-064.
+- Céu de crepúsculo por HDRI CC0 embutido, como na ADR-064. *Na implementação: cores próprias no shader, sem HDRI.*
 - Reflexo plano na água e nos vidros principais, em tela no resto, mapa de ambiente como reserva; limites por nível de qualidade.
-- Luz rebatida: escolher entre as duas técnicas do three.js por medição.
+- Luz rebatida: escolher entre as duas técnicas do three.js por medição. *Na implementação: luzes de rebatimento derivadas das luminárias; o reflexo em tela não entrou.*
 
 **Consequências:** sem dependência nova e sem migração. Projetos existentes mudam de aparência à noite, porque as luminárias passam a ter foco. Custo de quadro maior, controlado pelos níveis de qualidade.
 
-### ADR-080 - Ocultar elementos por vista (Proposta)
+### ADR-080 - Ocultar elementos por vista (Proposta, implementada no M11; o autor revisa no PR)
 **Contexto:** o doc 04 já previa "elementos ocultos nela", mas a vista só esconde categorias. **Proposta:**
 - Lista de ids ocultos na vista. A planta do nível e o 3D de trabalho não são vistas salvas; a lista deles fica no projeto, para sobreviver ao fechar.
 - Oculta só o desenho. Junções de parede, contorno de ambiente e quantitativos usam o modelo inteiro. Portas e janelas somem com a parede. Em corte e elevação, o oculto não encobre o que está atrás.
@@ -415,7 +415,7 @@ Provedor brasileiro vs "merchant of record" internacional; Pix e cartão obrigat
 
 **Consequências:** campos opcionais, sem migração. Vale para tela, prancha e PDF.
 
-### ADR-079 - Plano de corte do 3D nas propriedades da vista, com plano ocultável (Proposta)
+### ADR-079 - Plano de corte do 3D nas propriedades da vista, com plano ocultável (Proposta, implementada no M11; o autor revisa no PR)
 **Contexto:** pedido do autor em 2026-12-31, com duas imagens. Hoje o corte liga por um botão na barra e tem painel flutuante. Substitui essa parte da ADR-057. **Proposta:**
 - Os controles vão para as propriedades da vista 3D; o botão e o painel saem.
 - O plano é desenhado, arrastável e selecionável, mas continua sendo estado da vista, não elemento.

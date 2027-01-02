@@ -713,9 +713,9 @@ Seis capturas de vídeo do autor, com pedaços de outras janelas e textos sobrep
 
 **Vegetação do catálogo que mais se aproxima:** coqueiro (palmeiras altas), bananeira (as folhas largas iluminadas), areca e licuala (maciços), fícus e tipuana (copas do fundo), pândano (a árvore de galhos do terraço), dracena-vermelha e bromélia (bordas). Falta uma folhagem baixa e densa, como filodendro: compor com o que existe e escala reduzida.
 
-## 24. Luz artificial (M11.6 e M11.7) [PROPOSTO, ADR-081]
+## 24. Luz artificial (M11.6 e M11.7) [PROPOSTO, ADR-081; implementado, à espera da revisão do autor]
 
-Hoje cada luminária vira um ponto que ilumina para todos os lados, com a mesma cor e força, sem sombra, e só as 12 mais próximas acendem.
+**Como ficou:** luzes agrupadas por região da tela (`ClusteredLighting`), até 40, 128 ou 256 conforme a qualidade. Com sombra: 0, 2 ou 6. O teto de 6 não é de desempenho: cada sombra é mais uma textura lida por todo material, e a GPU garante só 16 por material; acima disso ele some da imagem. Luminárias quentes são puxadas 42 % para o branco, como o balanço de branco de uma câmera; em 2.700 K puros a sala ficaria laranja ao lado do céu azul.
 
 | Tipo | Parâmetros | Uso na cena |
 |---|---|---|
@@ -730,7 +730,14 @@ Hoje cada luminária vira um ponto que ilumina para todos os lados, com a mesma 
 - **Limites:** cada luz com sombra redesenha a cena do ponto de vista dela. Quantas cabem se mede na GPU do autor. A escolha considera distância, intensidade e o que está no quadro, com transição suave.
 - **Fora:** arquivos fotométricos IES de fabricante, nesta entrega.
 
-## 25. Céu, vidro, reflexos e luz rebatida (M11.8 a M11.11) [PROPOSTO, ADR-081]
+## 25. Céu, vidro, reflexos e luz rebatida (M11.8 a M11.11) [PROPOSTO, ADR-081; implementado, à espera da revisão do autor]
+
+**Como ficou**, onde difere do plano abaixo:
+
+- **Céu:** cores próprias no shader, sem HDRI novo.
+- **Espelhos em rodízio:** um espelho desenha a cena inteira de novo e custa mais que a própria vista. Quando a máquina não acompanha, só um é refeito a cada dois quadros durante o movimento; com a câmera parada e só a água ondulando, nenhum. Ao parar, todos são atualizados.
+- **Reflexo em tela:** não entrou.
+- **Luz rebatida:** cada grupo de luminárias ganha uma luz fraca que sobe do piso. É barata e não depende da GPU, mas não faz sombra; por isso os móveis têm pouca sombra de contato ao vivo.
 
 - **Céu:** HDRI CC0 de crepúsculo como fundo e como luz, pelo mesmo caminho do M9.3, com ajuste de cor e giro. Se nenhum servir, degradê próprio de três cores mais nuvens. A fonte e a licença entram no catálogo.
 - **Reflexos, do mais fiel ao mais barato:**
@@ -741,7 +748,7 @@ Hoje cada luminária vira um ponto que ilumina para todos os lados, com a mesma 
 - **Verificar no início:** os nós existem no three.js 0.188 do projeto, mas não achei documentação que garanta o reflexo em tela na reserva WebGL 2. Sem suporte, usa o mapa de ambiente.
 - **Alcance honesto:** ao vivo não haverá luz física completa, sobretudo na luz rebatida e em vidro atrás de vidro. O render Fotorrealista traça os raios e é onde a comparação com a foto vale. Ele também precisa receber as luzes, a água e os blocos importados.
 
-## 26. Água (M11.12 e M11.13) [PROPOSTO, ADR-082]
+## 26. Água (M11.12 e M11.13) [PROPOSTO, ADR-082; implementado, à espera da revisão do autor]
 
 | Controle | O que faz |
 |---|---|
@@ -762,7 +769,7 @@ Os nomes seguem a ideia do Lumion (cor, altura de onda, cáusticas). Espuma fica
 ## 27. A casa e os blocos (M11.14 a M11.17)
 
 - **Só o que as câmeras veem.** Fundo, lateral, área gourmet, varanda, piscina, espelho d'água, jardim e muro. O quarto ao fundo é um cômodo raso com cortina, luz e um móvel. Medidas estimadas pelas imagens [HIPÓTESE], com porta de 2,10 m, mesa de 0,75 m e poltrona como régua.
-- **Blocos, escolhidos só pelo nome** (os arquivos ainda não foram abertos; a escolha final vem depois de vê-los):
+- **Blocos**, conferidos em 2027-01-02. Entraram as primeiras opções da tabela, o pendente linear e as espreguiçadeiras. O `sofa-martin` traz dois sofás, e só um é usado; a `luminaria-de-piso-solon` é reta, não em arco; o `voil` tem 2,60 m e não alcança o forro, então a cortina é a do app.
 
 | Lugar | Primeira opção | Alternativa |
 |---|---|---|

@@ -405,7 +405,7 @@ Pedido do autor em 2026-12-29; decisões nas ADR-068, ADR-069 e ADR-071. [DECIDI
 - No Navegador, menu do pavimento: **Isolar no 3D** abre a vista em axonométrica, no ângulo isométrico, enquadrada, mantendo o estilo atual. [PROPOSTO]
 - Uma etiqueta na vista mostra o nome do pavimento isolado e um × que volta a mostrar todos. [PROPOSTO]
 
-## 2.4 Plano de corte e elementos ocultos (M11, 2026-12-31; não implementado)
+## 2.4 Plano de corte e elementos ocultos (M11, 2026-12-31; implementado em 2027-01-02)
 
 Pedido do autor em 2026-12-31; decisões nas ADR-079 e ADR-080. Onde conflitar com as seções anteriores, vale esta.
 
@@ -430,7 +430,8 @@ Como o Revit faz ([mostrar e reexibir ocultos](https://help.autodesk.com/view/RV
 | Ocultação temporária | sim | fica fora, para manter simples [PROPOSTO] |
 
 - No modo, a seleção mostra um botão só: **Reexibir** ou **Ocultar**, conforme o elemento. Esc sai do modo. [PROPOSTO]
-- Atalho: escolher na implementação, conferindo a tabela da seção 2.2. [ABERTO]
+- Atalhos: EH oculta, EU reexibe, RH mostra os ocultos. [PROPOSTO]
+- A água entra pelo botão **Piscina**, ao lado de Terreno. [PROPOSTO]
 
 ## 3. Painel direito (substituído pelo item 1 da seção 2.1; conteúdo mantido)
 
