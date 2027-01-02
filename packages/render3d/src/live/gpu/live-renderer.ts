@@ -119,6 +119,7 @@ const presetPose = (live: Live, preset: ViewPreset | undefined): CameraPose => {
 const photoOf = (live: Live, onTurn: TurnListener | undefined): Uint8Array => {
   const canvas = live.renderer?.domElement;
   if (canvas === undefined) return new Uint8Array();
+  live.content?.materials.mirrors.turns.begin("all");
   drawLive(live, onTurn);
   const copy = document.createElement("canvas");
   copy.width = canvas.width;

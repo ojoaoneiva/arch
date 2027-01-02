@@ -15,7 +15,8 @@ import {
 import { cubeMatrix, type TurnListener } from "../../scene/cube-turn.ts";
 import { easeInOut } from "../../navigation/camera-tween.ts";
 import { fitGrips } from "../../scene/overlay-objects.ts";
-import { FULL_RESOLUTION, nextResolution } from "../quality.ts";
+import type { MirrorPace, MirrorTurns } from "../../realistic/mirror-turns.ts";
+import { nextResolution } from "../quality.ts";
 import { toScene } from "../../realistic/realistic-geometry.ts";
 import { levelNow, type Live } from "./live-state.ts";
 
@@ -26,7 +27,8 @@ const LAMPS_EVERY_MS = 500;
 const STILL_AIR = 0.01;
 
 export const pixelRatioOf = (live: Live): number =>
-  Math.min(globalThis.devicePixelRatio, levelNow(live).pixelRatio) * live.resolution.scale;
+  Math.min(globalThis.devicePixelRatio, levelNow(live).pixelRatio) *
+  (live.moving ? live.resolution.scale : 1);
 
 const exposureOf = (live: Live, env: Environment): number =>
   live.stage?.exposure ?? env.exposure * 2 ** live.exposure;
@@ -47,14 +49,17 @@ const easeEnvironment = (live: Live, now: number): boolean => {
   return t < 1;
 };
 
-/** Dynamic resolution while moving; full scale once still. */
+/**
+ * Dynamic resolution while moving; full scale once still. What a move found out about the
+ * machine is kept for the next one, which then starts fluid.
+ */
 const adapt = (live: Live, now: number, ms: number): boolean => {
   const moving = now - live.lastMove < MOVING_MS;
-  const before = live.resolution.scale;
-  Object.assign(live, {
-    resolution: moving ? nextResolution(live.resolution, ms) : FULL_RESOLUTION,
-  });
-  if (live.resolution.scale !== before) {
+  const before = pixelRatioOf(live);
+  // The frame that starts a move lasted as long as the rest before it.
+  const resolution = live.moving && moving ? nextResolution(live.resolution, ms) : live.resolution;
+  Object.assign(live, { moving, resolution });
+  if (pixelRatioOf(live) !== before) {
     live.renderer?.setPixelRatio(pixelRatioOf(live));
     Object.assign(live, { dirty: true });
   }
@@ -122,12 +127,38 @@ const flow = (live: Live, now: number): boolean => {
   return true;
 };
 
+/** The mirrors wait their turn on a machine that falls behind, and rest while only water moves. */
+const paceOf = (live: Live, changing: boolean): MirrorPace => {
+  if (changing) return live.resolution.scale < 1 ? "turns" : "all";
+  return live.dirty ? "all" : "still";
+};
+
 /** One step of what moves but the water: the environment, the camera, the weather, the lamps. */
 const changes = (live: Live, now: number, ms: number): boolean => {
   const easing = easeEnvironment(live, now);
   const moving = adapt(live, now, ms);
   const animated = weather(live, now, ms);
   return easing || moving || animated;
+};
+
+/** Once still, one more picture for the mirrors that waited. */
+const settle = (live: Live, changing: boolean, turns: MirrorTurns | undefined): void => {
+  if (!changing && turns?.stale() === true) Object.assign(live, { dirty: true });
+};
+
+/** One frame, drawn if something is to be seen; whether another is due. */
+const frame = (live: Live, onTurn: TurnListener | undefined, now: number, ms: number): boolean => {
+  const changing = changes(live, now, ms);
+  const water = rippling(live);
+  const ripple = water && flow(live, now);
+  const turns = live.content?.materials.mirrors.turns;
+  settle(live, changing, turns);
+  if (live.dirty || changing || ripple) {
+    turns?.begin(paceOf(live, changing));
+    drawLive(live, onTurn);
+    Object.assign(live, { lastDraw: now });
+  }
+  return changing || water || live.dirty;
 };
 
 /** Starts the loop if it is not running; it stops itself when nothing changes. */
@@ -138,17 +169,9 @@ export const wake = (live: Live, onTurn: TurnListener | undefined): void => {
   const tick = (now: number): void => {
     const ms = now - last;
     last = now;
-    const changing = changes(live, now, ms);
-    const water = rippling(live);
-    const ripple = water && flow(live, now);
-    if (live.dirty || changing || ripple) {
-      drawLive(live, onTurn);
-      Object.assign(live, { lastDraw: now });
-    }
-    if (!(changing || water || live.dirty)) {
-      void live.renderer?.setAnimationLoop(null);
-      Object.assign(live, { looping: false });
-    }
+    if (frame(live, onTurn, now, ms)) return;
+    void live.renderer?.setAnimationLoop(null);
+    Object.assign(live, { looping: false });
   };
   Object.assign(live, { looping: true });
   void live.renderer.setAnimationLoop(tick);

@@ -19,8 +19,6 @@ export interface PresetSettings {
   readonly width: number;
   readonly height: number;
   readonly shadowMap: number;
-  /** Ambient occlusion and bloom. */
-  readonly post: boolean;
   /** Frames averaged (antialiasing and soft shadows). */
   readonly frames: number;
   /** Drawn this many times larger and scaled down (one frame only needs it). */
@@ -28,10 +26,10 @@ export interface PresetSettings {
 }
 
 export const PRESETS: Readonly<Record<RenderPreset, PresetSettings>> = {
-  draft: { width: 1200, height: 900, shadowMap: 2048, post: true, frames: 1, supersample: 2 },
-  standard: { width: 1600, height: 1200, shadowMap: 4096, post: true, frames: 8, supersample: 1 },
-  high: { width: 2400, height: 1800, shadowMap: 4096, post: true, frames: 16, supersample: 1 },
-  ultra: { width: 3200, height: 2400, shadowMap: 8192, post: true, frames: 32, supersample: 1 },
+  draft: { width: 1200, height: 900, shadowMap: 2048, frames: 1, supersample: 2 },
+  standard: { width: 1600, height: 1200, shadowMap: 4096, frames: 8, supersample: 1 },
+  high: { width: 2400, height: 1800, shadowMap: 4096, frames: 16, supersample: 1 },
+  ultra: { width: 3200, height: 2400, shadowMap: 8192, frames: 32, supersample: 1 },
 };
 
 /** The radical inverse of `index` in `base`: 0.5, 0.25, 0.75, 0.125… for base 2. */

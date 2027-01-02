@@ -16,11 +16,18 @@ import { builtinAOContext, mrt, normalView, pass, screenUV } from "three/tsl";
 import { ao } from "three/addons/tsl/display/GTAONode.js";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 
+export interface PostPipeline {
+  readonly render: () => void;
+  /** Compiles the scene for these passes, whose targets are not the screen's. */
+  readonly compile: () => Promise<void>;
+  readonly dispose: () => void;
+}
+
 export const postPipeline = (
   renderer: WebGPURenderer,
   scene: Scene,
   camera: Camera,
-): RenderPipeline => {
+): PostPipeline => {
   const prePass = pass(scene, camera);
   prePass.transparent = false;
   prePass.setMRT(mrt({ output: normalView }));
@@ -35,5 +42,16 @@ export const postPipeline = (
   // The typings of the TSL addons describe BloomNode as a plain object.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   pipeline.outputNode = color.add(bloom(color, 0.05, 0.2, 1.4));
-  return pipeline;
+  return {
+    render: () => {
+      pipeline.render();
+    },
+    compile: async () => {
+      await prePass.compileAsync(renderer);
+      await scenePass.compileAsync(renderer);
+    },
+    dispose: () => {
+      pipeline.dispose();
+    },
+  };
 };

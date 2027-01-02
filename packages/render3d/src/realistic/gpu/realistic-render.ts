@@ -20,6 +20,7 @@ import { pngBytes } from "../../webgl/pick.ts";
 import { FOV } from "../../webgl/stage.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { toScene } from "../realistic-geometry.ts";
+import { MOST_SHADOWS } from "../../live/quality.ts";
 import { PRESETS, type PresetSettings, type RenderPreset } from "../render-presets.ts";
 import { accumulateFrames } from "./accumulate-frames.ts";
 import { artificialLights, clusterLights, type LightLimits } from "./artificial-lights.ts";
@@ -50,10 +51,14 @@ export interface RealisticRequest {
   readonly signal: AbortSignal;
 }
 
-/** More shadows than the live view, and sharper: a render draws each once. */
-const RENDER_LIGHTS: LightLimits = { count: 256, shadows: 10, shadowMap: 2048, fuse: 0 };
+/** Sharper shadows than the live view's: a render draws each once. */
+const RENDER_LIGHTS: LightLimits = { count: 256, shadows: MOST_SHADOWS, shadowMap: 2048, fuse: 0 };
 
-const RENDER_MIRRORS = { count: 4, glass: 6, scale: 1 };
+/**
+ * Each mirror is a picture of its own, smoothed: at the render's full size a few would fill the
+ * memory of a small machine.
+ */
+const RENDER_MIRRORS = { count: 2, glass: 3, scale: 0.5 };
 
 /** Read through a call: the signal changes while the render awaits. */
 const cancelled = (signal: AbortSignal): boolean => signal.aborted;
@@ -127,7 +132,7 @@ const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: D
   Object.assign(renderer, {
     toneMappingExposure: environment.exposure * 2 ** (request.exposure ?? 0),
   });
-  return { stage, environment, preset, face: content.materials.mirrors.face };
+  return { stage, environment, preset, mirrors: content.materials.mirrors };
 };
 
 /** Renders the view; undefined when cancelled. */
@@ -139,25 +144,23 @@ export const renderRealistic = async (
   const disposers: Disposers = [];
   try {
     request.onProgress?.(0.05);
-    const { stage, environment, preset, face } = await sceneOf(renderer, request, disposers);
+    const { stage, environment, preset, mirrors } = await sceneOf(renderer, request, disposers);
     request.onProgress?.(0.5);
     if (cancelled(request.signal)) return undefined;
     const camera = cameraOf(request, preset);
-    face(camera.position);
-    await renderer.compileAsync(stage.scene, camera);
-    const pipeline = preset.post ? postPipeline(renderer, stage.scene, camera) : undefined;
-    disposers.push(() => pipeline?.dispose());
-    const draw = (): void => {
-      if (pipeline === undefined) renderer.render(stage.scene, camera);
-      else pipeline.render();
-    };
+    mirrors.face(camera.position);
+    const pipeline = postPipeline(renderer, stage.scene, camera);
+    disposers.push(pipeline.dispose);
+    await pipeline.compile();
     // The first frames build the shadow map and the pipeline's targets.
-    for (let frame = 0; frame < 3; frame += 1) {
+    for (let frame = 0; frame < 2; frame += 1) {
       await nextFrame();
       if (cancelled(request.signal)) return undefined;
-      draw();
+      pipeline.render();
     }
     request.onProgress?.(0.6);
+    // What they show stays: drawing them again for every frame would take most of the time.
+    mirrors.turns.begin("still");
     const picture = await accumulateFrames({
       canvas,
       camera,
@@ -165,7 +168,7 @@ export const renderRealistic = async (
       apply: (env) => {
         stage.apply(env, false);
       },
-      draw,
+      draw: pipeline.render,
       width: preset.width,
       height: preset.height,
       frames: preset.frames,

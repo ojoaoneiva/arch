@@ -99,7 +99,7 @@ export const surfaceMaps = (recipe: SurfaceRecipe): SurfaceMaps => {
 /** The materials of one render; `dispose` frees them and their maps. */
 export interface MaterialSet {
   /** Water and glass, and where they mirror the scene from (M11.9, M11.13). */
-  readonly mirrors: Pick<MirrorMaterials, "root" | "face">;
+  readonly mirrors: Pick<MirrorMaterials, "root" | "face" | "turns">;
   readonly of: (solid: Solid) => Material;
   readonly ground: (recipe: SurfaceRecipe, color: number) => Material;
   /**

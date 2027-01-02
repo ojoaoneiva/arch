@@ -35,10 +35,17 @@ export interface QualityLevel {
   };
 }
 
+/**
+ * The most lamps with a shadow. Every shadow is one more picture read by every material, and a
+ * GPU grants sixteen to each: with a surface's own maps, the sky, a mirror and the sun's shadow,
+ * a material with more than this would not be drawn at all.
+ */
+export const MOST_SHADOWS = 6;
+
 const LIGHTS = {
   low: { count: 40, shadows: 0, shadowMap: 512, fuse: 400 },
   medium: { count: 128, shadows: 2, shadowMap: 512, fuse: 400 },
-  high: { count: 256, shadows: 6, shadowMap: 1024, fuse: 0 },
+  high: { count: 256, shadows: MOST_SHADOWS, shadowMap: 1024, fuse: 0 },
 } as const;
 
 const LEVELS: Readonly<Record<Exclude<Quality, "auto">, QualityLevel>> = {

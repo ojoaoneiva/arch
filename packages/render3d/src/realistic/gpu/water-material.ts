@@ -35,7 +35,7 @@ import {
   vec4,
   viewportTexture,
 } from "three/tsl";
-import { sceneMirror } from "./scene-mirror.ts";
+import { sceneMirror, type MirrorUse } from "./scene-mirror.ts";
 import type { SolidWater } from "@grafita/views";
 import { METRES_PER_MM } from "../realistic-geometry.ts";
 import { WATER_SIZE, waterPixels, WAVES_ACROSS } from "../water-pixels.ts";
@@ -97,8 +97,8 @@ const inView = (direction: Node<"vec3">): Node<"vec3"> =>
   cameraViewMatrix.mul(vec4(direction, 0)).xyz.normalize();
 
 /** The scene seen from below the water, and the object that tells where the water is. */
-const mirrorOf = (slope: Node<"vec2">, height: number, resolutionScale: number) => {
-  const mirror = sceneMirror(resolutionScale);
+const mirrorOf = (slope: Node<"vec2">, height: number, use: MirrorUse) => {
+  const mirror = sceneMirror(use);
   mirror.target.rotateX(-Math.PI / 2);
   mirror.target.position.y = height;
   mirror.uvNode = mirror.uvNode?.add(slope.mul(0.35)) ?? null;
@@ -115,8 +115,8 @@ export interface WaterRequest {
   readonly water: SolidWater;
   /** The surface's height in the scene, in metres. */
   readonly height: number;
-  /** How sharp its mirror is (1 as the screen); 0 mirrors only the sky. */
-  readonly mirror: number;
+  /** Without one it mirrors only the sky. */
+  readonly mirror: MirrorUse | undefined;
 }
 
 export const waterMaterial = ({ water, height, mirror }: WaterRequest): WaterMaterial => {
@@ -136,7 +136,7 @@ export const waterMaterial = ({ water, height, mirror }: WaterRequest): WaterMat
   const bottom = viewportTexture(screenUV.add(shift)).rgb;
   const seen = bottom.mul(tint.pow(through.oneMinus())).mul(webOf(water).add(1));
   const inside = seen.mul(through).mul(mirrored.oneMinus());
-  const glass = mirror > 0 ? mirrorOf(slope, height, mirror) : undefined;
+  const glass = mirror !== undefined ? mirrorOf(slope, height, mirror) : undefined;
   const material = new MeshPhysicalNodeMaterial({ roughness: 0.06, metalness: 0 });
   Object.assign(material, {
     transparent: true,

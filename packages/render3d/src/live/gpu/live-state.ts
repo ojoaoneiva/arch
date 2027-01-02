@@ -9,7 +9,7 @@
  * otherwise the first frame compiles them one by one and the window freezes for seconds.
  */
 import { ACESFilmicToneMapping, Group, NeutralToneMapping, type Object3D, type Scene } from "three";
-import type { RenderPipeline, WebGPURenderer } from "three/webgpu";
+import type { WebGPURenderer } from "three/webgpu";
 import type { ElementId } from "@grafita/core";
 import type { LibraryPlacement, LightPlacement, Solid } from "@grafita/views";
 import { modelSet, type ModelSet } from "../../library/gpu/model-set.ts";
@@ -23,7 +23,7 @@ import {
   type ArtificialLights,
   type LightLimits,
 } from "../../realistic/gpu/artificial-lights.ts";
-import { postPipeline } from "../../realistic/gpu/post-pipeline.ts";
+import { postPipeline, type PostPipeline } from "../../realistic/gpu/post-pipeline.ts";
 import { rainOf, type Rain } from "../../realistic/gpu/rain.ts";
 import { realisticStage, type RealisticStage } from "../../realistic/gpu/realistic-scene.ts";
 import { loadDaylight } from "../../realistic/gpu/daylight.ts";
@@ -55,7 +55,7 @@ export interface Live {
   readonly cam: LiveCamera;
   content: LiveContent | undefined;
   stage: RealisticStage | undefined;
-  pipeline: RenderPipeline | undefined;
+  pipeline: PostPipeline | undefined;
   models: ModelSet | undefined;
   modelRequests: readonly LibraryPlacement[];
   modelAbort: AbortController | undefined;
@@ -82,6 +82,8 @@ export interface Live {
   blend: Blend | undefined;
   exposure: number;
   resolution: Resolution;
+  /** The camera is moving. */
+  moving: boolean;
   lastMove: number;
   lastSky: number;
   lastLamps: number;
@@ -137,6 +139,7 @@ export const initialLive = (cam: LiveCamera): Live => ({
   blend: undefined,
   exposure: 0,
   resolution: FULL_RESOLUTION,
+  moving: false,
   lastMove: 0,
   lastSky: 0,
   lastLamps: 0,
@@ -215,7 +218,8 @@ export const rebuild = (live: Live, onReady: () => void): void => {
     Object.assign(live, { ready: true, dirty: true });
     onReady();
   };
-  renderer.compileAsync(stage.scene, live.cam.camera).then(done, done);
+  const compiling = pipeline?.compile() ?? renderer.compileAsync(stage.scene, live.cam.camera);
+  compiling.then(done, done);
   // The photographed daylight (daylight.ts) arrives once; the stage relights with it.
   void loadDaylight().then(() => {
     if (live.stage !== stage) return;

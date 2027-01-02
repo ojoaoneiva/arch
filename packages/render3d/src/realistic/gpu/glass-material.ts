@@ -16,7 +16,7 @@ import {
 } from "three/webgpu";
 import { cameraPosition, normalWorldGeometry, positionWorld, uniform, vec3 } from "three/tsl";
 import type { Object3D, UniformNode } from "three/webgpu";
-import { sceneMirror } from "./scene-mirror.ts";
+import { sceneMirror, type MirrorUse } from "./scene-mirror.ts";
 import type { GlassPlane } from "../glass-planes.ts";
 
 /** How much a lit room shows in the panes at night, where no lamp is modelled (0 to 1). */
@@ -34,8 +34,8 @@ export interface GlassMaterial {
   readonly face: (eye: Vector3) => void;
 }
 
-const mirrorOf = ({ normal, point }: GlassPlane, resolutionScale: number) => {
-  const mirror = sceneMirror(resolutionScale);
+const mirrorOf = ({ normal, point }: GlassPlane, use: MirrorUse) => {
+  const mirror = sceneMirror(use);
   const at = new Vector3(...point);
   const across = new Vector3(...normal);
   const { target } = mirror;
@@ -54,16 +54,16 @@ const mirrorOf = ({ normal, point }: GlassPlane, resolutionScale: number) => {
   };
 };
 
-/** `mirror`: how sharp the mirror of the plane is (1 as the screen); 0 mirrors only the sky. */
+/** Without a plane, or a mirror for it, the glass mirrors only the sky. */
 export const glassMaterial = (
   plane: GlassPlane | undefined,
-  mirror: number,
+  mirror: MirrorUse | undefined,
   glow: WindowGlow,
 ): GlassMaterial => {
   const eye = cameraPosition.sub(positionWorld).normalize();
   const facing = eye.dot(normalWorldGeometry).abs().clamp(0, 1);
   const mirrored = facing.oneMinus().pow(5).mul(0.9).add(0.08);
-  const scene = plane !== undefined && mirror > 0 ? mirrorOf(plane, mirror) : undefined;
+  const scene = plane !== undefined && mirror !== undefined ? mirrorOf(plane, mirror) : undefined;
   const material = new MeshPhysicalNodeMaterial({ roughness: 0.03, metalness: 0, ior: 1.5 });
   Object.assign(material, {
     transparent: true,
