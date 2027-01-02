@@ -38,12 +38,26 @@ describe("SketchUp reader", () => {
     expect(result.value[0]?.positions.slice(6, 9)).toEqual([0, -1000, 1000]);
   });
 
-  it("refuses models past the triangle limit and models with nothing to draw", () => {
-    const huge = prim(
-      triangle,
-      Array.from({ length: (MESH_LIMITS.triangles + 1) * 3 }, () => 0),
+  it("joins corners until a block with too many triangles fits, and refuses the hopeless", () => {
+    // Forty slivers a millimetre apart, and one large face.
+    const slivers = Array.from({ length: 40 }, (_, i) => {
+      const x = i / 1000;
+      return prim([x, 0, 0, x + 0.001, 0, 0, x, 0, 0.001], [0, 1, 2]);
+    });
+    const large = prim(triangle, [0, 1, 2]);
+    const fits = collect([...slivers, large], [], { read: 100, keep: 20 });
+    if (!fits.ok) throw new Error(fits.error);
+    expect(fits.value[0]?.indices.length).toBeLessThanOrEqual(20 * 3);
+    const apart = Array.from({ length: 9 }, () => large);
+    expect(collect(apart, [], { read: 100, keep: 5 })).toEqual({ ok: false, error: "too-large" });
+    expect(collect(apart, [], { read: 5, keep: 5 })).toEqual({ ok: false, error: "too-large" });
+  });
+
+  it("refuses too many materials and models with nothing to draw", () => {
+    const many = Array.from({ length: MESH_LIMITS.groups + 1 }, (_, i) =>
+      prim(triangle, [0, 1, 2], i),
     );
-    expect(collect([huge], [])).toEqual({ ok: false, error: "too-large" });
+    expect(collect(many, [])).toEqual({ ok: false, error: "too-large" });
     expect(collect([prim([], [])], [])).toEqual({ ok: false, error: "empty" });
     const line = {
       positions: [0, 0, 0, 1, 0, 0, 2, 0, 0],

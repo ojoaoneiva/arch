@@ -9,6 +9,7 @@
  */
 import { err, ok, MESH_LIMITS, triples, type MeshGroup, type Result } from "@grafita/core";
 import { buildScene, worldPositions, type GlbPrimitive } from "openskp";
+import { clustered, type Triangles } from "./skp-reduce.ts";
 import { simplifiedHull } from "./skp-outline.ts";
 import type { SkpImport } from "./skp-types.ts";
 
@@ -33,35 +34,67 @@ export const colorOf = (material: unknown): readonly [number, number, number] =>
   return [channel(factor[0]), channel(factor[1]), channel(factor[2])];
 };
 
-const append = (into: Building, prim: GlbPrimitive): void => {
+/** One primitive in the model's units and axes. */
+const converted = (prim: GlbPrimitive): Triangles => ({
+  positions: triples(worldPositions(prim)).flatMap(([x, y, z]) => [x * 1000, -z * 1000, y * 1000]),
+  indices: Array.from(prim.indices),
+});
+
+const append = (into: Building, { positions, indices }: Triangles): void => {
   const offset = into.positions.length / 3;
-  for (const [x, y, z] of triples(worldPositions(prim)))
-    into.positions.push(x * 1000, -z * 1000, y * 1000);
-  for (const index of prim.indices) into.indices.push(index + offset);
+  // Loops, not push(...values): a real block has more values than a call takes arguments.
+  for (const p of positions) into.positions.push(p);
+  for (const index of indices) into.indices.push(index + offset);
 };
 
-/** The primitives merged by material, refused past the limits. */
-export const collect = (
+export interface ReadLimits {
+  /** Triangles a file may have, and those the project keeps of it. */
+  readonly read: number;
+  readonly keep: number;
+}
+const LIMITS: ReadLimits = { read: 6_000_000, keep: MESH_LIMITS.triangles };
+
+/** Cells tried for a file with too many triangles, in millimetres: the finest that fits wins. */
+const CELLS = [3, 5, 8, 13, 21, 34] as const;
+
+/** The primitives merged by material, joined by `cell` (0: as they are); undefined past `keep`. */
+const merged = (
   prims: readonly GlbPrimitive[],
   materials: readonly unknown[],
-): Result<Building[], SkpReadError> => {
+  { cell, keep }: { readonly cell: number; readonly keep: number },
+): Building[] | undefined => {
   const byMaterial = new Map<number, Building>();
   let triangles = 0;
   for (const prim of prims) {
-    triangles += prim.indices.length / 3;
-    if (triangles > MESH_LIMITS.triangles || byMaterial.size >= MESH_LIMITS.groups)
-      return err("too-large");
     const known = byMaterial.get(prim.materialIndex);
+    if (known === undefined && byMaterial.size >= MESH_LIMITS.groups) return undefined;
     const group = known ?? {
       positions: [],
       indices: [],
       color: colorOf(materials[prim.materialIndex]),
     };
     byMaterial.set(prim.materialIndex, group);
-    append(group, prim);
+    const mesh = cell === 0 ? converted(prim) : clustered(converted(prim), cell);
+    triangles += mesh.indices.length / 3;
+    if (triangles > keep) return undefined;
+    append(group, mesh);
   }
-  const groups = [...byMaterial.values()].filter((g) => g.indices.length > 0);
-  return groups.length === 0 ? err("empty") : ok(groups);
+  return [...byMaterial.values()].filter((g) => g.indices.length > 0);
+};
+
+/** The primitives merged by material, with fewer triangles if they are too many. */
+export const collect = (
+  prims: readonly GlbPrimitive[],
+  materials: readonly unknown[],
+  { read, keep }: ReadLimits = LIMITS,
+): Result<Building[], SkpReadError> => {
+  const total = prims.reduce((n, p) => n + p.indices.length / 3, 0);
+  if (total > read) return err("too-large");
+  for (const cell of total > keep ? CELLS : [0]) {
+    const groups = merged(prims, materials, { cell, keep });
+    if (groups !== undefined) return groups.length === 0 ? err("empty") : ok(groups);
+  }
+  return err("too-large");
 };
 
 const range = (groups: readonly Building[], axis: 0 | 1 | 2): { min: number; max: number } => {

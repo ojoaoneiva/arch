@@ -9,6 +9,7 @@ import {
 import { BIM_SOLIDS, createSolidRegistry, deriveSolids, object3dPlan } from "@grafita/views";
 import { describe, expect, it, vi } from "vitest";
 import { vec2 } from "@grafita/core";
+import { elementFields } from "../bim/element-fields.ts";
 import { openEditor } from "../open-editor.ts";
 import { skpExport } from "./export-skp.ts";
 import { placeSkp } from "./import-skp.ts";
@@ -79,6 +80,24 @@ describe("SketchUp in the editor (M4.11)", () => {
       props: { ...object.props, assetId: "00000000-0000-4000-8000-00000000ffff" },
     };
     expect(createSolidRegistry(BIM_SOLIDS).solids(lost, model)).toEqual([]);
+  });
+
+  it("shows each group in its colour, in the material given to it, or not at all (M11.15)", () => {
+    const session = open();
+    const command = placeSkp(session.levelId, reply, "Cadeira");
+    if (command === undefined) throw new Error("not placed");
+    session.execute(command);
+    const model = session.document.model();
+    const object = [...model.elements.values()].find((e) => e.kind === "object3d");
+    if (object === undefined) throw new Error("no object");
+    const solidOf = (e: typeof object) => createSolidRegistry(BIM_SOLIDS).solids(e, model)[0];
+    const color = (reply.groups[0]?.color ?? []).map((c) => c / 255);
+    expect(solidOf(object)?.color).toEqual(color);
+    const field = elementFields(model, object).find((x) => x.key === "materials.0");
+    const give = (value: string) => ({ ...object, props: field?.update?.(value) ?? {} });
+    expect(solidOf(give("fabric-linen-grey"))?.finish?.texture).toBe("fabric-linen-grey");
+    expect(solidOf(give("hidden"))).toBeUndefined();
+    expect(give("").props["materials"]).toEqual({});
   });
 
   it("refuses an invalid reply", () => {
