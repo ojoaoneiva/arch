@@ -38,3 +38,12 @@ export const generated = byCategory((category) => (id, generator, [pt, en, es], 
   split: true,
   ...extra,
 }));
+
+/** A plant made in Blender with its own three levels of detail (ADR-087): `from` names its file. */
+export const authored = byCategory((category) => (id, file, [pt, en, es], extra = {}) => ({
+  id,
+  category,
+  names: { pt, en, es },
+  from: { authored: file },
+  ...extra,
+}));

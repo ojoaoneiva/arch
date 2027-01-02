@@ -10,6 +10,7 @@ import type { CatalogModel, ModelCategory } from "../../packages/content/src/cat
 import { CACHE, fetchFile, inBatches, saveLock } from "./fetch.ts";
 import { writePublic, writeThumb } from "./material-build.ts";
 import { encodeWebp } from "./codecs.ts";
+import { authoredDocument, authoredLevels } from "./authored-model.ts";
 import { processModel } from "./model-process.ts";
 import { readBuilt, writeBuilt } from "./built.ts";
 import {
@@ -70,13 +71,16 @@ export const polyhavenModel = async (asset: string, resolution: "1k" | "4k"): Pr
 
 const documentOf = async (source: ModelSource): Promise<Document> => {
   if ("asset" in source.from) return polyhavenModel(source.from.asset, "1k");
+  if ("authored" in source.from) return authoredDocument(source.from.authored);
   const { generate } = await import("./generators/generators.ts");
   return generate(source.from.generator);
 };
 
 const sourceInfo = async (source: ModelSource): Promise<CatalogModel["source"]> => {
-  if (!("asset" in source.from))
-    return { name: "grafita", asset: source.from.generator, authors: [], license: "own" };
+  if (!("asset" in source.from)) {
+    const asset = "authored" in source.from ? source.from.authored : source.from.generator;
+    return { name: "grafita", asset, authors: [], license: "own" };
+  }
   const info = await polyhavenInfo("models", source.from.asset);
   return {
     name: "polyhaven",
@@ -99,7 +103,8 @@ const thumbOf = async (source: ModelSource): Promise<string | undefined> => {
 const variantThumbs = async (source: ModelSource, doc: Document): Promise<string[]> => {
   if ("asset" in source.from) return [];
   const { plantThumbs } = await import("./generators/plant-thumbs.ts");
-  const pictures = await plantThumbs(doc);
+  // An authored model's nodes are the levels of one plant: the closest is its picture.
+  const pictures = (await plantThumbs(doc)).slice(0, "authored" in source.from ? 1 : undefined);
   return Promise.all(
     pictures.map(async (pixels, i) => {
       const file = `content/thumbs/${source.id}-${String(i)}.webp`;
@@ -133,6 +138,7 @@ const buildModel = async (source: ModelSource): Promise<CatalogModel> => {
     height: source.height,
     budget: source.budget ?? BUDGET[source.category],
     textureMax: source.textureMax ?? 1024,
+    levels: "authored" in source.from ? authoredLevels(doc) : undefined,
   });
   const file = `content/models/${source.id}.glb`;
   const bytes = writePublic(file, await io().writeBinary(doc));
@@ -151,6 +157,7 @@ const buildModel = async (source: ModelSource): Promise<CatalogModel> => {
     bytes,
     variants,
     ...behaviourOf(source, variants),
+    ...("authored" in source.from ? { authored: true } : {}),
     mount: source.mount ?? "floor",
   };
 };

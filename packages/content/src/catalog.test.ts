@@ -46,16 +46,18 @@ describe("the bundled content library (M8, ADR-062)", () => {
   it("holds at least 100 materials across every category, and only the author's plants", () => {
     expect(materials.length).toBeGreaterThanOrEqual(100);
     expect(new Set(materials.map((m) => m.category))).toEqual(new Set(MATERIAL_CATEGORIES));
-    // Since 2026-12-27 (ADR-067) every model is a plant the author made from scans of their own.
+    // Plants made from the author's scans (ADR-067) and the ones made in Blender (ADR-087).
     expect(models.every((m) => SECTION_OF[m.category] === "vegetation")).toBe(true);
     expect(models.every((m) => m.source.license === "own")).toBe(true);
     expect(models.map((m) => m.id).sort()).toEqual(
       [
         "areca",
         "banana",
+        "banana-tree",
         "beccariophoenix",
         "boxwood",
         "coconut-palm",
+        "coconut-tall",
         "cordyline",
         "ficus",
         "guzmania",
@@ -65,6 +67,7 @@ describe("the bundled content library (M8, ADR-062)", () => {
         "pandanus",
         "stachys",
         "tipuana",
+        "tropical-tree",
       ].sort(),
     );
     expect(new Set(models.map((m) => m.category))).toEqual(
@@ -92,6 +95,18 @@ describe("the bundled content library (M8, ADR-062)", () => {
     expect(palm?.variants.map((v) => v.thumb)).toEqual(
       [0, 1, 2].map((i) => `content/thumbs/coconut-palm-${String(i)}.webp`),
     );
+  });
+
+  it("keeps the Blender plants light enough to stand by the hundred (ADR-087)", () => {
+    const authored = models.filter((m) => m.authored === true);
+    expect(authored.map((m) => m.id)).toEqual(["coconut-tall", "tropical-tree", "banana-tree"]);
+    for (const { id, variants, bytes } of authored) {
+      const [near = 0, middle = 0, far = 0] = variants[0]?.triangles ?? [];
+      expect(near, id).toBeLessThanOrEqual(14_000);
+      expect(middle, id).toBeLessThanOrEqual(3500);
+      expect(far, id).toBeLessThanOrEqual(500);
+      expect(bytes, id).toBeLessThan(3 * 2 ** 20);
+    }
   });
 
   it("names a file only when it is there, and leaves no file unnamed", () => {

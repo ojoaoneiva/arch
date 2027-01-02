@@ -69,11 +69,20 @@ describe("library panel state (M8)", () => {
       "banana",
       "guzmania",
       "stachys",
+      "coconut-tall",
+      "tropical-tree",
+      "banana-tree",
     ]);
     const palms = browse({ ...INITIAL_FILTER, category: "palm" }, new Set(), nameOf);
-    expect(palms.map((e) => e.id)).toEqual(["coconut-palm", "beccariophoenix", "areca", "licuala"]);
+    expect(palms.map((e) => e.id)).toEqual([
+      "coconut-palm",
+      "beccariophoenix",
+      "areca",
+      "licuala",
+      "coconut-tall",
+    ]);
     const found = browse({ ...INITIAL_FILTER, text: "praia" }, new Set(), nameOf);
-    expect(found.map((e) => e.id)).toEqual(["coconut-palm", "pandanus"]);
+    expect(found.map((e) => e.id)).toEqual(["coconut-palm", "pandanus", "coconut-tall"]);
     const only = { ...INITIAL_FILTER, favouritesOnly: true };
     expect(browse(only, new Set(["coconut-palm", "sofa-modern"]), nameOf).map((e) => e.id)).toEqual(
       ["coconut-palm"],

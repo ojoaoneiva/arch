@@ -75,6 +75,9 @@ const READINGS: Readonly<Record<string, Reading>> = {
   banana: { ...LEAVES, light: 3 },
   guzmania: LEAVES,
   stachys: { ...LEAVES, light: 3 },
+  "coconut-tall": LEAVES,
+  "tropical-tree": TUFTS,
+  "banana-tree": { ...LEAVES, light: 3 },
 };
 const FLOWERING: ReadonlySet<string> = new Set(["guzmania"]);
 

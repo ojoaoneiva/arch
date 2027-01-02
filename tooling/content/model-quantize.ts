@@ -34,7 +34,7 @@ const quantized = (values: Float32Array, map: (v: number, i: number) => number) 
 
 interface Attribute {
   readonly type: "VEC3" | "VEC2";
-  readonly array: Int16Array | Int8Array | Uint16Array | Float32Array;
+  readonly array: Int16Array | Int8Array | Uint16Array | Uint8Array | Float32Array;
   readonly normalized: boolean;
 }
 
@@ -50,6 +50,12 @@ const uvAccessor = (doc: Document, buffer: Buffer, uvs: Float32Array): Accessor 
   if (!inUnit) return accessorOf(doc, buffer, { type: "VEC2", array: uvs, normalized: false });
   const array = Uint16Array.from(uvs, (v) => Math.round(v * 65_535));
   return accessorOf(doc, buffer, { type: "VEC2", array, normalized: true });
+};
+
+/** Colours per vertex in 8 bits. */
+const colorAccessor = (doc: Document, buffer: Buffer, colors: Float32Array): Accessor => {
+  const array = Uint8Array.from(colors, (v) => Math.round(Math.max(0, Math.min(1, v)) * 255));
+  return accessorOf(doc, buffer, { type: "VEC3", array, normalized: true });
 };
 
 /** A node whose primitives hold quantized attributes; its transform restores metres. */
@@ -79,6 +85,8 @@ export const quantizedNode = (
       );
     }
     if (part.uvs !== undefined) prim.setAttribute("TEXCOORD_0", uvAccessor(doc, buffer, part.uvs));
+    if (part.colors !== undefined)
+      prim.setAttribute("COLOR_0", colorAccessor(doc, buffer, part.colors));
     const small = part.positions.length / 3 < 65_536;
     const indices = small ? Uint16Array.from(part.indices) : part.indices;
     prim.setIndices(doc.createAccessor().setType("SCALAR").setArray(indices).setBuffer(buffer));
