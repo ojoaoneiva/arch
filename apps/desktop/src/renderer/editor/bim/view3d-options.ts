@@ -113,6 +113,20 @@ const skyDirection = (model: Model, settings: View3dSettings): Vec3 => {
   return sunDirection(position, model.project.north ?? 0);
 };
 
+/** The sun this far under the horizon: the sky still lit, the lamps already on (M11.8). */
+const DUSK_HEIGHT = -Math.sin((3 * Math.PI) / 180);
+
+/** The hour of the month's late dusk where the project is, for the "fim de tarde" button. */
+export const duskHour = (model: Model, settings: View3dSettings): number => {
+  let [early, late] = [12, 24];
+  for (let i = 0; i < 20; i += 1) {
+    const hour = (early + late) / 2;
+    if (skyDirection(model, { ...settings, hour }).z > DUSK_HEIGHT) early = hour;
+    else late = hour;
+  }
+  return Math.round(late * 100) / 100;
+};
+
 /** Unit vector towards the sun, or undefined when the sun is off or below the horizon. */
 export const sunVector = (model: Model, settings: View3dSettings): Vec3 | undefined => {
   if (!settings.sun) return undefined;

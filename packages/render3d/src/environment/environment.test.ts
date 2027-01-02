@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { vec3 } from "@grafita/core";
 import {
   blendEnvironment,
+  duskOf,
   environmentOf,
   smoothstep,
   WEATHERS,
@@ -44,6 +45,17 @@ describe("environment", () => {
     expect(skyGlowOf(-0.5)).toBe(1);
     // Once the sun is under, never darker than at full night.
     for (let z = -0.04; z > -0.3; z -= 0.01) expect(skyGlowOf(z)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("colours the sky just after sunset, unless it is covered (M11.8)", () => {
+    expect(duskOf(0.1)).toBe(0);
+    expect(duskOf(-0.05)).toBeCloseTo(1, 1);
+    expect(duskOf(-0.3)).toBe(0);
+    const late = { ...noon, sun: vec3(1, 0, -0.05) };
+    const clear = environmentOf(late);
+    expect(clear.dusk).toBeGreaterThan(0.9);
+    expect(clear.night).toBeGreaterThan(0.7);
+    expect(environmentOf({ ...late, weather: "overcast" }).dusk).toBeLessThan(clear.dusk / 2);
   });
 
   it("makes a night of cold moonlight, a dim blue sky and full lights", () => {

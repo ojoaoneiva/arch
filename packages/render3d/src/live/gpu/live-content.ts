@@ -5,13 +5,15 @@
  * simple volumes as invisible meshes, so a click on a tree still selects it; and grass on the
  * terrain. Trees are grown apart (they take longer), so the building shows first.
  */
-import { BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Mesh, MeshBasicMaterial, Object3D } from "three";
 import type { ElementId, LevelId } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import { coverOf, growsGrass, scatterGrass } from "../../realistic/grass-scatter.ts";
+import { groundPlan, type GroundPlan } from "../../realistic/ground-plan.ts";
 import { sceneGeometry, type SceneGeometry } from "../../realistic/realistic-geometry.ts";
 import { grassMesh } from "../../realistic/gpu/realistic-grass.ts";
+import type { MirrorLimits } from "../../realistic/gpu/mirror-materials.ts";
 import { materialSet, type MaterialSet } from "../../realistic/gpu/realistic-materials.ts";
 import { batchSolids, joined } from "../solid-batches.ts";
 import { maquetteMaterials } from "./maquette-materials.ts";
@@ -28,6 +30,9 @@ export interface LiveContent {
   readonly root: Object3D;
   readonly pickables: readonly Pickable[];
   readonly bounds: Bounds | undefined;
+  readonly ground: GroundPlan;
+  /** Where there is moving water, in the scene. */
+  readonly waters: readonly Box3[];
   readonly materials: MaterialSet;
   readonly dispose: () => void;
 }
@@ -71,8 +76,13 @@ const materialFor = (solid: Solid, plant: boolean, materials: MaterialSet) => {
   return solid.faded === true ? FAINT : materials.of(solid);
 };
 
+const NEVER: ReadonlySet<Solid["material"]> = new Set(["glass", "water"]);
+
 const casts = ({ faded, material }: Solid, maquette: boolean): boolean =>
-  faded !== true && material !== "glass" && (maquette || material !== "terrain");
+  faded !== true && !NEVER.has(material) && (maquette || material !== "terrain");
+
+const waterBox = (solid: Solid): readonly Box3[] =>
+  solid.water === undefined ? [] : [new Box3().setFromArray(sceneGeometry(solid.mesh).positions)];
 
 interface Making {
   readonly materials: MaterialSet;
@@ -85,7 +95,7 @@ const meshes = (solids: readonly Solid[], { materials, maquette }: Making, root:
   const terrains: SceneGeometry[] = [];
   const covers: SceneGeometry[] = [];
   for (const batch of batchSolids(solids, keyer(materials))) {
-    const parts = batch.solids.map((s) => sceneGeometry(s.mesh));
+    const parts = batch.solids.map((s) => sceneGeometry(s.mesh, s.smooth));
     const first = batch.solids[0] as Solid;
     if (growsGrass(first)) terrains.push(...parts);
     if (COVERS.has(first.material)) covers.push(...parts);
@@ -105,11 +115,12 @@ export const liveContent = (
   options: {
     readonly grass: number;
     readonly look: LiveLook;
+    readonly mirrors: MirrorLimits;
   },
 ): LiveContent => {
   const maquette = options.look === "maquette";
   const visible = solids.filter(shown);
-  const materials = maquette ? maquetteMaterials() : materialSet();
+  const materials = maquette ? maquetteMaterials() : materialSet(visible, options.mirrors);
   const root = new Object3D();
   const { pickables, terrains, covers } = meshes(visible, { materials, maquette }, root);
   const tufts =
@@ -122,10 +133,13 @@ export const liveContent = (
       : new Float32Array();
   const grass = tufts.length > 0 ? grassMesh(tufts) : undefined;
   if (grass !== undefined) root.add(grass);
+  root.add(materials.mirrors.root);
   return {
     root,
     pickables,
     bounds: boundsOf(visible),
+    ground: groundPlan(visible),
+    waters: maquette ? [] : visible.flatMap(waterBox),
     materials,
     dispose: () => {
       pickables.forEach((p) => {

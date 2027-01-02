@@ -8,7 +8,7 @@ import { useMemo, useState, type JSX } from "react";
 import type { Quality } from "@grafita/render3d";
 import type { RenderLevel } from "../canvas/use-photoreal.ts";
 import { inkCommand, inkFields } from "../editor/bim/ink-fields.ts";
-import type { View3dSettings } from "../editor/bim/view3d-options.ts";
+import { duskHour, type View3dSettings } from "../editor/bim/view3d-options.ts";
 import type { EditorSession } from "../editor/editor-session.ts";
 import { EnvironmentPanel } from "../layout/environment-panel.tsx";
 import { View3dBar } from "../layout/view3d-bar.tsx";
@@ -155,6 +155,9 @@ export const Overlays = ({ session, scene, walk, cards }: OverlayProps): JSX.Ele
     {cards.environment ? (
       <EnvironmentPanel
         onChange={scene.change}
+        onDusk={() => {
+          scene.change({ hour: duskHour(session.document.model(), scene.settings), sun: true });
+        }}
         onQuality={cards.setQuality}
         quality={cards.quality}
         settings={scene.settings}

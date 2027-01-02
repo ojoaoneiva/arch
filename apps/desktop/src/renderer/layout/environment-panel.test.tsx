@@ -18,6 +18,7 @@ describe("environment card (M7.5, M7.6, M7.4)", () => {
     wrap(
       <EnvironmentPanel
         onChange={onChange}
+        onDusk={vi.fn()}
         onQuality={onQuality}
         quality="auto"
         settings={INITIAL_VIEW3D}
@@ -51,6 +52,7 @@ describe("environment card (M7.5, M7.6, M7.4)", () => {
     wrap(
       <EnvironmentPanel
         onChange={vi.fn()}
+        onDusk={vi.fn()}
         onQuality={vi.fn()}
         quality="auto"
         settings={INITIAL_VIEW3D}
@@ -61,6 +63,7 @@ describe("environment card (M7.5, M7.6, M7.4)", () => {
     wrap(
       <EnvironmentPanel
         onChange={vi.fn()}
+        onDusk={vi.fn()}
         onQuality={vi.fn()}
         quality="auto"
         settings={{ ...INITIAL_VIEW3D, style: "realistic" }}

@@ -19,9 +19,10 @@
  * call to `apply`.
  */
 import {
-  CircleGeometry,
+  BufferGeometry,
   Color,
   DirectionalLight,
+  Float32BufferAttribute,
   Fog,
   Mesh,
   type Object3D,
@@ -37,8 +38,9 @@ import { sphereOf } from "../../scene/camera-math.ts";
 import { sunSetup } from "../../scene/sun-light.ts";
 import { METRES_PER_MM, toScene } from "../realistic-geometry.ts";
 import { GROUND_COLOR, GROUND_RECIPE } from "../surface-recipes.ts";
+import { groundDisc, type GroundPlan } from "../ground-plan.ts";
 import type { MaterialSet } from "./realistic-materials.ts";
-import { withNightGlow } from "./night-sky.ts";
+import { withEvening, type EveningSky } from "./night-sky.ts";
 import { WIND } from "./wind.ts";
 import { setFoliageSun } from "./foliage-light.ts";
 import { daylightFor } from "./daylight.ts";
@@ -50,7 +52,8 @@ const lightOf = (shadowMap: number): DirectionalLight => {
   const light = new DirectionalLight(0xffffff, 1);
   light.castShadow = true;
   light.shadow.mapSize.set(shadowMap, shadowMap);
-  light.shadow.bias = -0.0003;
+  // Nothing moves but the sun and what the wind sways: a shadow is drawn when asked for.
+  Object.assign(light.shadow, { bias: -0.0003, autoUpdate: false, needsUpdate: true });
   return light;
 };
 
@@ -66,12 +69,16 @@ const placeLight = (light: DirectionalLight, env: Environment, bounds: Bounds): 
   box.far = setup.far * METRES_PER_MM;
   box.updateProjectionMatrix();
   const texel = (setup.halfSize * 2 * METRES_PER_MM) / light.shadow.mapSize.x;
-  Object.assign(light.shadow, { normalBias: texel * 1.5, radius: env.shadowSoftness });
+  Object.assign(light.shadow, {
+    normalBias: texel * 1.5,
+    radius: env.shadowSoftness,
+    needsUpdate: true,
+  });
 };
 
 interface Sky {
   readonly mesh: SkyMesh;
-  readonly glow: ReturnType<typeof withNightGlow>;
+  readonly evening: EveningSky;
 }
 
 const skyOf = (): Sky => {
@@ -79,11 +86,12 @@ const skyOf = (): Sky => {
   mesh.scale.setScalar(SKY_SIZE);
   mesh.mieDirectionalG.value = 0.8;
   mesh.material.fog = false;
-  return { mesh, glow: withNightGlow(mesh) };
+  return { mesh, evening: withEvening(mesh) };
 };
 
-const paintSky = ({ mesh: sky, glow }: Sky, env: Environment): void => {
-  Object.assign(glow, { value: env.skyGlow });
+const paintSky = ({ mesh: sky, evening }: Sky, env: Environment): void => {
+  Object.assign(evening.glow, { value: env.skyGlow });
+  Object.assign(evening.dusk, { value: env.dusk });
   sky.sunPosition.value.copy(new Vector3(...toScene(env.skySun)).normalize());
   Object.assign(sky.rayleigh, { value: env.rayleigh });
   Object.assign(sky.mieCoefficient, { value: env.mie });
@@ -91,18 +99,31 @@ const paintSky = ({ mesh: sky, glow }: Sky, env: Environment): void => {
   Object.assign(sky.cloudDensity, { value: env.cloudDensity });
 };
 
-const groundOf = (bounds: Bounds, materials: MaterialSet): Mesh => {
-  const geometry = new CircleGeometry(GROUND_RADIUS, 96);
-  geometry.rotateX(-Math.PI / 2);
+export const groundOf = (ground: GroundPlan, materials: MaterialSet): Mesh => {
+  const { points, triangles } = groundDisc(GROUND_RADIUS / METRES_PER_MM, ground.openings);
+  const geometry = new BufferGeometry();
+  const at = points.map((p) => toScene(vec3(p.x, p.y, 0)));
+  geometry.setAttribute("position", new Float32BufferAttribute(at.flat(), 3));
+  geometry.setAttribute(
+    "normal",
+    new Float32BufferAttribute(
+      at.flatMap(() => [0, 1, 0]),
+      3,
+    ),
+  );
   // Metres along the ground, as the box projection gives the solids.
-  const p = geometry.getAttribute("position");
-  const uv = geometry.getAttribute("uv");
-  for (let i = 0; i < p.count; i += 1) uv.setXY(i, p.getX(i), p.getZ(i));
-  const ground = new Mesh(geometry, materials.ground(GROUND_RECIPE, GROUND_COLOR));
-  // Just under the lowest solid, so a terrain or floor at the same height wins.
-  ground.position.set(...toScene(vec3(0, 0, bounds.min.z - 30)));
-  ground.receiveShadow = true;
-  return ground;
+  geometry.setAttribute(
+    "uv",
+    new Float32BufferAttribute(
+      at.flatMap(([x, , z]) => [x, z]),
+      2,
+    ),
+  );
+  geometry.setIndex([...triangles]);
+  const mesh = new Mesh(geometry, materials.ground(GROUND_RECIPE, GROUND_COLOR));
+  mesh.position.set(...toScene(vec3(0, 0, ground.height)));
+  mesh.receiveShadow = true;
+  return mesh;
 };
 
 export interface RealisticStage {
@@ -111,6 +132,8 @@ export interface RealisticStage {
   readonly exposure?: number;
   /** Puts the environment on the scene; `sky` also makes the sky's light again (slower). */
   readonly apply: (env: Environment, sky: boolean) => void;
+  /** What casts shadows changed: the sun's are drawn again, once (they are kept otherwise). */
+  readonly reshadow: () => void;
   readonly dispose: () => void;
 }
 
@@ -163,6 +186,7 @@ export const realisticStage = (
     readonly materials: MaterialSet;
     readonly environment: Environment;
     readonly shadowMap: number;
+    readonly ground: GroundPlan;
   },
 ): RealisticStage => {
   const scene = new Scene();
@@ -176,7 +200,7 @@ export const realisticStage = (
   };
   const pmrem = new PMREMGenerator(renderer);
   let environment: { dispose: () => void } = { dispose: () => undefined };
-  const ground = groundOf(bounds, request.materials);
+  const ground = groundOf(request.ground, request.materials);
   scene.add(parts.light, parts.light.target, ground, content);
   const apply = (env: Environment, sky: boolean): void => {
     applied(parts, env);
@@ -186,6 +210,9 @@ export const realisticStage = (
   return {
     scene,
     apply,
+    reshadow: () => {
+      Object.assign(parts.light.shadow, { needsUpdate: true });
+    },
     dispose: () => {
       environment.dispose();
       pmrem.dispose();

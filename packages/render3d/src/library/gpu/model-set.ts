@@ -33,6 +33,8 @@ export interface ModelSetOptions {
   /** Above 1 keeps the closest levels longer (renders); below, steps down sooner. */
   readonly bias?: number;
   readonly signal: AbortSignal;
+  /** Compiles a group's shaders before it shows, so the view does not freeze meanwhile. */
+  readonly prepare?: (group: Object3D) => Promise<void>;
   readonly onGroup?: () => void;
 }
 
@@ -153,8 +155,11 @@ const showGroup = async (state: SetState, options: ModelSetOptions, group: Model
   const levels = meshesOf(model, group, copies.length);
   const d: Drawn = { copies, levels, lods: [] };
   place(d, lodsOf(state, d));
-  state.drawn.push(d);
   const meshes = levels.flat();
+  if (options.prepare !== undefined && meshes.length > 0)
+    await options.prepare(new Object3D().add(...meshes));
+  if (cancelled(options.signal)) return;
+  state.drawn.push(d);
   if (meshes.length > 0) state.root.add(...meshes);
   options.onGroup?.();
 };

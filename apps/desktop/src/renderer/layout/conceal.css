@@ -39,6 +39,7 @@
   font-size: 12px;
   justify-content: space-between;
   min-height: 28px;
+  padding-inline: 14px;
 }
 .app-hidden-eye {
   align-items: center;

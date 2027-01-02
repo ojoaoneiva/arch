@@ -5,6 +5,8 @@
  * itself when the picture is still. While the camera moves, slow frames lower the drawing
  * scale (dynamic resolution); once it stops, a full-scale frame is drawn.
  */
+import { Frustum, Matrix4 } from "three";
+import { WATER_TIME } from "../../realistic/gpu/water-material.ts";
 import {
   blendEnvironment,
   ENVIRONMENT_BLEND_SECONDS,
@@ -20,6 +22,8 @@ import { levelNow, type Live } from "./live-state.ts";
 const MOVING_MS = 250;
 const SKY_EVERY_MS = 250;
 const LAMPS_EVERY_MS = 500;
+/** Under this much wind nothing sways. */
+const STILL_AIR = 0.01;
 
 export const pixelRatioOf = (live: Live): number =>
   Math.min(globalThis.devicePixelRatio, levelNow(live).pixelRatio) * live.resolution.scale;
@@ -77,7 +81,7 @@ const weather = (live: Live, now: number, ms: number): boolean => {
   live.rain.apply(env.rain, toScene(eye));
   if (live.renderer !== undefined)
     Object.assign(live.renderer, { toneMappingExposure: exposureOf(live, env) });
-  return fading || env.rain > 0.01 || env.wind > 0.01;
+  return fading || env.rain > 0.01 || env.wind > STILL_AIR;
 };
 
 export const drawLive = (live: Live, onTurn: TurnListener | undefined): void => {
@@ -86,11 +90,44 @@ export const drawLive = (live: Live, onTurn: TurnListener | undefined): void => 
   live.cam.fitDepth();
   fitGrips(live.overlay, live.cam.camera, renderer.domElement.clientHeight);
   live.models?.update(toScene(live.cam.pose().eye));
+  if (live.environment.wind > STILL_AIR) stage.reshadow();
+  live.content?.materials.mirrors.face(live.cam.camera.position);
   if (live.pipeline === undefined) renderer.render(stage.scene, live.cam.camera);
   else live.pipeline.render();
   const pose = live.cam.pose();
   onTurn?.(cubeMatrix(pose.eye, pose.target, live.north));
   Object.assign(live, { dirty: false });
+};
+
+/** Thirty times a second is smooth enough for ripples. */
+const WATER_EVERY_MS = 32;
+const view = { frustum: new Frustum(), matrix: new Matrix4() };
+
+/** Whether there is moving water on screen, and someone to see it. */
+const rippling = (live: Live): boolean => {
+  const waters = live.content?.waters ?? [];
+  if (live.stillWater || waters.length === 0 || !document.hasFocus()) return false;
+  const { projectionMatrix, matrixWorldInverse } = live.cam.camera;
+  view.frustum.setFromProjectionMatrix(
+    view.matrix.multiplyMatrices(projectionMatrix, matrixWorldInverse),
+  );
+  return waters.some((box) => view.frustum.intersectsBox(box));
+};
+
+/** Moves the water on; whether it is time to draw it again. */
+const flow = (live: Live, now: number): boolean => {
+  const ms = now - live.lastDraw;
+  if (ms < WATER_EVERY_MS) return false;
+  Object.assign(WATER_TIME, { value: WATER_TIME.value + Math.min(ms, 100) / 1000 });
+  return true;
+};
+
+/** One step of what moves but the water: the environment, the camera, the weather, the lamps. */
+const changes = (live: Live, now: number, ms: number): boolean => {
+  const easing = easeEnvironment(live, now);
+  const moving = adapt(live, now, ms);
+  const animated = weather(live, now, ms);
+  return easing || moving || animated;
 };
 
 /** Starts the loop if it is not running; it stops itself when nothing changes. */
@@ -101,11 +138,14 @@ export const wake = (live: Live, onTurn: TurnListener | undefined): void => {
   const tick = (now: number): void => {
     const ms = now - last;
     last = now;
-    const easing = easeEnvironment(live, now);
-    const moving = adapt(live, now, ms);
-    const animated = weather(live, now, ms);
-    if (live.dirty || easing || animated || moving) drawLive(live, onTurn);
-    if (!(easing || animated || moving || live.dirty)) {
+    const changing = changes(live, now, ms);
+    const water = rippling(live);
+    const ripple = water && flow(live, now);
+    if (live.dirty || changing || ripple) {
+      drawLive(live, onTurn);
+      Object.assign(live, { lastDraw: now });
+    }
+    if (!(changing || water || live.dirty)) {
       void live.renderer?.setAnimationLoop(null);
       Object.assign(live, { looping: false });
     }

@@ -51,6 +51,8 @@ export interface Environment {
    * at civil twilight, when the sky is still bright though the sun is gone.
    */
   readonly skyGlow: number;
+  /** How much of the sky is the end of a sunset (night-sky.ts), 0 to 1 (M11.8). */
+  readonly dusk: number;
   readonly exposure: number;
   /** Metres. */
   readonly fogNear: number;
@@ -80,6 +82,10 @@ const HAZE: Rgb = [0.827, 0.867, 0.902];
 const GREY: Rgb = [0.72, 0.745, 0.77];
 /** The night sky's colour at the horizon (night-sky.ts), so the distance fades into it. */
 const NIGHT_FOG: Rgb = [0.035, 0.045, 0.085];
+/** And at dusk: the violet grey over the horizon. */
+const DUSK_FOG: Rgb = [0.11, 0.1, 0.14];
+/** The garden under a dusk sky is dark, and the lamps tell. */
+const DUSK_LIGHT = 0.3;
 
 const WEATHER_LOOKS: Readonly<Record<Weather, WeatherLook>> = {
   clear: {
@@ -176,6 +182,10 @@ export const skyGlowOf = (z: number): number => {
   return under * (1 + 2 * blueHour);
 };
 
+/** The end of a sunset: fullest with the sun 1 to 4° under the horizon. */
+export const duskOf = (z: number): number =>
+  smoothstep(-0.17, -0.07, z) * (1 - smoothstep(-0.015, 0.05, z));
+
 /** The light that casts shadows: the sun by day, the moon (opposite, kept above) by night. */
 const lightOf = (sun: Vec3, day: number, look: WeatherLook) => {
   const height = clamp01(sun.z / 0.7);
@@ -195,6 +205,8 @@ export const environmentOf = ({ sun, weather, wind }: EnvironmentInput): Environ
   const s = normalize(sun);
   const day = smoothstep(-TWILIGHT, TWILIGHT, s.z);
   const night = 1 - smoothstep(-TWILIGHT, 0.08, s.z);
+  // A covered sky goes from grey to black without colours.
+  const dusk = duskOf(s.z) * look.sun ** 0.5;
   return {
     ...lightOf(s, day, look),
     shadowSoftness: look.softness,
@@ -203,12 +215,13 @@ export const environmentOf = ({ sun, weather, wind }: EnvironmentInput): Environ
     mie: look.mie,
     cloudCoverage: look.clouds[0],
     cloudDensity: look.clouds[1],
-    skyLight: mix(1, look.sky, day),
+    skyLight: mix(mix(1, look.sky, day), DUSK_LIGHT, dusk),
     skyGlow: skyGlowOf(s.z),
+    dusk,
     exposure: mix(2.2, 0.5, day),
     fogNear: look.fog[0],
     fogFar: look.fog[1],
-    fogColor: mixRgb(NIGHT_FOG, look.fogColor, day),
+    fogColor: mixRgb(mixRgb(NIGHT_FOG, look.fogColor, day), DUSK_FOG, dusk),
     rain: look.rain,
     wetness: look.wetness,
     wind: clamp01(wind),
@@ -225,6 +238,7 @@ const NUMBERS = [
   "cloudDensity",
   "skyLight",
   "skyGlow",
+  "dusk",
   "exposure",
   "fogNear",
   "fogFar",

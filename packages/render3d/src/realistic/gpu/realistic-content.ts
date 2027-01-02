@@ -14,14 +14,17 @@ import { boundsOf, type Bounds } from "../../scene/camera-math.ts";
 import type { CutPlane } from "../../scene/cut-plane.ts";
 import { cutSolids } from "../../scene/cut-solids.ts";
 import { coverOf, growsGrass, scatterGrass } from "../grass-scatter.ts";
+import { groundPlan, type GroundPlan } from "../ground-plan.ts";
 import { sceneGeometry, type SceneGeometry } from "../realistic-geometry.ts";
 import { grassMesh } from "./realistic-grass.ts";
+import type { MirrorLimits } from "./mirror-materials.ts";
 import { materialSet, type MaterialSet } from "./realistic-materials.ts";
 
 export interface RealisticContent {
   readonly root: Object3D;
   /** Of the solids, in model millimetres (for the sun's shadow box). */
   readonly bounds: Bounds;
+  readonly ground: GroundPlan;
   readonly materials: MaterialSet;
   readonly dispose: () => void;
 }
@@ -31,6 +34,9 @@ const GRASS = { max: 60_000, density: 40, seed: 11 };
 
 /** What casts grass off: what stands on the ground. */
 const COVERS: ReadonlySet<Solid["material"]> = new Set(["wall", "slab", "floor", "structure"]);
+
+/** The terrain's own sides would shade the lawn around it in a hard band. */
+const NO_SHADOW: ReadonlySet<Solid["material"]> = new Set(["glass", "terrain", "water"]);
 
 const bufferOf = (geometry: SceneGeometry): BufferGeometry => {
   const buffer = new BufferGeometry();
@@ -50,13 +56,14 @@ const solidsRoot = (solids: readonly Solid[], materials: MaterialSet) => {
   const terrains: SceneGeometry[] = [];
   const covers: SceneGeometry[] = [];
   for (const solid of solids) {
-    const geometry = sceneGeometry(solid.mesh);
+    const geometry = sceneGeometry(solid.mesh, solid.smooth);
     if (growsGrass(solid)) terrains.push(geometry);
     if (COVERS.has(solid.material)) covers.push(geometry);
     const mesh = new Mesh(bufferOf(geometry), materials.of(solid));
-    // The terrain's own sides would shade the lawn around it in a hard band.
-    mesh.castShadow = solid.material !== "glass" && solid.material !== "terrain";
+    mesh.castShadow = !NO_SHADOW.has(solid.material);
     mesh.receiveShadow = true;
+    // The path tracer makes its own glass, water and lamps of it (photo-materials.ts).
+    Object.assign(mesh.userData, { solid });
     root.add(mesh);
   }
   return { root, terrains, covers };
@@ -70,6 +77,9 @@ export interface ContentRequest {
   /** Where the camera stands (scene metres): the models' levels of detail. */
   readonly eye: readonly [number, number, number];
   readonly plane?: CutPlane | undefined;
+  readonly mirrors?: MirrorLimits | undefined;
+  /** Grass tufts at most. */
+  readonly grass?: number | undefined;
   readonly signal: AbortSignal;
 }
 
@@ -84,9 +94,12 @@ const cutModels = (models: Object3D, plane: CutPlane | undefined): Object3D => {
 export const realisticContent = async (request: ContentRequest): Promise<RealisticContent> => {
   const shown = cutSolids(request.solids, request.plane);
   const solids = shown.filter(drawn);
-  const materials = materialSet();
+  const materials = materialSet(solids, request.mirrors);
   const { root, terrains, covers } = solidsRoot(solids, materials);
-  const tufts = scatterGrass(terrains, coverOf(covers), GRASS);
+  const tufts = scatterGrass(terrains, coverOf(covers), {
+    ...GRASS,
+    max: request.grass ?? GRASS.max,
+  });
   const grass = tufts.length > 0 ? grassMesh(tufts) : undefined;
   if (grass !== undefined) root.add(grass);
   const models = modelSet(request.models ?? [], {
@@ -96,9 +109,10 @@ export const realisticContent = async (request: ContentRequest): Promise<Realist
     signal: request.signal,
   });
   await Promise.all([models.ready, materials.ready()]);
-  root.add(cutModels(models.root, request.plane));
+  root.add(materials.mirrors.root, cutModels(models.root, request.plane));
   return {
     root,
+    ground: groundPlan(solids),
     // The stand-in volumes hold the models' room in the shadow box.
     bounds: boundsOf(shown.filter((s) => drawn(s) || s.proxy === true)) ?? {
       min: vec3(0, 0, 0),

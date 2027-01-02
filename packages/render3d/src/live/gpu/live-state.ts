@@ -8,7 +8,7 @@
  * Shaders are compiled ahead (`compileAsync`) before anything is drawn or joins the scene:
  * otherwise the first frame compiles them one by one and the window freezes for seconds.
  */
-import { ACESFilmicToneMapping, Group, NeutralToneMapping, type Scene } from "three";
+import { ACESFilmicToneMapping, Group, NeutralToneMapping, type Object3D, type Scene } from "three";
 import type { RenderPipeline, WebGPURenderer } from "three/webgpu";
 import type { ElementId } from "@grafita/core";
 import type { LibraryPlacement, LightPlacement, Solid } from "@grafita/views";
@@ -41,7 +41,7 @@ import { maquetteStage } from "./maquette-stage.ts";
 import { liveClip, type LiveClip } from "./live-clip.ts";
 import { liveSelection, type LiveSelection } from "./live-selection.ts";
 
-const NO_LIGHTS: LightLimits = { count: 0, shadows: 0, shadowMap: 512 };
+const NO_LIGHTS: LightLimits = { count: 0, shadows: 0, shadowMap: 512, fuse: 0 };
 
 export interface Blend {
   readonly from: Environment;
@@ -63,6 +63,9 @@ export interface Live {
   luminaires: readonly LightPlacement[];
   /** Multiplies every lamp. */
   lampPower: number;
+  /** The water stands still, to save the machine (M11.13). */
+  stillWater: boolean;
+  lastDraw: number;
   readonly rain: Rain;
   readonly selection: LiveSelection;
   readonly clip: LiveClip;
@@ -118,6 +121,8 @@ export const initialLive = (cam: LiveCamera): Live => ({
   lamps: artificialLights([], NO_LIGHTS),
   luminaires: [],
   lampPower: 1,
+  stillWater: false,
+  lastDraw: 0,
   rain: rainOf(),
   selection: liveSelection(),
   clip: liveClip(),
@@ -178,7 +183,12 @@ const stageOf = (
   });
   return live.look === "maquette"
     ? maquetteStage(renderer, root, bounds, { materials, shadowMap })
-    : realisticStage(renderer, root, bounds, { materials, environment, shadowMap });
+    : realisticStage(renderer, root, bounds, {
+        materials,
+        environment,
+        shadowMap,
+        ground: content.ground,
+      });
 };
 
 /** Builds the content and the stage again (solids, look or quality changed); `onReady` once compiled. */
@@ -188,7 +198,11 @@ export const rebuild = (live: Live, onReady: () => void): void => {
   dropScene(live);
   lightUp(live, live.luminaires);
   const level = levelNow(live);
-  const content = liveContent(live.solids, { grass: level.grass, look: live.look });
+  const content = liveContent(live.solids, {
+    grass: level.grass,
+    look: live.look,
+    mirrors: level.mirrors,
+  });
   content.materials.lit(live.luminaires.length > 0);
   live.clip.show(live.cut, live.solids);
   const stage = stageOf({ ...live, renderer, content }, level.shadowMap);
@@ -211,6 +225,12 @@ export const rebuild = (live: Live, onReady: () => void): void => {
   });
 };
 
+/** Resolves when the GPU has the shaders of what is about to join the scene. */
+const compiled = async (live: Live, group: Object3D): Promise<void> => {
+  if (live.stage === undefined) return;
+  await live.renderer?.compileAsync(group, live.cam.camera, live.stage.scene);
+};
+
 /** Loads the library's models again when they changed; each group shows when its file is in. */
 export const reloadModels = (
   live: Live,
@@ -226,10 +246,12 @@ export const reloadModels = (
   const set = modelSet(models, {
     imported,
     eye: toScene(live.cam.pose().eye),
-    bias: levelNow(live).post ? 1 : 0.7,
+    bias: levelNow(live).detail,
     signal: abort.signal,
+    prepare: (group) => compiled(live, group),
     onGroup: () => {
       live.lamps.refresh();
+      live.stage?.reshadow();
       draw();
     },
   });

@@ -41,6 +41,8 @@ export interface RealisticRequest {
   /** The model's lights, and what multiplies them all. */
   readonly luminaires?: readonly LightPlacement[] | undefined;
   readonly lampPower?: number | undefined;
+  /** In stops, over the environment's own, as in the live view. */
+  readonly exposure?: number | undefined;
   readonly preset: RenderPreset;
   readonly plane?: CutPlane | undefined;
   /** 0 to 1, after each step. */
@@ -49,7 +51,9 @@ export interface RealisticRequest {
 }
 
 /** More shadows than the live view, and sharper: a render draws each once. */
-const RENDER_LIGHTS: LightLimits = { count: 256, shadows: 10, shadowMap: 2048 };
+const RENDER_LIGHTS: LightLimits = { count: 256, shadows: 10, shadowMap: 2048, fuse: 0 };
+
+const RENDER_MIRRORS = { count: 4, glass: 6, scale: 1 };
 
 /** Read through a call: the signal changes while the render awaits. */
 const cancelled = (signal: AbortSignal): boolean => signal.aborted;
@@ -96,7 +100,11 @@ type Disposers = (() => void)[];
 
 const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: Disposers) => {
   const preset = PRESETS[request.preset];
-  const content = await realisticContent({ ...request, eye: toScene(request.eye) });
+  const content = await realisticContent({
+    ...request,
+    eye: toScene(request.eye),
+    mirrors: RENDER_MIRRORS,
+  });
   d.push(content.dispose);
   const environment = environmentOf(request.environment);
   await loadDaylight();
@@ -104,6 +112,7 @@ const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: D
     materials: content.materials,
     environment,
     shadowMap: shadowFor(renderer, preset),
+    ground: content.ground,
   });
   d.push(stage.dispose);
   const luminaires = request.luminaires ?? [];
@@ -115,8 +124,10 @@ const sceneOf = async (renderer: WebGPURenderer, request: RealisticRequest, d: D
   lamps.apply(state, Infinity);
   stage.scene.add(lamps.root);
   d.push(lamps.dispose);
-  Object.assign(renderer, { toneMappingExposure: environment.exposure });
-  return { stage, environment, preset };
+  Object.assign(renderer, {
+    toneMappingExposure: environment.exposure * 2 ** (request.exposure ?? 0),
+  });
+  return { stage, environment, preset, face: content.materials.mirrors.face };
 };
 
 /** Renders the view; undefined when cancelled. */
@@ -128,10 +139,11 @@ export const renderRealistic = async (
   const disposers: Disposers = [];
   try {
     request.onProgress?.(0.05);
-    const { stage, environment, preset } = await sceneOf(renderer, request, disposers);
+    const { stage, environment, preset, face } = await sceneOf(renderer, request, disposers);
     request.onProgress?.(0.5);
     if (cancelled(request.signal)) return undefined;
     const camera = cameraOf(request, preset);
+    face(camera.position);
     await renderer.compileAsync(stage.scene, camera);
     const pipeline = preset.post ? postPipeline(renderer, stage.scene, camera) : undefined;
     disposers.push(() => pipeline?.dispose());

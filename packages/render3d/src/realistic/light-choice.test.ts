@@ -8,6 +8,7 @@ const at = (key: string, x: number, patch: object = {}): LightPlacement => ({
   source: key as ElementId,
   at: vec3(x, 0, 2600),
   toward: vec3(0, 0, -1),
+  floor: 0,
   light: { ...presetLight("spot-round"), ...patch },
 });
 const eye = vec3(0, 0, 1600);

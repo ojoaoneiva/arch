@@ -14,6 +14,8 @@ export interface EnvironmentPanelProps {
   readonly onChange: (patch: Partial<View3dSettings>) => void;
   readonly quality: Quality;
   readonly onQuality: (quality: Quality) => void;
+  /** Goes to the late dusk of the view's month (M11.8). */
+  readonly onDusk: () => void;
 }
 
 interface RangeProps {
@@ -159,6 +161,9 @@ export const EnvironmentPanel = (props: EnvironmentPanelProps): JSX.Element => {
       role="group"
     >
       <strong>{t("view3d.environment.title")}</strong>
+      <button className="app-environment-dusk" onClick={props.onDusk} type="button">
+        {t("view3d.environment.dusk")}
+      </button>
       <Conditions onChange={onChange} settings={settings} />
       <Effects onChange={onChange} settings={settings} />
       <Choice<Quality>

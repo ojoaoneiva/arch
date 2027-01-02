@@ -39,9 +39,18 @@ export const useLiveScene = (
   useEffect(() => {
     const current = renderer.current;
     if (!isLive(current)) return;
-    const lampPower = settings.lamps ?? 1;
-    current.scenery(maquette ? BARE : { luminaires, lampPower, models, imported });
-  }, [renderer, luminaires, settings.lamps, models, imported, maquette, version]);
+    const { lamps: lampPower, stillWater } = settings;
+    current.scenery(maquette ? BARE : { luminaires, lampPower, stillWater, models, imported });
+  }, [
+    renderer,
+    luminaires,
+    settings.lamps,
+    settings.stillWater,
+    models,
+    imported,
+    maquette,
+    version,
+  ]);
   useEffect(() => {
     const current = renderer.current;
     if (!isLive(current)) return;

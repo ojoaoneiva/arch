@@ -252,6 +252,17 @@ const useSceneMenu = (session: EditorSession, renderer: React.RefObject<Renderer
     if (current !== undefined) session.space.pick(spaceEvent(current, event.currentTarget, event));
   });
 
+/** Said while the live view compiles its shaders: the first time takes some seconds. */
+const Preparing = ({ busy }: { readonly busy: boolean }): JSX.Element | null => {
+  const t = useTranslate();
+  if (!busy) return null;
+  return (
+    <p className="app-view3d-busy" role="status">
+      {t("view3d.preparing")}
+    </p>
+  );
+};
+
 export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const { session, onRendererError, photo = 0, onPhoto } = props;
   const t = useTranslate();
@@ -261,7 +272,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
   const events = { onError: onRendererError, onWalkMode: props.onWalkMode };
   const drawn = useDrawn(session, props.settings);
   const wanted = liveStyle(drawn) ? "live" : "work";
-  const { renderer, version, engine } = useRenderer3d(canvas, cube, events, wanted);
+  const { renderer, version, engine, busy } = useRenderer3d(canvas, cube, events, wanted);
   usePhoto(renderer, photo, onPhoto);
   useCamera(renderer, props);
   const shown = useShown(session, drawn);
@@ -281,6 +292,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
       <canvas
         aria-label={t("view3d.label")}
         className="app-view3d-canvas"
+        aria-busy={busy}
         data-view-engine={engine}
         data-solids={shown.solids.length}
         {...pointer}
@@ -294,6 +306,7 @@ export const View3dCanvas = (props: View3dCanvasProps): JSX.Element => {
         ref={canvas}
         role="img"
       />
+      <Preparing busy={busy} />
       <Readout at={readout} text={space.readout} />
       {menu.menu}
       <ViewCube turnRef={cube} onPreset={(preset) => renderer.current?.showPreset(preset)} />

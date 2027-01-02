@@ -6,6 +6,7 @@ import {
   MeshLambertMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  Object3D,
   type Material,
   type Texture,
 } from "three";
@@ -58,6 +59,7 @@ export const maquetteMaterials = (): MaterialSet => {
     // Indoors: neither rain nor night.
     weather: () => undefined,
     lit: () => undefined,
+    mirrors: { root: new Object3D(), face: () => undefined },
     ready: () => Promise.resolve(),
     dispose: () => {
       made.forEach((material) => {
