@@ -1,5 +1,5 @@
 import { box, type Mesh } from "@grafita/geometry";
-import type { ElementId } from "@grafita/core";
+import type { ElementId, LevelId } from "@grafita/core";
 import type { Solid } from "@grafita/views";
 import { describe, expect, it } from "vitest";
 import { cutPlaneOf } from "./cut-plane.ts";
@@ -74,5 +74,30 @@ describe("solids cut by the plane (M11.1)", () => {
     expect(cutFaces(open, plane)).toEqual([]);
     expect(cutSolids(open, plane)).toHaveLength(3);
     expect(cutSolids(open, undefined)).toBe(open);
+  });
+
+  it("does not fill water, veiled or faded solids nor stand-ins, and keeps the level", () => {
+    const plane = cutPlaneOf({ direction: "horizontal", position: 1000 });
+    const open = [
+      solid(cube, { material: "water" }),
+      solid(cube, { faded: true }),
+      solid(cube, { veiled: true }),
+      solid(cube, { proxy: true }),
+    ];
+    expect(cutFaces(open, plane)).toEqual([]);
+    const level = "ground" as LevelId;
+    expect(cutFaces([solid(cube, { level })], plane)[0]?.level).toBe(level);
+    expect(cutSolids([solid(cube)], cutPlaneOf({ direction: "horizontal", position: -1 }))).toEqual(
+      [],
+    );
+  });
+
+  it("cuts a broken mesh without making numbers up", () => {
+    const broken: Mesh = { positions: [-500, 0, 0, 500, 0, 0], indices: [0, 1, 7] };
+    const [rest] = cutSolids(
+      [solid(broken)],
+      cutPlaneOf({ direction: "transversal", position: 100 }),
+    );
+    expect(rest?.mesh.positions.every(Number.isFinite)).toBe(true);
   });
 });

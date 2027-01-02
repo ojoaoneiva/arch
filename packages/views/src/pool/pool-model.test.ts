@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { POOL_DEFAULTS, vec2, type Element } from "@grafita/core";
+import { POOL_DEFAULTS, vec2, WATER_LOOKS, type Element } from "@grafita/core";
 import { area } from "@grafita/geometry";
+import { FINISH_MATERIALS } from "../bim/finish-materials.ts";
 import { id, LEVEL, modelOf } from "../bim/house.fixture.ts";
 import { quantities } from "../schedules/quantities.ts";
 import { BIM_SOLIDS } from "../solids/bim-solids.ts";
@@ -99,5 +100,25 @@ describe("pool", () => {
     expect(of("waterVolume")).toBe(23.4);
     expect(of("poolLining")).toBe(43.2);
     expect(of("coping")).toBe(18);
+  });
+
+  it("takes its lining and coping from the catalog, and dark tiles under a mirror", () => {
+    const [finish] = FINISH_MATERIALS;
+    const lined = pool({ lining: finish?.id, copingMaterial: finish?.id });
+    const [shell, coping] = solidsOf([lined], lined);
+    expect(shell?.color).toEqual(finish?.color);
+    expect(shell?.finish).toBeDefined();
+    expect(coping?.color).toEqual(finish?.color);
+    const light = (made: Element): number =>
+      solidsOf([made], made)[0]?.color?.reduce((sum, c) => sum + c, 0) ?? 0;
+    expect(light(pool({ water: { ...WATER_LOOKS.mirror, preset: "mirror" } }))).toBeLessThan(
+      light(pool()) / 2,
+    );
+  });
+
+  it("draws only its edge in plan when empty and without a coping", () => {
+    const bare = pool({ waterLevel: 1400, coping: 0 });
+    const drawn = poolPlan.draw(bare, { model: modelOf([bare]), drawPart: () => [] });
+    expect(drawn.map((p) => p.kind)).toEqual(["line", "line", "line", "line"]);
   });
 });

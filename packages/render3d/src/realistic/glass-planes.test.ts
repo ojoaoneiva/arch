@@ -30,4 +30,13 @@ describe("glass planes", () => {
     expect(largestPanes(solids, 1)).toEqual([planeOfPane(pane(0, 5000, 900))?.key]);
     expect(largestPanes(solids, 0)).toEqual([]);
   });
+
+  it("leave out what is not glass and panes without a face", () => {
+    const wall: Solid = { ...pane(0, 0, 9000), material: "wall" };
+    const empty: Solid = { ...pane(0, 0, 1), mesh: { positions: [], indices: [] } };
+    const flat: Solid = { ...empty, mesh: { positions: [1, 1, 1], indices: [0, 0, 0] } };
+    const broken: Solid = { ...empty, mesh: { positions: [], indices: [0, 1, 2] } };
+    for (const solid of [empty, flat, broken]) expect(planeOfPane(solid)).toBeUndefined();
+    expect(largestPanes([wall, empty, flat, broken], 4)).toEqual([]);
+  });
 });

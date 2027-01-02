@@ -28,4 +28,26 @@ describe("rounded shading (M11.15)", () => {
       expect(rounded[i]).toBeCloseTo(v, 6);
     });
   });
+
+  it("counts both sides of a face as one surface", () => {
+    const mesh = ridge(0);
+    for (let i = 10; i < 18; i += 3) mesh.normals[i] = -1;
+    const out = smoothNormals(mesh);
+    expect(out[1]).toBeCloseTo(1, 6);
+    expect(out[10]).toBeCloseTo(-1, 6);
+  });
+
+  it("leaves the tip of a crowded fan as it is", () => {
+    const count = 70;
+    const normals = Float32Array.from({ length: count * 3 }, (_, i) => (i % 3 === 1 ? 1 : 0.1));
+    expect(smoothNormals({ positions: new Float32Array(count * 3), normals })).toEqual(normals);
+  });
+
+  it("gives finite normals for an incomplete file", () => {
+    const out = smoothNormals({
+      positions: Float32Array.from([0, 0, 0, 0]),
+      normals: Float32Array.from([0, 1, 0, 0, 1, 0]),
+    });
+    expect([...out].every(Number.isFinite)).toBe(true);
+  });
 });

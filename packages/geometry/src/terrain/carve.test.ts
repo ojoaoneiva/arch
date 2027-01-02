@@ -56,4 +56,16 @@ describe("carveSurface", () => {
     const carved = carveSurface(ground, [rect(18_000, 8_000, 5_000, 5_000)]);
     expect(total(carved)).toBeCloseTo(200e6 - 2_000 * 2_000, -2);
   });
+
+  it("ignores a hole without area, and leaves the triangles far from a hole as they were", () => {
+    expect(carveSurface(ground, [[vec2(0, 0), vec2(1, 1)]])).toBe(ground);
+    const away = carveSurface(ground, [rect(50_000, 50_000, 1_000, 1_000)]);
+    expect(away.indices).toEqual(ground.indices);
+  });
+
+  it("gives finite corners for a broken mesh", () => {
+    const broken: Mesh = { positions: [0, 0, 0, 9_000, 0, 0], indices: [0, 1, 9, 0, 0, 1] };
+    const carved = carveSurface(broken, [rect(-100, -100, 1_000, 1_000)]);
+    expect(carved.positions.every(Number.isFinite)).toBe(true);
+  });
 });

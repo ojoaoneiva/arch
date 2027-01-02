@@ -37,4 +37,10 @@ describe("ground around the model", () => {
     const disc = (96 / 2) * 100_000 ** 2 * Math.sin((2 * Math.PI) / 96);
     expect(area / (disc - 8e6)).toBeCloseTo(1, 6);
   });
+
+  it("lies just under zero when there is nothing but a pool, or nothing at all", () => {
+    const water = { ...block("pool", -500), water: { ...WATER_LOOKS.blue, depth: 1400, opening } };
+    expect(groundPlan([])).toEqual({ height: -30, openings: [] });
+    expect(groundPlan([water])).toEqual({ height: -30, openings: [opening] });
+  });
 });
