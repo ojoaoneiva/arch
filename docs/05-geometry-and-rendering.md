@@ -41,9 +41,11 @@ Cada entrada do catálogo (`packages/content/src/catalog.json`) guarda a própri
 
 | Fonte | Licença | Conferida em | Uso | Entradas |
 |---|---|---|---|---|
-| ambientCG (ambientcg.com) | CC0 1.0 | 2026-12-25 | Materiais PBR | 103 materiais |
+| ambientCG (ambientcg.com) | CC0 1.0 | 2026-12-25 | Materiais PBR; folhas da árvore tropical (LeafSet022, conferida em 2027-01-02) | 103 materiais, 1 textura de modelo |
 | Poly Haven (polyhaven.com) | CC0 1.0 | 2026-12-25 | Materiais PBR, modelos e HDRIs | 37 materiais, 82 modelos (sem vegetação desde a ADR-065), 2 HDRIs (spruit_sunrise, noon_grass, 1k EXR, SHA-256 em `packages/content/src/daylight.ts`) |
 | ~~ez-tree (@dgreenheck/ez-tree)~~ | MIT | 2026-12-24 | Removido (ADR-065) | 0 |
+| Poly Haven, palm_tree_bark | CC0 1.0 | 2027-01-02 | Casca do coqueiro alto (ADR-087) | 1 textura de modelo |
+| Próprio, feito no Blender (`tooling/content/inputs/blender`) | do projeto | 2027-01-02 | Coqueiro alto, árvore tropical, bananeira alta (ADR-087) | 3 modelos |
 | Próprio (`tooling/content/generators`) | do projeto | 2026-12-25 | Coqueiro por cartões (ADR-064, ADR-065); vidros, espelho | 1 modelo (3 variantes), 7 materiais |
 | Sketchfab | por modelo (CC BY exige atribuição) | 2026-12-25 | **Não embutido** | 0 |
 | BlenderKit | proíbe redistribuir | 2026-12-24 | **Não embutido** | 0 |
@@ -117,9 +119,124 @@ Motor compartilhado 2D/3D: ponto final, ponto médio, centro, interseção, perp
   - **3D de trabalho:** prisma de tronco e elipsoide de copa.
   - **Render realista:** árvores do ez-tree. Cada forma (predefinição e semente) cresce uma vez por render e é desenhada em instâncias. Cada cópia gira pelo ângulo de ouro e estica para a altura e a copa, sem passar de 40 % mais larga ou 30 % mais estreita que a forma.
 
-### Vegetação por cartões: método de referência [PROPOSTO, ADR-064, ADR-065 e ADR-067]
+### Árvores feitas no Blender: pipeline de referência [DECIDIDO pelo autor, 2027-01-02, ADR-087]
 
-Toda a vegetação da biblioteca é do autor: 14 espécies, 42 variantes, feitas no pipeline a partir de imagens dele (`tooling/content/generators/`). A ideia: **o detalhe vem da imagem, não dos triângulos.** Cada folha, fronde ou raminho é um cartão, uma tira estreita de triângulos com a foto inteira, recortada pelo alfa e curvada no espaço. Unidades do gerador: metros, Y para cima (glTF); o catálogo converte para milímetros. Desde 2026-12-27 (ADR-067) não há mais o método A (modelo CC0 convertido em cartões): ele saiu com os modelos do Poly Haven.
+Método adotado para **toda planta nova**. O método por cartões gerados em código, na seção seguinte, fica só para as 14 espécies que já existem. Três plantas saíram daqui: coqueiro alto, árvore tropical e bananeira alta. A produção em série é o M13 do [12](12-implementation-plan.md).
+
+**A ideia em três frases.** Modela-se uma planta pesada, com cada folha de verdade. Fotografam-se as folhas dela de cima, numa imagem com cor, recorte e relevo. Essa imagem vai em poucas folhas curvas, montadas sobre o mesmo esqueleto: a planta leve mantém o desenho da pesada com uma fração dos triângulos.
+
+```
+estudo da espécie → esqueleto → planta detalhada → foto das folhas → 3 níveis leves → acerto de tons
+                                                                                          ↓
+app ← conferência com 300 árvores ← catálogo, miniatura e símbolo ← <id>.glb (lod0, lod1, lod2)
+```
+
+**Metas de cada planta**
+| Item | Perto (`lod0`) | Médio (`lod1`) | Longe (`lod2`) |
+|---|---|---|---|
+| Triângulos, palmeira e folha grande | até 6.500 | até 1.300 | até 250 |
+| Triângulos, árvore de copa | até 13.000 | até 3.100 | até 400 |
+| Atlas das folhas | 2048 px, um só para os três níveis | o mesmo | o mesmo |
+| Arquivo no app | até 1,3 MB por planta, com os três níveis | | |
+| Desempenho | 300 árvores na tela, 45 fps ou mais na qualidade média (Iris Xe) | | |
+
+**Medido nas três primeiras**
+| Planta | Detalhada | Perto | Médio | Longe | Arquivo no app |
+|---|---|---|---|---|---|
+| Coqueiro alto | 607 mil | 6.144 | 1.224 | 216 | 0,92 MB |
+| Árvore tropical | 22,9 milhões | 12.888 | 3.040 | 400 | 1,31 MB |
+| Bananeira alta | não registrado | 2.940 | 532 | 164 | 0,49 MB |
+
+#### Etapa 1. Estudo e licença
+- Anotar antes de modelar: altura, diâmetro do tronco, número de folhas, comprimento e ângulo por idade da folha, como ela cai, e o que a torna reconhecível (coroa do coqueiro, rasgos da bananeira, copa em massas da árvore).
+- Imagem de terceiros (Maxtree e afins) serve só para estudar a forma. Nunca é textura, nunca entra no repositório.
+- Textura só própria, CC0 ou desenhada por script. Registrar fonte e licença no PR e na ADR-087 ou na que a suceder.
+- Escolher a origem da folha:
+
+| Origem | Quando usar | Exemplo |
+|---|---|---|
+| Desenhada por script | folha comprida, de nervuras paralelas | folíolo do coqueiro, lâmina da bananeira |
+| Escaneada CC0 | folha larga comum, de árvore de copa | árvore tropical (LeafSet022, ambientCG) |
+| Foto do autor | tronco, casca, fibra e **medida de cor** | casca da árvore, tons do coqueiro |
+
+#### Etapa 2. Planta detalhada
+Feita só com o Python do próprio Blender, sem complemento nem dependência. Metros, Z para cima, base do tronco na origem, semente fixa.
+
+- **Esqueleto primeiro.** As folhas dependem de linhas com posição, direção, lado e cima em cada ponto. Os níveis leves reutilizam essas linhas.
+- **Palmeira:** tronco em tubo (8,6 m), mais largo no pé e com leve curva. 38 frondes em espiral de ângulo de ouro (137,5°), da mais velha embaixo à mais nova no meio. A idade (0 a 1) comanda tudo: inclinação de 5° a 116°, curvatura de 24° a 66°, comprimento de 2,3 a 4,6 m. As 4 mais velhas são secas. Cada fronde tem 112 pares de folíolos, dobrados em V, com ângulo, queda, giro e falhas sorteados.
+- **Árvore de copa:** os galhos crescem por colonização do espaço: pontos espalhados em várias massas sobrepostas puxam as pontas, e cada ponto alcançado some. Dá copa irregular, com vãos. A grossura segue a regra de da Vinci (a soma das seções dos filhos vale a do pai). Cerca de 11.500 raminhos, repetidos de 30 modelos, pendem dos galhos finos. Raízes aparentes no pé.
+- **Folha grande (bananeira):** cada meia lâmina é cortada em lóbulos nos rasgos, e cada lóbulo cai de um jeito. Quatro idades: nova, adulta, velha e seca. Uma lista diz azimute, inclinação, curvatura, comprimento e número de rasgos de cada folha.
+- **Sinais de vida:** folha nova mais clara, velha amarelada, seca pendente, pontas queimadas, manchas, folíolos faltando. Nenhuma repetição à vista.
+
+#### Etapa 3. Foto das folhas
+A planta leve não é a pesada com menos triângulos: reduzir folha fina a destrói. As folhas detalhadas são deitadas no chão e fotografadas de cima.
+
+- Câmera ortográfica, fundo transparente, 2048 px, 16 amostras, sem redução de ruído. Pixels não quadrados são aceitos, para aproveitar o atlas.
+- Duas imagens: **cor** (sem luz, com as frestas escurecidas por oclusão elevada a 0,55) e **relevo** (a direção de cada ponto, com z mínimo de 0,25, salvo em 1024 px).
+- O que vai em cada célula: a fronde esticada (palmeira: verde, amarelada, seca), a lâmina com rasgos (bananeira: 4 idades) ou o raminho com umas 17 brotações (árvore: 4 raminhos numa grade 2 × 2).
+- **A cor da folha continua por baixo do recorte** (raios de 2, 8 e 32 px). Sem isso, a borda fica branca ou preta de longe.
+- As células mais vistas ganham mais pixels: no coqueiro, 778 px para cada fronde verde e 492 px para a seca.
+
+#### Etapa 4. Três níveis leves
+Cada nível é desenhado para a sua distância. Nenhum sai de redução automática.
+
+| | Perto | Médio | Longe |
+|---|---|---|---|
+| Fronde: linhas ao longo × divisões por lado | 9 × 2 | 5 × 1 | 3 × 1, uma sim, uma não, 45 % mais larga |
+| Lâmina da bananeira | 13 × 3 | 7 × 1 | 4 × 1 |
+| Cartões de raminho da árvore | 1.900 de 0,80 m | 520 de 1,25 m | 130 de 2,05 m |
+| Lados do tronco do coqueiro | 12 | 7 | 4 |
+| Galhos da árvore acima de (raio) | 2 cm | 3,4 cm | 7,5 cm |
+
+- **Mesma semente da detalhada:** cada folha e cada coco caem no mesmo lugar, e a troca de nível não salta aos olhos.
+- Menos folhas no nível distante pedem folhas maiores, para a copa manter o volume.
+- **Cor por vértice** (`Tint`): tom de cada fronde, sombra no miolo da copa, escurecimento no pé do tronco. Não custa textura.
+- **Normais da copa** nas árvores: apontam para fora da massa de folhas, e não do cartão, para a copa se iluminar como um volume.
+- No máximo três materiais: folha (recorte, dupla face), casca, e talo ou fruto.
+
+#### Etapa 5. Realismo: cor, brilho, sombra e nitidez
+Esta etapa não muda nenhum triângulo. Foi o que fez o coqueiro deixar de parecer plástico:
+
+| Causa | Correção |
+|---|---|
+| A visão ao vivo usa a normal da copa e ignora o mapa de relevo das folhas (`foliage-light.ts`) | O lado claro e o escuro da dobra são **pintados na cor**: fator 0,40 + 0,75 × (normal · luz), mínimo 0,35, com a luz em (0,30; 0,50; 0,81) |
+| Cor lisa: desvio de 9 a 13 por fronde no vermelho e no verde, contra 20 a 24 numa foto | Um tom por folíolo (brilho ± 13 %, matiz ± 10 %, do oliva ao verde fundo), nervura clara mais larga, sulcos 28 % mais escuros, pontas queimadas a partir de 74 a 95 % do comprimento |
+| Verde azulado e escuro (média 83, 104, 39) | **Média e desvio igualados aos de uma foto do autor**, célula por célula: verde (107, 122, 62), amarelada (120, 124, 55), seca (139, 111, 78). Só os números são usados, nunca a foto |
+| Folha seca azulada depois do acerto | Na seca, o acerto é por proporção (potência 1,5), e não por soma |
+| Brilho cinza uniforme | Rugosidade de 0,5 para 0,72; talo e frutos de 0,45 para 0,62 |
+| Pouca luz atravessando a folha | O brilho contra o sol nasce da cor da folha: mais clara e amarela, ela acende mais, sem mudar o shader |
+| Frondes todas iguais | Frondes amareladas entre as verdes: as velhas e uma em cada quatro |
+| Textura borrada | 3 colunas em vez de 4 no mesmo atlas de 2048 px |
+| De longe, os vãos entre folíolos fechavam e a fronde virava uma lâmina | **Alfa limitado a 0,82**: o corte em 0,5 não muda de perto, e as reduções da textura reabrem parte dos vãos |
+| Folha seca, fina, sumia de longe | Alfa da seca borrado em 1 px e multiplicado por 2,4 |
+
+- Sorteio de tom com **gerador próprio**: usar o do esqueleto mudaria a posição das folhas.
+- Conferir o recorte por número: a área coberta nas reduções 1/8 e 1/16 da textura deve ficar entre 0,85 e 1,0 da área original.
+- Rugosidades em uso: coqueiro 0,72, árvore 0,68, bananeira 0,38 (folha encerada), troncos 0,85 a 0,88.
+- **Pendente:** a árvore tropical e a bananeira ainda não passaram por esta etapa (M13.3).
+
+#### Etapa 6. Entrada no app
+1. Exportar um `.glb` com três nós, `lod0`, `lod1` e `lod2`, uma malha por nó, cor por vértice ligada e texturas em WebP 92. O glTF só conhece cor, relevo e corte: a translucidez do Blender sai, e o app põe a dele.
+2. Nome dos materiais: `<id>-frond` ou `<id>-leaves` nas folhas (é o nome que liga a luz das folhas), `<id>-bark`, `<id>-stem`.
+3. Copiar para `tooling/content/inputs/blender/<id>.glb`. O arquivo de trabalho `.blend` fica fora do repositório.
+4. Registrar em `tooling/content/sources/models-vegetation.ts`, na lista `AUTHORED`, com nome em PT, EN e ES e etiquetas.
+5. Gerar o conteúdo: `node tooling/content/run.ts models --only <id>`, depois `figures --only <id>` (símbolo em planta) e `catalog`. O pipeline mantém os três níveis como vieram, sem reduzir (`authored-model.ts`).
+6. Na visão ao vivo, a planta passa ao nível médio mais cedo: uma de 10 m, a 40 m. Renders mantêm o detalhe (`biasOf`, em `model-instances.ts`).
+
+#### Etapa 7. Conferência
+- [ ] Triângulos e tamanho do arquivo dentro das metas.
+- [ ] Silhueta reconhecível nos três níveis; sem borda branca ou preta; sem fronde em lâmina cheia de longe.
+- [ ] Média e desvio de cor próximos dos da referência.
+- [ ] 300 cópias no app: vista do chão e do alto, qualidade média e alta. Medir com a janela à frente e o notebook frio: quadros de cerca de 1.016 ms indicam janela coberta, e a medição não vale.
+- [ ] Contra o sol, a folha acende e não fica preta.
+- [ ] Fontes e licenças registradas; nenhuma imagem de terceiros na textura.
+- [ ] Testes de conteúdo e de biblioteca passando. O autor aprova olhando no app.
+
+**Scripts.** Hoje ficam na máquina do autor, fora do repositório: um por planta detalhada (palmeira, árvore, bananeira), um de versões leves, um de exportação e um de funções comuns. O M13.1 os traz para `tooling/blender/`, separados por forma e com a espécie em parâmetros.
+
+### Vegetação por cartões em código: método anterior [mantido só para as 14 espécies da ADR-067; substituído pela ADR-087 para plantas novas]
+
+São 14 espécies e 42 variantes, feitas no pipeline a partir de imagens do autor (`tooling/content/generators/`). A ideia: **o detalhe vem da imagem, não dos triângulos.** Cada folha, fronde ou raminho é um cartão, uma tira estreita de triângulos com a foto inteira, recortada pelo alfa e curvada no espaço. Unidades do gerador: metros, Y para cima (glTF); o catálogo converte para milímetros. Desde 2026-12-27 (ADR-067) não há mais o método A (modelo CC0 convertido em cartões): ele saiu com os modelos do Poly Haven.
 
 **1. Imagens de entrada** (`tooling/content/inputs/<planta>/`, origem própria, tabela no [14](14-visualization-3d.md)):
 - Uma imagem por tipo de folha (ou raminho, ou fronde), inteira, **em fundo branco liso**, com a base embaixo e a ponta em cima. Sombra leve do papel é tolerada: o recorte a separa.
