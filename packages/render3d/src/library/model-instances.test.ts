@@ -4,6 +4,7 @@ import type { LibraryPlacement } from "@grafita/views";
 import { describe, expect, it } from "vitest";
 import { BLOSSOM_SIZE, blossomPixels } from "../realistic/blossom-pixels.ts";
 import {
+  biasOf,
   groupPlacements,
   heightOf,
   instanceOf,
@@ -69,6 +70,14 @@ describe("library model instances (M8)", () => {
       { position: [0, 0, -500] as const, height: 2 },
     ];
     expect(lodsFrom([0, 1.6, 0], copies)).toEqual([0, 2]);
+  });
+
+  it("steps an authored plant down sooner in the live view, never in a render", () => {
+    expect(biasOf(1, true)).toBe(0.4);
+    expect(biasOf(0.25, true)).toBe(0.25);
+    expect(biasOf(1.5, true)).toBe(1.5);
+    expect(biasOf(1, false)).toBe(1);
+    expect(lodOf(10, 50, biasOf(1, true))).toBe(1);
   });
 
   it("measures a placement's height from its variant, or from an import's own", () => {

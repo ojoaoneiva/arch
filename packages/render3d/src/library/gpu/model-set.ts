@@ -15,6 +15,7 @@ import { modelEntry } from "@grafita/content";
 import { importedAsset } from "@grafita/core";
 import type { LibraryPlacement } from "@grafita/views";
 import {
+  biasOf,
   groupPlacements,
   heightOf,
   instanceOf,
@@ -56,6 +57,7 @@ interface Drawn {
   readonly copies: readonly Copy[];
   /** Per level of detail, one mesh per material. */
   readonly levels: readonly (readonly InstancedMesh[])[];
+  readonly bias: number;
   lods: readonly number[];
 }
 
@@ -140,7 +142,7 @@ interface SetState {
   readonly bias: number;
 }
 
-const lodsOf = (state: SetState, d: Drawn): number[] => lodsFrom(state.eye, d.copies, state.bias);
+const lodsOf = (state: SetState, d: Drawn): number[] => lodsFrom(state.eye, d.copies, d.bias);
 
 /** Loads one group's file and adds its instances to the scene. */
 const showGroup = async (state: SetState, options: ModelSetOptions, group: ModelGroup) => {
@@ -151,7 +153,8 @@ const showGroup = async (state: SetState, options: ModelSetOptions, group: Model
   if (cancelled(options.signal)) return;
   const copies = copiesOf(group);
   const levels = meshesOf(model, group, copies.length);
-  const d: Drawn = { copies, levels, lods: [] };
+  const bias = biasOf(state.bias, modelEntry(group.model)?.authored === true);
+  const d: Drawn = { copies, levels, bias, lods: [] };
   place(d, lodsOf(state, d));
   state.drawn.push(d);
   const meshes = levels.flat();

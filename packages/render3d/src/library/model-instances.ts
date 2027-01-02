@@ -68,6 +68,16 @@ export const lodOf = (height: number, distance: number, bias = 1): 0 | 1 | 2 => 
   return 2;
 };
 
+/** The most detail an authored plant keeps in the live view (a 10 m tree steps down at 40 m). */
+const AUTHORED_DETAIL = 0.4;
+
+/**
+ * The bias of one model: authored middle levels hold up close, so the live view steps down to
+ * them sooner and hundreds of trees stay light. Renders (a bias above 1) keep every detail.
+ */
+export const biasOf = (bias: number, authored: boolean): number =>
+  authored && bias <= 1 ? Math.min(bias, AUTHORED_DETAIL) : bias;
+
 /** Each copy's level of detail from an eye (scene metres). */
 export const lodsFrom = (
   eye: readonly [number, number, number],
