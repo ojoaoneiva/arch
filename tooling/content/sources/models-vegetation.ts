@@ -4,7 +4,7 @@
  * method of the coconut palm. The Poly Haven plants and objects were removed (2026-12-27).
  * The method and each species' parameters are in docs/05, "Vegetação por cartões".
  */
-import { generated } from "./model-helpers.ts";
+import { authored, generated } from "./model-helpers.ts";
 import type { ModelSource } from "./source-types.ts";
 
 /** Fronds and leaflets read better at 2048; the rest keep the default 1024. */
@@ -69,4 +69,38 @@ const SMALL: readonly ModelSource[] = [
   }),
 ];
 
-export const VEGETATION_MODELS: readonly ModelSource[] = [...PALMS, ...TREES, ...SMALL];
+/** Made in Blender, light enough to stand by the hundred (ADR-087). */
+const AUTHORED: readonly ModelSource[] = [
+  authored.palm(
+    "coconut-tall",
+    "coconut-tall",
+    ["Coqueiro alto", "Tall coconut palm", "Cocotero alto"],
+    {
+      tags: ["palmeira", "praia", "tropical"],
+      ...FINE,
+    },
+  ),
+  authored.tree(
+    "tropical-tree",
+    "tropical-tree",
+    ["Árvore tropical", "Tropical shade tree", "Árbol tropical"],
+    { tags: ["árvore", "copa", "sombra", "tropical"], ...FINE },
+  ),
+  // Not a tree to a botanist, but it stands like one: the category gives it wind and leaf light.
+  authored.tree(
+    "banana-tree",
+    "banana-tree",
+    ["Bananeira alta", "Tall banana plant", "Platanera alta"],
+    {
+      tags: ["bananeira", "folhagem", "tropical"],
+      ...FINE,
+    },
+  ),
+];
+
+export const VEGETATION_MODELS: readonly ModelSource[] = [
+  ...PALMS,
+  ...TREES,
+  ...SMALL,
+  ...AUTHORED,
+];

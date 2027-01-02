@@ -178,6 +178,8 @@ export const modelSchema = z.object({
     .optional(),
   /** A lamp: where its light comes from, mm above its base (night lights, M7.5). */
   emitter: z.object({ height: z.number().min(0).max(20_000) }).optional(),
+  /** Its three levels of detail were drawn by hand: the live view may step down sooner. */
+  authored: z.literal(true).optional(),
   /** Where it stands: on the floor, on a wall, hanging from the ceiling, on a table. */
   mount: z.enum(["floor", "wall", "ceiling", "table"]),
 });

@@ -18,11 +18,11 @@ const points = (figure: PlantFigure): number =>
   figure.bands.flatMap((b) => b.shapes.flat()).reduce((sum, ring) => sum + ring.length / 2, 0);
 
 describe("the illustrated figures of the plants (M10.26)", () => {
-  it("has the 126 drawings: every variant from above, the side and at 35°", () => {
+  it("has the 135 drawings: every variant from above, the side and at 35°", () => {
     const drawings = plants.flatMap(({ id, variant }) =>
       ANGLES.map((angle) => plantFigure(id, variant, angle)),
     );
-    expect(drawings).toHaveLength(126);
+    expect(drawings).toHaveLength(135);
     expect(drawings.every((d) => d !== undefined && d.bands.length > 0)).toBe(true);
     expect(Math.max(...drawings.map((d) => (d === undefined ? 0 : points(d))))).toBeLessThanOrEqual(
       MAX_POINTS,

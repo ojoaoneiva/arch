@@ -59,7 +59,10 @@ export interface ModelSource {
   readonly category: ModelCategory;
   readonly names: Names;
   readonly from:
-    { readonly source: "polyhaven"; readonly asset: string } | { readonly generator: string };
+    | { readonly source: "polyhaven"; readonly asset: string }
+    | { readonly generator: string }
+    /** A file with its three levels, made in Blender (authored-model.ts). */
+    | { readonly authored: string };
   readonly mount?: "floor" | "wall" | "ceiling" | "table";
   readonly tags?: readonly string[];
   /** Keep only these top-level nodes (a set holds several plants side by side). */

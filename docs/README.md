@@ -26,7 +26,7 @@ Idioma: conteúdo em português do Brasil, com termos técnicos em inglês entre
 | 09 | [quality-and-standards.md](09-quality-and-standards.md) | Qualidade de código, testes, CI, definição de pronto |
 | 10 | [risks-and-spikes.md](10-risks-and-spikes.md) | Riscos e testes técnicos antes de implementar |
 | 11 | [security-and-privacy.md](11-security-and-privacy.md) | **Regras obrigatórias de segurança e privacidade (SEC-xx)**, LGPD |
-| 12 | [implementation-plan.md](12-implementation-plan.md) | Ordem de implementação e subentregas (M0 a M12; o M6 é o último) |
+| 12 | [implementation-plan.md](12-implementation-plan.md) | Ordem de implementação e subentregas (M0 a M13; o M6 é o último) |
 | 13 | [schedule.md](13-schedule.md) | Cronograma por dia: MVP e V1, data prevista e real, registro de ritmo |
 | 14 | [visualization-3d.md](14-visualization-3d.md) | M7, M8, M10 e M11: diagnóstico do 3D, dois motores, navegação, ambiente, materiais, biblioteca de conteúdo, render, desempenho, maquete de papel, estilo Branco, pavimento isolado, Padrão cinza, Brutalista, Jardim, Monocromático, Preto e branco, Suave, Sálvia, cena de fim de tarde, luz artificial, água |
 | - | [decisions.md](decisions.md) | Registro de decisões (ADR) |

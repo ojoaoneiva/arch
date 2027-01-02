@@ -47,7 +47,7 @@ const lamp = (solid: Solid, night: number): Material => {
 export const plainMaterial = (material: Material): Material => {
   const source = material as unknown as Record<string, unknown>;
   const values = Object.fromEntries(
-    [...MATERIAL_KEYS, "vertexColors"]
+    [...MATERIAL_KEYS]
       .filter((k) => source[k] !== undefined && source[k] !== null)
       .map((k) => [k, source[k]]),
   );

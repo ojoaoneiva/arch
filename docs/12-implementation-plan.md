@@ -396,7 +396,7 @@ Objetivo: vegetação que pareça natural, com volume e integrada à luz da cena
 
 **Próximas etapas**
 - [ ] M9.7 **Desempenho da vegetação densa**, o bloqueio principal: na cena de validação, com cerca de 400 plantas, a primeira imagem leva de 37 a 51 s e a órbita roda a cerca de 3 fps. Itens: compartilhar o grafo de vento entre modelos (hoje é um shader por modelo); impostor como último nível; corte por distância; densidade por nível de qualidade; texturas da vista ao vivo limitadas a 512 px.
-- [ ] M9.8 **Palmeiras de qualidade**: o Poly Haven não tem palmeiras, e o Stuffin3D (CC0) não tem palmeira confirmada. **Teste do coqueiro em 2026-12-25 (ADR-064):** frondes em cartões com imagens próprias (fronde verde, seca, tronco), em três variantes (jovem, alta e touceira), com 3,8 a 9 mil triângulos. Falta: mapa combinado de normal e espessura da folha, só se a medição aprovar (critérios no doc 05, "Vegetação por cartões"; atlas de 4096 px descartado); calibrar a cor e a luz, aplicar o mesmo método à palmeira-imperial e à areca, e fazer a fronde ondular no vento.
+- [ ] M9.8 **Palmeiras de qualidade**: o Poly Haven não tem palmeiras, e o Stuffin3D (CC0) não tem palmeira confirmada. **Teste do coqueiro em 2026-12-25 (ADR-064):** frondes em cartões com imagens próprias (fronde verde, seca, tronco), em três variantes (jovem, alta e touceira), com 3,8 a 9 mil triângulos. Falta: mapa combinado de normal e espessura da folha, só se a medição aprovar (critérios no doc 05, "Vegetação por cartões"; atlas de 4096 px descartado); calibrar a cor e a luz, aplicar o mesmo método à palmeira-imperial e à areca, e fazer a fronde ondular no vento. *Desde 2027-01-02, palmeiras novas seguem o M13 (ADR-087).*
 - [ ] M9.9 **Calibrar a luz**: tom azulado no render com HDRI, nível e cor do céu fotografado contra o sol, exposição. Variação de tom por instância nas folhas.
 - [ ] M9.10 **Sombra e atmosfera**: sombra que acompanha a câmera ou em cascata no exterior; neblina de distância mais azulada (perspectiva aérea); GTAO no nível médio.
 - [x] M9.12 **Vegetação por curadoria do autor, de qualquer clima (ADR-065)**: plantas criadas por ele ou modelos CC0 prontos escolhidos por ele. saíram o elemento `vegetation`, o ez-tree, as 7 espécies, os geradores antigos e os 40 modelos de vegetação do Poly Haven (o M9.5 deixa de valer). O coqueiro por cartões é a única planta. Recorte do fundo das frondes refeito por croma (as sombras cinzas da nervura e da borda ficavam opacas) com erosão de 1 px; luz das folhas mais forte (transmissão 0,6, luz por trás 1,5). Concluído em 2026-12-25.
@@ -583,6 +583,21 @@ Pedido do autor em 2026-12-31: montar no software, igual às pranchas de `arq/ex
 5. Vermelho hoje quer dizer 220 V; na referência quer dizer "a demolir". Padrão: nos modelos do executivo vale a referência, e a tensão vai escrita.
 6. Desde o M10.3 a paginação só aparece em área molhada. Padrão: os modelos do executivo a mostram em todos os ambientes; o resto não muda.
 7. Marcas e referências de produtos. Padrão: entram como texto da especificação.
+
+### M13 - Vegetação em série no Blender [DECIDIDO pelo autor, 2027-01-02; método pronto, produção não iniciada]
+
+Objetivo: fazer muitas árvores realistas e leves, sempre pelo mesmo caminho. O método está no [05](05-geometry-and-rendering.md), "Árvores feitas no Blender: pipeline de referência" (ADR-087). Entra antes do M6 e não renumera os marcos. A **lista de espécies é do autor** [ABERTO].
+
+- [x] M13.0 **Método e três plantas-piloto**: coqueiro alto, árvore tropical e bananeira alta, com três níveis cada, entrada própria no pipeline de conteúdo, troca de nível mais cedo na visão ao vivo e documentação. Concluído em 2027-01-02.
+- [ ] M13.1 **Scripts no repositório** (`tooling/blender/`): trazer os scripts de hoje, separados por forma (palmeira, árvore de copa, folha grande), com a espécie em parâmetros e sem número solto. Um comando por espécie vai do esqueleto ao `.glb`. O Blender não entra como dependência do app nem do CI.
+- [ ] M13.2 **Conferência automática**: o pipeline recusa planta fora das metas (triângulos por nível, tamanho do arquivo, cobertura do recorte nas reduções, nomes dos nós e materiais, origem e licença).
+- [ ] M13.3 **Etapa de realismo na árvore tropical e na bananeira**: sombra pintada na cor, tom por folha, média e desvio da referência, vãos preservados de longe. Só o coqueiro passou por ela.
+- [ ] M13.4 **Variantes**: jovem, adulta e velha, e duas ou três sementes por espécie, para um conjunto não parecer repetido.
+- [ ] M13.5 **Espécies, lote 1**: escolhidas pelo autor, uma de cada forma que falta (por exemplo, arbusto, touceira, conífera).
+- [ ] M13.6 **Espécies, lotes seguintes**, em ordem de uso em projeto.
+- [ ] M13.7 **Refazer as 14 espécies antigas** pelo método novo, se o autor aprovar ao comparar lado a lado [ABERTO]. O id de cada modelo não muda, para os projetos salvos continuarem abrindo.
+- [ ] M13.8 Medição com 300 árvores misturadas, relatório e PR.
+- **Aceite**: uma espécie nova sai do estudo ao app só seguindo o doc 05, dentro das metas; 300 árvores misturadas a 45 fps ou mais na qualidade média (Iris Xe); o autor aprova cada espécie no app.
 
 ### M6 - Comercialização (decidido por último, depois do produto funcionar)
 - [ ] M6.1 Decisões: pagamento e nota fiscal, hospedagem, stack do backend, preços e política (ADR-015, 018, 019)

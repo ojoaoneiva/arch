@@ -119,6 +119,7 @@ export const MATERIAL_KEYS = [
   "transparent",
   "opacity",
   "side",
+  "vertexColors",
 ] as const;
 
 /** A material the wind moves: the same maps and values on a node material. */

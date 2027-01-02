@@ -26,6 +26,8 @@ export interface ProcessOptions {
   readonly height: number | undefined;
   readonly budget: number;
   readonly textureMax: number;
+  /** The three levels as drawn by hand (authored-model.ts); nothing is reduced. */
+  readonly levels?: readonly (readonly MaterialPart[])[] | undefined;
 }
 
 const FOLIAGE = /leaf|leaves|foliage|frond|petal|grass|flower|needle|blade/i;
@@ -47,9 +49,12 @@ const boxOf = (parts: readonly Part[]): Box => {
   return box;
 };
 
-/** Moves the parts so the footprint's centre is at x = z = 0 and the base at y = 0; scales. */
-const placed = (parts: readonly MaterialPart[], scale: number): MaterialPart[] => {
-  const box = boxOf(parts);
+/** Moves the parts so the centre of `box` is at x = z = 0 and its base at y = 0; scales. */
+const placed = (
+  parts: readonly MaterialPart[],
+  scale: number,
+  box: Box = boxOf(parts),
+): MaterialPart[] => {
   const centre = [(box.min[0] + box.max[0]) / 2, box.min[1], (box.min[2] + box.max[2]) / 2];
   return parts.map((p) => ({
     ...p,
@@ -154,10 +159,13 @@ const webpTextures = async (doc: Document, max: number): Promise<void> => {
   doc.createExtension(EXTTextureWebP).setRequired(true);
 };
 
-export const processModel = async (
-  doc: Document,
-  options: ProcessOptions,
-): Promise<ModelVariant[]> => {
+/** Each variant's three levels, in place: as authored, or reduced from the source. */
+const variantLevels = (doc: Document, options: ProcessOptions): MaterialPart[][][] => {
+  if (options.levels !== undefined) {
+    // Every level stands where the closest one does, so nothing jumps when they change.
+    const box = boxOf(options.levels[0] ?? []);
+    return [options.levels.map((parts) => placed(parts, 1, box))];
+  }
   const roots = variantRoots(doc, options.nodes);
   const sets = options.split
     ? roots.map((r) => byMaterial(partsOf(r)))
@@ -166,12 +174,18 @@ export const processModel = async (
   if (variants.length === 0) throw new Error("the model has no triangles");
   const tallest = Math.max(...variants.map((v) => boxOf(v).max[1] - boxOf(v).min[1]));
   const scale = options.height === undefined ? 1 : options.height / 1000 / tallest;
-  const scene = doc.getRoot().getDefaultScene() ?? doc.createScene();
-  const keep = new Set<Node>();
   // A set's plants share the budget a little: two keep all of it, eight half each.
   const budget = options.budget / Math.sqrt(Math.max(1, variants.length / 2));
-  const info = variants.map((parts, v) => {
-    const levels = levelsOf(placed(parts, scale), budget);
+  return variants.map((parts) => levelsOf(placed(parts, scale), budget));
+};
+
+export const processModel = async (
+  doc: Document,
+  options: ProcessOptions,
+): Promise<ModelVariant[]> => {
+  const scene = doc.getRoot().getDefaultScene() ?? doc.createScene();
+  const keep = new Set<Node>();
+  const info = variantLevels(doc, options).map((levels, v) => {
     levels.forEach((lod, k) => {
       const node = writeNode(doc, `v${String(v)}-lod${String(k)}`, lod);
       scene.addChild(node);

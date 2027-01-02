@@ -107,6 +107,7 @@ A ADR-061 previa um registro dentro do `render3d` e um elemento `site-asset`. O 
 | Vegetação (ADR-065, 2026-12-25) | 1 modelo, 3 variantes: coqueiro jovem, alto e touceira; as 40 plantas do Poly Haven, os geradores antigos e as 7 espécies do ez-tree saíram | própria (imagens do autor) | 1,6 MiB |
 | Vegetação em cartões (ADR-066, 2026-12-26) | saiu em 2026-12-27 (ADR-067) | — | — |
 | Vegetação própria (ADR-067, 2026-12-27) | 14 modelos, 42 variantes: palmeiras 4 (coqueiro, *Beccariophoenix*, areca-bambu, licuala), árvores 5 (fícus, tipuana, oliveira, carvalho, pândano), arbustos 2 (dracena-vermelha, buxinho), plantas 3 (bananeira, bromélia guzmânia, orelha-de-cordeiro) | própria: imagens do autor geradas no Gemini (`tooling/content/inputs/`); VERIFICAR os termos do Gemini | cerca de 24 MB |
+| Plantas do Blender (ADR-087, 2027-01-02) | 3 modelos, 3 níveis cada: coqueiro alto, árvore tropical, bananeira alta. Método das próximas plantas ([05](05-geometry-and-rendering.md)) | própria; folhas da árvore do LeafSet022 (ambientCG, CC0) e casca do coqueiro do palm_tree_bark (Poly Haven, CC0) | 2,7 MB |
 | Modelos do Poly Haven (M8) | saíram em 2026-12-27 (ADR-067): mobiliário, iluminação, decoração, paisagismo e urbanos | — | — |
 | Forrações do terreno (ADR-066) | 3 materiais `ground-cover`: grama-bermuda, grama alta, musgo | assados dos escaneamentos CC0 do Poly Haven | 1,1 MiB |
 
