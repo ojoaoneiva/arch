@@ -9,6 +9,8 @@
  */
 import { err, ok, MESH_LIMITS, triples, type MeshGroup, type Result } from "@grafita/core";
 import { buildScene, worldPositions, type GlbPrimitive } from "openskp";
+import { withoutBacks } from "./skp-backs.ts";
+import { withoutPlates } from "./skp-plates.ts";
 import { clustered, type Triangles } from "./skp-reduce.ts";
 import { simplifiedHull } from "./skp-outline.ts";
 import type { SkpImport } from "./skp-types.ts";
@@ -97,7 +99,7 @@ export const collect = (
   return err("too-large");
 };
 
-const range = (groups: readonly Building[], axis: 0 | 1 | 2): { min: number; max: number } => {
+const range = (groups: readonly MeshGroup[], axis: 0 | 1 | 2): { min: number; max: number } => {
   // A loop, not Math.min(...values): a real block has more vertices than a call takes arguments.
   let [min, max] = [Infinity, -Infinity];
   for (const { positions } of groups)
@@ -110,7 +112,7 @@ const range = (groups: readonly Building[], axis: 0 | 1 | 2): { min: number; max
 };
 
 /** Centred on the footprint, z = 0 at the lowest point, with the outline seen from above. */
-export const centred = (groups: readonly Building[]): Result<SkpImport, SkpReadError> => {
+export const centred = (groups: readonly MeshGroup[]): Result<SkpImport, SkpReadError> => {
   const [x, y, z] = [range(groups, 0), range(groups, 1), range(groups, 2)];
   const origin = { x: (x.min + x.max) / 2, y: (y.min + y.max) / 2, z: z.min };
   const moved: MeshGroup[] = groups.map((g) => ({
@@ -138,5 +140,5 @@ export const readSkp = (bytes: Uint8Array): Result<SkpImport, SkpReadError> => {
     return err("corrupt");
   }
   const groups = collect(scene.surfacePrimitives ?? scene.glbPrimitives, scene.gltfMaterials);
-  return groups.ok ? centred(groups.value) : groups;
+  return groups.ok ? centred(withoutPlates(withoutBacks(groups.value))) : groups;
 };
